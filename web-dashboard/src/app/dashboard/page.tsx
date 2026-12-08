@@ -1,236 +1,295 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { supabase } from "@/lib/supabase";
-import type { Business, AnalyticsSummary, Promotion } from "@/types";
+import { formatDistanceToNow } from "date-fns";
 import {
   Bell,
   Eye,
-  CheckCircle,
+  CheckCircle2,
   TrendingUp,
   Plus,
   ArrowRight,
   Megaphone,
+  QrCode,
+  BarChart3,
+  MapPin,
+  Sparkles,
+  Store,
+  Ticket,
 } from "lucide-react";
+import { supabase } from "@/lib/supabase";
+import { useBusiness } from "@/lib/business";
+import { bucketByDay, countBy, fetchEvents, fetchRedemptions, trend, EVENT_TYPES } from "@/lib/data";
+import { formatDistance, formatNumber, greeting, offerLabel, pct } from "@/lib/utils";
+import type { AnalyticsEvent, Promotion, Redemption } from "@/types";
+import { AreaChart, EmptyState, PageSkeleton, StatCard, StatusBadge } from "@/components/ui";
+
+const DAYS = 14;
 
 export default function DashboardPage() {
-  const [business, setBusiness] = useState<Business | null>(null);
-  const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
+  const { business, user, loading: bizLoading } = useBusiness();
+  const [events, setEvents] = useState<AnalyticsEvent[]>([]);
   const [promotions, setPromotions] = useState<Promotion[]>([]);
+  const [redemptions, setRedemptions] = useState<Redemption[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadData();
-  }, []);
-
-  async function loadData() {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
-
-    // Load business
-    const { data: biz } = await supabase
-      .from("businesses")
-      .select("*")
-      .eq("owner_id", user.id)
-      .single();
-
-    if (biz) {
-      setBusiness(biz);
-
-      // Load analytics
-      const { data: stats } = await supabase
-        .from("business_analytics_summary")
-        .select("*")
-        .eq("business_id", biz.id)
-        .single();
-      if (stats) setAnalytics(stats);
-
-      // Load promotions
-      const { data: promos } = await supabase
-        .from("promotions")
-        .select("*")
-        .eq("business_id", biz.id)
-        .order("created_at", { ascending: false })
-        .limit(5);
-      if (promos) setPromotions(promos);
+    if (bizLoading) return;
+    if (!business) {
+      setLoading(false);
+      return;
     }
+    (async () => {
+      const [ev, promos, reds] = await Promise.all([
+        fetchEvents(business.id, DAYS),
+        supabase
+          .from("promotions")
+          .select("*")
+          .eq("business_id", business.id)
+          .order("created_at", { ascending: false })
+          .limit(6),
+        fetchRedemptions(business.id, 6),
+      ]);
+      setEvents(ev);
+      setPromotions((promos.data as Promotion[]) ?? []);
+      setRedemptions(reds);
+      setLoading(false);
+    })();
+  }, [business, bizLoading]);
 
-    setLoading(false);
-  }
+  const chart = useMemo(() => bucketByDay(events, DAYS), [events]);
+  const counts = useMemo(() => countBy(events), [events]);
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full"></div>
-      </div>
-    );
-  }
+  if (bizLoading || loading) return <PageSkeleton />;
 
   if (!business) {
     return (
-      <div className="flex flex-col items-center justify-center h-[60vh] text-center">
-        <div className="w-24 h-24 bg-primary-50 rounded-full flex items-center justify-center mb-6">
-          <Megaphone className="w-12 h-12 text-primary-500" />
+      <div className="card overflow-hidden animate-fade-up">
+        <div className="bg-gradient-to-br from-ink-900 via-ink-800 to-primary-900 text-white p-10 md:p-14 relative">
+          <div className="absolute -right-10 -top-10 w-64 h-64 bg-primary-500/30 rounded-full blur-3xl" />
+          <Sparkles className="w-10 h-10 text-accent-400 mb-6" />
+          <h1 className="text-3xl md:text-4xl font-bold max-w-xl leading-tight">
+            Welcome to Promofy{user?.user_metadata?.full_name ? `, ${user.user_metadata.full_name}` : ""}!
+          </h1>
+          <p className="text-white/70 mt-3 max-w-lg">
+            Set up your business profile in a minute and start sending offers to customers walking nearby.
+          </p>
+          <Link href="/dashboard/settings" className="btn-primary mt-8">
+            Set up my business <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
-        <h2 className="text-2xl font-bold mb-3">Set Up Your Business</h2>
-        <p className="text-gray-500 mb-8 max-w-md">
-          Create your business profile to start publishing promotions and
-          attracting customers.
-        </p>
-        <Link href="/dashboard/settings" className="btn-primary">
-          Get Started
-        </Link>
+        <div className="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-ink-100">
+          {[
+            { icon: Store, t: "1. Add your business", d: "Name, category and address." },
+            { icon: Megaphone, t: "2. Create a promotion", d: "Pick a template or make your own." },
+            { icon: QrCode, t: "3. Redeem codes", d: "Validate customer codes at checkout." },
+          ].map((s) => (
+            <div key={s.t} className="p-6 flex gap-4">
+              <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center flex-shrink-0">
+                <s.icon className="w-5 h-5 text-primary-500" />
+              </div>
+              <div>
+                <div className="font-semibold">{s.t}</div>
+                <div className="text-sm text-ink-500">{s.d}</div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
 
+  const sent = counts.notification_sent ?? 0;
+  const opened = counts.notification_opened ?? 0;
+  const claimed = counts.offer_claimed ?? 0;
+  const redeemed = counts.offer_redeemed ?? 0;
+  const activeCount = promotions.filter((p) => p.status === "active" && new Date(p.ends_at) > new Date()).length;
+
   const stats = [
-    {
-      label: "Notifications Sent",
-      value: analytics?.total_notifications_sent ?? 0,
-      icon: Bell,
-      color: "text-primary-500",
-      bg: "bg-primary-50",
-    },
-    {
-      label: "Opened",
-      value: analytics?.notifications_opened ?? 0,
-      icon: Eye,
-      color: "text-cyan-500",
-      bg: "bg-cyan-50",
-    },
-    {
-      label: "Redeemed",
-      value: analytics?.confirmed_redemptions ?? 0,
-      icon: CheckCircle,
-      color: "text-green-500",
-      bg: "bg-green-50",
-    },
-    {
-      label: "Conversion Rate",
-      value: `${analytics?.conversion_rate ?? 0}%`,
-      icon: TrendingUp,
-      color: "text-orange-500",
-      bg: "bg-orange-50",
-    },
+    { label: "Notifications sent", value: formatNumber(sent), icon: Bell, tone: "violet" as const, series: chart.series.notification_sent },
+    { label: "Opened", value: formatNumber(opened), icon: Eye, tone: "blue" as const, series: chart.series.notification_opened, hint: `${pct(opened, sent)}% open rate` },
+    { label: "Redeemed", value: formatNumber(redeemed), icon: CheckCircle2, tone: "green" as const, series: chart.series.offer_redeemed },
+    { label: "Conversion", value: `${pct(redeemed, sent)}%`, icon: TrendingUp, tone: "primary" as const, hint: `${claimed} claimed` },
   ];
 
   return (
-    <div>
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-2xl font-bold">{business.name}</h1>
-          <p className="text-gray-500">
-            Welcome back! Here&apos;s your business overview.
-          </p>
-        </div>
-        <Link
-          href="/dashboard/promotions"
-          className="btn-primary flex items-center gap-2"
-        >
-          <Plus className="w-5 h-5" />
-          New Promotion
-        </Link>
-      </div>
-
-      {/* Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        {stats.map((stat) => (
-          <div key={stat.label} className="stat-card">
-            <div className={`w-10 h-10 ${stat.bg} rounded-xl flex items-center justify-center`}>
-              <stat.icon className={`w-5 h-5 ${stat.color}`} />
+    <div className="space-y-8">
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ink-900 via-ink-800 to-[#3a1410] text-white p-6 md:p-8 animate-fade-up">
+        <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-primary-500/30 blur-3xl" />
+        <div className="absolute right-24 -bottom-20 w-56 h-56 rounded-full bg-secondary-500/20 blur-3xl" />
+        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div>
+            <p className="text-white/60 text-sm">{greeting()} 👋</p>
+            <h1 className="text-2xl md:text-3xl font-bold mt-1">{business.name}</h1>
+            <div className="flex flex-wrap items-center gap-2 mt-3 text-sm">
+              <span className="chip bg-white/10 text-white">
+                <MapPin className="w-3.5 h-3.5" /> {business.city || "No city set"}
+              </span>
+              <span className="chip bg-white/10 text-white capitalize">{business.subscription_tier} plan</span>
+              <span className="chip bg-white/10 text-white">
+                Radius {formatDistance(business.geofence_radius_meters ?? 0)}
+              </span>
+              <span className="chip bg-secondary-500/20 text-secondary-100">
+                <span className="w-1.5 h-1.5 rounded-full bg-secondary-400 animate-pulse" />
+                {activeCount} live promotion{activeCount === 1 ? "" : "s"}
+              </span>
             </div>
-            <div className="text-2xl font-bold mt-2">{stat.value}</div>
-            <div className="text-sm text-gray-500">{stat.label}</div>
           </div>
-        ))}
-      </div>
-
-      {/* Subscription Banner */}
-      <div className="bg-gradient-to-r from-primary-500 to-primary-700 rounded-2xl p-6 text-white mb-8 flex items-center justify-between">
-        <div>
-          <div className="text-sm font-medium text-white/80 mb-1">
-            Current Plan
-          </div>
-          <div className="text-2xl font-bold capitalize">
-            {business.subscription_tier} Plan
-          </div>
-          <div className="text-white/80 mt-1">
-            Geofence radius: {business.geofence_radius_meters}m
+          <div className="flex flex-wrap gap-2">
+            <Link href="/dashboard/promotions?new=1" className="btn-primary">
+              <Plus className="w-4 h-4" /> New promotion
+            </Link>
+            <Link href="/dashboard/redeem" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-semibold transition-colors">
+              <QrCode className="w-4 h-4" /> Redeem code
+            </Link>
           </div>
         </div>
-        <Link
-          href="/dashboard/subscription"
-          className="bg-white text-primary-600 px-5 py-2.5 rounded-xl font-semibold hover:bg-white/90 transition-colors"
-        >
-          Upgrade Plan
-        </Link>
+      </section>
+
+      {/* Stats */}
+      <section>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-sm font-semibold text-ink-500 uppercase tracking-wide">Last {DAYS} days</h2>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          {stats.map((s) => (
+            <StatCard key={s.label} {...s} delta={s.series ? trend(s.series) : undefined} />
+          ))}
+        </div>
+      </section>
+
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        {/* Activity chart */}
+        <section className="card p-6 xl:col-span-2 animate-fade-up">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-lg font-bold">Activity</h2>
+              <p className="text-sm text-ink-500">How customers interact with your offers</p>
+            </div>
+            <Link href="/dashboard/analytics" className="btn-ghost text-sm font-semibold text-primary-500">
+              Details <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+          {events.length === 0 ? (
+            <EmptyState
+              icon={BarChart3}
+              title="No activity yet"
+              text="Once customers near you receive and open your offers, you'll see it here."
+            />
+          ) : (
+            <AreaChart
+              labels={chart.labels}
+              series={(["notification_opened", "offer_claimed", "offer_redeemed"] as const).map((k) => ({
+                key: k,
+                label: EVENT_TYPES[k].label,
+                color: EVENT_TYPES[k].color,
+                values: chart.series[k],
+              }))}
+            />
+          )}
+        </section>
+
+        {/* Recent redemptions */}
+        <section className="card animate-fade-up">
+          <div className="flex items-center justify-between p-6 pb-4">
+            <h2 className="text-lg font-bold">Latest redemptions</h2>
+            <Link href="/dashboard/redeem" className="text-sm font-semibold text-primary-500 hover:underline">
+              Redeem
+            </Link>
+          </div>
+          {redemptions.length === 0 ? (
+            <EmptyState icon={Ticket} title="No codes yet" text="Codes claimed by customers will show up here." />
+          ) : (
+            <ul className="px-3 pb-3">
+              {redemptions.map((r) => (
+                <li key={r.id} className="flex items-center gap-3 p-3 rounded-xl hover:bg-ink-50">
+                  <div
+                    className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                      r.status === "redeemed" ? "bg-secondary-50 text-secondary-600" : r.status === "claimed" ? "bg-primary-50 text-primary-500" : "bg-ink-100 text-ink-400"
+                    }`}
+                  >
+                    <Ticket className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-semibold truncate">{r.promotions?.title ?? "Promotion"}</div>
+                    <div className="text-xs text-ink-400 truncate">
+                      {r.profiles?.full_name || "Customer"} · {formatDistanceToNow(new Date(r.redeemed_at || r.claimed_at), { addSuffix: true })}
+                    </div>
+                  </div>
+                  <span className="font-mono text-xs text-ink-500">{r.redemption_code}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
 
-      {/* Recent Promotions */}
-      <div className="card">
-        <div className="flex items-center justify-between p-6 border-b border-gray-100">
-          <h2 className="text-lg font-bold">Recent Promotions</h2>
-          <Link
-            href="/dashboard/promotions"
-            className="text-primary-500 text-sm font-medium flex items-center gap-1 hover:underline"
-          >
-            View All <ArrowRight className="w-4 h-4" />
+      {/* Promotions */}
+      <section className="card animate-fade-up">
+        <div className="flex items-center justify-between p-6 pb-4">
+          <div>
+            <h2 className="text-lg font-bold">Your promotions</h2>
+            <p className="text-sm text-ink-500">Most recent first</p>
+          </div>
+          <Link href="/dashboard/promotions" className="text-sm font-semibold text-primary-500 flex items-center gap-1 hover:underline">
+            View all <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
-
         {promotions.length === 0 ? (
-          <div className="p-12 text-center text-gray-500">
-            <Megaphone className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-            <p className="font-medium">No promotions yet</p>
-            <p className="text-sm mt-1">
-              Create your first promotion to start attracting customers.
-            </p>
-          </div>
+          <EmptyState
+            icon={Megaphone}
+            title="No promotions yet"
+            text="Create your first promotion to start attracting customers."
+            action={
+              <Link href="/dashboard/promotions?new=1" className="btn-primary">
+                <Plus className="w-4 h-4" /> Create promotion
+              </Link>
+            }
+          />
         ) : (
-          <div className="divide-y divide-gray-50">
-            {promotions.map((promo) => (
-              <div
-                key={promo.id}
-                className="flex items-center gap-4 px-6 py-4 hover:bg-gray-50 transition-colors"
-              >
-                <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                    promo.status === "active"
-                      ? "bg-green-50 text-green-500"
-                      : promo.status === "paused"
-                      ? "bg-yellow-50 text-yellow-500"
-                      : "bg-gray-50 text-gray-400"
-                  }`}
+          <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 p-6 pt-0">
+            {promotions.map((p) => {
+              const cap = p.max_total_redemptions;
+              const fill = cap ? Math.min(100, (p.current_redemptions / cap) * 100) : null;
+              return (
+                <Link
+                  key={p.id}
+                  href={`/dashboard/promotions?edit=${p.id}`}
+                  className="group rounded-2xl border border-ink-100 overflow-hidden hover:shadow-lift hover:-translate-y-0.5 transition-all bg-white"
                 >
-                  <Megaphone className="w-5 h-5" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium truncate">{promo.title}</div>
-                  <div className="text-sm text-gray-500">
-                    {promo.current_redemptions} redeemed
+                  <div className="relative h-28 bg-gradient-to-br from-primary-400 to-accent-500">
+                    {p.image_url && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={p.image_url} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                    <span className="absolute left-3 bottom-3 text-white font-extrabold text-xl drop-shadow">{offerLabel(p)}</span>
+                    <span className="absolute right-3 top-3">
+                      <StatusBadge promo={p} />
+                    </span>
                   </div>
-                </div>
-                <span
-                  className={`text-xs font-semibold px-3 py-1 rounded-full ${
-                    promo.status === "active"
-                      ? "bg-green-50 text-green-600"
-                      : promo.status === "paused"
-                      ? "bg-yellow-50 text-yellow-600"
-                      : "bg-gray-50 text-gray-500"
-                  }`}
-                >
-                  {promo.status.toUpperCase()}
-                </span>
-              </div>
-            ))}
+                  <div className="p-4">
+                    <div className="font-semibold truncate group-hover:text-primary-600 transition-colors">{p.title}</div>
+                    <div className="flex items-center justify-between text-xs text-ink-500 mt-2">
+                      <span>
+                        {p.current_redemptions}
+                        {cap ? ` / ${cap}` : ""} redeemed
+                      </span>
+                    </div>
+                    {fill !== null && (
+                      <div className="h-1.5 bg-ink-100 rounded-full mt-2 overflow-hidden">
+                        <div className="h-full bg-secondary-500 rounded-full" style={{ width: `${fill}%` }} />
+                      </div>
+                    )}
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

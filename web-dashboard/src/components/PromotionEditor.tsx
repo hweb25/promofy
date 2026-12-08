@@ -1,0 +1,388 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { format } from "date-fns";
+import toast from "react-hot-toast";
+import { Clock, ImagePlus, Loader2, MapPin, Trash2, X } from "lucide-react";
+import { supabase } from "@/lib/supabase";
+import { cn, formatDistance, offerLabel } from "@/lib/utils";
+import type { Business, Promotion, Weekday } from "@/types";
+
+const DAYS: { key: Weekday; short: string }[] = [
+  { key: "monday", short: "Mon" },
+  { key: "tuesday", short: "Tue" },
+  { key: "wednesday", short: "Wed" },
+  { key: "thursday", short: "Thu" },
+  { key: "friday", short: "Fri" },
+  { key: "saturday", short: "Sat" },
+  { key: "sunday", short: "Sun" },
+];
+
+const TEMPLATES = [
+  { t: "Happy Hour 2x1", d: "Two drinks for the price of one, every afternoon.", dt: "bogo", dv: "", from: "17:00", to: "19:00" },
+  { t: "20% Off Your Bill", d: "Show this offer and get 20% off your total.", dt: "percentage", dv: "20", from: "", to: "" },
+  { t: "Free Dessert", d: "Free dessert with any main course.", dt: "free_item", dv: "", from: "", to: "" },
+  { t: "$5 Off Lunch", d: "Get $5 off any lunch combo.", dt: "fixed", dv: "5", from: "12:00", to: "16:00" },
+  { t: "Weekend Special", d: "15% off everything this weekend only.", dt: "percentage", dv: "15", from: "", to: "", days: ["saturday", "sunday"] as Weekday[] },
+];
+
+const toLocal = (iso: string) => format(new Date(iso), "yyyy-MM-dd'T'HH:mm");
+
+export interface EditorProps {
+  business: Business;
+  promo: Promotion | null; // null = create
+  onClose: () => void;
+  onSaved: () => void;
+  canActivate: boolean;
+}
+
+export default function PromotionEditor({ business, promo, onClose, onSaved, canActivate }: EditorProps) {
+  const [title, setTitle] = useState(promo?.title ?? "");
+  const [description, setDescription] = useState(promo?.description ?? "");
+  const [discountType, setDiscountType] = useState<Promotion["discount_type"]>(promo?.discount_type ?? "percentage");
+  const [discountValue, setDiscountValue] = useState(promo?.discount_value != null ? String(promo.discount_value) : "");
+  const [originalPrice, setOriginalPrice] = useState(promo?.original_price != null ? String(promo.original_price) : "");
+  const [startsAt, setStartsAt] = useState(promo ? toLocal(promo.starts_at) : format(new Date(), "yyyy-MM-dd'T'HH:mm"));
+  const [endsAt, setEndsAt] = useState(promo ? toLocal(promo.ends_at) : format(new Date(Date.now() + 7 * 86400000), "yyyy-MM-dd'T'HH:mm"));
+  const [days, setDays] = useState<Weekday[]>(promo?.active_days?.length ? promo.active_days : DAYS.map((d) => d.key));
+  const [timeStart, setTimeStart] = useState(promo?.active_time_start?.slice(0, 5) ?? "");
+  const [timeEnd, setTimeEnd] = useState(promo?.active_time_end?.slice(0, 5) ?? "");
+  const [maxTotal, setMaxTotal] = useState(promo?.max_total_redemptions != null ? String(promo.max_total_redemptions) : "");
+  const [maxPerUser, setMaxPerUser] = useState(String(promo?.max_per_user ?? 1));
+  const [imageUrl, setImageUrl] = useState<string | null>(promo?.image_url ?? null);
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState<"draft" | "publish" | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [onClose]);
+
+  async function upload(file: File) {
+    if (!file.type.startsWith("image/")) return toast.error("Please choose an image file");
+    if (file.size > 5 * 1024 * 1024) return toast.error("Image must be under 5 MB");
+    setUploading(true);
+    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    const path = `businesses/${business.id}/promo_${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from("business-assets").upload(path, file, { upsert: true, contentType: file.type });
+    setUploading(false);
+    if (error) return toast.error(`Upload failed: ${error.message}`);
+    setImageUrl(supabase.storage.from("business-assets").getPublicUrl(path).data.publicUrl);
+  }
+
+  function applyTemplate(t: (typeof TEMPLATES)[number]) {
+    setTitle(t.t);
+    setDescription(t.d);
+    setDiscountType(t.dt as Promotion["discount_type"]);
+    setDiscountValue(t.dv);
+    setTimeStart(t.from);
+    setTimeEnd(t.to);
+    setDays(t.days ?? DAYS.map((d) => d.key));
+  }
+
+  async function save(mode: "draft" | "publish") {
+    if (!title.trim() || !description.trim()) return toast.error("Add a title and description");
+    if (new Date(endsAt) <= new Date(startsAt)) return toast.error("End date must be after the start date");
+    if (!days.length) return toast.error("Pick at least one active day");
+    if ((discountType === "percentage" || discountType === "fixed") && !(parseFloat(discountValue) > 0))
+      return toast.error("Enter the discount amount");
+    if (discountType === "percentage" && parseFloat(discountValue) > 100) return toast.error("A percentage can't exceed 100");
+    if (mode === "publish" && promo?.status !== "active" && !canActivate)
+      return toast.error("You've reached your plan's active promotion limit. Pause one or upgrade your plan.");
+
+    setSaving(mode);
+    const payload = {
+      business_id: business.id,
+      title: title.trim(),
+      description: description.trim(),
+      discount_type: discountType,
+      discount_value: discountValue ? parseFloat(discountValue) : null,
+      original_price: originalPrice ? parseFloat(originalPrice) : null,
+      starts_at: new Date(startsAt).toISOString(),
+      ends_at: new Date(endsAt).toISOString(),
+      active_days: days,
+      active_time_start: timeStart || null,
+      active_time_end: timeEnd || null,
+      max_total_redemptions: maxTotal ? parseInt(maxTotal) : null,
+      max_per_user: Math.max(1, parseInt(maxPerUser) || 1),
+      image_url: imageUrl,
+      status: mode === "publish" ? "active" : promo?.status === "active" ? "paused" : "draft",
+    };
+    const { error } = promo
+      ? await supabase.from("promotions").update(payload).eq("id", promo.id)
+      : await supabase.from("promotions").insert(payload);
+    setSaving(null);
+    if (error) return toast.error(error.message);
+    toast.success(mode === "publish" ? (promo ? "Promotion updated & live" : "Promotion published! 🚀") : "Saved as draft");
+    onSaved();
+  }
+
+  const preview = { discount_type: discountType, discount_value: discountValue ? parseFloat(discountValue) : null };
+  const showValue = discountType === "percentage" || discountType === "fixed";
+
+  return (
+    <div className="fixed inset-0 z-[60] flex justify-end">
+      <div className="absolute inset-0 bg-ink-950/50 backdrop-blur-sm animate-fade-up" onClick={onClose} />
+      <div className="relative w-full max-w-5xl h-full bg-ink-50 shadow-lift flex flex-col animate-slide-in">
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 h-16 bg-white border-b border-ink-100 flex-shrink-0">
+          <div>
+            <h2 className="font-bold text-lg">{promo ? "Edit promotion" : "New promotion"}</h2>
+          </div>
+          <button onClick={onClose} className="btn-ghost" aria-label="Close">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto scrollbar-thin">
+          <div className="grid lg:grid-cols-[1fr_320px] gap-6 p-6">
+            {/* Form */}
+            <div className="space-y-5">
+              {!promo && (
+                <div className="card p-5">
+                  <div className="label">Start from a template</div>
+                  <div className="flex gap-2 flex-wrap">
+                    {TEMPLATES.map((t) => (
+                      <button key={t.t} type="button" onClick={() => applyTemplate(t)} className="chip bg-primary-50 text-primary-600 hover:bg-primary-100">
+                        {t.t}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="card p-5 space-y-4">
+                <div>
+                  <label className="label">Title</label>
+                  <input value={title} onChange={(e) => setTitle(e.target.value)} className="input" placeholder="e.g. Happy Hour 2x1" maxLength={60} />
+                </div>
+                <div>
+                  <label className="label">Description</label>
+                  <textarea value={description} onChange={(e) => setDescription(e.target.value)} className="input" rows={3} placeholder="What does the customer get?" maxLength={240} />
+                  <div className="text-right text-xs text-ink-300 mt-1">{description.length}/240</div>
+                </div>
+
+                <div>
+                  <label className="label">Image</label>
+                  <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+                  {imageUrl ? (
+                    <div className="relative rounded-xl overflow-hidden h-40 group">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={imageUrl} alt="" className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                        <button type="button" onClick={() => fileRef.current?.click()} className="btn-secondary">
+                          Replace
+                        </button>
+                        <button type="button" onClick={() => setImageUrl(null)} className="btn-secondary text-red-600">
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => fileRef.current?.click()}
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const f = e.dataTransfer.files?.[0];
+                        if (f) upload(f);
+                      }}
+                      className="w-full h-32 rounded-xl border-2 border-dashed border-ink-200 hover:border-primary-400 hover:bg-primary-50/40 transition-colors flex flex-col items-center justify-center text-ink-400"
+                    >
+                      {uploading ? <Loader2 className="w-6 h-6 animate-spin" /> : <ImagePlus className="w-6 h-6" />}
+                      <span className="text-sm mt-2">{uploading ? "Uploading…" : "Click or drop an image (max 5 MB)"}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="card p-5 space-y-4">
+                <div className="label">Offer</div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[
+                    { v: "percentage", l: "% off" },
+                    { v: "fixed", l: "$ off" },
+                    { v: "bogo", l: "2x1" },
+                    { v: "free_item", l: "Free item" },
+                  ].map((o) => (
+                    <button
+                      key={o.v}
+                      type="button"
+                      onClick={() => setDiscountType(o.v as Promotion["discount_type"])}
+                      className={cn(
+                        "py-2.5 rounded-xl text-sm font-semibold border transition-all",
+                        discountType === o.v ? "bg-ink-900 text-white border-ink-900" : "bg-white border-ink-100 text-ink-600 hover:border-ink-300"
+                      )}
+                    >
+                      {o.l}
+                    </button>
+                  ))}
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  {showValue && (
+                    <div>
+                      <label className="label">{discountType === "percentage" ? "Discount %" : "Discount $"}</label>
+                      <input type="number" min="0" step="0.5" value={discountValue} onChange={(e) => setDiscountValue(e.target.value)} className="input" />
+                    </div>
+                  )}
+                  <div>
+                    <label className="label">Regular price (optional)</label>
+                    <input type="number" min="0" step="0.5" value={originalPrice} onChange={(e) => setOriginalPrice(e.target.value)} className="input" placeholder="$" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="card p-5 space-y-4">
+                <div className="label">Schedule</div>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs text-ink-500 mb-1 block">Starts</label>
+                    <input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} className="input" />
+                  </div>
+                  <div>
+                    <label className="text-xs text-ink-500 mb-1 block">Ends</label>
+                    <input type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} className="input" />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-xs text-ink-500 mb-2 block">Active days</label>
+                  <div className="flex flex-wrap gap-2">
+                    {DAYS.map((d) => {
+                      const on = days.includes(d.key);
+                      return (
+                        <button
+                          key={d.key}
+                          type="button"
+                          onClick={() => setDays(on ? days.filter((x) => x !== d.key) : [...days, d.key])}
+                          className={cn(
+                            "w-12 h-10 rounded-xl text-sm font-semibold transition-all",
+                            on ? "bg-primary-500 text-white shadow-glow" : "bg-white border border-ink-100 text-ink-400 hover:border-ink-300"
+                          )}
+                        >
+                          {d.short}
+                        </button>
+                      );
+                    })}
+                    <button type="button" onClick={() => setDays(DAYS.map((d) => d.key))} className="text-xs font-semibold text-primary-500 px-2">
+                      Every day
+                    </button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs text-ink-500 mb-1 block">Daily from (optional)</label>
+                    <input type="time" value={timeStart} onChange={(e) => setTimeStart(e.target.value)} className="input" />
+                  </div>
+                  <div>
+                    <label className="text-xs text-ink-500 mb-1 block">Daily until</label>
+                    <input type="time" value={timeEnd} onChange={(e) => setTimeEnd(e.target.value)} className="input" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="card p-5">
+                <div className="label">Limits</div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs text-ink-500 mb-1 block">Total redemptions</label>
+                    <input type="number" min="1" value={maxTotal} onChange={(e) => setMaxTotal(e.target.value)} className="input" placeholder="Unlimited" />
+                  </div>
+                  <div>
+                    <label className="text-xs text-ink-500 mb-1 block">Per customer</label>
+                    <input type="number" min="1" value={maxPerUser} onChange={(e) => setMaxPerUser(e.target.value)} className="input" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Live preview */}
+            <div className="lg:sticky lg:top-6 h-fit">
+              <div className="label text-center">Live preview in the app</div>
+              <div className="mx-auto w-[280px] rounded-[2.5rem] bg-ink-900 p-3 shadow-lift">
+                <div className="rounded-[2rem] bg-[#f6f6f9] overflow-hidden h-[540px] flex flex-col">
+                  {/* Notification */}
+                  <div className="bg-gradient-to-b from-ink-800 to-ink-700 px-3 pt-6 pb-4">
+                    <div className="mx-auto w-16 h-1.5 rounded-full bg-black/40 -mt-3 mb-4" />
+                    <div className="bg-white/95 rounded-2xl p-3 shadow-soft">
+                      <div className="flex items-center justify-between text-[10px] text-ink-400">
+                        <span className="font-semibold">PROMOFY</span>
+                        <span>now</span>
+                      </div>
+                      <div className="text-[13px] font-semibold text-ink-900 mt-0.5 truncate">
+                        🔥 {title || "Your promotion title"}
+                      </div>
+                      <div className="text-[11px] text-ink-500 truncate">
+                        {business.name} · {formatDistance(Math.min(120, business.geofence_radius_meters || 120))} away
+                      </div>
+                    </div>
+                  </div>
+                  {/* Card */}
+                  <div className="p-3 flex-1">
+                    <div className="bg-white rounded-2xl overflow-hidden shadow-soft">
+                      <div className="relative h-36 bg-gradient-to-br from-primary-400 to-accent-500">
+                        {imageUrl && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={imageUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                        )}
+                        <span className="absolute top-3 left-3 bg-primary-500 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg shadow">
+                          {offerLabel(preview)}
+                        </span>
+                      </div>
+                      <div className="p-3">
+                        <div className="text-[11px] text-ink-400 flex items-center gap-1">
+                          <MapPin className="w-3 h-3" /> {business.name}
+                        </div>
+                        <div className="font-bold text-ink-900 mt-0.5 leading-tight">{title || "Your promotion title"}</div>
+                        <div className="text-xs text-ink-500 mt-1 line-clamp-3">{description || "Describe your offer so customers know what they get."}</div>
+                        {originalPrice && showValue && discountValue && (
+                          <div className="mt-2 text-sm">
+                            <span className="line-through text-ink-300 mr-2">${originalPrice}</span>
+                            <span className="font-bold text-secondary-600">
+                              $
+                              {Math.max(
+                                0,
+                                discountType === "percentage"
+                                  ? parseFloat(originalPrice) * (1 - parseFloat(discountValue) / 100)
+                                  : parseFloat(originalPrice) - parseFloat(discountValue)
+                              ).toFixed(2)}
+                            </span>
+                          </div>
+                        )}
+                        {timeStart && timeEnd && (
+                          <div className="text-[11px] text-ink-400 mt-2 flex items-center gap-1">
+                            <Clock className="w-3 h-3" /> {timeStart} – {timeEnd}
+                          </div>
+                        )}
+                        <div className="mt-3 bg-secondary-500 text-white text-center text-sm font-semibold rounded-xl py-2">Claim offer</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-end gap-2 px-6 h-20 bg-white border-t border-ink-100 flex-shrink-0">
+          <button onClick={onClose} className="btn-ghost px-4 text-sm font-semibold">
+            Cancel
+          </button>
+          <button onClick={() => save("draft")} disabled={!!saving || uploading} className="btn-secondary">
+            {saving === "draft" && <Loader2 className="w-4 h-4 animate-spin" />} {promo?.status === "active" ? "Save & pause" : "Save draft"}
+          </button>
+          <button onClick={() => save("publish")} disabled={!!saving || uploading} className="btn-primary">
+            {saving === "publish" && <Loader2 className="w-4 h-4 animate-spin" />} {promo?.status === "active" ? "Save changes" : "Publish"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

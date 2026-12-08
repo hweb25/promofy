@@ -1,231 +1,306 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
-import type { AnalyticsSummary } from "@/types";
+import { useEffect, useMemo, useState } from "react";
+import { formatDistanceToNow } from "date-fns";
 import {
   Bell,
+  CheckCircle2,
+  Download,
   Eye,
-  CheckCircle,
-  TrendingUp,
-  Megaphone,
+  Hand,
+  MousePointerClick,
   Target,
+  TrendingUp,
+  Trophy,
 } from "lucide-react";
+import { supabase } from "@/lib/supabase";
+import { useBusiness } from "@/lib/business";
+import { bucketByDay, countBy, EVENT_TYPES, EventKey, fetchEvents, trend } from "@/lib/data";
+import { cn, downloadCsv, formatNumber, offerLabel, pct } from "@/lib/utils";
+import type { AnalyticsEvent, Promotion } from "@/types";
+import { AreaChart, EmptyState, PageHeader, PageSkeleton, Segmented, StatCard, StatusBadge } from "@/components/ui";
+
+const FUNNEL: { key: EventKey; icon: typeof Bell }[] = [
+  { key: "notification_sent", icon: Bell },
+  { key: "notification_opened", icon: Eye },
+  { key: "promotion_viewed", icon: MousePointerClick },
+  { key: "offer_claimed", icon: Hand },
+  { key: "offer_redeemed", icon: CheckCircle2 },
+];
 
 export default function AnalyticsPage() {
-  const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
-  const [events, setEvents] = useState<any[]>([]);
+  const { business, loading: bizLoading } = useBusiness();
+  const [days, setDays] = useState(30);
+  const [events, setEvents] = useState<AnalyticsEvent[]>([]);
+  const [promos, setPromos] = useState<Promotion[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadData();
-  }, []);
-
-  async function loadData() {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
-
-    const { data: biz } = await supabase
-      .from("businesses")
-      .select("id")
-      .eq("owner_id", user.id)
-      .single();
-
-    if (biz) {
-      const { data: stats } = await supabase
-        .from("business_analytics_summary")
-        .select("*")
-        .eq("business_id", biz.id)
-        .single();
-      if (stats) setAnalytics(stats);
-
-      // Recent events
-      const { data: recentEvents } = await supabase
-        .from("analytics_events")
-        .select("*")
-        .eq("business_id", biz.id)
-        .order("created_at", { ascending: false })
-        .limit(20);
-      if (recentEvents) setEvents(recentEvents);
+    if (bizLoading) return;
+    if (!business) {
+      setLoading(false);
+      return;
     }
-    setLoading(false);
+    setLoading(true);
+    (async () => {
+      const [ev, p] = await Promise.all([
+        fetchEvents(business.id, days),
+        supabase.from("promotions").select("*").eq("business_id", business.id).order("created_at", { ascending: false }),
+      ]);
+      setEvents(ev);
+      setPromos((p.data as Promotion[]) ?? []);
+      setLoading(false);
+    })();
+  }, [business, bizLoading, days]);
+
+  const chart = useMemo(() => bucketByDay(events, days), [events, days]);
+  const counts = useMemo(() => countBy(events), [events]);
+
+  const perPromo = useMemo(() => {
+    const m = new Map<string, Record<string, number>>();
+    for (const e of events) {
+      if (!e.promotion_id) continue;
+      const row = m.get(e.promotion_id) ?? {};
+      row[e.event_type] = (row[e.event_type] ?? 0) + 1;
+      m.set(e.promotion_id, row);
+    }
+    return promos
+      .map((p) => {
+        const c = m.get(p.id) ?? {};
+        const sent = c.notification_sent ?? 0;
+        const opened = c.notification_opened ?? 0;
+        const views = c.promotion_viewed ?? 0;
+        const claimed = c.offer_claimed ?? 0;
+        const redeemed = c.offer_redeemed ?? 0;
+        return { p, sent, opened, views, claimed, redeemed, conv: pct(redeemed, sent || views || claimed) };
+      })
+      .sort((a, b) => b.redeemed - a.redeemed || b.claimed - a.claimed);
+  }, [events, promos]);
+
+  const hourly = useMemo(() => {
+    const h = new Array(24).fill(0) as number[];
+    for (const e of events) if (e.event_type === "offer_redeemed" || e.event_type === "offer_claimed") h[new Date(e.created_at).getHours()]++;
+    return h;
+  }, [events]);
+
+  if (bizLoading || (loading && !events.length)) return <PageSkeleton />;
+  if (!business) return <EmptyState icon={Target} title="No business yet" text="Set up your business to see analytics." />;
+
+  const sent = counts.notification_sent ?? 0;
+  const opened = counts.notification_opened ?? 0;
+  const claimed = counts.offer_claimed ?? 0;
+  const redeemed = counts.offer_redeemed ?? 0;
+  const funnelMax = Math.max(1, ...FUNNEL.map((f) => counts[f.key] ?? 0));
+  const peakHour = hourly.indexOf(Math.max(...hourly));
+  const hourMax = Math.max(1, ...hourly);
+  const best = perPromo.find((r) => r.redeemed > 0);
+
+  function exportCsv() {
+    const rows: (string | number)[][] = [["Date", ...FUNNEL.map((f) => EVENT_TYPES[f.key].label)]];
+    chart.labels.forEach((l, i) => rows.push([l, ...FUNNEL.map((f) => chart.series[f.key][i])]));
+    rows.push([]);
+    rows.push(["Promotion", "Status", "Sent", "Opened", "Views", "Claimed", "Redeemed", "Conversion %"]);
+    perPromo.forEach((r) => rows.push([r.p.title, r.p.status, r.sent, r.opened, r.views, r.claimed, r.redeemed, r.conv]));
+    downloadCsv(`promofy-analytics-${days}d.csv`, rows);
   }
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full"></div>
-      </div>
-    );
-  }
-
-  if (!analytics) {
-    return (
-      <div className="text-center py-20 text-gray-500">
-        <Target className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-        <p className="text-lg font-medium">No analytics data yet</p>
-        <p>Start creating promotions to see your analytics.</p>
-      </div>
-    );
-  }
-
-  const funnelData = [
-    {
-      label: "Notifications Sent",
-      value: analytics.total_notifications_sent,
-      icon: Bell,
-      color: "bg-primary-500",
-      bgLight: "bg-primary-50",
-      textColor: "text-primary-600",
-    },
-    {
-      label: "Notifications Opened",
-      value: analytics.notifications_opened,
-      icon: Eye,
-      color: "bg-cyan-500",
-      bgLight: "bg-cyan-50",
-      textColor: "text-cyan-600",
-    },
-    {
-      label: "Offers Claimed",
-      value: analytics.total_redemptions,
-      icon: Megaphone,
-      color: "bg-orange-500",
-      bgLight: "bg-orange-50",
-      textColor: "text-orange-600",
-    },
-    {
-      label: "Offers Redeemed",
-      value: analytics.confirmed_redemptions,
-      icon: CheckCircle,
-      color: "bg-green-500",
-      bgLight: "bg-green-50",
-      textColor: "text-green-600",
-    },
-  ];
-
-  const maxVal = Math.max(...funnelData.map((d) => d.value), 1);
 
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold">Analytics</h1>
-        <p className="text-gray-500">
-          Track your promotion performance and ROI
-        </p>
-      </div>
-
-      {/* Rate Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        <div className="card p-8">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-cyan-50 rounded-xl flex items-center justify-center">
-              <Eye className="w-6 h-6 text-cyan-500" />
-            </div>
-            <div>
-              <div className="text-sm text-gray-500">Open Rate</div>
-              <div className="text-3xl font-bold text-cyan-600">
-                {analytics.open_rate}%
-              </div>
-            </div>
-          </div>
-          <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-cyan-500 rounded-full transition-all duration-500"
-              style={{ width: `${Math.min(analytics.open_rate, 100)}%` }}
+    <div className="space-y-6">
+      <PageHeader
+        title="Analytics"
+        subtitle="Track how your promotions turn nearby people into customers"
+        actions={
+          <>
+            <Segmented
+              value={days}
+              onChange={setDays}
+              options={[
+                { value: 7, label: "7d" },
+                { value: 30, label: "30d" },
+                { value: 90, label: "90d" },
+              ]}
             />
-          </div>
-        </div>
+            <button onClick={exportCsv} className="btn-secondary">
+              <Download className="w-4 h-4" /> Export CSV
+            </button>
+          </>
+        }
+      />
 
-        <div className="card p-8">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center">
-              <TrendingUp className="w-6 h-6 text-green-500" />
-            </div>
+      <div className={cn("grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 transition-opacity", loading && "opacity-50")}>
+        <StatCard label="Reach" value={formatNumber(sent)} icon={Bell} tone="violet" series={chart.series.notification_sent} delta={trend(chart.series.notification_sent)} hint="notifications delivered" />
+        <StatCard label="Open rate" value={`${pct(opened, sent)}%`} icon={Eye} tone="blue" series={chart.series.notification_opened} hint={`${formatNumber(opened)} opened`} />
+        <StatCard label="Claimed offers" value={formatNumber(claimed)} icon={Hand} tone="primary" series={chart.series.offer_claimed} delta={trend(chart.series.offer_claimed)} />
+        <StatCard label="Redeemed in store" value={formatNumber(redeemed)} icon={CheckCircle2} tone="green" series={chart.series.offer_redeemed} delta={trend(chart.series.offer_redeemed)} hint={`${pct(redeemed, claimed)}% of claims`} />
+      </div>
+
+      <section className="card p-6">
+        <div className="mb-4">
+          <h2 className="text-lg font-bold">Performance over time</h2>
+          <p className="text-sm text-ink-500">Click a legend item to show or hide it</p>
+        </div>
+        {events.length === 0 ? (
+          <EmptyState icon={TrendingUp} title="No data in this period" text="Try a longer range, or publish a promotion to start collecting data." />
+        ) : (
+          <AreaChart
+            labels={chart.labels}
+            series={FUNNEL.map((f) => ({ key: f.key, label: EVENT_TYPES[f.key].label, color: EVENT_TYPES[f.key].color, values: chart.series[f.key] }))}
+            height={300}
+          />
+        )}
+      </section>
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        {/* Funnel */}
+        <section className="card p-6">
+          <h2 className="text-lg font-bold mb-5">Conversion funnel</h2>
+          <div className="space-y-3">
+            {FUNNEL.map((f, i) => {
+              const v = counts[f.key] ?? 0;
+              const prev = i > 0 ? counts[FUNNEL[i - 1].key] ?? 0 : null;
+              const meta = EVENT_TYPES[f.key];
+              return (
+                <div key={f.key} className="flex items-center gap-4">
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: `${meta.color}15`, color: meta.color }}>
+                    <f.icon className="w-4 h-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between text-sm mb-1">
+                      <span className="text-ink-600">{meta.label}</span>
+                      <span className="font-bold">
+                        {formatNumber(v)}
+                        {prev !== null && <span className="text-xs font-medium text-ink-400 ml-2">{pct(v, prev)}%</span>}
+                      </span>
+                    </div>
+                    <div className="h-3 bg-ink-50 rounded-full overflow-hidden">
+                      <div className="h-full rounded-full transition-all duration-700" style={{ width: `${(v / funnelMax) * 100}%`, background: meta.color }} />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Peak hours */}
+        <section className="card p-6">
+          <div className="flex items-start justify-between mb-5">
             <div>
-              <div className="text-sm text-gray-500">Conversion Rate</div>
-              <div className="text-3xl font-bold text-green-600">
-                {analytics.conversion_rate}%
-              </div>
+              <h2 className="text-lg font-bold">Busiest hours</h2>
+              <p className="text-sm text-ink-500">When customers claim and redeem offers</p>
             </div>
+            {hourly[peakHour] > 0 && (
+              <span className="chip bg-primary-50 text-primary-600">Peak {String(peakHour).padStart(2, "0")}:00</span>
+            )}
           </div>
-          <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-green-500 rounded-full transition-all duration-500"
-              style={{
-                width: `${Math.min(analytics.conversion_rate, 100)}%`,
-              }}
-            />
+          <div className="flex items-end gap-1 h-40">
+            {hourly.map((v, h) => (
+              <div key={h} className="flex-1 flex flex-col items-center justify-end h-full group relative">
+                <div
+                  className={cn("w-full rounded-t-md transition-all", h === peakHour && v > 0 ? "bg-primary-500" : "bg-primary-200 group-hover:bg-primary-300")}
+                  style={{ height: `${Math.max(3, (v / hourMax) * 100)}%` }}
+                />
+                <span className="absolute -top-6 hidden group-hover:block text-[11px] font-semibold bg-ink-900 text-white px-1.5 py-0.5 rounded">{v}</span>
+              </div>
+            ))}
           </div>
-        </div>
+          <div className="flex justify-between text-[11px] text-ink-300 mt-2">
+            <span>00</span>
+            <span>06</span>
+            <span>12</span>
+            <span>18</span>
+            <span>23</span>
+          </div>
+          {best && (
+            <div className="mt-6 p-4 rounded-2xl bg-secondary-50 flex items-center gap-3">
+              <Trophy className="w-5 h-5 text-secondary-600 flex-shrink-0" />
+              <p className="text-sm text-secondary-700">
+                <strong>{best.p.title}</strong> is your top performer with {best.redeemed} in-store redemption{best.redeemed === 1 ? "" : "s"}.
+              </p>
+            </div>
+          )}
+        </section>
       </div>
 
-      {/* Funnel */}
-      <div className="card p-8 mb-8">
-        <h2 className="text-lg font-bold mb-6">Conversion Funnel</h2>
-        <div className="space-y-4">
-          {funnelData.map((item) => (
-            <div key={item.label} className="flex items-center gap-4">
-              <div
-                className={`w-10 h-10 ${item.bgLight} rounded-xl flex items-center justify-center`}
-              >
-                <item.icon className={`w-5 h-5 ${item.textColor}`} />
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-sm text-gray-600">{item.label}</span>
-                  <span className={`font-bold ${item.textColor}`}>
-                    {item.value}
-                  </span>
-                </div>
-                <div className="h-4 bg-gray-100 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full ${item.color} rounded-full transition-all duration-700`}
-                    style={{
-                      width: `${(item.value / maxVal) * 100}%`,
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          ))}
+      {/* Per-promotion table */}
+      <section className="card overflow-hidden">
+        <div className="p-6 pb-4">
+          <h2 className="text-lg font-bold">Promotion performance</h2>
+          <p className="text-sm text-ink-500">Last {days} days, sorted by redemptions</p>
         </div>
-      </div>
+        {perPromo.length === 0 ? (
+          <EmptyState icon={Target} title="No promotions yet" />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs uppercase tracking-wide text-ink-400 border-y border-ink-100 bg-ink-50/60">
+                  <th className="px-6 py-3 font-semibold">Promotion</th>
+                  <th className="px-4 py-3 font-semibold text-right">Sent</th>
+                  <th className="px-4 py-3 font-semibold text-right">Opened</th>
+                  <th className="px-4 py-3 font-semibold text-right">Claimed</th>
+                  <th className="px-4 py-3 font-semibold text-right">Redeemed</th>
+                  <th className="px-6 py-3 font-semibold">Conversion</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-ink-50">
+                {perPromo.map((r, i) => (
+                  <tr key={r.p.id} className="hover:bg-ink-50/60">
+                    <td className="px-6 py-3">
+                      <div className="flex items-center gap-3">
+                        <span className="w-6 text-xs font-bold text-ink-300">#{i + 1}</span>
+                        <span className="chip bg-primary-50 text-primary-600 font-bold">{offerLabel(r.p)}</span>
+                        <div className="min-w-0">
+                          <div className="font-semibold truncate max-w-[220px]">{r.p.title}</div>
+                          <StatusBadge promo={r.p} />
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-right tabular-nums">{r.sent}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{r.opened}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{r.claimed}</td>
+                    <td className="px-4 py-3 text-right tabular-nums font-bold text-secondary-600">{r.redeemed}</td>
+                    <td className="px-6 py-3">
+                      <div className="flex items-center gap-2">
+                        <div className="h-2 w-24 bg-ink-100 rounded-full overflow-hidden">
+                          <div className="h-full bg-secondary-500 rounded-full" style={{ width: `${Math.min(100, r.conv)}%` }} />
+                        </div>
+                        <span className="text-xs font-semibold text-ink-600 tabular-nums">{r.conv}%</span>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
-      {/* Active Promotions */}
-      <div className="card p-8 mb-8">
-        <div className="flex items-center gap-4">
-          <div className="w-16 h-16 bg-primary-50 rounded-2xl flex items-center justify-center">
-            <Megaphone className="w-8 h-8 text-primary-500" />
-          </div>
-          <div>
-            <div className="text-4xl font-bold text-primary-600">
-              {analytics.active_promotions}
-            </div>
-            <div className="text-gray-500">Active Promotions</div>
-          </div>
-        </div>
-      </div>
-
-      {/* ROI Insight */}
-      <div className="bg-green-50 border border-green-100 rounded-2xl p-6">
-        <div className="flex items-start gap-4">
-          <div className="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
-            <TrendingUp className="w-5 h-5 text-green-600" />
-          </div>
-          <div>
-            <h3 className="font-bold text-green-800">ROI Insight</h3>
-            <p className="text-green-700 mt-1">
-              <strong>{analytics.confirmed_redemptions}</strong> customers
-              visited your business through Promofy promotions. Each redemption
-              represents a direct foot-traffic conversion from a nearby
-              notification.
-            </p>
-          </div>
-        </div>
-      </div>
+      {/* Activity feed */}
+      {events.length > 0 && (
+        <section className="card p-6">
+          <h2 className="text-lg font-bold mb-4">Live activity</h2>
+          <ul className="space-y-1 max-h-80 overflow-y-auto scrollbar-thin">
+            {[...events]
+              .reverse()
+              .slice(0, 25)
+              .map((e, i) => {
+                const meta = EVENT_TYPES[e.event_type as EventKey];
+                const promo = promos.find((p) => p.id === e.promotion_id);
+                return (
+                  <li key={i} className="flex items-center gap-3 py-2 text-sm">
+                    <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: meta?.color ?? "#ada7c0" }} />
+                    <span className="font-medium">{meta?.label ?? e.event_type}</span>
+                    {promo && <span className="text-ink-500 truncate">· {promo.title}</span>}
+                    <span className="ml-auto text-xs text-ink-300 whitespace-nowrap">
+                      {formatDistanceToNow(new Date(e.created_at), { addSuffix: true })}
+                    </span>
+                  </li>
+                );
+              })}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

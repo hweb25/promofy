@@ -11,6 +11,8 @@ export interface Business {
   address_line1: string;
   city: string;
   country: string;
+  latitude?: number;
+  longitude?: number;
   operating_hours: Record<string, { open: string; close: string }>;
   subscription_tier: "free" | "premium" | "gold";
   geofence_radius_meters: number;
@@ -21,22 +23,31 @@ export interface Business {
   created_at: string;
 }
 
+export type Weekday =
+  | "monday"
+  | "tuesday"
+  | "wednesday"
+  | "thursday"
+  | "friday"
+  | "saturday"
+  | "sunday";
+
 export interface Promotion {
   id: string;
   business_id: string;
   title: string;
   description: string;
-  image_url?: string;
+  image_url?: string | null;
   discount_type: "percentage" | "fixed" | "bogo" | "free_item" | "custom";
-  discount_value?: number;
-  original_price?: number;
+  discount_value?: number | null;
+  original_price?: number | null;
   status: "draft" | "active" | "paused" | "expired";
   starts_at: string;
   ends_at: string;
-  active_days: string[];
-  active_time_start?: string;
-  active_time_end?: string;
-  max_total_redemptions?: number;
+  active_days: Weekday[];
+  active_time_start?: string | null;
+  active_time_end?: string | null;
+  max_total_redemptions?: number | null;
   max_per_user: number;
   current_redemptions: number;
   created_at: string;
@@ -50,8 +61,23 @@ export interface Redemption {
   redemption_code: string;
   status: "claimed" | "redeemed" | "expired";
   claimed_at: string;
-  redeemed_at?: string;
+  redeemed_at?: string | null;
   expires_at: string;
+  promotions?: { title: string } | null;
+  profiles?: { full_name: string | null } | null;
+}
+
+export interface AnalyticsEvent {
+  id?: string;
+  event_type:
+    | "notification_sent"
+    | "notification_opened"
+    | "promotion_viewed"
+    | "offer_claimed"
+    | "offer_redeemed"
+    | string;
+  promotion_id: string | null;
+  created_at: string;
 }
 
 export interface AnalyticsSummary {

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 
@@ -7,22 +7,35 @@ export const metadata: Metadata = {
   description: "Manage your promotions and grow your business with Promofy",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  themeColor: "#110e22",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        <link
+          rel="icon"
+          href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23ff441f'/%3E%3Cpath fill='white' transform='translate(4 4) scale(0.66)' d='M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z'/%3E%3C/svg%3E"
+        />
+      </head>
       <body>
         {children}
         <Toaster
           position="top-right"
           toastOptions={{
             style: {
-              borderRadius: "16px",
+              borderRadius: "14px",
               fontFamily: "Poppins, sans-serif",
+              fontSize: "14px",
+              background: "#110e22",
+              color: "#fff",
             },
+            success: { iconTheme: { primary: "#00c26e", secondary: "#fff" } },
+            error: { iconTheme: { primary: "#ff441f", secondary: "#fff" } },
           }}
         />
       </body>

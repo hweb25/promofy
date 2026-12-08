@@ -1,0 +1,371 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { format, formatDistanceToNow, isToday } from "date-fns";
+import toast from "react-hot-toast";
+import jsQR from "jsqr";
+import {
+  Camera,
+  CameraOff,
+  CheckCircle2,
+  Clock,
+  Keyboard,
+  Loader2,
+  QrCode,
+  RotateCcw,
+  Search,
+  Ticket,
+  XCircle,
+} from "lucide-react";
+import { supabase } from "@/lib/supabase";
+import { useBusiness } from "@/lib/business";
+import { fetchRedemptions } from "@/lib/data";
+import { cn } from "@/lib/utils";
+import type { Redemption } from "@/types";
+import { EmptyState, PageHeader, PageSkeleton } from "@/components/ui";
+
+type Lookup =
+  | { kind: "found"; r: Redemption }
+  | { kind: "error"; message: string }
+  | { kind: "success"; r: Redemption };
+
+/** QR payload is JSON from claim_promotion ({ code, ... }); fall back to the raw text. */
+function extractCode(raw: string): string {
+  const text = raw.trim();
+  try {
+    const obj = JSON.parse(text);
+    if (obj && typeof obj.code === "string") return obj.code.toUpperCase();
+  } catch {}
+  return text.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+export default function RedeemPage() {
+  const { business, user, loading: bizLoading } = useBusiness();
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<Lookup | null>(null);
+  const [history, setHistory] = useState<Redemption[]>([]);
+  const [camOn, setCamOn] = useState(false);
+  const [camError, setCamError] = useState<string | null>(null);
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const rafRef = useRef<number>();
+
+  const loadHistory = useCallback(async () => {
+    if (business) setHistory(await fetchRedemptions(business.id, 30));
+  }, [business]);
+
+  useEffect(() => {
+    loadHistory();
+  }, [loadHistory]);
+
+  const stopCamera = useCallback(() => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    setCamOn(false);
+  }, []);
+
+  useEffect(() => stopCamera, [stopCamera]);
+
+  const lookup = useCallback(
+    async (rawCode: string) => {
+      if (!business) return;
+      const c = extractCode(rawCode);
+      if (!c) return;
+      setCode(c);
+      setBusy(true);
+      setResult(null);
+      const { data } = await supabase
+        .from("redemptions")
+        .select("*, promotions(title), profiles:consumer_id(full_name)")
+        .eq("business_id", business.id)
+        .eq("redemption_code", c)
+        .maybeSingle();
+      setBusy(false);
+      if (!data) {
+        setResult({ kind: "error", message: "No code found for your business. Check the code and try again." });
+        return;
+      }
+      const r = data as Redemption;
+      if (r.status === "redeemed") {
+        setResult({ kind: "error", message: `Already redeemed ${r.redeemed_at ? formatDistanceToNow(new Date(r.redeemed_at), { addSuffix: true }) : ""}.` });
+      } else if (r.status === "expired" || new Date(r.expires_at) < new Date()) {
+        setResult({ kind: "error", message: "This code has expired. Ask the customer to claim the offer again." });
+      } else {
+        setResult({ kind: "found", r });
+      }
+    },
+    [business]
+  );
+
+  async function confirmRedeem(r: Redemption) {
+    if (!business || !user) return;
+    setBusy(true);
+    const { data, error } = await supabase.rpc("validate_redemption", {
+      p_redemption_code: r.redemption_code,
+      p_business_id: business.id,
+      p_validated_by: user.id,
+    });
+    setBusy(false);
+    const res = data as { success: boolean; error?: string } | null;
+    if (error || !res?.success) {
+      setResult({ kind: "error", message: res?.error || error?.message || "Could not redeem this code." });
+      return;
+    }
+    toast.success("Redeemed! Enjoy serving your customer 🎉");
+    setResult({ kind: "success", r: { ...r, status: "redeemed", redeemed_at: new Date().toISOString() } });
+    loadHistory();
+  }
+
+  async function startCamera() {
+    setCamError(null);
+    setResult(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment", width: { ideal: 1280 } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setCamOn(true);
+      const video = videoRef.current!;
+      video.srcObject = stream;
+      await video.play();
+      const tick = () => {
+        const v = videoRef.current;
+        const canvas = canvasRef.current;
+        if (!v || !canvas || !streamRef.current) return;
+        if (v.readyState === v.HAVE_ENOUGH_DATA) {
+          canvas.width = v.videoWidth;
+          canvas.height = v.videoHeight;
+          const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+          ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+          const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const hit = jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
+          if (hit?.data) {
+            if (navigator.vibrate) navigator.vibrate(80);
+            stopCamera();
+            lookup(hit.data);
+            return;
+          }
+        }
+        rafRef.current = requestAnimationFrame(tick);
+      };
+      rafRef.current = requestAnimationFrame(tick);
+    } catch (e: any) {
+      setCamOn(false);
+      setCamError(
+        e?.name === "NotAllowedError"
+          ? "Camera permission was denied. Allow camera access in your browser, or type the code instead."
+          : "No camera available on this device. Type the code instead."
+      );
+    }
+  }
+
+  function reset() {
+    setResult(null);
+    setCode("");
+  }
+
+  if (bizLoading) return <PageSkeleton />;
+  if (!business) {
+    return <EmptyState icon={QrCode} title="Set up your business first" text="You need a business profile before you can redeem codes." />;
+  }
+
+  const today = history.filter((h) => h.status === "redeemed" && h.redeemed_at && isToday(new Date(h.redeemed_at)));
+  const pending = history.filter((h) => h.status === "claimed" && new Date(h.expires_at) > new Date());
+
+  return (
+    <div>
+      <PageHeader title="Redeem codes" subtitle="Scan the customer's QR code or type their 8-character code." />
+
+      <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
+        {/* Scanner */}
+        <section className="xl:col-span-3 space-y-6">
+          <div className="card overflow-hidden">
+            <div className="relative bg-ink-900 aspect-[4/3] sm:aspect-video flex items-center justify-center">
+              <video ref={videoRef} playsInline muted className={cn("absolute inset-0 w-full h-full object-cover", !camOn && "hidden")} />
+              <canvas ref={canvasRef} className="hidden" />
+              {camOn ? (
+                <div className="relative w-56 h-56 sm:w-64 sm:h-64">
+                  {["top-0 left-0 border-t-4 border-l-4 rounded-tl-2xl", "top-0 right-0 border-t-4 border-r-4 rounded-tr-2xl", "bottom-0 left-0 border-b-4 border-l-4 rounded-bl-2xl", "bottom-0 right-0 border-b-4 border-r-4 rounded-br-2xl"].map((c) => (
+                    <span key={c} className={cn("absolute w-10 h-10 border-primary-500", c)} />
+                  ))}
+                  <span className="absolute left-2 right-2 h-0.5 bg-primary-500 shadow-glow top-1/2 animate-pulse" />
+                </div>
+              ) : (
+                <div className="text-center text-white px-6">
+                  <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center mx-auto mb-4">
+                    <QrCode className="w-8 h-8" />
+                  </div>
+                  <p className="font-semibold">Scan a customer&apos;s QR code</p>
+                  <p className="text-sm text-white/50 mt-1">Works with your phone or laptop camera</p>
+                  {camError && <p className="text-sm text-red-300 mt-3 max-w-sm mx-auto">{camError}</p>}
+                </div>
+              )}
+              <div className="absolute bottom-4 left-0 right-0 flex justify-center">
+                {camOn ? (
+                  <button onClick={stopCamera} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/15 backdrop-blur text-white text-sm font-semibold hover:bg-white/25">
+                    <CameraOff className="w-4 h-4" /> Stop camera
+                  </button>
+                ) : (
+                  <button onClick={startCamera} className="btn-primary">
+                    <Camera className="w-4 h-4" /> Start scanning
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                lookup(code);
+              }}
+              className="p-5 flex flex-col sm:flex-row gap-3"
+            >
+              <div className="relative flex-1">
+                <Keyboard className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-300" />
+                <input
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12))}
+                  placeholder="e.g. 7F3A9C21"
+                  className="input pl-11 font-mono tracking-[0.3em] text-base uppercase"
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                />
+              </div>
+              <button type="submit" disabled={busy || code.length < 4} className="btn-primary">
+                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />} Check code
+              </button>
+            </form>
+          </div>
+
+          {/* Result */}
+          {result && (
+            <div
+              className={cn(
+                "card p-6 animate-pop-in border-2",
+                result.kind === "error" ? "border-red-200" : result.kind === "success" ? "border-secondary-400" : "border-primary-200"
+              )}
+            >
+              {result.kind === "error" ? (
+                <div className="flex items-start gap-4">
+                  <XCircle className="w-10 h-10 text-red-500 flex-shrink-0" />
+                  <div className="flex-1">
+                    <div className="font-bold text-lg">Can&apos;t redeem {code}</div>
+                    <p className="text-ink-500 mt-1">{result.message}</p>
+                  </div>
+                  <button onClick={reset} className="btn-secondary">
+                    <RotateCcw className="w-4 h-4" /> Try again
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+                  <div
+                    className={cn(
+                      "w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0",
+                      result.kind === "success" ? "bg-secondary-50 text-secondary-600" : "bg-primary-50 text-primary-500"
+                    )}
+                  >
+                    {result.kind === "success" ? <CheckCircle2 className="w-9 h-9" /> : <Ticket className="w-8 h-8" />}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-xs font-semibold uppercase tracking-wide text-ink-400">
+                      {result.kind === "success" ? "Redeemed successfully" : "Valid code"}
+                    </div>
+                    <div className="font-bold text-xl truncate">{result.r.promotions?.title ?? "Promotion"}</div>
+                    <div className="text-sm text-ink-500 mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                      <span>Customer: {result.r.profiles?.full_name || "Promofy user"}</span>
+                      <span className="font-mono">{result.r.redemption_code}</span>
+                      {result.kind === "found" && (
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5" /> expires {formatDistanceToNow(new Date(result.r.expires_at), { addSuffix: true })}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  {result.kind === "found" ? (
+                    <button onClick={() => confirmRedeem(result.r)} disabled={busy} className="btn-success py-3 px-6">
+                      {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />} Confirm redemption
+                    </button>
+                  ) : (
+                    <button onClick={reset} className="btn-secondary">
+                      Next customer
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* Side */}
+        <aside className="xl:col-span-2 space-y-6">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="card p-5">
+              <div className="text-3xl font-bold text-secondary-600">{today.length}</div>
+              <div className="text-sm text-ink-500 mt-1">Redeemed today</div>
+            </div>
+            <div className="card p-5">
+              <div className="text-3xl font-bold text-primary-500">{pending.length}</div>
+              <div className="text-sm text-ink-500 mt-1">Waiting to redeem</div>
+            </div>
+          </div>
+
+          <div className="card">
+            <div className="p-5 pb-3 flex items-center justify-between">
+              <h2 className="font-bold">Recent codes</h2>
+              <button onClick={loadHistory} className="btn-ghost" aria-label="Refresh">
+                <RotateCcw className="w-4 h-4" />
+              </button>
+            </div>
+            {history.length === 0 ? (
+              <EmptyState icon={Ticket} title="No codes yet" text="Codes your customers claim will appear here." />
+            ) : (
+              <ul className="px-2 pb-2 max-h-[520px] overflow-y-auto scrollbar-thin">
+                {history.map((h) => {
+                  const expired = h.status === "expired" || (h.status === "claimed" && new Date(h.expires_at) < new Date());
+                  const st = expired ? "expired" : h.status;
+                  return (
+                    <li key={h.id}>
+                      <button
+                        onClick={() => st === "claimed" && lookup(h.redemption_code)}
+                        className={cn("w-full text-left flex items-center gap-3 p-3 rounded-xl", st === "claimed" ? "hover:bg-primary-50" : "cursor-default")}
+                      >
+                        <span
+                          className={cn(
+                            "w-2 h-2 rounded-full flex-shrink-0",
+                            st === "redeemed" ? "bg-secondary-500" : st === "claimed" ? "bg-primary-500 animate-pulse" : "bg-ink-200"
+                          )}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-sm font-semibold truncate">{h.promotions?.title ?? "Promotion"}</div>
+                          <div className="text-xs text-ink-400">
+                            {h.profiles?.full_name || "Customer"} · {format(new Date(h.redeemed_at || h.claimed_at), "MMM d, HH:mm")}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-mono text-xs text-ink-600">{h.redemption_code}</div>
+                          <div
+                            className={cn(
+                              "text-[11px] font-semibold capitalize",
+                              st === "redeemed" ? "text-secondary-600" : st === "claimed" ? "text-primary-500" : "text-ink-300"
+                            )}
+                          >
+                            {st === "claimed" ? "Tap to redeem" : st}
+                          </div>
+                        </div>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
-import type { Business } from "@/types";
+import { useState } from "react";
 import toast from "react-hot-toast";
-import { Check, Zap, Crown, Star } from "lucide-react";
+import { Check, Crown, Loader2, Star, Zap } from "lucide-react";
+import { useBusiness } from "@/lib/business";
+import { cn } from "@/lib/utils";
+import { PageHeader, PageSkeleton } from "@/components/ui";
 
 const plans = [
   {
@@ -12,106 +13,48 @@ const plans = [
     name: "Basic",
     price: "Free",
     period: "forever",
-    radius: "50 - 100m",
+    radius: "50 – 100 m",
     icon: Star,
-    color: "gray",
-    features: [
-      "1 Active Promotion",
-      "Basic Analytics",
-      "QR Code Redemption",
-      "50-100m Geofence Radius",
-    ],
+    features: ["1 live promotion", "Basic analytics", "QR code redemption", "50–100 m radius"],
   },
   {
     tier: "premium",
     name: "Premium",
-    price: "$49 - $79",
+    price: "$49–79",
     period: "/month",
-    radius: "500m - 1km",
+    radius: "500 m – 1 km",
     icon: Zap,
-    color: "primary",
     popular: true,
-    features: [
-      "Up to 3 Active Promotions",
-      "Advanced Analytics & ROI",
-      "QR Code Redemption",
-      "500m - 1km Geofence Radius",
-      "Priority Support",
-    ],
+    features: ["Up to 3 live promotions", "Advanced analytics & ROI", "QR code redemption", "500 m – 1 km radius", "Priority support"],
   },
   {
     tier: "gold",
     name: "Gold",
-    price: "$129 - $199",
+    price: "$129–199",
     period: "/month",
-    radius: "2km - 5km",
+    radius: "2 – 5 km",
     icon: Crown,
-    color: "yellow",
-    features: [
-      "Unlimited Promotions",
-      "Full Analytics Suite",
-      "QR Code Redemption",
-      "2km - 5km City-wide Radius",
-      "Priority Listing in Feed",
-      "Dedicated Account Manager",
-    ],
+    features: ["Unlimited promotions", "Full analytics suite", "QR code redemption", "2–5 km city-wide radius", "Priority listing in the feed", "Dedicated account manager"],
   },
 ];
 
 export default function SubscriptionPage() {
-  const [business, setBusiness] = useState<Business | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  async function loadData() {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return;
-
-    const { data: biz } = await supabase
-      .from("businesses")
-      .select("*")
-      .eq("owner_id", user.id)
-      .single();
-
-    if (biz) setBusiness(biz);
-    setLoading(false);
-  }
-
+  const { business, user, loading } = useBusiness();
   const [upgrading, setUpgrading] = useState<string | null>(null);
 
   async function handleUpgrade(tier: string) {
+    if (!user || !business) return toast.error("Set up your business first");
     setUpgrading(tier);
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user || !business) {
-        toast.error("Please log in and set up your business first");
-        return;
-      }
-
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tier,
-          userId: user.id,
-          businessId: business.id,
-        }),
+        body: JSON.stringify({ tier, userId: user.id, businessId: business.id }),
       });
-
       const data = await res.json();
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        toast.error(data.error || "Failed to start checkout");
-      }
-    } catch (err) {
+      if (data.url) window.location.href = data.url;
+      else toast.error(data.error || "Payments are not available right now");
+    } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {
       setUpgrading(null);
@@ -119,10 +62,7 @@ export default function SubscriptionPage() {
   }
 
   async function handleManageBilling() {
-    if (!business?.stripe_customer_id) {
-      toast.error("No active subscription to manage");
-      return;
-    }
+    if (!business?.stripe_customer_id) return toast.error("No active subscription to manage");
     try {
       const res = await fetch("/api/stripe/portal", {
         method: "POST",
@@ -130,117 +70,83 @@ export default function SubscriptionPage() {
         body: JSON.stringify({ customerId: business.stripe_customer_id }),
       });
       const data = await res.json();
-      if (data.url) {
-        window.location.href = data.url;
-      }
+      if (data.url) window.location.href = data.url;
+      else toast.error(data.error || "Failed to open billing portal");
     } catch {
       toast.error("Failed to open billing portal");
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-spin w-8 h-8 border-4 border-primary-500 border-t-transparent rounded-full"></div>
-      </div>
-    );
-  }
-
+  if (loading) return <PageSkeleton />;
   const currentTier = business?.subscription_tier ?? "free";
 
   return (
     <div>
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold">Subscription</h1>
-        <p className="text-gray-500">
-          Choose the plan that fits your business needs
-        </p>
-      </div>
+      <PageHeader title="Subscription" subtitle="Reach more customers with a bigger radius and more live promotions" />
 
       {business?.stripe_customer_id && (
-        <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-xl flex items-center justify-between">
+        <div className="mb-8 p-5 rounded-2xl bg-secondary-50 border border-secondary-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <p className="font-semibold text-green-800">
-              Current Plan: {currentTier.charAt(0).toUpperCase() + currentTier.slice(1)}
-            </p>
-            <p className="text-sm text-green-600">Manage your billing, invoices, and payment method</p>
+            <p className="font-semibold text-secondary-700 capitalize">You&apos;re on the {currentTier} plan</p>
+            <p className="text-sm text-secondary-700/80">Manage billing, invoices and your payment method</p>
           </div>
-          <button
-            onClick={handleManageBilling}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-          >
-            Manage Billing
+          <button onClick={handleManageBilling} className="btn-success">
+            Manage billing
           </button>
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
         {plans.map((plan) => {
           const isCurrent = plan.tier === currentTier;
-          const colorMap: Record<string, string> = {
-            gray: "gray-500",
-            primary: "primary-500",
-            yellow: "yellow-500",
-          };
-
+          const dark = plan.popular;
           return (
             <div
               key={plan.tier}
-              className={`card relative overflow-hidden ${
-                plan.popular ? "ring-2 ring-primary-500" : ""
-              } ${isCurrent ? "ring-2 ring-green-500" : ""}`}
+              className={cn(
+                "relative rounded-3xl p-7 border transition-all animate-fade-up",
+                dark ? "bg-ink-900 text-white border-ink-900 shadow-lift md:-mt-4" : "bg-white border-ink-100 shadow-soft",
+                isCurrent && "ring-2 ring-secondary-500 ring-offset-2"
+              )}
             >
-              {plan.popular && (
-                <div className="bg-primary-500 text-white text-xs font-bold py-1.5 text-center uppercase tracking-wider">
-                  Most Popular
+              {dark && <div className="absolute -top-20 -right-10 w-48 h-48 rounded-full bg-primary-500/30 blur-3xl pointer-events-none" />}
+              <div className="relative">
+                <div className="flex items-center justify-between">
+                  <div className={cn("w-11 h-11 rounded-xl flex items-center justify-center", dark ? "bg-white/10" : "bg-primary-50")}>
+                    <plan.icon className={cn("w-5 h-5", dark ? "text-accent-400" : "text-primary-500")} />
+                  </div>
+                  {isCurrent ? (
+                    <span className="chip bg-secondary-500 text-white">Current plan</span>
+                  ) : plan.popular ? (
+                    <span className="chip bg-primary-500 text-white">Most popular</span>
+                  ) : null}
                 </div>
-              )}
-              {isCurrent && (
-                <div className="bg-green-500 text-white text-xs font-bold py-1.5 text-center uppercase tracking-wider">
-                  Current Plan
+                <h3 className="text-xl font-bold mt-5">{plan.name}</h3>
+                <div className="mt-2 flex items-baseline gap-1">
+                  <span className="text-4xl font-extrabold">{plan.price}</span>
+                  <span className={dark ? "text-white/50" : "text-ink-400"}>{plan.period}</span>
                 </div>
-              )}
+                <p className={cn("text-sm font-semibold mt-2", dark ? "text-accent-400" : "text-primary-500")}>Radius {plan.radius}</p>
 
-              <div className="p-8">
-                <div className="flex items-center gap-3 mb-4">
-                  <plan.icon
-                    className={`w-8 h-8 text-${colorMap[plan.color]}`}
-                  />
-                  <h3 className="text-xl font-bold">{plan.name}</h3>
-                </div>
-
-                <div className="mb-2">
-                  <span className="text-3xl font-bold">{plan.price}</span>
-                  <span className="text-gray-500">{plan.period}</span>
-                </div>
-                <p className="text-sm text-primary-500 font-medium mb-6">
-                  Geofence: {plan.radius}
-                </p>
-
-                <div className="border-t border-gray-100 pt-6 space-y-3 mb-8">
+                <ul className={cn("mt-6 pt-6 space-y-3 border-t", dark ? "border-white/10" : "border-ink-100")}>
                   {plan.features.map((f) => (
-                    <div key={f} className="flex items-center gap-3">
-                      <Check className="w-5 h-5 text-green-500 flex-shrink-0" />
-                      <span className="text-sm">{f}</span>
-                    </div>
+                    <li key={f} className="flex items-center gap-3 text-sm">
+                      <span className={cn("w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0", dark ? "bg-secondary-500" : "bg-secondary-50")}>
+                        <Check className={cn("w-3 h-3", dark ? "text-white" : "text-secondary-600")} />
+                      </span>
+                      {f}
+                    </li>
                   ))}
-                </div>
+                </ul>
 
-                {!isCurrent && (
+                {!isCurrent && plan.tier !== "free" && (
                   <button
                     onClick={() => handleUpgrade(plan.tier)}
                     disabled={upgrading === plan.tier}
-                    className={`w-full py-3 rounded-xl font-semibold transition-colors disabled:opacity-50 ${
-                      plan.popular
-                        ? "bg-primary-500 text-white hover:bg-primary-600"
-                        : "border border-gray-200 text-gray-700 hover:bg-gray-50"
-                    }`}
+                    className={cn("w-full mt-8 py-3", dark ? "btn-primary" : "btn-secondary")}
                   >
-                    {upgrading === plan.tier
-                      ? "Redirecting to checkout..."
-                      : plan.tier === "free"
-                      ? "Downgrade"
-                      : `Upgrade to ${plan.name}`}
+                    {upgrading === plan.tier ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                    {upgrading === plan.tier ? "Redirecting…" : `Upgrade to ${plan.name}`}
                   </button>
                 )}
               </div>
