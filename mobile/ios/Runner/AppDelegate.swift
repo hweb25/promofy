@@ -14,7 +14,7 @@ import FirebaseMessaging
     FirebaseApp.configure()
 
     // Initialize Google Maps - replace with your API key
-    GMSServices.provideAPIKey("AIzaSyAu5GpxNHKQ3zuSNCzFzDsFM9LO3WByvbs")
+    GMSServices.provideAPIKey("AIzaSyC2okzjGWfkD9A8opg8Mre9mQ0MJfqoCt0")
 
     // Register for push notifications
     UNUserNotificationCenter.current().delegate = self

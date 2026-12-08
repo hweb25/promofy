@@ -20,7 +20,7 @@
         <!-- Google Maps API Key -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyAu5GpxNHKQ3zuSNCzFzDsFM9LO3WByvbs"/>
+            android:value="AIzaSyC2okzjGWfkD9A8opg8Mre9mQ0MJfqoCt0"/>
 
         <!-- FCM default notification channel -->
         <meta-data
