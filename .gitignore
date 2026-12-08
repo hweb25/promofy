@@ -42,3 +42,6 @@ run_migration.js
 package.json
 package-lock.json
 node_modules/
+
+# Keep the web dashboard manifest tracked
+!web-dashboard/package.json

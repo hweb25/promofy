@@ -1,0 +1,14 @@
+services:
+  dashboard:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        NEXT_PUBLIC_GOOGLE_MAPS_KEY: ${NEXT_PUBLIC_GOOGLE_MAPS_KEY}
+    image: promofy-dashboard:latest
+    container_name: promofy-dashboard
+    env_file: .env
+    ports:
+      - "127.0.0.1:3002:3000"
+    restart: unless-stopped
