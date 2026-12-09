@@ -316,7 +316,7 @@ export default function RedeemPage() {
 
           <div className="card">
             <div className="p-5 pb-3 flex items-center justify-between">
-              <h2 className="font-bold">Recent codes</h2>
+              <h2 className="card-title">Recent codes</h2>
               <button onClick={loadHistory} className="btn-ghost" aria-label="Refresh">
                 <RotateCcw className="w-4 h-4" />
               </button>

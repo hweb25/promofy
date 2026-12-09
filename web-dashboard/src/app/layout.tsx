@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#110e22",
+  themeColor: "#111215",
   width: "device-width",
   initialScale: 1,
 };
@@ -28,14 +28,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           position="top-right"
           toastOptions={{
             style: {
-              borderRadius: "14px",
-              fontFamily: "Poppins, sans-serif",
+              borderRadius: "999px",
+              fontFamily: "Plus Jakarta Sans, sans-serif",
               fontSize: "14px",
-              background: "#110e22",
+              background: "#111215",
               color: "#fff",
             },
-            success: { iconTheme: { primary: "#00c26e", secondary: "#fff" } },
-            error: { iconTheme: { primary: "#ff441f", secondary: "#fff" } },
+            success: { iconTheme: { primary: "#5c8fff", secondary: "#fff" } },
+            error: { iconTheme: { primary: "#ff5a5a", secondary: "#fff" } },
           }}
         />
       </body>

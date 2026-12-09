@@ -33,11 +33,11 @@ export async function fetchRedemptions(businessId: string, limit = 20): Promise<
 }
 
 export const EVENT_TYPES = {
-  notification_sent: { label: "Notifications sent", color: "#8b5cf6" },
-  notification_opened: { label: "Opened", color: "#3b82f6" },
-  promotion_viewed: { label: "Views", color: "#ff8a3d" },
-  offer_claimed: { label: "Claimed", color: "#ff441f" },
-  offer_redeemed: { label: "Redeemed", color: "#00c26e" },
+  notification_sent: { label: "Notifications sent", color: "#151412" },
+  notification_opened: { label: "Opened", color: "#8fb5ff" },
+  promotion_viewed: { label: "Views", color: "#aaa49b" },
+  offer_claimed: { label: "Claimed", color: "#5c8fff" },
+  offer_redeemed: { label: "Redeemed", color: "#1a45b5" },
 } as const;
 export type EventKey = keyof typeof EVENT_TYPES;
 

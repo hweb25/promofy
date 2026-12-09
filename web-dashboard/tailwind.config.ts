@@ -1,57 +1,74 @@
 import type { Config } from "tailwindcss";
 
-// Palette mirrors the Promofy mobile app (mobile/lib/config/theme.dart):
-// orange-red primary, green for confirm/CTA, deep violet-ink text.
+// "Intelly"-style look with ONE colour family (blue):
+//  - ink: warm black → warm greys (text, sidebar, charts, primary buttons)
+//  - primary: Promofy blue, used as the single accent
+//  - tint: pastel steps of that same blue for the big cards
+// Every other accent palette used in the code (secondary/green, blue, violet,
+// amber, accent) is remapped into that family so nothing clashes.
+const brand = {
+  50: "#eef4ff",
+  100: "#dce8ff",
+  200: "#bcd3ff",
+  300: "#8fb5ff",
+  400: "#5c8fff",
+  500: "#2f6bff",
+  600: "#1f55e0",
+  700: "#1a45b5",
+  800: "#173a8f",
+  900: "#142f6e",
+};
+
 const config: Config = {
   content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
     extend: {
       colors: {
-        primary: {
-          50: "#fff3ef",
-          100: "#ffe1d8",
-          200: "#ffc0ae",
-          300: "#ff9a80",
-          400: "#ff7a52",
-          500: "#ff441f",
-          600: "#e8340f",
-          700: "#c9300a",
-          800: "#9e2709",
-          900: "#7a1f08",
-        },
+        primary: brand,
+        // "Positive / confirm" = black pills, like the reference design
         secondary: {
-          50: "#e8fbf2",
-          100: "#c6f4de",
-          400: "#2fd388",
-          500: "#00c26e",
-          600: "#00a35c",
-          700: "#00824a",
+          50: "#eef0f3",
+          100: "#e1e4ea",
+          400: "#363a42",
+          500: "#111215",
+          600: "#000000",
+          700: "#111215",
         },
-        accent: {
-          400: "#ffa866",
-          500: "#ff8a3d",
+        accent: { 400: "#8fb5ff", 500: "#5c8fff" },
+        blue: { 50: "#eef4ff", 500: "#5c8fff", 600: "#1f55e0" },
+        violet: { 50: "#eef1f6", 500: "#5d6b82", 600: "#3a4558" },
+        amber: { 50: "#e6efff", 500: "#4f7fe8", 600: "#2f5fc7", 700: "#244a9e" },
+        tint: {
+          peach: "#cfe0ff",
+          blush: "#e4eeff",
+          cream: "#f2f7ff",
+          coral: "#a9c7ff",
+          sand: "#e3e8f0",
         },
         ink: {
-          50: "#f6f6f9",
-          100: "#edeaf5",
-          200: "#dcd8e8",
-          300: "#ada7c0",
-          400: "#8a84a0",
-          500: "#5e5878",
-          600: "#433d5c",
-          700: "#2c2645",
-          800: "#1c1730",
-          900: "#110e22",
-          950: "#0b0918",
+          50: "#f5f6f8",
+          100: "#eceef2",
+          200: "#d9dde5",
+          300: "#a3a9b5",
+          400: "#838a97",
+          500: "#5b616d",
+          600: "#3d424b",
+          700: "#272a31",
+          800: "#1a1c21",
+          900: "#111215",
+          950: "#0a0a0c",
         },
       },
       fontFamily: {
-        sans: ["Poppins", "system-ui", "sans-serif"],
+        sans: ["Plus Jakarta Sans", "system-ui", "sans-serif"],
+      },
+      borderRadius: {
+        "4xl": "2rem",
       },
       boxShadow: {
-        soft: "0 1px 2px rgba(17,14,34,0.04), 0 4px 16px rgba(17,14,34,0.06)",
-        lift: "0 8px 30px rgba(17,14,34,0.12)",
-        glow: "0 8px 24px rgba(255,68,31,0.35)",
+        soft: "0 1px 2px rgba(18,17,16,0.03), 0 2px 10px rgba(18,17,16,0.04)",
+        lift: "0 10px 30px rgba(18,17,16,0.10)",
+        glow: "0 6px 18px rgba(18,17,16,0.18)",
       },
       keyframes: {
         "fade-up": {

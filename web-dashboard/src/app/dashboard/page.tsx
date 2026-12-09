@@ -2,37 +2,54 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { formatDistanceToNow } from "date-fns";
 import {
-  Bell,
-  Eye,
-  CheckCircle2,
-  TrendingUp,
-  Plus,
+  addMonths,
+  endOfMonth,
+  endOfWeek,
+  format,
+  isSameDay,
+  isSameMonth,
+  startOfMonth,
+  startOfWeek,
+  eachDayOfInterval,
+} from "date-fns";
+import {
+  Activity,
   ArrowRight,
+  ArrowUpRight,
+  Bell,
+  ChevronLeft,
+  ChevronRight,
   Megaphone,
+  Pencil,
+  Plus,
   QrCode,
-  BarChart3,
-  MapPin,
   Sparkles,
   Store,
+  Target,
   Ticket,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useBusiness } from "@/lib/business";
-import { bucketByDay, countBy, fetchEvents, fetchRedemptions, trend, EVENT_TYPES } from "@/lib/data";
-import { formatDistance, formatNumber, greeting, offerLabel, pct } from "@/lib/utils";
+import { bucketByDay, countBy, fetchEvents, fetchRedemptions, trend } from "@/lib/data";
+import { effectiveStatus, formatDistance, formatNumber, greeting, offerLabel, pct } from "@/lib/utils";
 import type { AnalyticsEvent, Promotion, Redemption } from "@/types";
-import { AreaChart, EmptyState, PageSkeleton, StatCard, StatusBadge } from "@/components/ui";
+import { CardIcon, EmptyState, MiniBars, MiniLine, PageSkeleton, StatusBadge } from "@/components/ui";
+import { cn } from "@/lib/utils";
 
-const DAYS = 14;
+const RANGES = [7, 14, 30] as const;
 
 export default function DashboardPage() {
   const { business, user, loading: bizLoading } = useBusiness();
+  const [days, setDays] = useState<(typeof RANGES)[number]>(14);
   const [events, setEvents] = useState<AnalyticsEvent[]>([]);
   const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [redemptions, setRedemptions] = useState<Redemption[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedPromo, setSelectedPromo] = useState<string | null>(null);
+  const [promoFilter, setPromoFilter] = useState<"all" | "active" | "other">("all");
+  const [month, setMonth] = useState(() => startOfMonth(new Date()));
+  const [day, setDay] = useState(() => new Date());
 
   useEffect(() => {
     if (bizLoading) return;
@@ -42,59 +59,75 @@ export default function DashboardPage() {
     }
     (async () => {
       const [ev, promos, reds] = await Promise.all([
-        fetchEvents(business.id, DAYS),
-        supabase
-          .from("promotions")
-          .select("*")
-          .eq("business_id", business.id)
-          .order("created_at", { ascending: false })
-          .limit(6),
-        fetchRedemptions(business.id, 6),
+        fetchEvents(business.id, days),
+        supabase.from("promotions").select("*").eq("business_id", business.id).order("created_at", { ascending: false }).limit(50),
+        fetchRedemptions(business.id, 300),
       ]);
       setEvents(ev);
-      setPromotions((promos.data as Promotion[]) ?? []);
+      const list = (promos.data as Promotion[]) ?? [];
+      setPromotions(list);
+      setSelectedPromo((cur) => cur ?? list[0]?.id ?? null);
       setRedemptions(reds);
       setLoading(false);
     })();
-  }, [business, bizLoading]);
+  }, [business, bizLoading, days]);
 
-  const chart = useMemo(() => bucketByDay(events, DAYS), [events]);
+  const chart = useMemo(() => bucketByDay(events, days), [events, days]);
   const counts = useMemo(() => countBy(events), [events]);
+
+  const codeDays = useMemo(() => {
+    const s = new Set<string>();
+    for (const r of redemptions) s.add(format(new Date(r.redeemed_at || r.claimed_at), "yyyy-MM-dd"));
+    return s;
+  }, [redemptions]);
+
+  const dayItems = useMemo(
+    () =>
+      redemptions
+        .filter((r) => isSameDay(new Date(r.redeemed_at || r.claimed_at), day))
+        .sort((a, b) => +new Date(a.redeemed_at || a.claimed_at) - +new Date(b.redeemed_at || b.claimed_at)),
+    [redemptions, day]
+  );
 
   if (bizLoading || loading) return <PageSkeleton />;
 
+  const firstName = (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0];
+
   if (!business) {
     return (
-      <div className="card overflow-hidden animate-fade-up">
-        <div className="bg-gradient-to-br from-ink-900 via-ink-800 to-primary-900 text-white p-10 md:p-14 relative">
-          <div className="absolute -right-10 -top-10 w-64 h-64 bg-primary-500/30 rounded-full blur-3xl" />
-          <Sparkles className="w-10 h-10 text-accent-400 mb-6" />
-          <h1 className="text-3xl md:text-4xl font-bold max-w-xl leading-tight">
-            Welcome to Promofy{user?.user_metadata?.full_name ? `, ${user.user_metadata.full_name}` : ""}!
-          </h1>
-          <p className="text-white/70 mt-3 max-w-lg">
-            Set up your business profile in a minute and start sending offers to customers walking nearby.
-          </p>
-          <Link href="/dashboard/settings" className="btn-primary mt-8">
-            Set up my business <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-        <div className="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-ink-100">
-          {[
-            { icon: Store, t: "1. Add your business", d: "Name, category and address." },
-            { icon: Megaphone, t: "2. Create a promotion", d: "Pick a template or make your own." },
-            { icon: QrCode, t: "3. Redeem codes", d: "Validate customer codes at checkout." },
-          ].map((s) => (
-            <div key={s.t} className="p-6 flex gap-4">
-              <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center flex-shrink-0">
-                <s.icon className="w-5 h-5 text-primary-500" />
+      <div className="animate-fade-up">
+        <h1 className="page-title">
+          {greeting()}
+          {firstName ? `, ${firstName}` : ""}
+        </h1>
+        <p className="text-ink-400 text-sm mt-1.5">Let&apos;s get your business on the map.</p>
+        <div className="grid md:grid-cols-3 gap-4 mt-7">
+          <div className="card-tint bg-tint-peach p-7 md:col-span-2 min-h-[240px] flex flex-col">
+            <span className="w-12 h-12 rounded-2xl bg-ink-900 text-white flex items-center justify-center relative"><Sparkles className="w-5 h-5" strokeWidth={2} /></span>
+            <h2 className="relative text-[28px] font-extrabold tracking-[-0.03em] mt-auto max-w-md leading-[1.1]">
+              Send offers to people walking past your door.
+            </h2>
+            <Link href="/dashboard/settings" className="btn-primary relative mt-5 w-fit">
+              Set up my business <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+          <div className="space-y-4">
+            {[
+              { icon: Store, t: "Add your business", d: "Name, category and pin on the map." },
+              { icon: Megaphone, t: "Create a promotion", d: "Pick a template or make your own." },
+              { icon: QrCode, t: "Redeem codes", d: "Validate customer codes at checkout." },
+            ].map((s, i) => (
+              <div key={s.t} className="card p-4 flex gap-3 items-center">
+                <span className="w-10 h-10 rounded-full bg-ink-900 text-tint-peach flex items-center justify-center text-sm font-bold">
+                  {i + 1}
+                </span>
+                <div>
+                  <div className="font-bold text-sm">{s.t}</div>
+                  <div className="text-xs text-ink-400">{s.d}</div>
+                </div>
               </div>
-              <div>
-                <div className="font-semibold">{s.t}</div>
-                <div className="text-sm text-ink-500">{s.d}</div>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -102,194 +135,329 @@ export default function DashboardPage() {
 
   const sent = counts.notification_sent ?? 0;
   const opened = counts.notification_opened ?? 0;
+  const views = counts.promotion_viewed ?? 0;
   const claimed = counts.offer_claimed ?? 0;
   const redeemed = counts.offer_redeemed ?? 0;
-  const activeCount = promotions.filter((p) => p.status === "active" && new Date(p.ends_at) > new Date()).length;
+  const activity = chart.series.offer_claimed.map((v, i) => v + chart.series.offer_redeemed[i] + chart.series.promotion_viewed[i]);
 
-  const stats = [
-    { label: "Notifications sent", value: formatNumber(sent), icon: Bell, tone: "violet" as const, series: chart.series.notification_sent },
-    { label: "Opened", value: formatNumber(opened), icon: Eye, tone: "blue" as const, series: chart.series.notification_opened, hint: `${pct(opened, sent)}% open rate` },
-    { label: "Redeemed", value: formatNumber(redeemed), icon: CheckCircle2, tone: "green" as const, series: chart.series.offer_redeemed },
-    { label: "Conversion", value: `${pct(redeemed, sent)}%`, icon: TrendingUp, tone: "primary" as const, hint: `${claimed} claimed` },
-  ];
+  const codesClaimed = redemptions.filter((r) => r.status === "claimed").length;
+  const codesRedeemed = redemptions.filter((r) => r.status === "redeemed").length;
+  const codesExpired = redemptions.filter((r) => r.status === "expired").length;
+
+  const liveCount = promotions.filter((p) => effectiveStatus(p) === "active").length;
+  const shownPromos = promotions.filter((p) =>
+    promoFilter === "all" ? true : promoFilter === "active" ? effectiveStatus(p) === "active" : effectiveStatus(p) !== "active"
+  );
+  const promo = promotions.find((p) => p.id === selectedPromo) ?? null;
+  const promoReds = promo ? redemptions.filter((r) => r.promotion_id === promo.id) : [];
+
+  const calDays = eachDayOfInterval({
+    start: startOfWeek(startOfMonth(month), { weekStartsOn: 1 }),
+    end: endOfWeek(endOfMonth(month), { weekStartsOn: 1 }),
+  });
 
   return (
-    <div className="space-y-8">
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ink-900 via-ink-800 to-[#3a1410] text-white p-6 md:p-8 animate-fade-up">
-        <div className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-primary-500/30 blur-3xl" />
-        <div className="absolute right-24 -bottom-20 w-56 h-56 rounded-full bg-secondary-500/20 blur-3xl" />
-        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+    <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_330px] gap-5">
+      {/* ===== Left column ===== */}
+      <div className="space-y-5 min-w-0">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 animate-fade-up">
           <div>
-            <p className="text-white/60 text-sm">{greeting()} 👋</p>
-            <h1 className="text-2xl md:text-3xl font-bold mt-1">{business.name}</h1>
-            <div className="flex flex-wrap items-center gap-2 mt-3 text-sm">
-              <span className="chip bg-white/10 text-white">
-                <MapPin className="w-3.5 h-3.5" /> {business.city || "No city set"}
-              </span>
-              <span className="chip bg-white/10 text-white capitalize">{business.subscription_tier} plan</span>
-              <span className="chip bg-white/10 text-white">
-                Radius {formatDistance(business.geofence_radius_meters ?? 0)}
-              </span>
-              <span className="chip bg-secondary-500/20 text-secondary-100">
-                <span className="w-1.5 h-1.5 rounded-full bg-secondary-400 animate-pulse" />
-                {activeCount} live promotion{activeCount === 1 ? "" : "s"}
-              </span>
+            <h1 className="page-title">
+              {greeting()}
+              {firstName ? `, ${firstName}` : ""}
+            </h1>
+            <p className="text-ink-400 text-sm mt-1.5 max-w-lg">
+              {business.name} · {liveCount} live promotion{liveCount === 1 ? "" : "s"} · radius{" "}
+              {formatDistance(business.geofence_radius_meters ?? 0)}. Here&apos;s what happened nearby.
+            </p>
+          </div>
+          <div className="flex gap-1.5">
+            {RANGES.map((r) => (
+              <button key={r} onClick={() => setDays(r)} className={days === r ? "pill-tab-active" : "pill-tab bg-white"}>
+                {r === 7 ? "Week" : r === 14 ? "2 weeks" : "Month"}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Row 1: Notifications (bars) + Activity summary (line) */}
+        <div className="grid grid-cols-1 md:grid-cols-[0.9fr_1.4fr] gap-5">
+          <section className="card-tint bg-tint-peach p-5 animate-fade-up">
+            <CardIcon icon={Bell} />
+            <h2 className="card-title relative">Notifications</h2>
+            <div className="flex gap-5 mt-3 relative">
+              <MiniStat value={formatNumber(sent)} label="sent" />
+              <MiniStat value={formatNumber(opened)} label="opened" />
+              <MiniStat value={`${pct(opened, sent)}%`} label="open rate" />
             </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link href="/dashboard/promotions?new=1" className="btn-primary">
-              <Plus className="w-4 h-4" /> New promotion
-            </Link>
-            <Link href="/dashboard/redeem" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-semibold transition-colors">
-              <QrCode className="w-4 h-4" /> Redeem code
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Stats */}
-      <section>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-semibold text-ink-500 uppercase tracking-wide">Last {DAYS} days</h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          {stats.map((s) => (
-            <StatCard key={s.label} {...s} delta={s.series ? trend(s.series) : undefined} />
-          ))}
-        </div>
-      </section>
-
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        {/* Activity chart */}
-        <section className="card p-6 xl:col-span-2 animate-fade-up">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-lg font-bold">Activity</h2>
-              <p className="text-sm text-ink-500">How customers interact with your offers</p>
+            <div className="mt-4 relative">
+              <MiniBars data={chart.series.notification_sent} labels={chart.labels.map((l) => l.split(" ")[1])} height={96} />
             </div>
-            <Link href="/dashboard/analytics" className="btn-ghost text-sm font-semibold text-primary-500">
-              Details <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-          {events.length === 0 ? (
-            <EmptyState
-              icon={BarChart3}
-              title="No activity yet"
-              text="Once customers near you receive and open your offers, you'll see it here."
-            />
-          ) : (
-            <AreaChart
-              labels={chart.labels}
-              series={(["notification_opened", "offer_claimed", "offer_redeemed"] as const).map((k) => ({
-                key: k,
-                label: EVENT_TYPES[k].label,
-                color: EVENT_TYPES[k].color,
-                values: chart.series[k],
-              }))}
-            />
-          )}
-        </section>
+          </section>
 
-        {/* Recent redemptions */}
-        <section className="card animate-fade-up">
-          <div className="flex items-center justify-between p-6 pb-4">
-            <h2 className="text-lg font-bold">Latest redemptions</h2>
-            <Link href="/dashboard/redeem" className="text-sm font-semibold text-primary-500 hover:underline">
-              Redeem
-            </Link>
-          </div>
-          {redemptions.length === 0 ? (
-            <EmptyState icon={Ticket} title="No codes yet" text="Codes claimed by customers will show up here." />
-          ) : (
-            <ul className="px-3 pb-3">
-              {redemptions.map((r) => (
-                <li key={r.id} className="flex items-center gap-3 p-3 rounded-xl hover:bg-ink-50">
-                  <div
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-                      r.status === "redeemed" ? "bg-secondary-50 text-secondary-600" : r.status === "claimed" ? "bg-primary-50 text-primary-500" : "bg-ink-100 text-ink-400"
-                    }`}
-                  >
-                    <Ticket className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold truncate">{r.promotions?.title ?? "Promotion"}</div>
-                    <div className="text-xs text-ink-400 truncate">
-                      {r.profiles?.full_name || "Customer"} · {formatDistanceToNow(new Date(r.redeemed_at || r.claimed_at), { addSuffix: true })}
-                    </div>
-                  </div>
-                  <span className="font-mono text-xs text-ink-500">{r.redemption_code}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
-
-      {/* Promotions */}
-      <section className="card animate-fade-up">
-        <div className="flex items-center justify-between p-6 pb-4">
-          <div>
-            <h2 className="text-lg font-bold">Your promotions</h2>
-            <p className="text-sm text-ink-500">Most recent first</p>
-          </div>
-          <Link href="/dashboard/promotions" className="text-sm font-semibold text-primary-500 flex items-center gap-1 hover:underline">
-            View all <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-        {promotions.length === 0 ? (
-          <EmptyState
-            icon={Megaphone}
-            title="No promotions yet"
-            text="Create your first promotion to start attracting customers."
-            action={
-              <Link href="/dashboard/promotions?new=1" className="btn-primary">
-                <Plus className="w-4 h-4" /> Create promotion
+          <section className="card-tint bg-tint-blush p-5 animate-fade-up">
+            <CardIcon icon={Activity} />
+            <div className="flex items-start justify-between relative">
+              <h2 className="card-title">Activity summary</h2>
+              <Link href="/dashboard/analytics" className="text-[11px] font-semibold text-ink-900/60 hover:text-ink-900 mr-14">
+                Show all
               </Link>
-            }
-          />
-        ) : (
-          <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 p-6 pt-0">
-            {promotions.map((p) => {
-              const cap = p.max_total_redemptions;
-              const fill = cap ? Math.min(100, (p.current_redemptions / cap) * 100) : null;
-              return (
-                <Link
-                  key={p.id}
-                  href={`/dashboard/promotions?edit=${p.id}`}
-                  className="group rounded-2xl border border-ink-100 overflow-hidden hover:shadow-lift hover:-translate-y-0.5 transition-all bg-white"
-                >
-                  <div className="relative h-28 bg-gradient-to-br from-primary-400 to-accent-500">
-                    {p.image_url && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={p.image_url} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                    <span className="absolute left-3 bottom-3 text-white font-extrabold text-xl drop-shadow">{offerLabel(p)}</span>
-                    <span className="absolute right-3 top-3">
-                      <StatusBadge promo={p} />
-                    </span>
+            </div>
+            <div className="flex gap-5 mt-3 relative">
+              <MiniStat value={formatNumber(views)} label="views" />
+              <MiniStat value={formatNumber(claimed)} label="claimed" />
+              <MiniStat value={formatNumber(redeemed)} label="redeemed" />
+              <MiniStat value={`${trend(activity) ?? 0}%`} label="trend" />
+            </div>
+            <div className="mt-3 relative">
+              <MiniLine data={activity} height={92} />
+              <div className="flex justify-between text-[10px] text-ink-900/45 mt-1">
+                {chart.labels.filter((_, i) => i % Math.ceil(chart.labels.length / 6) === 0).map((l) => (
+                  <span key={l}>{l}</span>
+                ))}
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* Row 2: Conversion + Codes */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <section className="card-tint bg-tint-sand p-5 min-h-[130px] animate-fade-up">
+            <CardIcon icon={Target} />
+            <h2 className="card-title relative">Conversion</h2>
+            <div className="flex gap-5 mt-3 relative">
+              <MiniStat value={`${pct(redeemed, sent)}%`} label="sent → redeemed" />
+              <MiniStat value={`${pct(redeemed, claimed)}%`} label="claimed → used" />
+            </div>
+          </section>
+          <section className="card-tint bg-tint-coral p-5 min-h-[130px] animate-fade-up">
+            <CardIcon icon={Ticket} />
+            <h2 className="card-title relative">Codes</h2>
+            <div className="flex gap-5 mt-3 relative">
+              <MiniStat value={codesRedeemed} label="redeemed" />
+              <MiniStat value={codesClaimed} label="waiting" />
+              <MiniStat value={codesExpired} label="expired" />
+            </div>
+          </section>
+        </div>
+
+        {/* Row 3: Promotion list + details */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-5">
+          <section className="card p-5 animate-fade-up">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <h2 className="card-title">Your promotions</h2>
+              <div className="flex gap-1">
+                {(["all", "active", "other"] as const).map((f) => (
+                  <button key={f} onClick={() => setPromoFilter(f)} className={promoFilter === f ? "pill-tab-active !px-3" : "pill-tab !px-3"}>
+                    {f === "all" ? "All" : f === "active" ? "Live" : "Other"}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {shownPromos.length === 0 ? (
+              <EmptyState
+                icon={Megaphone}
+                title="No promotions here"
+                text="Create one to start reaching people nearby."
+                action={
+                  <Link href="/dashboard/promotions?new=1" className="btn-primary">
+                    <Plus className="w-4 h-4" /> Create promotion
+                  </Link>
+                }
+              />
+            ) : (
+              <ul className="space-y-1.5 max-h-[340px] overflow-y-auto scrollbar-thin -mx-1 px-1">
+                {shownPromos.map((p) => {
+                  const active = p.id === selectedPromo;
+                  return (
+                    <li key={p.id}>
+                      <button
+                        onClick={() => setSelectedPromo(p.id)}
+                        className={cn(
+                          "w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-colors",
+                          active ? "bg-tint-blush" : "hover:bg-ink-50"
+                        )}
+                      >
+                        <span className="w-10 h-10 rounded-full bg-ink-900 text-tint-peach flex items-center justify-center flex-shrink-0 overflow-hidden">
+                          {p.image_url ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={p.image_url} alt="" className="w-full h-full object-cover" />
+                          ) : (
+                            <Ticket className="w-4 h-4" />
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-bold truncate">{p.title}</span>
+                          <span className="block text-xs text-ink-400 truncate">{offerLabel(p)}</span>
+                        </span>
+                        <StatusBadge promo={p} />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <section className="card-tint bg-tint-peach p-5 animate-fade-up">
+            <div className="flex items-center justify-between relative">
+              <h2 className="card-title">Promotion details</h2>
+              {promo && (
+                <Link href={`/dashboard/promotions?edit=${promo.id}`} className="chip bg-white text-ink-900 hover:bg-ink-900 hover:text-white">
+                  <Pencil className="w-3 h-3" /> Edit
+                </Link>
+              )}
+            </div>
+            {!promo ? (
+              <p className="text-sm text-ink-900/60 mt-6 relative">Pick a promotion to see its details.</p>
+            ) : (
+              <div className="relative mt-4 space-y-4">
+                <div className="flex items-start gap-3">
+                  <div className="w-14 h-14 rounded-2xl bg-ink-900 text-white flex items-center justify-center font-extrabold text-sm text-center leading-tight px-1 flex-shrink-0">
+                    {offerLabel(promo)}
                   </div>
-                  <div className="p-4">
-                    <div className="font-semibold truncate group-hover:text-primary-600 transition-colors">{p.title}</div>
-                    <div className="flex items-center justify-between text-xs text-ink-500 mt-2">
-                      <span>
-                        {p.current_redemptions}
-                        {cap ? ` / ${cap}` : ""} redeemed
+                  <div className="min-w-0">
+                    <div className="font-extrabold text-lg leading-snug">{promo.title}</div>
+                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                      <StatusBadge promo={promo} />
+                      <span className="chip bg-white text-ink-700">
+                        {format(new Date(promo.starts_at), "MMM d")} – {format(new Date(promo.ends_at), "MMM d")}
                       </span>
                     </div>
-                    {fill !== null && (
-                      <div className="h-1.5 bg-ink-100 rounded-full mt-2 overflow-hidden">
-                        <div className="h-full bg-secondary-500 rounded-full" style={{ width: `${fill}%` }} />
-                      </div>
-                    )}
                   </div>
-                </Link>
+                </div>
+                {promo.description && <p className="text-sm text-ink-900/70 line-clamp-3">{promo.description}</p>}
+                <dl className="grid grid-cols-3 gap-2">
+                  <Detail label="Redeemed" value={promo.current_redemptions ?? 0} />
+                  <Detail label="Limit" value={promo.max_total_redemptions ?? "∞"} />
+                  <Detail label="Codes" value={promoReds.length} />
+                </dl>
+                {promo.max_total_redemptions ? (
+                  <div className="h-2 bg-white/70 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-ink-900 rounded-full"
+                      style={{ width: `${Math.min(100, ((promo.current_redemptions ?? 0) / promo.max_total_redemptions) * 100)}%` }}
+                    />
+                  </div>
+                ) : null}
+                <div className="flex gap-2 pt-1">
+                  <Link href={`/dashboard/promotions?edit=${promo.id}`} className="btn-primary !py-2">
+                    Manage <ArrowUpRight className="w-4 h-4" />
+                  </Link>
+                  <Link href="/dashboard/analytics" className="btn-secondary !py-2 !bg-white/70 !border-transparent">
+                    Stats
+                  </Link>
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
+      </div>
+
+      {/* ===== Right column: calendar + timeline ===== */}
+      <aside className="card p-5 h-fit xl:sticky xl:top-[84px] animate-fade-up">
+        <div className="flex items-center justify-between">
+          <button className="icon-btn !w-8 !h-8" onClick={() => setMonth((m) => addMonths(m, -1))} aria-label="Previous month">
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <span className="chip bg-tint-peach text-ink-900 !text-[13px] !px-4">{format(month, "MMMM yyyy")}</span>
+          <button className="icon-btn !w-8 !h-8" onClick={() => setMonth((m) => addMonths(m, 1))} aria-label="Next month">
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-7 text-center text-[11px] text-ink-400 font-semibold mt-5 mb-1">
+          {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
+            <span key={d}>{d}</span>
+          ))}
+        </div>
+        <div className="grid grid-cols-7 gap-y-1 text-center">
+          {calDays.map((d) => {
+            const k = format(d, "yyyy-MM-dd");
+            const isSel = isSameDay(d, day);
+            const isToday = isSameDay(d, new Date());
+            const has = codeDays.has(k);
+            return (
+              <button
+                key={k}
+                onClick={() => setDay(d)}
+                className={cn(
+                  "relative mx-auto w-9 h-9 rounded-full text-[13px] font-semibold transition-colors",
+                  !isSameMonth(d, month) && "text-ink-200",
+                  isSel ? "bg-ink-900 text-white" : isToday ? "bg-tint-peach text-ink-900" : "hover:bg-ink-50"
+                )}
+              >
+                {format(d, "d")}
+                {has && (
+                  <span className={cn("absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full", isSel ? "bg-tint-peach" : "bg-primary-500")} />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <Link href="/dashboard/promotions?new=1" className="btn-primary w-full mt-5">
+          <Plus className="w-4 h-4" /> Add promotion
+        </Link>
+
+        <div className="mt-6 flex items-center justify-between">
+          <div>
+            <div className="font-bold">{format(day, "MMMM d")}</div>
+            <div className="text-xs text-ink-400">{isSameDay(day, new Date()) ? "Today's codes" : "Codes that day"}</div>
+          </div>
+          <Link href="/dashboard/redeem" className="chip bg-ink-900 text-white">
+            <QrCode className="w-3 h-3" /> Redeem
+          </Link>
+        </div>
+
+        {dayItems.length === 0 ? (
+          <div className="mt-4 rounded-2xl bg-ink-50 p-5 text-center">
+            <Bell className="w-5 h-5 mx-auto text-ink-300" />
+            <p className="text-xs text-ink-400 mt-2">No codes claimed or redeemed on this day.</p>
+          </div>
+        ) : (
+          <ol className="mt-4 space-y-2 max-h-[360px] overflow-y-auto scrollbar-thin pr-1">
+            {dayItems.map((r) => {
+              const t = new Date(r.redeemed_at || r.claimed_at);
+              return (
+                <li key={r.id} className="flex gap-3">
+                  <span className="w-11 text-[11px] text-ink-400 pt-2.5 flex-shrink-0">{format(t, "HH:mm")}</span>
+                  <div
+                    className={cn(
+                      "flex-1 rounded-2xl px-3 py-2.5 min-w-0",
+                      r.status === "redeemed" ? "bg-tint-peach" : r.status === "claimed" ? "bg-tint-blush" : "bg-ink-50"
+                    )}
+                  >
+                    <div className="text-[13px] font-bold truncate">{r.promotions?.title ?? "Promotion"}</div>
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-ink-900/60 mt-0.5">
+                      <span className="truncate">{r.profiles?.full_name || "Customer"}</span>
+                      <span className="font-mono">{r.redemption_code}</span>
+                    </div>
+                  </div>
+                </li>
               );
             })}
-          </div>
+          </ol>
         )}
-      </section>
+      </aside>
+    </div>
+  );
+}
+
+function MiniStat({ value, label }: { value: React.ReactNode; label: string }) {
+  return (
+    <div>
+      <div className="text-[26px] font-extrabold leading-none tracking-[-0.03em]">{value}</div>
+      <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-900/50 mt-1.5">{label}</div>
+    </div>
+  );
+}
+
+function Detail({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl bg-white/70 px-3 py-2">
+      <dt className="text-[10px] text-ink-400 font-semibold">{label}</dt>
+      <dd className="font-extrabold text-lg leading-tight">{value}</dd>
     </div>
   );
 }

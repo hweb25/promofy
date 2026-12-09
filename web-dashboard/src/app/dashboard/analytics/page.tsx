@@ -136,7 +136,7 @@ export default function AnalyticsPage() {
 
       <section className="card p-6">
         <div className="mb-4">
-          <h2 className="text-lg font-bold">Performance over time</h2>
+          <h2 className="card-title">Performance over time</h2>
           <p className="text-sm text-ink-500">Click a legend item to show or hide it</p>
         </div>
         {events.length === 0 ? (
@@ -153,7 +153,7 @@ export default function AnalyticsPage() {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         {/* Funnel */}
         <section className="card p-6">
-          <h2 className="text-lg font-bold mb-5">Conversion funnel</h2>
+          <h2 className="card-title mb-5">Conversion funnel</h2>
           <div className="space-y-3">
             {FUNNEL.map((f, i) => {
               const v = counts[f.key] ?? 0;
@@ -186,7 +186,7 @@ export default function AnalyticsPage() {
         <section className="card p-6">
           <div className="flex items-start justify-between mb-5">
             <div>
-              <h2 className="text-lg font-bold">Busiest hours</h2>
+              <h2 className="card-title">Busiest hours</h2>
               <p className="text-sm text-ink-500">When customers claim and redeem offers</p>
             </div>
             {hourly[peakHour] > 0 && (
@@ -225,7 +225,7 @@ export default function AnalyticsPage() {
       {/* Per-promotion table */}
       <section className="card overflow-hidden">
         <div className="p-6 pb-4">
-          <h2 className="text-lg font-bold">Promotion performance</h2>
+          <h2 className="card-title">Promotion performance</h2>
           <p className="text-sm text-ink-500">Last {days} days, sorted by redemptions</p>
         </div>
         {perPromo.length === 0 ? (
@@ -279,7 +279,7 @@ export default function AnalyticsPage() {
       {/* Activity feed */}
       {events.length > 0 && (
         <section className="card p-6">
-          <h2 className="text-lg font-bold mb-4">Live activity</h2>
+          <h2 className="card-title mb-4">Live activity</h2>
           <ul className="space-y-1 max-h-80 overflow-y-auto scrollbar-thin">
             {[...events]
               .reverse()

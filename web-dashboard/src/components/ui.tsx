@@ -11,11 +11,11 @@ export function LogoMark({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "rounded-xl bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center shadow-glow",
+        "rounded-2xl bg-ink-900 flex items-center justify-center",
         className ?? "w-10 h-10"
       )}
     >
-      <svg className="w-1/2 h-1/2 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden>
+      <svg className="w-1/2 h-1/2 text-tint-peach" fill="currentColor" viewBox="0 0 24 24" aria-hidden>
         <path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z" />
       </svg>
     </div>
@@ -28,7 +28,7 @@ export function Spinner({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "animate-spin w-8 h-8 border-[3px] border-primary-500 border-t-transparent rounded-full",
+        "animate-spin w-8 h-8 border-[3px] border-ink-900 border-t-transparent rounded-full",
         className
       )}
     />
@@ -65,10 +65,10 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 animate-fade-up">
+    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 animate-fade-up">
       <div>
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-ink-900">{title}</h1>
-        {subtitle && <p className="text-ink-500 mt-1">{subtitle}</p>}
+        <h1 className="page-title">{title}</h1>
+        {subtitle && <p className="text-ink-400 mt-1.5 text-sm max-w-xl">{subtitle}</p>}
       </div>
       {actions && <div className="flex items-center gap-2 flex-wrap">{actions}</div>}
     </div>
@@ -88,8 +88,8 @@ export function EmptyState({
 }) {
   return (
     <div className="py-14 px-6 text-center flex flex-col items-center">
-      <div className="w-16 h-16 rounded-2xl bg-primary-50 flex items-center justify-center mb-4">
-        <Icon className="w-8 h-8 text-primary-500" />
+      <div className="w-16 h-16 rounded-full bg-tint-peach flex items-center justify-center mb-4">
+        <Icon className="w-7 h-7 text-ink-900" />
       </div>
       <p className="font-semibold text-ink-900">{title}</p>
       {text && <p className="text-sm text-ink-500 mt-1 max-w-sm">{text}</p>}
@@ -100,14 +100,108 @@ export function EmptyState({
 
 /* ---------- Stat card with optional sparkline + delta ---------- */
 
+// One colour family: pastel steps of Promofy blue + white, black ink on top.
 const tones = {
-  primary: { bg: "bg-primary-50", fg: "text-primary-500", stroke: "#ff441f" },
-  green: { bg: "bg-secondary-50", fg: "text-secondary-600", stroke: "#00c26e" },
-  blue: { bg: "bg-blue-50", fg: "text-blue-500", stroke: "#3b82f6" },
-  amber: { bg: "bg-amber-50", fg: "text-amber-500", stroke: "#f59e0b" },
-  violet: { bg: "bg-violet-50", fg: "text-violet-500", stroke: "#8b5cf6" },
+  primary: { card: "bg-tint-peach" },
+  green: { card: "bg-tint-sand" },
+  blue: { card: "bg-tint-blush" },
+  amber: { card: "bg-tint-coral" },
+  violet: { card: "bg-white" },
 } as const;
 export type Tone = keyof typeof tones;
+export const toneCard = (t: Tone) => tones[t].card;
+
+/* ---------- Icon badge for card corners (clean, no decorative shapes) ---------- */
+
+export function CardIcon({
+  icon: Icon,
+  className,
+  light,
+}: {
+  icon: LucideIcon;
+  className?: string;
+  light?: boolean;
+}) {
+  return (
+    <span
+      className={cn(
+        "absolute right-5 top-5 w-11 h-11 rounded-2xl flex items-center justify-center",
+        light ? "bg-white text-ink-900" : "bg-ink-900 text-white",
+        className
+      )}
+      aria-hidden
+    >
+      <Icon className="w-[20px] h-[20px]" strokeWidth={1.9} />
+    </span>
+  );
+}
+
+/* ---------- Black bar chart (Intelly "Patients" card) ---------- */
+
+export function MiniBars({
+  data,
+  labels,
+  height = 110,
+  highlight,
+}: {
+  data: number[];
+  labels?: string[];
+  height?: number;
+  highlight?: number;
+}) {
+  const max = Math.max(1, ...data);
+  const hi = highlight ?? data.length - 1;
+  return (
+    <div>
+      <div className="flex items-end gap-[5px]" style={{ height }}>
+        {data.map((v, i) => (
+          <div key={i} className="flex-1 flex flex-col justify-end h-full group relative">
+            <div
+              className={cn("w-full rounded-full transition-all", i === hi ? "bg-ink-900" : "bg-ink-900/80")}
+              style={{ height: `${Math.max(4, (v / max) * 100)}%`, minHeight: 4 }}
+            />
+            <span className="absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] font-bold bg-ink-900 text-white rounded-full px-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+              {v}
+            </span>
+          </div>
+        ))}
+      </div>
+      {labels && (
+        <div className="flex gap-[5px] mt-1.5">
+          {labels.map((l, i) => (
+            <div key={i} className="flex-1 text-center text-[9px] text-ink-900/50 truncate">
+              {i % Math.ceil(labels.length / 7) === 0 ? l : ""}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Thin black line chart (Intelly "Visits summary" card) ---------- */
+
+export function MiniLine({ data, height = 90 }: { data: number[]; height?: number }) {
+  const w = 300;
+  const h = height;
+  const max = Math.max(1, ...data);
+  const n = data.length;
+  const pts = data.map((v, i) => [n <= 1 ? w / 2 : (i / (n - 1)) * w, h - 8 - (v / max) * (h - 20)] as const);
+  // smooth path
+  const d = pts.reduce((acc, [x, y], i) => {
+    if (i === 0) return `M${x},${y}`;
+    const [px, py] = pts[i - 1];
+    const cx = (px + x) / 2;
+    return `${acc} C${cx},${py} ${cx},${y} ${x},${y}`;
+  }, "");
+  const last = pts[pts.length - 1];
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className="w-full" style={{ height }} preserveAspectRatio="none" aria-hidden>
+      <path d={d} fill="none" stroke="#111215" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      {last && <circle cx={last[0]} cy={last[1]} r="4" fill="#111215" />}
+    </svg>
+  );
+}
 
 export function StatCard({
   label,
@@ -128,33 +222,24 @@ export function StatCard({
 }) {
   const t = tones[tone];
   return (
-    <div className="stat-card animate-fade-up hover:shadow-lift transition-shadow">
-      <div className="flex items-center justify-between">
-        <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", t.bg)}>
-          <Icon className={cn("w-5 h-5", t.fg)} />
-        </div>
-        {delta !== undefined && delta !== null && (
-          <span
-            className={cn(
-              "chip",
-              delta > 0
-                ? "bg-secondary-50 text-secondary-700"
-                : delta < 0
-                ? "bg-red-50 text-red-600"
-                : "bg-ink-100 text-ink-500"
-            )}
-          >
-            {delta > 0 ? "▲" : delta < 0 ? "▼" : "•"} {Math.abs(delta)}%
-          </span>
-        )}
+    <div className={cn("card-tint p-5 flex flex-col gap-4 animate-fade-up min-h-[150px]", t.card)}>
+      <CardIcon icon={Icon} />
+      <div className="relative pr-14">
+        <span className="card-title">{label}</span>
       </div>
-      <div className="flex items-end justify-between gap-2">
+      <div className="relative flex items-end justify-between gap-2 mt-auto">
         <div>
-          <div className="text-2xl font-bold text-ink-900 leading-none">{value}</div>
-          <div className="text-sm text-ink-500 mt-1.5">{label}</div>
-          {hint && <div className="text-xs text-ink-300 mt-0.5">{hint}</div>}
+          <div className="big-num text-ink-900">{value}</div>
+          <div className="flex items-center gap-2 mt-2">
+            {delta !== undefined && delta !== null && (
+              <span className="chip bg-ink-900 text-white !py-0.5">
+                {delta > 0 ? "↑" : delta < 0 ? "↓" : "•"} {Math.abs(delta)}%
+              </span>
+            )}
+            {hint && <span className="text-xs text-ink-900/60">{hint}</span>}
+          </div>
         </div>
-        {series && series.length > 1 && <Sparkline data={series} color={t.stroke} />}
+        {series && series.length > 1 && <Sparkline data={series} color="#111215" />}
       </div>
     </div>
   );
@@ -186,18 +271,18 @@ export function Sparkline({ data, color }: { data: number[]; color: string }) {
 export function StatusBadge({ promo }: { promo: Pick<Promotion, "status" | "starts_at" | "ends_at"> }) {
   const s = effectiveStatus(promo);
   const map: Record<string, string> = {
-    active: "bg-secondary-50 text-secondary-700",
-    paused: "bg-amber-50 text-amber-700",
-    expired: "bg-ink-100 text-ink-500",
-    draft: "bg-blue-50 text-blue-600",
-    scheduled: "bg-violet-50 text-violet-600",
+    active: "bg-ink-900 text-white",
+    paused: "bg-tint-peach text-ink-900",
+    expired: "bg-ink-100 text-ink-400",
+    draft: "bg-white text-ink-700 border border-ink-200",
+    scheduled: "bg-tint-blush text-primary-700",
   };
   return (
     <span className={cn("chip capitalize", map[s])}>
       <span
         className={cn(
           "w-1.5 h-1.5 rounded-full",
-          s === "active" ? "bg-secondary-500 animate-pulse" : "bg-current opacity-60"
+          s === "active" ? "bg-primary-400 animate-pulse" : "bg-current opacity-60"
         )}
       />
       {s}
@@ -352,15 +437,12 @@ export function Segmented<T extends string | number>({
   options: { value: T; label: string }[];
 }) {
   return (
-    <div className="inline-flex bg-white border border-ink-100 rounded-xl p-1 shadow-soft">
+    <div className="inline-flex gap-1.5">
       {options.map((o) => (
         <button
           key={String(o.value)}
           onClick={() => onChange(o.value)}
-          className={cn(
-            "px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors",
-            value === o.value ? "bg-ink-900 text-white" : "text-ink-500 hover:text-ink-900"
-          )}
+          className={value === o.value ? "pill-tab-active" : "pill-tab bg-white"}
         >
           {o.label}
         </button>

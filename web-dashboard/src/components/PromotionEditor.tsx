@@ -133,7 +133,7 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
         {/* Header */}
         <div className="flex items-center justify-between px-6 h-16 bg-white border-b border-ink-100 flex-shrink-0">
           <div>
-            <h2 className="font-bold text-lg">{promo ? "Edit promotion" : "New promotion"}</h2>
+            <h2 className="card-title">{promo ? "Edit promotion" : "New promotion"}</h2>
           </div>
           <button onClick={onClose} className="btn-ghost" aria-label="Close">
             <X className="w-5 h-5" />

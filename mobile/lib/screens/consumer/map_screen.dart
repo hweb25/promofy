@@ -112,9 +112,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 children: [
                   TileLayer(
                     urlTemplate:
-                        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-                    subdomains: const ['a', 'b', 'c', 'd'],
-                    retinaMode: RetinaMode.isHighDensity(context),
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'com.promofy.app',
                     maxZoom: 19,
                   ),
@@ -147,7 +145,6 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     showFlutterMapAttribution: false,
                     attributions: [
                       TextSourceAttribution('OpenStreetMap contributors'),
-                      TextSourceAttribution('CARTO'),
                     ],
                   ),
                 ],

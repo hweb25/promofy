@@ -170,10 +170,10 @@ export default function SettingsPage() {
         <div className="space-y-6">
           <section className="card p-6">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 bg-primary-50 rounded-xl flex items-center justify-center">
-                <Store className="w-5 h-5 text-primary-500" />
+              <div className="w-11 h-11 bg-ink-900 rounded-2xl flex items-center justify-center">
+                <Store className="w-5 h-5 text-white" strokeWidth={1.9} />
               </div>
-              <h2 className="text-lg font-bold">Basic information</h2>
+              <h2 className="card-title">Basic information</h2>
             </div>
 
             <div className="flex items-center gap-5 mb-6">
@@ -240,10 +240,10 @@ export default function SettingsPage() {
 
           <section className="card p-6">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center">
-                <MapPin className="w-5 h-5 text-blue-500" />
+              <div className="w-11 h-11 bg-ink-900 rounded-2xl flex items-center justify-center">
+                <MapPin className="w-5 h-5 text-white" strokeWidth={1.9} />
               </div>
-              <h2 className="text-lg font-bold">Location</h2>
+              <h2 className="card-title">Location</h2>
             </div>
             <div className="grid sm:grid-cols-2 gap-4 mb-4">
               <div>

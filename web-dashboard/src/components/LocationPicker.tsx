@@ -11,8 +11,8 @@ type Props = {
   onChange: (lat: number, lng: number) => void;
 };
 
-// Free OpenStreetMap tiles (CARTO Voyager style) — no API key needed.
-const TILES = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+// Free OpenStreetMap tiles — no API key needed (CARTO basemaps now require a key).
+const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const FALLBACK: [number, number] = [19.4326, -99.1332]; // Mexico City
 
 export default function LocationPicker({ lat, lng, radius, onChange }: Props) {
@@ -32,15 +32,14 @@ export default function LocationPicker({ lat, lng, radius, onChange }: Props) {
       const start: [number, number] = lat != null && lng != null ? [lat, lng] : FALLBACK;
       const m = L.map(el.current, { zoomControl: true, attributionControl: true }).setView(start, lat != null ? 17 : 12);
       L.tileLayer(TILES, {
-        subdomains: "abcd",
-        maxZoom: 20,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(m);
 
       const icon = L.divIcon({
         className: "",
         html: `<div style="width:34px;height:34px">
-          <svg viewBox="0 0 24 24" width="34" height="34" fill="#ff441f" stroke="white" stroke-width="1.5" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="#2f6bff" stroke="white" stroke-width="1.5" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))">
             <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="white" stroke="none"/>
           </svg></div>`,
         iconSize: [34, 34],
@@ -48,7 +47,7 @@ export default function LocationPicker({ lat, lng, radius, onChange }: Props) {
       });
 
       const mk = L.marker(start, { draggable: true, icon });
-      const ci = L.circle(start, { radius, color: "#ff441f", weight: 2, opacity: 0.5, fillOpacity: 0.08 });
+      const ci = L.circle(start, { radius, color: "#2f6bff", weight: 2, opacity: 0.5, fillOpacity: 0.08 });
       if (lat != null && lng != null) {
         mk.addTo(m);
         ci.addTo(m);

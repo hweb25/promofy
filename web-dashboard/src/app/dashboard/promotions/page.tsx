@@ -62,6 +62,12 @@ function PromotionsInner() {
     else load();
   }, [business, bizLoading, load]);
 
+  // Search from the top bar: ?q=<text>
+  useEffect(() => {
+    const q = params.get("q");
+    if (q !== null) setQuery(q);
+  }, [params]);
+
   // Deep links: ?new=1 or ?edit=<id>
   useEffect(() => {
     if (loading) return;
