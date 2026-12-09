@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../config/theme.dart';
 import '../../providers/promotion_provider.dart';
@@ -17,7 +18,9 @@ class MapScreen extends ConsumerStatefulWidget {
 
 class _MapScreenState extends ConsumerState<MapScreen>
     with SingleTickerProviderStateMixin {
-  GoogleMapController? _mapController;
+  final MapController _mapController = MapController();
+  bool _mapReady = false;
+  LatLng? _myLocation;
   Promotion? _selectedPromotion;
   String _selectedCategory = 'All';
   late DraggableScrollableController _sheetController;
@@ -33,6 +36,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   @override
   void dispose() {
     _sheetController.dispose();
+    _mapController.dispose();
     super.dispose();
   }
 
@@ -44,7 +48,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
       backgroundColor: AppTheme.backgroundColor,
       body: Stack(
         children: [
-          // ── Google Map ───────────────────────────────────────────────────
+          // ── OpenStreetMap (no API key needed) ───────────────────────────
           nearbyPromos.when(
             data: (promos) {
               final filtered = _selectedCategory == 'All'
@@ -54,51 +58,99 @@ class _MapScreenState extends ConsumerState<MapScreen>
                           .toLowerCase()
                           .contains(_selectedCategory.toLowerCase()))
                       .toList();
-
-              final markers = filtered
+              final located = filtered
                   .where((p) => p.latitude != null && p.longitude != null)
-                  .map((p) => Marker(
-                        markerId: MarkerId(p.id),
-                        position: LatLng(p.latitude!, p.longitude!),
-                        infoWindow: InfoWindow(
-                          title: p.businessName ?? p.title,
-                          snippet: p.discountLabel,
-                        ),
-                        icon: BitmapDescriptor.defaultMarkerWithHue(
-                          BitmapDescriptor.hueViolet,
-                        ),
-                        onTap: () => setState(() => _selectedPromotion = p),
-                      ))
-                  .toSet();
+                  .toList();
 
-              final circles = filtered
-                  .where((p) => p.latitude != null && p.longitude != null)
-                  .map((p) => Circle(
-                        circleId: CircleId(p.id),
-                        center: LatLng(p.latitude!, p.longitude!),
+              final circles = located
+                  .map((p) => CircleMarker(
+                        point: LatLng(p.latitude!, p.longitude!),
                         radius: (p.geofenceRadius ?? 200).toDouble(),
-                        fillColor: AppTheme.primaryColor.withOpacity(0.08),
-                        strokeColor: AppTheme.primaryColor.withOpacity(0.25),
-                        strokeWidth: 2,
+                        useRadiusInMeter: true,
+                        color: AppTheme.primaryColor.withOpacity(0.08),
+                        borderColor: AppTheme.primaryColor.withOpacity(0.25),
+                        borderStrokeWidth: 2,
                       ))
-                  .toSet();
+                  .toList();
 
-              return GoogleMap(
-                initialCameraPosition: const CameraPosition(
-                  target: LatLng(4.7110, -74.0721),
-                  zoom: 14,
+              final markers = located.map((p) {
+                final selected = _selectedPromotion?.id == p.id;
+                return Marker(
+                  point: LatLng(p.latitude!, p.longitude!),
+                  width: selected ? 52 : 42,
+                  height: selected ? 52 : 42,
+                  alignment: Alignment.topCenter,
+                  child: GestureDetector(
+                    onTap: () => setState(() => _selectedPromotion = p),
+                    child: _MapPin(selected: selected),
+                  ),
+                );
+              }).toList();
+
+              final first = located.isNotEmpty ? located.first : null;
+              final initialCenter = _myLocation ??
+                  (first != null
+                      ? LatLng(first.latitude!, first.longitude!)
+                      : const LatLng(4.7110, -74.0721));
+
+              return FlutterMap(
+                mapController: _mapController,
+                options: MapOptions(
+                  initialCenter: initialCenter,
+                  initialZoom: 14,
+                  minZoom: 3,
+                  maxZoom: 19,
+                  interactionOptions: const InteractionOptions(
+                    flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+                  ),
+                  onMapReady: () {
+                    _mapReady = true;
+                    _goToCurrentLocation();
+                  },
+                  onTap: (_, __) => setState(() => _selectedPromotion = null),
                 ),
-                markers: markers,
-                circles: circles,
-                myLocationEnabled: true,
-                myLocationButtonEnabled: false,
-                zoomControlsEnabled: false,
-                mapToolbarEnabled: false,
-                onMapCreated: (controller) {
-                  _mapController = controller;
-                  _goToCurrentLocation();
-                },
-                onTap: (_) => setState(() => _selectedPromotion = null),
+                children: [
+                  TileLayer(
+                    urlTemplate:
+                        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+                    subdomains: const ['a', 'b', 'c', 'd'],
+                    retinaMode: RetinaMode.isHighDensity(context),
+                    userAgentPackageName: 'com.promofy.app',
+                    maxZoom: 19,
+                  ),
+                  CircleLayer(circles: circles),
+                  if (_myLocation != null)
+                    MarkerLayer(markers: [
+                      Marker(
+                        point: _myLocation!,
+                        width: 22,
+                        height: 22,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF2F80ED),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 3),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF2F80ED).withOpacity(0.35),
+                                blurRadius: 10,
+                                spreadRadius: 4,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ]),
+                  MarkerLayer(markers: markers),
+                  const RichAttributionWidget(
+                    alignment: AttributionAlignment.bottomLeft,
+                    showFlutterMapAttribution: false,
+                    attributions: [
+                      TextSourceAttribution('OpenStreetMap contributors'),
+                      TextSourceAttribution('CARTO'),
+                    ],
+                  ),
+                ],
               );
             },
             loading: () => const Center(
@@ -385,13 +437,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                   onMapTap: () {
                                     if (promo.latitude != null &&
                                         promo.longitude != null) {
-                                      _mapController?.animateCamera(
-                                        CameraUpdate.newLatLngZoom(
+                                      if (_mapReady) {
+                                        _mapController.move(
                                           LatLng(promo.latitude!,
                                               promo.longitude!),
                                           16,
-                                        ),
-                                      );
+                                        );
+                                      }
                                       setState(
                                           () => _selectedPromotion = promo);
                                     }
@@ -448,14 +500,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
   Future<void> _goToCurrentLocation() async {
     final locationService = ref.read(locationServiceProvider);
     final position = await locationService.getCurrentPosition();
-    if (position != null && _mapController != null) {
-      _mapController!.animateCamera(
-        CameraUpdate.newLatLngZoom(
-          LatLng(position.latitude, position.longitude),
-          15,
-        ),
-      );
-    }
+    if (position == null || !mounted) return;
+    final here = LatLng(position.latitude, position.longitude);
+    setState(() => _myLocation = here);
+    if (_mapReady) _mapController.move(here, 15);
   }
 }
 
@@ -678,6 +726,23 @@ class _BottomSheetPromoTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _MapPin extends StatelessWidget {
+  final bool selected;
+  const _MapPin({required this.selected});
+
+  @override
+  Widget build(BuildContext context) {
+    return Icon(
+      Icons.location_on_rounded,
+      size: selected ? 52 : 42,
+      color: selected ? AppTheme.secondaryColor : AppTheme.primaryColor,
+      shadows: const [
+        Shadow(color: Color(0x55000000), blurRadius: 6, offset: Offset(0, 2)),
+      ],
     );
   }
 }
