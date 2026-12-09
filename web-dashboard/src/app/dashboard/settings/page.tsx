@@ -2,13 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { Camera, Loader2, MapPin, Radar, Save, Store } from "lucide-react";
+import dynamic from "next/dynamic";
+import { Camera, Crosshair, Loader2, MapPin, Radar, Save, Search, Store } from "lucide-react";
+import { geocodeOSM, parseLocation } from "@/components/LocationPicker";
 import { supabase } from "@/lib/supabase";
 import { useBusiness } from "@/lib/business";
 import { formatDistance } from "@/lib/utils";
 import { PageHeader, PageSkeleton } from "@/components/ui";
 
-const GOOGLE_MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY || "";
+const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
+  ssr: false,
+  loading: () => <div className="h-80 w-full rounded-xl skeleton" />,
+});
 
 const categories = [
   { value: "restaurant", label: "🍽️ Restaurant" },
@@ -46,21 +51,45 @@ export default function SettingsPage() {
     setPhone(business.phone || "");
     setEmail(business.email || "");
     setLogoUrl(business.logo_url || null);
-    if (business.latitude) setLat(business.latitude);
-    if (business.longitude) setLng(business.longitude);
+    const loc = parseLocation((business as { location?: unknown }).location);
+    if (loc) {
+      setLat(loc.lat);
+      setLng(loc.lng);
+    }
   }, [business]);
 
+  const [searching, setSearching] = useState(false);
+
   async function geocodeAddress(addr: string, cityName: string) {
-    if (!GOOGLE_MAPS_KEY) return null;
     try {
-      const q = encodeURIComponent(`${addr}, ${cityName}`);
-      const res = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?address=${q}&key=${GOOGLE_MAPS_KEY}`);
-      const data = await res.json();
-      if (data.results?.length) return data.results[0].geometry.location as { lat: number; lng: number };
+      return await geocodeOSM([addr, cityName].filter(Boolean).join(", "));
     } catch (e) {
       console.error("Geocoding error:", e);
+      return null;
     }
-    return null;
+  }
+
+  async function findOnMap() {
+    if (!address && !city) return toast.error("Type an address or city first");
+    setSearching(true);
+    const g = await geocodeAddress(address, city);
+    setSearching(false);
+    if (!g) return toast.error("Address not found — click the map to place your pin");
+    setLat(g.lat);
+    setLng(g.lng);
+    toast.success("Found it. Drag the pin to adjust.");
+  }
+
+  function locateMe() {
+    if (!navigator.geolocation) return toast.error("Location isn't available in this browser");
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        setLat(p.coords.latitude);
+        setLng(p.coords.longitude);
+      },
+      () => toast.error("Couldn't get your location"),
+      { enableHighAccuracy: true, timeout: 10000 },
+    );
   }
 
   async function uploadLogo(file: File) {
@@ -87,14 +116,18 @@ export default function SettingsPage() {
     if (!user) return;
     setSaving(true);
     try {
-      let coords = lat && lng ? { lat, lng } : null;
-      if (address && city) {
+      // The pin on the map wins; only look the address up when no pin is set yet.
+      let coords = lat != null && lng != null ? { lat, lng } : null;
+      if (!coords && (address || city)) {
         const g = await geocodeAddress(address, city);
         if (g) {
-          coords = g;
+          coords = { lat: g.lat, lng: g.lng };
           setLat(g.lat);
           setLng(g.lng);
         }
+      }
+      if (!coords && !business) {
+        throw new Error("Place your business on the map (search the address or click the map)");
       }
       const payload: Record<string, unknown> = {
         name,
@@ -107,9 +140,7 @@ export default function SettingsPage() {
         email,
       };
       if (coords) {
-        payload.location = `POINT(${coords.lng} ${coords.lat})`;
-        payload.latitude = coords.lat;
-        payload.longitude = coords.lng;
+        payload.location = `SRID=4326;POINT(${coords.lng} ${coords.lat})`;
       }
       const { error } = business
         ? await supabase.from("businesses").update(payload).eq("id", business.id)
@@ -126,7 +157,6 @@ export default function SettingsPage() {
 
   if (loading) return <PageSkeleton />;
 
-  const mapQuery = encodeURIComponent(lat && lng ? `${lat},${lng}` : address && city ? `${address}, ${city}` : city || "Mexico");
   const radius = business?.geofence_radius_meters ?? 100;
 
   return (
@@ -225,24 +255,30 @@ export default function SettingsPage() {
                 <input value={city} onChange={(e) => setCity(e.target.value)} className="input" required placeholder="e.g. Mérida" />
               </div>
             </div>
-            {GOOGLE_MAPS_KEY && (
-              <div className="h-72 rounded-xl overflow-hidden border border-ink-100">
-                <iframe
-                  title="Business location"
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0 }}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  src={`https://www.google.com/maps/embed/v1/place?key=${GOOGLE_MAPS_KEY}&q=${mapQuery}&zoom=16`}
-                />
-              </div>
-            )}
-            {lat && lng && (
-              <p className="text-xs text-ink-300 mt-2">
-                Coordinates: {lat.toFixed(6)}, {lng.toFixed(6)}
-              </p>
-            )}
+            <div className="flex flex-wrap gap-2 mb-3">
+              <button type="button" onClick={findOnMap} disabled={searching} className="btn-secondary text-sm">
+                {searching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                Find address on map
+              </button>
+              <button type="button" onClick={locateMe} className="btn-ghost text-sm">
+                <Crosshair className="w-4 h-4" />
+                Use my location
+              </button>
+            </div>
+            <LocationPicker
+              lat={lat}
+              lng={lng}
+              radius={radius}
+              onChange={(la, ln) => {
+                setLat(la);
+                setLng(ln);
+              }}
+            />
+            <p className="text-xs text-ink-400 mt-2">
+              {lat != null && lng != null
+                ? `Pin: ${lat.toFixed(6)}, ${lng.toFixed(6)} · drag the pin or click the map to adjust. The circle is your notification radius.`
+                : "Search your address or click the map to place your business."}
+            </p>
           </section>
         </div>
 
