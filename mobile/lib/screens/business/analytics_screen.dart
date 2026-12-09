@@ -2,346 +2,372 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:intl/intl.dart';
 import '../../config/theme.dart';
+import '../../models/business.dart';
+import '../../models/promotion.dart';
 import '../../providers/business_provider.dart';
+import '../../providers/insights_provider.dart';
+import '../../providers/promotion_provider.dart';
+import '../../services/insights_service.dart';
+import '../../widgets/business_ui.dart';
+import '../../widgets/charts.dart';
+import '../../widgets/effects.dart';
 
-class AnalyticsScreen extends ConsumerWidget {
+const _labels = {
+  'notification_sent': 'Sent',
+  'notification_opened': 'Opened',
+  'promotion_viewed': 'Viewed',
+  'offer_claimed': 'Claimed',
+  'offer_redeemed': 'Redeemed',
+};
+const _colors = {
+  'notification_sent': Color(0xFF8B5CF6),
+  'notification_opened': AppTheme.infoColor,
+  'promotion_viewed': AppTheme.accentColor,
+  'offer_claimed': AppTheme.primaryColor,
+  'offer_redeemed': AppTheme.secondaryColor,
+};
+const _icons = {
+  'notification_sent': Icons.campaign_rounded,
+  'notification_opened': Icons.visibility_rounded,
+  'promotion_viewed': Icons.touch_app_rounded,
+  'offer_claimed': Icons.back_hand_rounded,
+  'offer_redeemed': Icons.check_circle_rounded,
+};
+
+class AnalyticsScreen extends ConsumerStatefulWidget {
   const AnalyticsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final business = ref.watch(myBusinessProvider);
+  ConsumerState<AnalyticsScreen> createState() => _AnalyticsScreenState();
+}
 
+class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
+  int _days = 30;
+
+  @override
+  Widget build(BuildContext context) {
+    final business = ref.watch(myBusinessProvider);
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
-      appBar: AppBar(title: const Text('Analytics')),
       body: business.when(
-        data: (biz) {
-          if (biz == null) return const _NoBusiness();
-          final analytics = ref.watch(businessAnalyticsProvider(biz.id));
-          return analytics.when(
-            data: (data) => _Content(data: data),
-            loading: () => const _LoadingState(),
-            error: (_, __) => _ErrorState(
-              onRetry: () => ref.invalidate(businessAnalyticsProvider(biz.id)),
-            ),
-          );
-        },
-        loading: () => const _LoadingState(),
-        error: (_, __) => _ErrorState(
-          onRetry: () => ref.invalidate(myBusinessProvider),
-        ),
+        data: (biz) => biz == null ? const _NoBusiness() : _body(biz),
+        loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
+        error: (_, __) => _ErrorState(onRetry: () => ref.invalidate(myBusinessProvider)),
       ),
+    );
+  }
+
+  Widget _body(Business biz) {
+    final key = (businessId: biz.id, days: _days);
+    final events = ref.watch(businessEventsProvider(key));
+    final promos = ref.watch(businessPromotionsProvider(biz.id)).valueOrNull ?? const <Promotion>[];
+
+    return RefreshIndicator(
+      color: AppTheme.primaryColor,
+      onRefresh: () async => ref.invalidate(businessEventsProvider(key)),
+      child: CustomScrollView(slivers: [
+        SliverAppBar(
+          pinned: true,
+          backgroundColor: AppTheme.backgroundColor,
+          surfaceTintColor: Colors.transparent,
+          centerTitle: false,
+          title: const Text('Analytics', style: TextStyle(fontFamily: 'Poppins', fontSize: 22, fontWeight: FontWeight.w800)),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(52),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+              child: Container(
+                height: 42,
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(color: AppTheme.surfaceColor, borderRadius: BorderRadius.circular(14), boxShadow: AppTheme.softShadow),
+                child: Row(
+                  children: [7, 30, 90].map((d) {
+                    final on = _days == d;
+                    return Expanded(
+                      child: PressableScale(
+                        onTap: () => setState(() => _days = d),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(color: on ? kInk : Colors.transparent, borderRadius: BorderRadius.circular(10)),
+                          child: Text('$d days',
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: on ? Colors.white : AppTheme.textSecondary,
+                              )),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ),
+          ),
+        ),
+        events.when(
+          data: (ev) => _Content(events: ev, days: _days, promos: promos),
+          loading: () => const SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
+          ),
+          error: (_, __) => SliverFillRemaining(hasScrollBody: false, child: _ErrorState(onRetry: () => ref.invalidate(businessEventsProvider(key)))),
+        ),
+      ]),
     );
   }
 }
 
 class _Content extends StatelessWidget {
-  final Map<String, dynamic> data;
-  const _Content({required this.data});
-
-  int _i(String key) => (data[key] as num?)?.round() ?? 0;
+  final List<AnalyticsEvent> events;
+  final int days;
+  final List<Promotion> promos;
+  const _Content({required this.events, required this.days, required this.promos});
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final s = DailySeries.fromEvents(events, days);
+    final sent = s.total('notification_sent');
+    final opened = s.total('notification_opened');
+    final claimed = s.total('offer_claimed');
+    final redeemed = s.total('offer_redeemed');
+
+    // Busiest hours (claims + redemptions)
+    final hours = List<int>.filled(24, 0);
+    for (final e in events) {
+      if (e.type == 'offer_claimed' || e.type == 'offer_redeemed') hours[e.createdAt.toLocal().hour]++;
+    }
+    final peakVal = hours.fold<int>(0, (a, b) => a > b ? a : b);
+    final peak = hours.indexOf(peakVal);
+
+    // Per promotion
+    final per = <String, Map<String, int>>{};
+    for (final e in events) {
+      if (e.promotionId == null) continue;
+      final m = per.putIfAbsent(e.promotionId!, () => {});
+      m[e.type] = (m[e.type] ?? 0) + 1;
+    }
+    final ranking = promos
+        .map((p) => (p: p, c: per[p.id] ?? const <String, int>{}))
+        .toList()
+      ..sort((a, b) => (b.c['offer_redeemed'] ?? 0).compareTo(a.c['offer_redeemed'] ?? 0) != 0
+          ? (b.c['offer_redeemed'] ?? 0).compareTo(a.c['offer_redeemed'] ?? 0)
+          : (b.c['offer_claimed'] ?? 0).compareTo(a.c['offer_claimed'] ?? 0));
+
+    final funnelMax = kFunnelEvents.map(s.total).fold<int>(1, (a, b) => a > b ? a : b);
+
+    Widget card(Widget child, {EdgeInsets padding = const EdgeInsets.all(18)}) => Container(
+          padding: padding,
+          decoration: BoxDecoration(color: AppTheme.surfaceColor, borderRadius: BorderRadius.circular(22), boxShadow: AppTheme.softShadow),
+          child: child,
+        );
+
+    final children = <Widget>[
+      // KPIs
+      GridView.count(
+        crossAxisCount: 2,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 1.35,
+        padding: EdgeInsets.zero,
         children: [
-          Text('Performance overview',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20)),
-          const SizedBox(height: 16),
+          TrendStatCard(label: 'Reach', value: NumberFormat.compact().format(sent), icon: Icons.campaign_rounded, color: _colors['notification_sent']!,
+              series: s.series['notification_sent'], trend: s.trend('notification_sent')),
+          TrendStatCard(label: 'Open rate', value: pctLabel(opened, sent), icon: Icons.visibility_rounded, color: AppTheme.infoColor,
+              series: s.series['notification_opened'], hint: '$opened opened'),
+          TrendStatCard(label: 'Claimed', value: NumberFormat.compact().format(claimed), icon: Icons.back_hand_rounded, color: AppTheme.primaryColor,
+              series: s.series['offer_claimed'], trend: s.trend('offer_claimed')),
+          TrendStatCard(label: 'Redeemed', value: NumberFormat.compact().format(redeemed), icon: Icons.check_circle_rounded, color: AppTheme.secondaryColor,
+              series: s.series['offer_redeemed'], trend: s.trend('offer_redeemed'), hint: '${pctLabel(redeemed, claimed)} of claims'),
+        ],
+      ),
+      const SizedBox(height: 16),
 
-          // Funnel
-          _FunnelCard(
-            steps: [
-              _FunnelStep('Notifications sent', _i('total_notifications_sent'),
-                  AppTheme.primaryColor, Icons.campaign_rounded),
-              _FunnelStep('Notifications opened', _i('notifications_opened'),
-                  AppTheme.infoColor, Icons.visibility_rounded),
-              _FunnelStep('Offers claimed', _i('total_redemptions'),
-                  AppTheme.secondaryColor, Icons.local_offer_rounded),
-              _FunnelStep('Offers redeemed', _i('confirmed_redemptions'),
-                  AppTheme.successColor, Icons.check_circle_rounded),
-            ],
-          ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.1, end: 0, duration: 400.ms),
-          const SizedBox(height: 16),
-
-          // Rate cards
-          Row(
-            children: [
-              _RateCard(
-                title: 'Open rate',
-                rate: '${_i('open_rate')}%',
-                subtitle: 'of notifications opened',
-                color: AppTheme.infoColor,
-                icon: Icons.open_in_new_rounded,
-              ),
-              const SizedBox(width: 12),
-              _RateCard(
-                title: 'Conversion',
-                rate: '${_i('conversion_rate')}%',
-                subtitle: 'sent to redeemed',
-                color: AppTheme.successColor,
-                icon: Icons.trending_up_rounded,
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Active promotions hero
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: AppTheme.primaryGradient,
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: AppTheme.cardShadow,
+      // Chart
+      card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Performance over time', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+        const Text('Tap or drag on the chart for daily numbers', style: TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textLight)),
+        const SizedBox(height: 14),
+        if (events.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 28),
+            child: Center(
+              child: Text('No activity in this period yet', style: TextStyle(fontFamily: 'Poppins', color: AppTheme.textLight)),
             ),
-            child: Row(
-              children: [
+          )
+        else
+          LineChart(
+            days: s.days,
+            series: ['notification_opened', 'offer_claimed', 'offer_redeemed']
+                .map((k) => ChartSeries(_labels[k]!, _colors[k]!, s.series[k]!))
+                .toList(),
+          ),
+      ])),
+      const SizedBox(height: 16),
+
+      // Funnel
+      card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Conversion funnel', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+        const SizedBox(height: 14),
+        for (var i = 0; i < kFunnelEvents.length; i++)
+          Builder(builder: (_) {
+            final k = kFunnelEvents[i];
+            final v = s.total(k);
+            final prev = i == 0 ? null : s.total(kFunnelEvents[i - 1]);
+            final c = _colors[k]!;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(children: [
                 Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.18),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Icon(Icons.campaign_rounded,
-                      size: 30, color: Colors.white),
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(color: c.withOpacity(0.12), borderRadius: BorderRadius.circular(10)),
+                  child: Icon(_icons[k], color: c, size: 17),
                 ),
-                const SizedBox(width: 16),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    TweenAnimationBuilder<int>(
-                      tween: IntTween(begin: 0, end: _i('active_promotions')),
-                      duration: const Duration(milliseconds: 900),
-                      curve: Curves.easeOutCubic,
-                      builder: (context, v, _) => Text(
-                        '$v',
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 32,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      'Active promotions',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 13,
-                        color: Colors.white.withOpacity(0.85),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // ROI insight
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppTheme.successColor.withOpacity(0.08),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppTheme.successColor.withOpacity(0.2)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.lightbulb_rounded, color: AppTheme.successColor),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('ROI insight',
-                          style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontWeight: FontWeight.w700,
-                              color: AppTheme.textPrimary)),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${_i('confirmed_redemptions')} customers visited your business through Promofy promotions.',
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          color: AppTheme.textSecondary,
-                          fontSize: 13,
-                          height: 1.5,
-                        ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Text(_labels[k]!, style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary)),
+                      const Spacer(),
+                      Text('$v', style: const TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+                      if (prev != null) ...[
+                        const SizedBox(width: 6),
+                        Text(pctLabel(v, prev), style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, color: AppTheme.textLight)),
+                      ],
+                    ]),
+                    const SizedBox(height: 5),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(5),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: v / funnelMax),
+                        duration: const Duration(milliseconds: 700),
+                        curve: Curves.easeOutCubic,
+                        builder: (_, f, __) => LinearProgressIndicator(value: f, minHeight: 8, color: c, backgroundColor: c.withOpacity(0.1)),
                       ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FunnelCard extends StatelessWidget {
-  final List<_FunnelStep> steps;
-  const _FunnelCard({required this.steps});
-
-  @override
-  Widget build(BuildContext context) {
-    final maxValue = steps
-        .map((s) => s.value)
-        .reduce((a, b) => a > b ? a : b)
-        .clamp(1, 1 << 31);
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceColor,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: AppTheme.softShadow,
-      ),
-      child: Column(
-        children: steps.map((step) {
-          final ratio = (step.value / maxValue).clamp(0.0, 1.0);
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(step.icon, size: 18, color: step.color),
-                    const SizedBox(width: 8),
-                    Text(step.label,
-                        style: const TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 13,
-                            color: AppTheme.textSecondary)),
-                    const Spacer(),
-                    Text('${step.value}',
-                        style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontWeight: FontWeight.w800,
-                            color: step.color)),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: ratio.toDouble()),
-                    duration: const Duration(milliseconds: 700),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, v, _) => LinearProgressIndicator(
-                      value: v,
-                      backgroundColor: step.color.withOpacity(0.1),
-                      color: step.color,
-                      minHeight: 8,
                     ),
-                  ),
+                  ]),
                 ),
-              ],
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-}
+              ]),
+            );
+          }),
+      ])),
+      const SizedBox(height: 16),
 
-class _FunnelStep {
-  final String label;
-  final int value;
-  final Color color;
-  final IconData icon;
-  _FunnelStep(this.label, this.value, this.color, this.icon);
-}
-
-class _RateCard extends StatelessWidget {
-  final String title, rate, subtitle;
-  final Color color;
-  final IconData icon;
-  const _RateCard({
-    required this.title,
-    required this.rate,
-    required this.subtitle,
-    required this.color,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppTheme.surfaceColor,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: AppTheme.softShadow,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: color.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: color, size: 20),
-            ),
-            const SizedBox(height: 12),
-            Text(rate,
-                style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.textPrimary)),
-            const SizedBox(height: 2),
-            Text(title,
-                style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                    color: AppTheme.textPrimary)),
-            Text(subtitle,
-                style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 11,
-                    color: AppTheme.textLight)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LoadingState extends StatelessWidget {
-  const _LoadingState();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(
-            width: 38,
-            height: 38,
-            child: CircularProgressIndicator(
-                strokeWidth: 3, color: AppTheme.primaryColor),
+      // Busiest hours
+      card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Expanded(
+            child: Text('Busiest hours', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
           ),
-          const SizedBox(height: 16),
-          Text('Crunching your numbers…',
-              style: Theme.of(context).textTheme.bodyMedium),
-        ],
+          if (peakVal > 0)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              decoration: BoxDecoration(color: AppTheme.primaryColor.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
+              child: Text('Peak ${peak.toString().padLeft(2, '0')}:00',
+                  style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.primaryColor)),
+            ),
+        ]),
+        const Text('When customers claim and redeem', style: TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textLight)),
+        const SizedBox(height: 14),
+        HourBars(hours: hours),
+      ])),
+      const SizedBox(height: 16),
+
+      // Ranking
+      card(
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(18, 18, 18, 6),
+            child: Text('Top promotions', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+          ),
+          if (ranking.isEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(18, 6, 18, 18),
+              child: Text('Create a promotion to see how it performs.', style: TextStyle(fontFamily: 'Poppins', color: AppTheme.textLight)),
+            )
+          else
+            ...ranking.take(8).toList().asMap().entries.map((e) {
+              final i = e.key;
+              final p = e.value.p;
+              final c = e.value.c;
+              final red = c['offer_redeemed'] ?? 0;
+              final cl = c['offer_claimed'] ?? 0;
+              return ListTile(
+                leading: SizedBox(
+                  width: 52,
+                  height: 44,
+                  child: Stack(children: [
+                    PromoBanner(imageUrl: p.imageUrl, offer: '', height: 44, radius: BorderRadius.circular(12)),
+                    Positioned(
+                      left: 4,
+                      top: 4,
+                      child: Container(
+                        width: 18,
+                        height: 18,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: i == 0 ? AppTheme.accentColor : kInk, shape: BoxShape.circle),
+                        child: Text('${i + 1}', style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white)),
+                      ),
+                    ),
+                  ]),
+                ),
+                title: Text(p.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+                subtitle: Text('${p.discountLabel} · $cl claimed',
+                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textLight)),
+                trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text('$red', style: const TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.secondaryColor)),
+                  const Text('redeemed', style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppTheme.textLight)),
+                ]),
+              );
+            }),
+          const SizedBox(height: 8),
+        ]),
+        padding: EdgeInsets.zero,
+      ),
+      const SizedBox(height: 16),
+
+      if (redeemed > 0)
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppTheme.secondaryColor.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppTheme.secondaryColor.withOpacity(0.2)),
+          ),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(Icons.emoji_events_rounded, color: AppTheme.secondaryColor),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                '$redeemed customer${redeemed == 1 ? '' : 's'} walked in through Promofy in the last $days days. '
+                '${ranking.isNotEmpty && (ranking.first.c['offer_redeemed'] ?? 0) > 0 ? '"${ranking.first.p.title}" is your top performer.' : ''}',
+                style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary, height: 1.5),
+              ),
+            ),
+          ]),
+        ),
+      const SizedBox(height: 28),
+    ];
+
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+      sliver: SliverList(
+        delegate: SliverChildListDelegate(
+          children
+              .asMap()
+              .entries
+              .map((e) => e.value.animate().fadeIn(delay: Duration(milliseconds: 40 * e.key), duration: 300.ms))
+              .toList(),
+        ),
       ),
     );
   }
@@ -356,22 +382,13 @@ class _ErrorState extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.cloud_off_rounded,
-                size: 52, color: AppTheme.textLight),
-            const SizedBox(height: 12),
-            Text("Couldn't load analytics",
-                style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 14),
-            ElevatedButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Try again'),
-            ),
-          ],
-        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.cloud_off_rounded, size: 52, color: AppTheme.textLight),
+          const SizedBox(height: 12),
+          Text("Couldn't load analytics", style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 14),
+          ElevatedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded, size: 18), label: const Text('Try again')),
+        ]),
       ),
     );
   }
@@ -385,32 +402,19 @@ class _NoBusiness extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.insights_rounded,
-                size: 52, color: AppTheme.textLight),
-            const SizedBox(height: 12),
-            Text('No analytics yet',
-                style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 8),
-            const Text(
-              'Set up your business and publish a promotion to start seeing performance data.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 13,
-                color: AppTheme.textSecondary,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () => context.go('/business/profile'),
-              child: const Text('Set up business'),
-            ),
-          ],
-        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.insights_rounded, size: 52, color: AppTheme.textLight),
+          const SizedBox(height: 12),
+          Text('No analytics yet', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          const Text(
+            'Set up your business and publish a promotion to start seeing performance data.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary, height: 1.5),
+          ),
+          const SizedBox(height: 20),
+          ElevatedButton(onPressed: () => context.go('/business/profile'), child: const Text('Set up business')),
+        ]),
       ),
     );
   }

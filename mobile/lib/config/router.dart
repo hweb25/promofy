@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../models/promotion.dart';
 import '../providers/auth_provider.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
@@ -99,7 +100,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/business/scanner',
-            builder: (_, __) => const QrScannerScreen(),
+            builder: (_, state) => QrScannerScreen(
+              key: ValueKey(state.extra),
+              initialCode: state.extra is String ? state.extra as String : null,
+            ),
           ),
           GoRoute(
             path: '/business/profile',
@@ -109,7 +113,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/business/promotions/create',
-        builder: (_, __) => const CreatePromotionScreen(),
+        builder: (_, state) => CreatePromotionScreen(
+          initial: state.extra is Promotion ? state.extra as Promotion : null,
+        ),
       ),
       GoRoute(
         path: '/business/subscription',

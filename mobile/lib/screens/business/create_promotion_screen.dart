@@ -1,15 +1,43 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import '../../config/app_config.dart';
 import '../../config/theme.dart';
+import '../../models/business.dart';
+import '../../models/promotion.dart';
 import '../../providers/business_provider.dart';
+import '../../providers/insights_provider.dart';
 import '../../providers/promotion_provider.dart';
+import '../../widgets/business_ui.dart';
 import '../../widgets/effects.dart';
 
+const _kWeek = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
+class _Template {
+  final String title, desc, type, value;
+  final TimeOfDay? from, to;
+  final List<String>? days;
+  const _Template(this.title, this.desc, this.type, this.value, {this.from, this.to, this.days});
+}
+
+const _templates = [
+  _Template('Happy Hour 2x1', 'Two drinks for the price of one, every afternoon.', 'bogo', '',
+      from: TimeOfDay(hour: 17, minute: 0), to: TimeOfDay(hour: 19, minute: 0)),
+  _Template('20% Off Your Bill', 'Show this offer and get 20% off your total.', 'percentage', '20'),
+  _Template('Free Dessert', 'Free dessert with any main course.', 'free_item', ''),
+  _Template('\$5 Off Lunch', 'Get \$5 off any lunch combo.', 'fixed', '5',
+      from: TimeOfDay(hour: 12, minute: 0), to: TimeOfDay(hour: 16, minute: 0)),
+  _Template('Weekend Special', '15% off everything this weekend only.', 'percentage', '15', days: ['saturday', 'sunday']),
+];
+
+/// Creates a promotion, or edits [initial] when given.
 class CreatePromotionScreen extends ConsumerStatefulWidget {
-  const CreatePromotionScreen({super.key});
+  final Promotion? initial;
+  const CreatePromotionScreen({super.key, this.initial});
 
   @override
   ConsumerState<CreatePromotionScreen> createState() => _CreatePromotionScreenState();
@@ -17,423 +45,678 @@ class CreatePromotionScreen extends ConsumerStatefulWidget {
 
 class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _titleController = TextEditingController();
-  final _descriptionController = TextEditingController();
-  final _discountValueController = TextEditingController();
-  String _discountType = 'percentage';
-  DateTime _startDate = DateTime.now();
-  DateTime _endDate = DateTime.now().add(const Duration(days: 7));
-  TimeOfDay _activeTimeStart = const TimeOfDay(hour: 9, minute: 0);
-  TimeOfDay _activeTimeEnd = const TimeOfDay(hour: 22, minute: 0);
-  int? _maxRedemptions;
-  final Set<String> _activeDays = {'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'};
-  bool _isLoading = false;
+  late final TextEditingController _title;
+  late final TextEditingController _desc;
+  late final TextEditingController _value;
+  late final TextEditingController _price;
+  late final TextEditingController _maxTotal;
+  late final TextEditingController _perUser;
+  late String _type;
+  late DateTime _start;
+  late DateTime _end;
+  TimeOfDay? _from;
+  TimeOfDay? _to;
+  late Set<String> _days;
+  String? _imageUrl;
+  bool _uploading = false;
+  String? _saving; // 'draft' | 'publish'
 
-  // Template promotions
-  final _templates = [
-    {'title': 'Happy Hour', 'desc': '2x1 on selected cocktails', 'type': 'bogo', 'value': '0'},
-    {'title': '20% Off Total Bill', 'desc': '20% discount on your total bill', 'type': 'percentage', 'value': '20'},
-    {'title': 'Free Dessert', 'desc': 'Free dessert with any main course', 'type': 'free_item', 'value': '0'},
-    {'title': '\$5 Off', 'desc': '\$5 off orders over \$25', 'type': 'fixed', 'value': '5'},
-  ];
+  bool get _editing => widget.initial != null;
 
-  void _applyTemplate(Map<String, String> t) {
-    _titleController.text = t['title']!;
-    _descriptionController.text = t['desc']!;
-    _discountType = t['type']!;
-    _discountValueController.text = t['value']!;
-    setState(() {});
-  }
-
-  Future<void> _createPromotion() async {
-    if (!_formKey.currentState!.validate()) {
-      HapticFeedback.selectionClick();
-      return;
+  @override
+  void initState() {
+    super.initState();
+    final p = widget.initial;
+    String num(double? v) => v == null ? '' : (v == v.roundToDouble() ? v.round().toString() : v.toString());
+    TimeOfDay? tod(String? s) {
+      if (s == null || s.length < 5) return null;
+      return TimeOfDay(hour: int.parse(s.substring(0, 2)), minute: int.parse(s.substring(3, 5)));
     }
 
-    HapticFeedback.mediumImpact();
-    setState(() => _isLoading = true);
-
-    try {
-      final business = ref.read(myBusinessProvider).valueOrNull;
-      if (business == null) throw Exception('No business found');
-
-      final service = ref.read(promotionServiceProvider);
-      await service.createPromotion({
-        'business_id': business.id,
-        'title': _titleController.text.trim(),
-        'description': _descriptionController.text.trim(),
-        'discount_type': _discountType,
-        'discount_value': double.tryParse(_discountValueController.text) ?? 0,
-        'status': 'active',
-        'starts_at': _startDate.toIso8601String(),
-        'ends_at': _endDate.toIso8601String(),
-        'active_time_start': '${_activeTimeStart.hour.toString().padLeft(2, '0')}:${_activeTimeStart.minute.toString().padLeft(2, '0')}',
-        'active_time_end': '${_activeTimeEnd.hour.toString().padLeft(2, '0')}:${_activeTimeEnd.minute.toString().padLeft(2, '0')}',
-        'active_days': _activeDays.toList(),
-        'max_total_redemptions': _maxRedemptions,
-        'max_per_user': 1,
-      });
-
-      if (mounted) {
-        HapticFeedback.heavyImpact();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('🎉 Promotion published!',
-                style: TextStyle(
-                    fontFamily: 'Poppins', fontWeight: FontWeight.w600)),
-            backgroundColor: AppTheme.successColor,
-            behavior: SnackBarBehavior.floating,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          ),
-        );
-        ref.invalidate(businessPromotionsProvider(business.id));
-        context.pop();
-      }
-    } catch (e) {
-      if (mounted) {
-        HapticFeedback.heavyImpact();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text(
-                "Couldn't create promotion. Please try again.",
-                style: TextStyle(
-                    fontFamily: 'Poppins', fontWeight: FontWeight.w500)),
-            backgroundColor: AppTheme.errorColor,
-            behavior: SnackBarBehavior.floating,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+    _title = TextEditingController(text: p?.title ?? '');
+    _desc = TextEditingController(text: p?.description ?? '');
+    _value = TextEditingController(text: num(p?.discountValue));
+    _price = TextEditingController(text: num(p?.originalPrice));
+    _maxTotal = TextEditingController(text: p?.maxTotalRedemptions?.toString() ?? '');
+    _perUser = TextEditingController(text: (p?.maxPerUser ?? 1).toString());
+    _type = p?.discountType ?? 'percentage';
+    _start = p?.startsAt.toLocal() ?? DateTime.now();
+    _end = p?.endsAt.toLocal() ?? DateTime.now().add(const Duration(days: 7));
+    _from = tod(p?.activeTimeStart);
+    _to = tod(p?.activeTimeEnd);
+    _days = (p != null && p.activeDays.isNotEmpty) ? p.activeDays.toSet() : _kWeek.toSet();
+    _imageUrl = p?.imageUrl;
+    for (final c in [_title, _desc, _value, _price]) {
+      c.addListener(() => setState(() {}));
     }
   }
 
   @override
   void dispose() {
-    _titleController.dispose();
-    _descriptionController.dispose();
-    _discountValueController.dispose();
+    for (final c in [_title, _desc, _value, _price, _maxTotal, _perUser]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
+  void _applyTemplate(_Template t) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _title.text = t.title;
+      _desc.text = t.desc;
+      _type = t.type;
+      _value.text = t.value;
+      _from = t.from;
+      _to = t.to;
+      _days = (t.days ?? _kWeek).toSet();
+    });
+  }
+
+  Future<void> _pickImage(Business biz) async {
+    final file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1600, imageQuality: 82);
+    if (file == null) return;
+    setState(() => _uploading = true);
+    try {
+      final Uint8List bytes = await file.readAsBytes();
+      final ext = file.name.contains('.') ? file.name.split('.').last.toLowerCase() : 'jpg';
+      final url = await ref.read(insightsServiceProvider).uploadPromoImage(biz.id, bytes, ext, file.mimeType ?? 'image/jpeg');
+      setState(() => _imageUrl = url);
+    } catch (e) {
+      if (mounted) showPromofySnack(context, "Couldn't upload the image", error: true);
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
+
+  String _fmt(TimeOfDay t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+  Future<void> _save(Business biz, {required bool publish}) async {
+    if (!_formKey.currentState!.validate()) {
+      HapticFeedback.selectionClick();
+      return;
+    }
+    if (!_end.isAfter(_start)) return showPromofySnack(context, 'End date must be after the start date', error: true);
+    if (_days.isEmpty) return showPromofySnack(context, 'Pick at least one active day', error: true);
+    if ((_from == null) != (_to == null)) return showPromofySnack(context, 'Set both daily start and end times, or neither', error: true);
+
+    // Plan limit on live promotions
+    if (publish && widget.initial?.status != 'active') {
+      final promos = ref.read(businessPromotionsProvider(biz.id)).valueOrNull ?? const [];
+      final live = promos.where((p) => effectivePromoStatus(p) == 'active').length;
+      final limit = AppConfig.tierPromotionLimits[biz.subscriptionTier] ?? 1;
+      if (live >= limit) {
+        return showPromofySnack(context, 'Your ${biz.subscriptionTier} plan allows $limit live promotion${limit == 1 ? '' : 's'}. Save as draft or upgrade.',
+            error: true);
+      }
+    }
+
+    HapticFeedback.mediumImpact();
+    setState(() => _saving = publish ? 'publish' : 'draft');
+    final data = <String, dynamic>{
+      'business_id': biz.id,
+      'title': _title.text.trim(),
+      'description': _desc.text.trim(),
+      'discount_type': _type,
+      'discount_value': double.tryParse(_value.text),
+      'original_price': double.tryParse(_price.text),
+      'starts_at': _start.toUtc().toIso8601String(),
+      'ends_at': _end.toUtc().toIso8601String(),
+      'active_time_start': _from == null ? null : _fmt(_from!),
+      'active_time_end': _to == null ? null : _fmt(_to!),
+      'active_days': _kWeek.where(_days.contains).toList(),
+      'max_total_redemptions': int.tryParse(_maxTotal.text),
+      'max_per_user': (int.tryParse(_perUser.text) ?? 1).clamp(1, 999),
+      'image_url': _imageUrl,
+      'status': publish ? 'active' : (widget.initial?.status == 'active' ? 'paused' : 'draft'),
+    };
+
+    try {
+      final service = ref.read(promotionServiceProvider);
+      if (_editing) {
+        await service.updatePromotion(widget.initial!.id, data);
+      } else {
+        await service.createPromotion(data);
+      }
+      HapticFeedback.heavyImpact();
+      ref.invalidate(businessPromotionsProvider(biz.id));
+      if (!mounted) return;
+      showPromofySnack(context, publish ? (_editing ? '✅ Changes are live' : '🎉 Promotion published!') : 'Saved as draft');
+      context.pop();
+    } catch (_) {
+      if (mounted) showPromofySnack(context, "Couldn't save the promotion. Please try again.", error: true);
+    } finally {
+      if (mounted) setState(() => _saving = null);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final biz = ref.watch(myBusinessProvider).valueOrNull;
+    final showValue = _type == 'percentage' || _type == 'fixed';
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Create Promotion')),
-      body: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Quick Templates
-              const Text('Quick Templates', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 44,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: _templates.map((t) => Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ActionChip(
-                      label: Text(t['title']!),
-                      onPressed: () => _applyTemplate(t),
-                      backgroundColor: AppTheme.primaryColor.withOpacity(0.1),
-                      labelStyle: const TextStyle(color: AppTheme.primaryColor),
-                    ),
-                  )).toList(),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Title
-              TextFormField(
-                controller: _titleController,
-                decoration: const InputDecoration(hintText: 'Promotion Title', prefixIcon: Icon(Icons.title)),
-                validator: (v) => v == null || v.isEmpty ? 'Title is required' : null,
-              ),
-              const SizedBox(height: 16),
-
-              // Description
-              TextFormField(
-                controller: _descriptionController,
-                maxLines: 3,
-                decoration: const InputDecoration(hintText: 'Description', prefixIcon: Icon(Icons.description)),
-                validator: (v) => v == null || v.isEmpty ? 'Description is required' : null,
-              ),
-              const SizedBox(height: 24),
-
-              // Discount Type
-              const Text('Discount Type', style: TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
+      backgroundColor: AppTheme.backgroundColor,
+      appBar: AppBar(title: Text(_editing ? 'Edit promotion' : 'New promotion')),
+      body: biz == null
+          ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor))
+          : Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                 children: [
-                  _DiscountChip('percentage', '% Off', Icons.percent),
-                  _DiscountChip('fixed', '\$ Off', Icons.attach_money),
-                  _DiscountChip('bogo', '2x1', Icons.looks_two),
-                  _DiscountChip('free_item', 'Free Item', Icons.card_giftcard),
+                  // Live preview
+                  _Preview(
+                    biz: biz,
+                    title: _title.text,
+                    desc: _desc.text,
+                    offer: Promotion(
+                      id: '',
+                      businessId: biz.id,
+                      title: _title.text,
+                      description: '',
+                      discountType: _type,
+                      discountValue: double.tryParse(_value.text),
+                      originalPrice: double.tryParse(_price.text),
+                      startsAt: _start,
+                      endsAt: _end,
+                    ),
+                    imageUrl: _imageUrl,
+                  ),
+                  const SizedBox(height: 18),
+
+                  if (!_editing) ...[
+                    const _Label('Start from a template'),
+                    SizedBox(
+                      height: 38,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: _templates
+                            .map((t) => Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: PressableScale(
+                                    onTap: () => _applyTemplate(t),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: AppTheme.primaryColor.withOpacity(0.1),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Text(t.title,
+                                          style: const TextStyle(
+                                              fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
+                                    ),
+                                  ),
+                                ))
+                            .toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                  ],
+
+                  _Card(children: [
+                    const _Label('Title'),
+                    TextFormField(
+                      controller: _title,
+                      maxLength: 60,
+                      decoration: const InputDecoration(hintText: 'e.g. Happy Hour 2x1', counterText: ''),
+                      validator: (v) => v == null || v.trim().isEmpty ? 'Add a title' : null,
+                    ),
+                    const SizedBox(height: 14),
+                    const _Label('Description'),
+                    TextFormField(
+                      controller: _desc,
+                      maxLines: 3,
+                      maxLength: 240,
+                      decoration: const InputDecoration(hintText: 'What does the customer get?'),
+                      validator: (v) => v == null || v.trim().isEmpty ? 'Add a description' : null,
+                    ),
+                    const SizedBox(height: 6),
+                    const _Label('Image'),
+                    PressableScale(
+                      onTap: _uploading ? null : () => _pickImage(biz),
+                      child: Container(
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: AppTheme.inputFill,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppTheme.dividerColor),
+                        ),
+                        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          if (_uploading)
+                            const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.primaryColor))
+                          else
+                            Icon(_imageUrl == null ? Icons.add_photo_alternate_rounded : Icons.swap_horiz_rounded, color: AppTheme.primaryColor),
+                          const SizedBox(width: 8),
+                          Text(
+                            _uploading ? 'Uploading…' : _imageUrl == null ? 'Add a photo' : 'Change photo',
+                            style: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+                          ),
+                          if (_imageUrl != null && !_uploading) ...[
+                            const SizedBox(width: 12),
+                            GestureDetector(
+                              onTap: () => setState(() => _imageUrl = null),
+                              child: const Text('Remove',
+                                  style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, color: AppTheme.errorColor)),
+                            ),
+                          ],
+                        ]),
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 14),
+
+                  _Card(children: [
+                    const _Label('Offer'),
+                    Row(children: [
+                      for (final o in const [('percentage', '% off'), ('fixed', '\$ off'), ('bogo', '2x1'), ('free_item', 'Free')])
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(right: o.$1 == 'free_item' ? 0 : 8),
+                            child: PressableScale(
+                              onTap: () => setState(() => _type = o.$1),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                height: 44,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: _type == o.$1 ? kInk : AppTheme.inputFill,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(o.$2,
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: _type == o.$1 ? Colors.white : AppTheme.textSecondary,
+                                    )),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ]),
+                    const SizedBox(height: 14),
+                    Row(children: [
+                      if (showValue) ...[
+                        Expanded(
+                          child: TextFormField(
+                            controller: _value,
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            decoration: InputDecoration(
+                              labelText: _type == 'percentage' ? 'Discount %' : 'Discount \$',
+                            ),
+                            validator: (v) {
+                              final d = double.tryParse(v ?? '');
+                              if (d == null || d <= 0) return 'Enter an amount';
+                              if (_type == 'percentage' && d > 100) return 'Max 100%';
+                              return null;
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                      ],
+                      Expanded(
+                        child: TextFormField(
+                          controller: _price,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          decoration: const InputDecoration(labelText: 'Regular price', hintText: 'Optional'),
+                        ),
+                      ),
+                    ]),
+                  ]),
+                  const SizedBox(height: 14),
+
+                  _Card(children: [
+                    const _Label('Schedule'),
+                    Row(children: [
+                      Expanded(
+                        child: _PickerTile(
+                          label: 'Starts',
+                          value: DateFormat('MMM d, HH:mm').format(_start),
+                          icon: Icons.calendar_today_rounded,
+                          onTap: () async {
+                            final d = await _pickDateTime(_start, DateTime.now().subtract(const Duration(days: 1)));
+                            if (d != null) setState(() => _start = d);
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _PickerTile(
+                          label: 'Ends',
+                          value: DateFormat('MMM d, HH:mm').format(_end),
+                          icon: Icons.event_rounded,
+                          onTap: () async {
+                            final d = await _pickDateTime(_end, _start);
+                            if (d != null) setState(() => _end = d);
+                          },
+                        ),
+                      ),
+                    ]),
+                    const SizedBox(height: 14),
+                    Row(children: [
+                      const Expanded(child: _Label('Active days')),
+                      GestureDetector(
+                        onTap: () => setState(() => _days = _kWeek.toSet()),
+                        child: const Text('Every day',
+                            style: TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
+                      ),
+                    ]),
+                    Row(
+                      children: _kWeek.map((d) {
+                        final on = _days.contains(d);
+                        return Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(right: d == 'sunday' ? 0 : 6),
+                            child: PressableScale(
+                              onTap: () => setState(() => on ? _days.remove(d) : _days.add(d)),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 160),
+                                height: 40,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  gradient: on ? AppTheme.primaryGradient : null,
+                                  color: on ? null : AppTheme.inputFill,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(d.substring(0, 1).toUpperCase() + d.substring(1, 2),
+                                    style: TextStyle(
+                                        fontFamily: 'Poppins',
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: on ? Colors.white : AppTheme.textLight)),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(children: [
+                      const Expanded(child: _Label('Daily hours')),
+                      if (_from != null)
+                        GestureDetector(
+                          onTap: () => setState(() {
+                            _from = null;
+                            _to = null;
+                          }),
+                          child: const Text('All day',
+                              style: TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
+                        ),
+                    ]),
+                    Row(children: [
+                      Expanded(
+                        child: _PickerTile(
+                          label: 'From',
+                          value: _from?.format(context) ?? 'All day',
+                          icon: Icons.access_time_rounded,
+                          onTap: () async {
+                            final t = await showTimePicker(context: context, initialTime: _from ?? const TimeOfDay(hour: 9, minute: 0));
+                            if (t != null) setState(() => _from = t);
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _PickerTile(
+                          label: 'Until',
+                          value: _to?.format(context) ?? '—',
+                          icon: Icons.access_time_filled_rounded,
+                          onTap: () async {
+                            final t = await showTimePicker(context: context, initialTime: _to ?? const TimeOfDay(hour: 22, minute: 0));
+                            if (t != null) setState(() => _to = t);
+                          },
+                        ),
+                      ),
+                    ]),
+                  ]),
+                  const SizedBox(height: 14),
+
+                  _Card(children: [
+                    const _Label('Limits'),
+                    Row(children: [
+                      Expanded(
+                        child: TextFormField(
+                          controller: _maxTotal,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(labelText: 'Total', hintText: 'Unlimited'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextFormField(
+                          controller: _perUser,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(labelText: 'Per customer'),
+                        ),
+                      ),
+                    ]),
+                  ]),
                 ],
               ),
-              const SizedBox(height: 16),
-
-              // Discount Value
-              if (_discountType == 'percentage' || _discountType == 'fixed')
-                TextFormField(
-                  controller: _discountValueController,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    hintText: _discountType == 'percentage' ? 'Discount %' : 'Discount \$',
-                    prefixIcon: Icon(_discountType == 'percentage' ? Icons.percent : Icons.attach_money),
-                  ),
-                  validator: (v) => v == null || v.isEmpty ? 'Value is required' : null,
-                ),
-              const SizedBox(height: 24),
-
-              // Dates
-              const Text('Schedule', style: TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: _DateButton(
-                      label: 'Start',
-                      date: _startDate,
-                      onTap: () async {
-                        final d = await showDatePicker(context: context, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)), initialDate: _startDate);
-                        if (d != null) setState(() => _startDate = d);
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _DateButton(
-                      label: 'End',
-                      date: _endDate,
-                      onTap: () async {
-                        final d = await showDatePicker(context: context, firstDate: _startDate, lastDate: DateTime.now().add(const Duration(days: 365)), initialDate: _endDate);
-                        if (d != null) setState(() => _endDate = d);
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // Active Time
-              Row(
-                children: [
-                  Expanded(
-                    child: _TimeButton(
-                      label: 'From',
-                      time: _activeTimeStart,
-                      onTap: () async {
-                        final t = await showTimePicker(context: context, initialTime: _activeTimeStart);
-                        if (t != null) setState(() => _activeTimeStart = t);
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _TimeButton(
-                      label: 'Until',
-                      time: _activeTimeEnd,
-                      onTap: () async {
-                        final t = await showTimePicker(context: context, initialTime: _activeTimeEnd);
-                        if (t != null) setState(() => _activeTimeEnd = t);
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Active Days
-              const Text('Active Days', style: TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 6,
-                children: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map((day) {
-                  final selected = _activeDays.contains(day);
-                  return FilterChip(
-                    label: Text(day.substring(0, 3).toUpperCase()),
-                    selected: selected,
-                    onSelected: (v) => setState(() => v ? _activeDays.add(day) : _activeDays.remove(day)),
-                    selectedColor: AppTheme.primaryColor.withOpacity(0.2),
-                    checkmarkColor: AppTheme.primaryColor,
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 24),
-
-              // Max Redemptions
-              TextFormField(
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  hintText: 'Max Redemptions (empty = unlimited)',
-                  prefixIcon: Icon(Icons.people),
-                ),
-                onChanged: (v) => _maxRedemptions = int.tryParse(v),
-              ),
-              const SizedBox(height: 24),
-            ],
-          ),
-        ),
-      ),
-      // Primary action pinned in the thumb zone.
-      bottomNavigationBar: Container(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-        decoration: BoxDecoration(
-          color: AppTheme.surfaceColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          boxShadow: AppTheme.navShadow,
-        ),
-        child: SafeArea(
-          child: SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: DecoratedBox(
+            ),
+      bottomNavigationBar: biz == null
+          ? null
+          : Container(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
               decoration: BoxDecoration(
-                gradient: _isLoading ? null : AppTheme.primaryGradient,
-                color:
-                    _isLoading ? AppTheme.primaryColor.withOpacity(0.4) : null,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: _isLoading ? [] : AppTheme.floatingShadow,
+                color: AppTheme.surfaceColor,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                boxShadow: AppTheme.navShadow,
               ),
-              child: ElevatedButton.icon(
-                onPressed: _isLoading ? null : _createPromotion,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18)),
-                ),
-                icon: _isLoading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2.5, color: Colors.white))
-                    : const Icon(Icons.rocket_launch_rounded,
-                        color: Colors.white),
-                label: Text(
-                  _isLoading ? 'Publishing…' : 'Publish promotion',
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
+              child: SafeArea(
+                child: Row(children: [
+                  Expanded(
+                    flex: 2,
+                    child: SizedBox(
+                      height: 54,
+                      child: OutlinedButton(
+                        onPressed: _saving != null || _uploading ? null : () => _save(biz, publish: false),
+                        style: OutlinedButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          side: const BorderSide(color: AppTheme.dividerColor, width: 1.5),
+                          foregroundColor: AppTheme.textPrimary,
+                        ),
+                        child: _saving == 'draft'
+                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                            : Text(widget.initial?.status == 'active' ? 'Pause' : 'Draft'),
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 3,
+                    child: SizedBox(
+                      height: 54,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: AppTheme.primaryGradient,
+                          borderRadius: BorderRadius.circular(18),
+                          boxShadow: AppTheme.floatingShadow,
+                        ),
+                        child: ElevatedButton.icon(
+                          onPressed: _saving != null || _uploading ? null : () => _save(biz, publish: true),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            padding: EdgeInsets.zero,
+                          ),
+                          icon: _saving == 'publish'
+                              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                              : const Icon(Icons.rocket_launch_rounded, color: Colors.white, size: 20),
+                          label: Text(
+                            widget.initial?.status == 'active' ? 'Save' : 'Publish',
+                            style: const TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ]),
               ),
             ),
-          ),
-        ),
-      ),
     );
   }
 
-  Widget _DiscountChip(String type, String label, IconData icon) {
-    final selected = _discountType == type;
-    return ChoiceChip(
-      label: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 16), const SizedBox(width: 4), Text(label)]),
-      selected: selected,
-      onSelected: (_) => setState(() => _discountType = type),
-      selectedColor: AppTheme.primaryColor.withOpacity(0.2),
+  Future<DateTime?> _pickDateTime(DateTime initial, DateTime first) async {
+    final d = await showDatePicker(
+      context: context,
+      initialDate: initial.isBefore(first) ? first : initial,
+      firstDate: first,
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (d == null || !mounted) return null;
+    final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(initial));
+    final tt = t ?? TimeOfDay.fromDateTime(initial);
+    return DateTime(d.year, d.month, d.day, tt.hour, tt.minute);
+  }
+}
+
+// ── Pieces ────────────────────────────────────────────────────────────────────
+class _Preview extends StatelessWidget {
+  final Business biz;
+  final String title;
+  final String desc;
+  final Promotion offer;
+  final String? imageUrl;
+  const _Preview({required this.biz, required this.title, required this.desc, required this.offer, required this.imageUrl});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [kInk, kInk2], begin: Alignment.topLeft, end: Alignment.bottomRight),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Text('LIVE PREVIEW',
+              style: TextStyle(fontFamily: 'Poppins', fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w700, color: Colors.white.withOpacity(0.5))),
+          const Spacer(),
+          Icon(Icons.phone_iphone_rounded, size: 14, color: Colors.white.withOpacity(0.5)),
+        ]),
+        const SizedBox(height: 10),
+        // Push notification
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: Colors.white.withOpacity(0.95), borderRadius: BorderRadius.circular(16)),
+          child: Row(children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(gradient: AppTheme.primaryGradient, borderRadius: BorderRadius.circular(10)),
+              child: const Icon(Icons.local_offer_rounded, color: Colors.white, size: 18),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('🔥 ${title.isEmpty ? 'Your promotion title' : title}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                Text('${biz.name} · nearby',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, color: AppTheme.textSecondary)),
+              ]),
+            ),
+            const Text('now', style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppTheme.textLight)),
+          ]),
+        ),
+        const SizedBox(height: 10),
+        // Card
+        Container(
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            PromoBanner(imageUrl: imageUrl, offer: offer.discountLabel == offer.title ? 'DEAL' : offer.discountLabel, height: 110,
+                radius: const BorderRadius.vertical(top: Radius.circular(18))),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title.isEmpty ? 'Your promotion title' : title,
+                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                const SizedBox(height: 2),
+                Text(desc.isEmpty ? 'Describe your offer so customers know what they get.' : desc,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textSecondary)),
+                if (offer.discountedPriceLabel != null && offer.originalPriceLabel != null) ...[
+                  const SizedBox(height: 6),
+                  Row(children: [
+                    Text(offer.originalPriceLabel!,
+                        style: const TextStyle(
+                            fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textLight, decoration: TextDecoration.lineThrough)),
+                    const SizedBox(width: 8),
+                    Text(offer.discountedPriceLabel!,
+                        style: const TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.secondaryColor)),
+                  ]),
+                ],
+              ]),
+            ),
+          ]),
+        ),
+      ]),
     );
   }
 }
 
-class _DateButton extends StatelessWidget {
+class _Card extends StatelessWidget {
+  final List<Widget> children;
+  const _Card({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: AppTheme.surfaceColor, borderRadius: BorderRadius.circular(22), boxShadow: AppTheme.softShadow),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+    );
+  }
+}
+
+class _Label extends StatelessWidget {
+  final String text;
+  const _Label(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(text.toUpperCase(),
+          style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: AppTheme.textLight)),
+    );
+  }
+}
+
+class _PickerTile extends StatelessWidget {
   final String label;
-  final DateTime date;
+  final String value;
+  final IconData icon;
   final VoidCallback onTap;
-  const _DateButton({required this.label, required this.date, required this.onTap});
+  const _PickerTile({required this.label, required this.value, required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return PressableScale(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppTheme.inputFill,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label,
-                style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 12,
-                    color: AppTheme.textSecondary)),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                const Icon(Icons.calendar_today_rounded,
-                    size: 14, color: AppTheme.primaryColor),
-                const SizedBox(width: 6),
-                Text(DateFormat('MMM dd, yyyy').format(date),
-                    style: const TextStyle(
-                        fontFamily: 'Poppins',
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.textPrimary)),
-              ],
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: AppTheme.inputFill, borderRadius: BorderRadius.circular(14)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(label, style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, color: AppTheme.textSecondary)),
+          const SizedBox(height: 4),
+          Row(children: [
+            Icon(icon, size: 14, color: AppTheme.primaryColor),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TimeButton extends StatelessWidget {
-  final String label;
-  final TimeOfDay time;
-  final VoidCallback onTap;
-  const _TimeButton({required this.label, required this.time, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return PressableScale(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppTheme.inputFill,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label,
-                style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 12,
-                    color: AppTheme.textSecondary)),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                const Icon(Icons.access_time_rounded,
-                    size: 14, color: AppTheme.primaryColor),
-                const SizedBox(width: 6),
-                Text(time.format(context),
-                    style: const TextStyle(
-                        fontFamily: 'Poppins',
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.textPrimary)),
-              ],
-            ),
-          ],
-        ),
+          ]),
+        ]),
       ),
     );
   }

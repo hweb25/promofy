@@ -3,13 +3,22 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../config/theme.dart';
 import '../../providers/business_provider.dart';
+import '../../providers/insights_provider.dart';
+import '../../services/insights_service.dart';
 import '../../services/promotion_service.dart';
+import '../../widgets/business_ui.dart';
+import '../../widgets/effects.dart';
 
+enum _Stage { scanning, checking, found, redeeming, success, error }
+
+/// Scan (or type) a customer's code → review the offer → confirm the redemption.
 class QrScannerScreen extends ConsumerStatefulWidget {
-  const QrScannerScreen({super.key});
+  final String? initialCode;
+  const QrScannerScreen({super.key, this.initialCode});
 
   @override
   ConsumerState<QrScannerScreen> createState() => _QrScannerScreenState();
@@ -20,64 +29,19 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
     detectionSpeed: DetectionSpeed.normal,
     facing: CameraFacing.back,
   );
-  bool _isProcessing = false;
-  _ScanResult? _result;
+  _Stage _stage = _Stage.scanning;
+  BusinessRedemption? _found;
+  String _code = '';
+  String _error = '';
+  bool _torch = false;
 
-  Future<void> _onDetect(BarcodeCapture capture) async {
-    if (_isProcessing || _result != null) return;
-    final barcode = capture.barcodes.firstOrNull;
-    if (barcode == null || barcode.rawValue == null) return;
-
-    HapticFeedback.selectionClick();
-    setState(() => _isProcessing = true);
-    _controller.stop();
-
-    try {
-      final business = ref.read(myBusinessProvider).valueOrNull;
-      if (business == null) throw Exception('No business found');
-
-      // Try to parse the QR data to extract the code
-      String code = barcode.rawValue!;
-      try {
-        // QR might contain JSON with a 'code' field
-        if (code.contains('code')) {
-          final match = RegExp(r'"code"\s*:\s*"(\w+)"').firstMatch(code);
-          if (match != null) code = match.group(1)!;
-        }
-      } catch (_) {}
-
-      final service = PromotionService();
-      final result = await service.validateRedemption(
-        code: code,
-        businessId: business.id,
-      );
-
-      _finish(
-        result['success'] == true,
-        result['success'] == true
-            ? 'Offer redeemed successfully!'
-            : result['error']?.toString() ??
-                'This code is not valid or has already been used.',
-      );
-    } catch (_) {
-      _finish(false, "Couldn't validate this code. Please try again.");
+  @override
+  void initState() {
+    super.initState();
+    final c = widget.initialCode;
+    if (c != null && c.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _lookup(c));
     }
-  }
-
-  // Centralizes the result + a confirming haptic so success/failure are felt,
-  // not just seen — the redemption is the owner's peak moment.
-  void _finish(bool success, String message) {
-    HapticFeedback.heavyImpact();
-    if (!mounted) return;
-    setState(() {
-      _result = _ScanResult(success: success, message: message);
-      _isProcessing = false;
-    });
-  }
-
-  void _resetScanner() {
-    setState(() { _result = null; });
-    _controller.start();
   }
 
   @override
@@ -86,248 +50,420 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
     super.dispose();
   }
 
+  void _onDetect(BarcodeCapture capture) {
+    if (_stage != _Stage.scanning) return;
+    final raw = capture.barcodes.firstOrNull?.rawValue;
+    if (raw == null) return;
+    HapticFeedback.selectionClick();
+    _lookup(raw);
+  }
+
+  Future<void> _lookup(String raw) async {
+    final code = extractRedemptionCode(raw);
+    if (code.isEmpty) return;
+    _controller.stop();
+    setState(() {
+      _stage = _Stage.checking;
+      _code = code;
+    });
+    try {
+      final biz = ref.read(myBusinessProvider).valueOrNull ?? await ref.read(myBusinessProvider.future);
+      if (biz == null) throw Exception('no business');
+      final r = await ref.read(insightsServiceProvider).lookupCode(biz.id, code);
+      if (!mounted) return;
+      if (r == null) {
+        _fail('No code "$code" was found for your business. Check it and try again.');
+      } else if (r.status == 'redeemed') {
+        _fail('This code was already redeemed${r.redeemedAt != null ? ' on ${DateFormat('MMM d, HH:mm').format(r.redeemedAt!)}' : ''}.');
+      } else if (r.effectiveStatus == 'expired') {
+        _fail('This code has expired. Ask the customer to claim the offer again in the app.');
+      } else {
+        HapticFeedback.mediumImpact();
+        setState(() {
+          _found = r;
+          _stage = _Stage.found;
+        });
+      }
+    } catch (_) {
+      _fail("Couldn't check this code. Please try again.");
+    }
+  }
+
+  Future<void> _confirm() async {
+    final r = _found;
+    final biz = ref.read(myBusinessProvider).valueOrNull;
+    if (r == null || biz == null) return;
+    setState(() => _stage = _Stage.redeeming);
+    try {
+      final res = await PromotionService().validateRedemption(code: r.code, businessId: biz.id);
+      if (!mounted) return;
+      if (res['success'] == true) {
+        HapticFeedback.heavyImpact();
+        setState(() => _stage = _Stage.success);
+        ref.invalidate(businessRedemptionsProvider(biz.id));
+      } else {
+        _fail(res['error']?.toString() ?? 'This code could not be redeemed.');
+      }
+    } catch (_) {
+      _fail("Couldn't redeem this code. Please try again.");
+    }
+  }
+
+  void _fail(String msg) {
+    HapticFeedback.heavyImpact();
+    if (!mounted) return;
+    setState(() {
+      _error = msg;
+      _stage = _Stage.error;
+    });
+  }
+
+  void _reset() {
+    setState(() {
+      _stage = _Stage.scanning;
+      _found = null;
+      _code = '';
+    });
+    _controller.start();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final scanning = _stage == _Stage.scanning || _stage == _Stage.checking;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Scan QR Code'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.flash_on),
-            onPressed: () => _controller.toggleTorch(),
-          ),
-        ],
-      ),
-      body: _result != null
-          ? _buildResult()
-          : Stack(
-              children: [
-                MobileScanner(
-                  controller: _controller,
-                  onDetect: _onDetect,
-                ),
-                // Scan overlay
-                Center(
-                  child: Container(
-                    width: 280,
-                    height: 280,
-                    decoration: BoxDecoration(
-                      border: Border.all(color: AppTheme.primaryColor, width: 3),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                  ),
-                ),
-                // Top overlay
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: Container(
-                    height: MediaQuery.of(context).size.height * 0.25,
-                    color: Colors.black.withOpacity(0.5),
-                  ),
-                ),
-                // Bottom instruction
-                Positioned(
-                  bottom: 60,
-                  left: 0,
-                  right: 0,
-                  child: Column(
-                    children: [
-                      if (_isProcessing)
-                        const CircularProgressIndicator(color: Colors.white)
-                      else
-                        const Text(
-                          'Point your camera at the\ncustomer\'s QR code',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                // Manual code entry
-                Positioned(
-                  bottom: 16,
-                  left: 20,
-                  right: 20,
-                  child: TextButton(
-                    onPressed: () => _showManualEntry(context),
-                    child: const Text(
-                      'Enter code manually',
-                      style: TextStyle(color: Colors.white, decoration: TextDecoration.underline),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+      backgroundColor: kInk,
+      body: scanning ? _buildScanner() : _buildResult(),
     );
   }
 
+  // ── Camera view ─────────────────────────────────────────────────────────────
+  Widget _buildScanner() {
+    const box = 260.0;
+    return Stack(children: [
+      Positioned.fill(child: MobileScanner(controller: _controller, onDetect: _onDetect)),
+      // Dimmed frame with a clear window
+      Positioned.fill(
+        child: ColorFiltered(
+          colorFilter: ColorFilter.mode(Colors.black.withOpacity(0.55), BlendMode.srcOut),
+          child: Stack(children: [
+            Container(decoration: const BoxDecoration(color: Colors.black, backgroundBlendMode: BlendMode.dstOut)),
+            Center(
+              child: Container(width: box, height: box, decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(28))),
+            ),
+          ]),
+        ),
+      ),
+      Center(
+        child: SizedBox(
+          width: box,
+          height: box,
+          child: Stack(children: [
+            ..._corners(),
+            if (_stage == _Stage.scanning)
+              Align(
+                alignment: Alignment.topCenter,
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 20),
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryColor,
+                    borderRadius: BorderRadius.circular(2),
+                    boxShadow: [BoxShadow(color: AppTheme.primaryColor.withOpacity(0.8), blurRadius: 12)],
+                  ),
+                )
+                    .animate(onPlay: (c) => c.repeat(reverse: true))
+                    .moveY(begin: 12, end: box - 15, duration: 1600.ms, curve: Curves.easeInOut),
+              ),
+          ]),
+        ),
+      ),
+      // Top bar
+      SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+          child: Row(children: [
+            const Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Redeem a code', style: TextStyle(fontFamily: 'Poppins', fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white)),
+                Text("Scan the customer's QR code", style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: Colors.white70)),
+              ]),
+            ),
+            _RoundButton(
+              icon: _torch ? Icons.flash_on_rounded : Icons.flash_off_rounded,
+              active: _torch,
+              onTap: () {
+                _controller.toggleTorch();
+                setState(() => _torch = !_torch);
+              },
+            ),
+          ]),
+        ),
+      ),
+      // Bottom
+      Positioned(
+        left: 20,
+        right: 20,
+        bottom: 24,
+        child: SafeArea(
+          top: false,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (_stage == _Stage.checking)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                margin: const EdgeInsets.only(bottom: 14),
+                decoration: BoxDecoration(color: Colors.white.withOpacity(0.12), borderRadius: BorderRadius.circular(20)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
+                  const SizedBox(width: 10),
+                  Text('Checking $_code…', style: const TextStyle(fontFamily: 'Poppins', color: Colors.white, fontWeight: FontWeight.w600)),
+                ]),
+              ),
+            _TodayStrip(),
+            const SizedBox(height: 12),
+            PressableScale(
+              onTap: _stage == _Stage.scanning ? _showManualEntry : null,
+              child: Container(
+                height: 54,
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+                child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Icon(Icons.keyboard_rounded, color: kInk),
+                  SizedBox(width: 8),
+                  Text('Type the code instead', style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w700, color: kInk)),
+                ]),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    ]);
+  }
+
+  List<Widget> _corners() {
+    const s = 34.0, w = 4.0;
+    const c = AppTheme.primaryColor;
+    BorderSide side() => const BorderSide(color: c, width: w);
+    return [
+      Positioned(top: 0, left: 0, child: Container(width: s, height: s, decoration: BoxDecoration(border: Border(top: side(), left: side()), borderRadius: const BorderRadius.only(topLeft: Radius.circular(28))))),
+      Positioned(top: 0, right: 0, child: Container(width: s, height: s, decoration: BoxDecoration(border: Border(top: side(), right: side()), borderRadius: const BorderRadius.only(topRight: Radius.circular(28))))),
+      Positioned(bottom: 0, left: 0, child: Container(width: s, height: s, decoration: BoxDecoration(border: Border(bottom: side(), left: side()), borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(28))))),
+      Positioned(bottom: 0, right: 0, child: Container(width: s, height: s, decoration: BoxDecoration(border: Border(bottom: side(), right: side()), borderRadius: const BorderRadius.only(bottomRight: Radius.circular(28))))),
+    ];
+  }
+
+  // ── Review / result ─────────────────────────────────────────────────────────
   Widget _buildResult() {
-    final success = _result!.success;
-    final color = success ? AppTheme.successColor : AppTheme.errorColor;
+    final r = _found;
+    final ok = _stage == _Stage.success;
+    final err = _stage == _Stage.error;
+    final review = _stage == _Stage.found || _stage == _Stage.redeeming;
+
+    final Color tone = ok ? AppTheme.secondaryColor : err ? AppTheme.errorColor : AppTheme.primaryColor;
+    final IconData icon = ok ? Icons.check_rounded : err ? Icons.close_rounded : Icons.confirmation_number_rounded;
+    final String heading = ok ? 'Redeemed!' : err ? "Can't redeem" : 'Valid code';
+
     return Container(
       color: AppTheme.backgroundColor,
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            children: [
-              const Spacer(),
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
+          child: Column(children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: IconButton(onPressed: _reset, icon: const Icon(Icons.arrow_back_rounded)),
+            ),
+            const Spacer(),
+            Container(
+              width: 110,
+              height: 110,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: tone,
+                boxShadow: [BoxShadow(color: tone.withOpacity(0.4), blurRadius: 40, spreadRadius: 4)],
+              ),
+              child: Icon(icon, size: 60, color: Colors.white),
+            ).animate(key: ValueKey(_stage)).scale(begin: const Offset(0.4, 0.4), duration: 550.ms, curve: Curves.elasticOut).fadeIn(duration: 200.ms),
+            const SizedBox(height: 24),
+            Text(heading, style: TextStyle(fontFamily: 'Poppins', fontSize: 28, fontWeight: FontWeight.w800, color: err ? AppTheme.errorColor : AppTheme.textPrimary)),
+            const SizedBox(height: 8),
+            if (err)
+              Text(_error, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Poppins', fontSize: 15, color: AppTheme.textSecondary, height: 1.4)),
+            if (r != null && !err) ...[
+              const SizedBox(height: 12),
               Container(
-                width: 120,
-                height: 120,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: success
-                        ? const [AppTheme.secondaryColor, AppTheme.successColor]
-                        : const [AppTheme.accentColor, AppTheme.errorColor],
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: color.withOpacity(0.45),
-                      blurRadius: 40,
-                      spreadRadius: 4,
+                width: double.infinity,
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(color: AppTheme.surfaceColor, borderRadius: BorderRadius.circular(22), boxShadow: AppTheme.softShadow),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(r.promotionTitle, style: const TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+                  const SizedBox(height: 12),
+                  _InfoRow(icon: Icons.person_rounded, label: 'Customer', value: r.customerName),
+                  _InfoRow(icon: Icons.tag_rounded, label: 'Code', value: r.code, mono: true),
+                  if (review)
+                    _InfoRow(
+                      icon: Icons.timer_outlined,
+                      label: 'Expires',
+                      value: '${DateFormat('HH:mm').format(r.expiresAt)} (in ${r.expiresAt.difference(DateTime.now()).inMinutes.clamp(0, 9999)} min)',
                     ),
-                  ],
-                ),
-                child: Icon(
-                  success ? Icons.check_rounded : Icons.close_rounded,
-                  size: 72,
-                  color: Colors.white,
-                ),
-              )
-                  .animate()
-                  .scale(
-                    begin: const Offset(0.3, 0.3),
-                    end: const Offset(1, 1),
-                    duration: 600.ms,
-                    curve: Curves.elasticOut,
-                  )
-                  .fadeIn(duration: 250.ms),
-              const SizedBox(height: 28),
-              Text(
-                success ? 'Redeemed!' : "Couldn't redeem",
-                style: TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 30,
-                  fontWeight: FontWeight.w800,
-                  color: success ? AppTheme.textPrimary : AppTheme.errorColor,
+                  if (ok) _InfoRow(icon: Icons.check_circle_rounded, label: 'Redeemed', value: DateFormat('MMM d, HH:mm').format(DateTime.now())),
+                ]),
+              ).animate().fadeIn(delay: 150.ms, duration: 300.ms).slideY(begin: 0.1, end: 0),
+            ],
+            const Spacer(),
+            if (review)
+              SizedBox(
+                width: double.infinity,
+                height: 58,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(gradient: AppTheme.actionGradient, borderRadius: BorderRadius.circular(18)),
+                  child: ElevatedButton.icon(
+                    onPressed: _stage == _Stage.redeeming ? null : _confirm,
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.transparent, shadowColor: Colors.transparent),
+                    icon: _stage == _Stage.redeeming
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+                        : const Icon(Icons.check_circle_rounded, color: Colors.white),
+                    label: const Text('Confirm redemption',
+                        style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+                  ),
                 ),
               )
-                  .animate()
-                  .fadeIn(delay: 200.ms, duration: 400.ms)
-                  .slideY(begin: 0.3, end: 0, delay: 200.ms, duration: 400.ms),
-              const SizedBox(height: 10),
-              Text(
-                _result!.message,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 15,
-                  color: AppTheme.textSecondary,
-                  height: 1.4,
-                ),
-              ).animate().fadeIn(delay: 320.ms, duration: 400.ms),
-              const Spacer(),
+            else
               SizedBox(
                 width: double.infinity,
                 height: 56,
                 child: ElevatedButton.icon(
-                  onPressed: _resetScanner,
+                  onPressed: _reset,
                   icon: const Icon(Icons.qr_code_scanner_rounded),
-                  label: const Text('Scan another'),
+                  label: Text(ok ? 'Next customer' : 'Try again'),
                 ),
               ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: TextButton(
-                  onPressed: () => context.go('/business'),
-                  child: const Text('Back to dashboard'),
-                ),
-              ),
-            ],
-          ),
+            const SizedBox(height: 8),
+            TextButton(onPressed: () => context.go('/business'), child: const Text('Back to dashboard')),
+          ]),
         ),
       ),
     );
   }
 
-  void _showManualEntry(BuildContext context) {
-    final codeController = TextEditingController();
+  void _showManualEntry() {
+    final ctrl = TextEditingController();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(24, 24, 24, MediaQuery.of(ctx).viewInsets.bottom + 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Enter Redemption Code', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 16),
-            TextField(
-              controller: codeController,
-              autofocus: true,
-              textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(hintText: 'e.g. A1B2C3D4'),
-              style: const TextStyle(fontSize: 24, letterSpacing: 4, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
+        padding: EdgeInsets.fromLTRB(24, 20, 24, MediaQuery.of(ctx).viewInsets.bottom + 24),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Enter the code', style: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+          const SizedBox(height: 4),
+          const Text('8 characters, shown under the QR code in the customer’s app.',
+              style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary)),
+          const SizedBox(height: 16),
+          TextField(
+            controller: ctrl,
+            autofocus: true,
+            textCapitalization: TextCapitalization.characters,
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')), LengthLimitingTextInputFormatter(12)],
+            decoration: const InputDecoration(hintText: 'A1B2C3D4'),
+            style: const TextStyle(fontFamily: 'monospace', fontSize: 26, letterSpacing: 6, fontWeight: FontWeight.w800),
+            textAlign: TextAlign.center,
+            onSubmitted: (v) {
+              Navigator.pop(ctx);
+              _lookup(v);
+            },
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            height: 54,
+            child: ElevatedButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                _lookup(ctrl.text);
+              },
+              child: const Text('Check code'),
             ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  _controller.stop();
-                  setState(() => _isProcessing = true);
-                  _validateManualCode(codeController.text.trim());
-                },
-                child: const Text('Validate'),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ]),
       ),
     );
   }
+}
 
-  Future<void> _validateManualCode(String code) async {
-    try {
-      final business = ref.read(myBusinessProvider).valueOrNull;
-      if (business == null) throw Exception('No business found');
-
-      final service = PromotionService();
-      final result = await service.validateRedemption(code: code, businessId: business.id);
-
-      _finish(
-        result['success'] == true,
-        result['success'] == true
-            ? 'Offer redeemed successfully!'
-            : result['error']?.toString() ??
-                'This code is not valid or has already been used.',
-      );
-    } catch (_) {
-      _finish(false, "Couldn't validate this code. Please try again.");
-    }
+class _TodayStrip extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final biz = ref.watch(myBusinessProvider).valueOrNull;
+    if (biz == null) return const SizedBox.shrink();
+    final list = ref.watch(businessRedemptionsProvider(biz.id)).valueOrNull ?? const <BusinessRedemption>[];
+    final now = DateTime.now();
+    final today = list.where((r) => r.status == 'redeemed' && r.redeemedAt != null && DateUtils.isSameDay(r.redeemedAt, now)).length;
+    final waiting = list.where((r) => r.effectiveStatus == 'claimed').length;
+    Widget pill(String v, String l, Color c) => Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(color: Colors.white.withOpacity(0.1), borderRadius: BorderRadius.circular(16)),
+            child: Column(children: [
+              Text(v, style: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w800, color: c)),
+              Text(l, style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, color: Colors.white70)),
+            ]),
+          ),
+        );
+    return Row(children: [
+      pill('$today', 'Redeemed today', AppTheme.secondaryColor),
+      const SizedBox(width: 10),
+      pill('$waiting', 'Waiting', AppTheme.accentLight),
+    ]);
   }
 }
 
-class _ScanResult {
-  final bool success;
-  final String message;
-  _ScanResult({required this.success, required this.message});
+class _InfoRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final bool mono;
+  const _InfoRow({required this.icon, required this.label, required this.value, this.mono = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(children: [
+        Icon(icon, size: 16, color: AppTheme.textLight),
+        const SizedBox(width: 8),
+        Text(label, style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary)),
+        const Spacer(),
+        Flexible(
+          child: Text(value,
+              textAlign: TextAlign.right,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: mono ? 'monospace' : 'Poppins',
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.textPrimary,
+                letterSpacing: mono ? 2 : 0,
+              )),
+        ),
+      ]),
+    );
+  }
+}
+
+class _RoundButton extends StatelessWidget {
+  final IconData icon;
+  final bool active;
+  final VoidCallback onTap;
+  const _RoundButton({required this.icon, required this.onTap, this.active = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return PressableScale(
+      onTap: onTap,
+      child: Container(
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(color: active ? AppTheme.accentColor : Colors.white.withOpacity(0.15), borderRadius: BorderRadius.circular(14)),
+        child: Icon(icon, color: Colors.white),
+      ),
+    );
+  }
 }

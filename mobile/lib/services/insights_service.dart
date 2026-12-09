@@ -1,0 +1,160 @@
+import 'dart:typed_data';
+import 'supabase_service.dart';
+
+/// Event types written to `analytics_events`, in funnel order.
+const kFunnelEvents = <String>[
+  'notification_sent',
+  'notification_opened',
+  'promotion_viewed',
+  'offer_claimed',
+  'offer_redeemed',
+];
+
+class AnalyticsEvent {
+  final String type;
+  final String? promotionId;
+  final DateTime createdAt;
+  AnalyticsEvent(this.type, this.promotionId, this.createdAt);
+}
+
+class BusinessRedemption {
+  final String id;
+  final String code;
+  final String status; // claimed | redeemed | expired
+  final DateTime claimedAt;
+  final DateTime? redeemedAt;
+  final DateTime expiresAt;
+  final String promotionTitle;
+  final String customerName;
+
+  BusinessRedemption({
+    required this.id,
+    required this.code,
+    required this.status,
+    required this.claimedAt,
+    required this.redeemedAt,
+    required this.expiresAt,
+    required this.promotionTitle,
+    required this.customerName,
+  });
+
+  /// Status after taking the expiry time into account.
+  String get effectiveStatus =>
+      status == 'claimed' && expiresAt.isBefore(DateTime.now()) ? 'expired' : status;
+
+  factory BusinessRedemption.fromJson(Map<String, dynamic> j) {
+    final promo = j['promotions'] as Map<String, dynamic>?;
+    final profile = j['profiles'] as Map<String, dynamic>?;
+    return BusinessRedemption(
+      id: j['id'],
+      code: j['redemption_code'] ?? '',
+      status: j['status'] ?? 'claimed',
+      claimedAt: DateTime.parse(j['claimed_at']).toLocal(),
+      redeemedAt: j['redeemed_at'] == null ? null : DateTime.parse(j['redeemed_at']).toLocal(),
+      expiresAt: DateTime.parse(j['expires_at']).toLocal(),
+      promotionTitle: promo?['title'] ?? 'Promotion',
+      customerName: (profile?['full_name'] as String?)?.trim().isNotEmpty == true
+          ? profile!['full_name']
+          : 'Promofy customer',
+    );
+  }
+}
+
+/// Day-bucketed event counts for charts.
+class DailySeries {
+  final List<DateTime> days;
+  final Map<String, List<int>> series;
+  DailySeries(this.days, this.series);
+
+  int total(String type) => (series[type] ?? const []).fold(0, (a, b) => a + b);
+
+  /// % change between the second and first half of a series (null if no data).
+  int? trend(String type) {
+    final v = series[type];
+    if (v == null || v.length < 2) return null;
+    final mid = v.length ~/ 2;
+    final a = v.sublist(0, mid).fold<int>(0, (s, x) => s + x);
+    final b = v.sublist(mid).fold<int>(0, (s, x) => s + x);
+    if (a == 0) return b > 0 ? 100 : null;
+    return (((b - a) / a) * 100).round();
+  }
+
+  static DailySeries fromEvents(List<AnalyticsEvent> events, int days) {
+    final today = DateTime.now();
+    final start = DateTime(today.year, today.month, today.day).subtract(Duration(days: days - 1));
+    final list = List.generate(days, (i) => start.add(Duration(days: i)));
+    final series = {for (final t in kFunnelEvents) t: List<int>.filled(days, 0)};
+    for (final e in events) {
+      final local = e.createdAt.toLocal();
+      final d = DateTime(local.year, local.month, local.day);
+      final i = d.difference(start).inDays;
+      if (i < 0 || i >= days) continue;
+      series[e.type]?[i]++;
+    }
+    return DailySeries(list, series);
+  }
+}
+
+class InsightsService {
+  final _client = SupabaseService.client;
+
+  Future<List<AnalyticsEvent>> fetchEvents(String businessId, int days) async {
+    final now = DateTime.now();
+    final since = DateTime(now.year, now.month, now.day).subtract(Duration(days: days - 1));
+    const pageSize = 1000;
+    final out = <AnalyticsEvent>[];
+    for (var page = 0; page < 20; page++) {
+      final rows = await _client
+          .from('analytics_events')
+          .select('event_type, promotion_id, created_at')
+          .eq('business_id', businessId)
+          .gte('created_at', since.toUtc().toIso8601String())
+          .order('created_at', ascending: true)
+          .range(page * pageSize, page * pageSize + pageSize - 1);
+      final list = (rows as List).cast<Map<String, dynamic>>();
+      out.addAll(list.map((r) => AnalyticsEvent(
+            r['event_type'] as String,
+            r['promotion_id'] as String?,
+            DateTime.parse(r['created_at'] as String),
+          )));
+      if (list.length < pageSize) break;
+    }
+    return out;
+  }
+
+  static const _redemptionSelect = '*, promotions(title), profiles:consumer_id(full_name)';
+
+  Future<List<BusinessRedemption>> fetchRedemptions(String businessId, {int limit = 20}) async {
+    final rows = await _client
+        .from('redemptions')
+        .select(_redemptionSelect)
+        .eq('business_id', businessId)
+        .order('claimed_at', ascending: false)
+        .limit(limit);
+    return (rows as List).map((r) => BusinessRedemption.fromJson(r as Map<String, dynamic>)).toList();
+  }
+
+  Future<BusinessRedemption?> lookupCode(String businessId, String code) async {
+    final row = await _client
+        .from('redemptions')
+        .select(_redemptionSelect)
+        .eq('business_id', businessId)
+        .eq('redemption_code', code)
+        .maybeSingle();
+    return row == null ? null : BusinessRedemption.fromJson(row);
+  }
+
+  /// Uploads a promotion image to the same bucket the app already uses for logos.
+  Future<String> uploadPromoImage(String businessId, Uint8List bytes, String ext, String mime) async {
+    final path = 'businesses/$businessId/promo_${DateTime.now().millisecondsSinceEpoch}.$ext';
+    await _client.storage.from('business-assets').uploadBinary(path, bytes);
+    return _client.storage.from('business-assets').getPublicUrl(path);
+  }
+}
+
+/// QR payload from `claim_promotion` is JSON ({"code": "..."}); fall back to the raw text.
+String extractRedemptionCode(String raw) {
+  final m = RegExp(r'"code"\s*:\s*"([A-Za-z0-9]+)"').firstMatch(raw);
+  if (m != null) return m.group(1)!.toUpperCase();
+  return raw.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+}
