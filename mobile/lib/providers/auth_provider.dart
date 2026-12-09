@@ -33,5 +33,5 @@ final userRoleProvider = Provider<String>((ref) {
 
 // Is business owner
 final isBusinessOwnerProvider = Provider<bool>((ref) {
-  return ref.watch(userRoleProvider) == 'business_owner';
+  return const {'business_owner', 'admin'}.contains(ref.watch(userRoleProvider));
 });

@@ -41,7 +41,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       );
       if (mounted) {
         final role = ref.read(userRoleProvider);
-        if (role == 'business_owner') {
+        if (role == 'business_owner' || role == 'admin') {
           context.go('/business');
         } else {
           context.go('/consumer');
