@@ -1,5 +1,7 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
+
 import { useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
 import toast from "react-hot-toast";
@@ -65,20 +67,20 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
   }, [onClose]);
 
   async function upload(file: File) {
-    if (!file.type.startsWith("image/")) return toast.error("Please choose an image file");
-    if (file.size > 5 * 1024 * 1024) return toast.error("Image must be under 5 MB");
+    if (!file.type.startsWith("image/")) return toast.error(tr("Please choose an image file"));
+    if (file.size > 5 * 1024 * 1024) return toast.error(tr("Image must be under 5 MB"));
     setUploading(true);
     const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
     const path = `businesses/${business.id}/promo_${Date.now()}.${ext}`;
     const { error } = await supabase.storage.from("business-assets").upload(path, file, { upsert: true, contentType: file.type });
     setUploading(false);
-    if (error) return toast.error(`Upload failed: ${error.message}`);
+    if (error) return toast.error(tr("Upload failed: {msg}", { msg: error.message }));
     setImageUrl(supabase.storage.from("business-assets").getPublicUrl(path).data.publicUrl);
   }
 
   function applyTemplate(t: (typeof TEMPLATES)[number]) {
-    setTitle(t.t);
-    setDescription(t.d);
+    setTitle(tr(t.t));
+    setDescription(tr(t.d));
     setDiscountType(t.dt as Promotion["discount_type"]);
     setDiscountValue(t.dv);
     setTimeStart(t.from);
@@ -87,14 +89,14 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
   }
 
   async function save(mode: "draft" | "publish") {
-    if (!title.trim() || !description.trim()) return toast.error("Add a title and description");
-    if (new Date(endsAt) <= new Date(startsAt)) return toast.error("End date must be after the start date");
-    if (!days.length) return toast.error("Pick at least one active day");
+    if (!title.trim() || !description.trim()) return toast.error(tr("Add a title and description"));
+    if (new Date(endsAt) <= new Date(startsAt)) return toast.error(tr("End date must be after the start date"));
+    if (!days.length) return toast.error(tr("Pick at least one active day"));
     if ((discountType === "percentage" || discountType === "fixed") && !(parseFloat(discountValue) > 0))
-      return toast.error("Enter the discount amount");
-    if (discountType === "percentage" && parseFloat(discountValue) > 100) return toast.error("A percentage can't exceed 100");
+      return toast.error(tr("Enter the discount amount"));
+    if (discountType === "percentage" && parseFloat(discountValue) > 100) return toast.error(tr("A percentage can't exceed 100"));
     if (mode === "publish" && promo?.status !== "active" && !canActivate)
-      return toast.error("You've reached your plan's active promotion limit. Pause one or upgrade your plan.");
+      return toast.error(tr("You've reached your plan's active promotion limit. Pause one or upgrade your plan."));
 
     setSaving(mode);
     const payload = {
@@ -119,7 +121,7 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
       : await supabase.from("promotions").insert(payload);
     setSaving(null);
     if (error) return toast.error(error.message);
-    toast.success(mode === "publish" ? (promo ? "Promotion updated & live" : "Promotion published! 🚀") : "Saved as draft");
+    toast.success(tr(mode === "publish" ? (promo ? "Promotion updated & live" : "Promotion published! 🚀") : "Saved as draft"));
     onSaved();
   }
 
@@ -133,9 +135,9 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
         {/* Header */}
         <div className="flex items-center justify-between px-6 h-16 bg-white border-b border-ink-100 flex-shrink-0">
           <div>
-            <h2 className="card-title">{promo ? "Edit promotion" : "New promotion"}</h2>
+            <h2 className="card-title">{tr(promo ? "Edit promotion" : "New promotion")}</h2>
           </div>
-          <button onClick={onClose} className="btn-ghost" aria-label="Close">
+          <button onClick={onClose} className="btn-ghost" aria-label={tr("Close")}>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -146,11 +148,11 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
             <div className="space-y-5">
               {!promo && (
                 <div className="card p-5">
-                  <div className="label">Start from a template</div>
+                  <div className="label">{tr("Start from a template")}</div>
                   <div className="flex gap-2 flex-wrap">
                     {TEMPLATES.map((t) => (
                       <button key={t.t} type="button" onClick={() => applyTemplate(t)} className="chip bg-primary-50 text-primary-600 hover:bg-primary-100">
-                        {t.t}
+                        {tr(t.t)}
                       </button>
                     ))}
                   </div>
@@ -159,17 +161,17 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
 
               <div className="card p-5 space-y-4">
                 <div>
-                  <label className="label">Title</label>
-                  <input value={title} onChange={(e) => setTitle(e.target.value)} className="input" placeholder="e.g. Happy Hour 2x1" maxLength={60} />
+                  <label className="label">{tr("Title")}</label>
+                  <input value={title} onChange={(e) => setTitle(e.target.value)} className="input" placeholder={tr("e.g. Happy Hour 2x1")} maxLength={60} />
                 </div>
                 <div>
-                  <label className="label">Description</label>
-                  <textarea value={description} onChange={(e) => setDescription(e.target.value)} className="input" rows={3} placeholder="What does the customer get?" maxLength={240} />
+                  <label className="label">{tr("Description")}</label>
+                  <textarea value={description} onChange={(e) => setDescription(e.target.value)} className="input" rows={3} placeholder={tr("What does the customer get?")} maxLength={240} />
                   <div className="text-right text-xs text-ink-300 mt-1">{description.length}/240</div>
                 </div>
 
                 <div>
-                  <label className="label">Image</label>
+                  <label className="label">{tr("Image")}</label>
                   <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
                   {imageUrl ? (
                     <div className="relative rounded-xl overflow-hidden h-40 group">
@@ -197,14 +199,14 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                       className="w-full h-32 rounded-xl border-2 border-dashed border-ink-200 hover:border-primary-400 hover:bg-primary-50/40 transition-colors flex flex-col items-center justify-center text-ink-400"
                     >
                       {uploading ? <Loader2 className="w-6 h-6 animate-spin" /> : <ImagePlus className="w-6 h-6" />}
-                      <span className="text-sm mt-2">{uploading ? "Uploading…" : "Click or drop an image (max 5 MB)"}</span>
+                      <span className="text-sm mt-2">{tr(uploading ? "Uploading…" : "Click or drop an image (max 5 MB)")}</span>
                     </button>
                   )}
                 </div>
               </div>
 
               <div className="card p-5 space-y-4">
-                <div className="label">Offer</div>
+                <div className="label">{tr("Offer")}</div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
                     { v: "percentage", l: "% off" },
@@ -221,38 +223,38 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                         discountType === o.v ? "bg-ink-900 text-white border-ink-900" : "bg-white border-ink-100 text-ink-600 hover:border-ink-300"
                       )}
                     >
-                      {o.l}
+                      {tr(o.l)}
                     </button>
                   ))}
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   {showValue && (
                     <div>
-                      <label className="label">{discountType === "percentage" ? "Discount %" : "Discount $"}</label>
+                      <label className="label">{tr(discountType === "percentage" ? "Discount %" : "Discount $")}</label>
                       <input type="number" min="0" step="0.5" value={discountValue} onChange={(e) => setDiscountValue(e.target.value)} className="input" />
                     </div>
                   )}
                   <div>
-                    <label className="label">Regular price (optional)</label>
+                    <label className="label">{tr("Regular price (optional)")}</label>
                     <input type="number" min="0" step="0.5" value={originalPrice} onChange={(e) => setOriginalPrice(e.target.value)} className="input" placeholder="$" />
                   </div>
                 </div>
               </div>
 
               <div className="card p-5 space-y-4">
-                <div className="label">Schedule</div>
+                <div className="label">{tr("Schedule")}</div>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs text-ink-500 mb-1 block">Starts</label>
+                    <label className="text-xs text-ink-500 mb-1 block">{tr("Starts")}</label>
                     <input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} className="input" />
                   </div>
                   <div>
-                    <label className="text-xs text-ink-500 mb-1 block">Ends</label>
+                    <label className="text-xs text-ink-500 mb-1 block">{tr("Ends")}</label>
                     <input type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} className="input" />
                   </div>
                 </div>
                 <div>
-                  <label className="text-xs text-ink-500 mb-2 block">Active days</label>
+                  <label className="text-xs text-ink-500 mb-2 block">{tr("Active days")}</label>
                   <div className="flex flex-wrap gap-2">
                     {DAYS.map((d) => {
                       const on = days.includes(d.key);
@@ -266,7 +268,7 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                             on ? "bg-primary-500 text-white shadow-glow" : "bg-white border border-ink-100 text-ink-400 hover:border-ink-300"
                           )}
                         >
-                          {d.short}
+                          {tr(d.short)}
                         </button>
                       );
                     })}
@@ -277,25 +279,25 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs text-ink-500 mb-1 block">Daily from (optional)</label>
+                    <label className="text-xs text-ink-500 mb-1 block">{tr("Daily from (optional)")}</label>
                     <input type="time" value={timeStart} onChange={(e) => setTimeStart(e.target.value)} className="input" />
                   </div>
                   <div>
-                    <label className="text-xs text-ink-500 mb-1 block">Daily until</label>
+                    <label className="text-xs text-ink-500 mb-1 block">{tr("Daily until")}</label>
                     <input type="time" value={timeEnd} onChange={(e) => setTimeEnd(e.target.value)} className="input" />
                   </div>
                 </div>
               </div>
 
               <div className="card p-5">
-                <div className="label">Limits</div>
+                <div className="label">{tr("Limits")}</div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs text-ink-500 mb-1 block">Total redemptions</label>
-                    <input type="number" min="1" value={maxTotal} onChange={(e) => setMaxTotal(e.target.value)} className="input" placeholder="Unlimited" />
+                    <label className="text-xs text-ink-500 mb-1 block">{tr("Total redemptions")}</label>
+                    <input type="number" min="1" value={maxTotal} onChange={(e) => setMaxTotal(e.target.value)} className="input" placeholder={tr("Unlimited")} />
                   </div>
                   <div>
-                    <label className="text-xs text-ink-500 mb-1 block">Per customer</label>
+                    <label className="text-xs text-ink-500 mb-1 block">{tr("Per customer")}</label>
                     <input type="number" min="1" value={maxPerUser} onChange={(e) => setMaxPerUser(e.target.value)} className="input" />
                   </div>
                 </div>
@@ -304,7 +306,7 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
 
             {/* Live preview */}
             <div className="lg:sticky lg:top-6 h-fit">
-              <div className="label text-center">Live preview in the app</div>
+              <div className="label text-center">{tr("Live preview in the app")}</div>
               <div className="mx-auto w-[280px] rounded-[2.5rem] bg-ink-900 p-3 shadow-lift">
                 <div className="rounded-[2rem] bg-[#f6f6f9] overflow-hidden h-[540px] flex flex-col">
                   {/* Notification */}
@@ -313,13 +315,13 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                     <div className="bg-white/95 rounded-2xl p-3 shadow-soft">
                       <div className="flex items-center justify-between text-[10px] text-ink-400">
                         <span className="font-semibold">PROMOFY</span>
-                        <span>now</span>
+                        <span>{tr("now")}</span>
                       </div>
                       <div className="text-[13px] font-semibold text-ink-900 mt-0.5 truncate">
-                        🔥 {title || "Your promotion title"}
+                        🔥 {title || tr("Your promotion title")}
                       </div>
                       <div className="text-[11px] text-ink-500 truncate">
-                        {business.name} · {formatDistance(Math.min(120, business.geofence_radius_meters || 120))} away
+                        {tr("{name} · {d} away", { name: business.name, d: formatDistance(Math.min(120, business.geofence_radius_meters || 120)) })}
                       </div>
                     </div>
                   </div>
@@ -339,8 +341,8 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                         <div className="text-[11px] text-ink-400 flex items-center gap-1">
                           <MapPin className="w-3 h-3" /> {business.name}
                         </div>
-                        <div className="font-bold text-ink-900 mt-0.5 leading-tight">{title || "Your promotion title"}</div>
-                        <div className="text-xs text-ink-500 mt-1 line-clamp-3">{description || "Describe your offer so customers know what they get."}</div>
+                        <div className="font-bold text-ink-900 mt-0.5 leading-tight">{title || tr("Your promotion title")}</div>
+                        <div className="text-xs text-ink-500 mt-1 line-clamp-3">{description || tr("Describe your offer so customers know what they get.")}</div>
                         {originalPrice && showValue && discountValue && (
                           <div className="mt-2 text-sm">
                             <span className="line-through text-ink-300 mr-2">${originalPrice}</span>
@@ -360,7 +362,7 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                             <Clock className="w-3 h-3" /> {timeStart} – {timeEnd}
                           </div>
                         )}
-                        <div className="mt-3 bg-secondary-500 text-white text-center text-sm font-semibold rounded-xl py-2">Claim offer</div>
+                        <div className="mt-3 bg-secondary-500 text-white text-center text-sm font-semibold rounded-xl py-2">{tr("Claim offer")}</div>
                       </div>
                     </div>
                   </div>
@@ -376,10 +378,10 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
             Cancel
           </button>
           <button onClick={() => save("draft")} disabled={!!saving || uploading} className="btn-secondary">
-            {saving === "draft" && <Loader2 className="w-4 h-4 animate-spin" />} {promo?.status === "active" ? "Save & pause" : "Save draft"}
+            {saving === "draft" && <Loader2 className="w-4 h-4 animate-spin" />} {tr(promo?.status === "active" ? "Save & pause" : "Save draft")}
           </button>
           <button onClick={() => save("publish")} disabled={!!saving || uploading} className="btn-primary">
-            {saving === "publish" && <Loader2 className="w-4 h-4 animate-spin" />} {promo?.status === "active" ? "Save changes" : "Publish"}
+            {saving === "publish" && <Loader2 className="w-4 h-4 animate-spin" />} {tr(promo?.status === "active" ? "Save changes" : "Publish")}
           </button>
         </div>
       </div>

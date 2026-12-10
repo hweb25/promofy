@@ -1,5 +1,8 @@
 "use client";
 
+
+import { fmt, tr } from "@/lib/i18n";
+
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { format } from "date-fns";
@@ -116,12 +119,12 @@ function PromotionsInner() {
   async function toggleStatus(p: Promotion) {
     const next = p.status === "active" ? "paused" : "active";
     if (next === "active" && !canActivate) {
-      toast.error(`Your ${business?.subscription_tier} plan allows ${limit} live promotion${limit === 1 ? "" : "s"}. Pause one or upgrade.`);
+      toast.error(tr(limit === 1 ? "Your {tier} plan allows 1 live promotion. Pause one or upgrade." : "Your {tier} plan allows {n} live promotions. Pause one or upgrade.", { tier: business?.subscription_tier ?? "", n: limit }));
       return;
     }
     const { error } = await supabase.from("promotions").update({ status: next }).eq("id", p.id);
     if (error) return toast.error(error.message);
-    toast.success(next === "active" ? "Promotion is live" : "Promotion paused");
+    toast.success(tr(next === "active" ? "Promotion is live" : "Promotion paused"));
     load();
   }
 
@@ -138,24 +141,24 @@ function PromotionsInner() {
       ends_at: new Date(Date.now() + Math.max(86400000, new Date(p.ends_at).getTime() - new Date(p.starts_at).getTime())).toISOString(),
     });
     if (error) return toast.error(error.message);
-    toast.success("Duplicated as draft");
+    toast.success(tr("Duplicated as draft"));
     load();
   }
 
   async function remove(p: Promotion) {
-    if (!confirm(`Delete "${p.title}"? This can't be undone.`)) return;
+    if (!confirm(tr("Delete \"{title}\"? This can't be undone.", { title: p.title }))) return;
     const { error } = await supabase.from("promotions").delete().eq("id", p.id);
     if (error) return toast.error(error.message);
-    toast.success("Promotion deleted");
+    toast.success(tr("Promotion deleted"));
     load();
   }
 
   if (bizLoading || loading) return <PageSkeleton />;
-  if (!business) return <EmptyState icon={Megaphone} title="Set up your business first" text="Go to Settings to create your business profile." />;
+  if (!business) return <EmptyState icon={Megaphone} title={tr("Set up your business first")} text={tr("Go to Settings to create your business profile.")} />;
 
   const Actions = ({ p }: { p: Promotion }) => (
     <div className="relative" onClick={(e) => e.stopPropagation()}>
-      <button onClick={() => setMenu(menu === p.id ? null : p.id)} className="btn-ghost" aria-label="More actions">
+      <button onClick={() => setMenu(menu === p.id ? null : p.id)} className="btn-ghost" aria-label={tr("More actions")}>
         <MoreVertical className="w-4 h-4" />
       </button>
       {menu === p.id && (
@@ -174,7 +177,7 @@ function PromotionsInner() {
               }}
               className={cn("w-full flex items-center gap-2.5 px-3 py-2 text-sm hover:bg-ink-50", a.danger ? "text-red-600" : "text-ink-700")}
             >
-              <a.icon className="w-4 h-4" /> {a.label}
+              <a.icon className="w-4 h-4" /> {tr(a.label)}
             </button>
           ))}
         </div>
@@ -185,16 +188,19 @@ function PromotionsInner() {
   return (
     <div>
       <PageHeader
-        title="Promotions"
+        title={tr("Promotions")}
         subtitle={
           <>
-            {liveCount} of {limit === Infinity ? "unlimited" : limit} live promotion{limit === 1 ? "" : "s"} on your{" "}
-            <span className="capitalize">{business.subscription_tier}</span> plan
+            {tr("{live} of {limit} live promotions on your {tier} plan", {
+              live: liveCount,
+              limit: limit === Infinity ? tr("unlimited") : limit,
+              tier: tr(business.subscription_tier),
+            })}
           </>
         }
         actions={
           <button onClick={() => setEditing(null)} className="btn-primary">
-            <Plus className="w-4 h-4" /> New promotion
+            <Plus className="w-4 h-4" /> {tr("New promotion")}
           </button>
         }
       />
@@ -211,7 +217,7 @@ function PromotionsInner() {
                 filter === f ? "bg-ink-900 text-white" : "text-ink-500 hover:bg-white"
               )}
             >
-              {f}
+              {tr(f)}
               <span className={cn("ml-1.5 text-xs", filter === f ? "text-white/60" : "text-ink-300")}>{counts[f] ?? 0}</span>
             </button>
           ))}
@@ -219,7 +225,7 @@ function PromotionsInner() {
         <div className="flex gap-2">
           <div className="relative flex-1 lg:w-72">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-300" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search promotions" className="input pl-10 bg-white" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("Search promotions")} className="input pl-10 bg-white" />
           </div>
           <div className="hidden sm:flex bg-white border border-ink-100 rounded-xl p-1">
             {[
@@ -230,7 +236,7 @@ function PromotionsInner() {
                 key={o.v}
                 onClick={() => setView(o.v)}
                 className={cn("p-2 rounded-lg", view === o.v ? "bg-ink-900 text-white" : "text-ink-400 hover:text-ink-900")}
-                aria-label={`${o.v} view`}
+                aria-label={tr(`${o.v} view`)}
               >
                 <o.icon className="w-4 h-4" />
               </button>
@@ -243,12 +249,12 @@ function PromotionsInner() {
         <div className="card">
           <EmptyState
             icon={Megaphone}
-            title={promotions.length ? "No promotions match" : "No promotions yet"}
-            text={promotions.length ? "Try another filter or search term." : "Create your first promotion to attract customers nearby."}
+            title={tr(promotions.length ? "No promotions match" : "No promotions yet")}
+            text={tr(promotions.length ? "Try another filter or search term." : "Create your first promotion to attract customers nearby.")}
             action={
               !promotions.length && (
                 <button onClick={() => setEditing(null)} className="btn-primary">
-                  <Plus className="w-4 h-4" /> Create promotion
+                  <Plus className="w-4 h-4" /> {tr("Create promotion")}
                 </button>
               )
             }
@@ -276,7 +282,7 @@ function PromotionsInner() {
                   <p className="text-sm text-ink-500 line-clamp-2 min-h-[2.5rem]">{p.description}</p>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-400 mt-3">
                     <span className="flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5" /> {format(new Date(p.starts_at), "MMM d")} – {format(new Date(p.ends_at), "MMM d")}
+                      <Calendar className="w-3.5 h-3.5" /> {fmt(new Date(p.starts_at), "MMM d")} – {fmt(new Date(p.ends_at), "MMM d")}
                     </span>
                     {p.active_time_start && (
                       <span className="flex items-center gap-1">
@@ -286,7 +292,7 @@ function PromotionsInner() {
                   </div>
                   <div className="mt-4">
                     <div className="flex justify-between text-xs mb-1">
-                      <span className="text-ink-500">Redeemed</span>
+                      <span className="text-ink-500">{tr("Redeemed")}</span>
                       <span className="font-semibold">
                         {p.current_redemptions}
                         {cap ? ` / ${cap}` : ""}
@@ -306,7 +312,7 @@ function PromotionsInner() {
                       )}
                     >
                       {p.status === "active" ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                      {p.status === "active" ? "Pause" : "Go live"}
+                      {tr(p.status === "active" ? "Pause" : "Go live")}
                     </button>
                     <Actions p={p} />
                   </div>
@@ -320,10 +326,10 @@ function PromotionsInner() {
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs uppercase tracking-wide text-ink-400 border-b border-ink-100">
-                <th className="px-6 py-3 font-semibold">Promotion</th>
-                <th className="px-4 py-3 font-semibold">Status</th>
-                <th className="px-4 py-3 font-semibold">Redeemed</th>
-                <th className="px-4 py-3 font-semibold hidden md:table-cell">Schedule</th>
+                <th className="px-6 py-3 font-semibold">{tr("Promotion")}</th>
+                <th className="px-4 py-3 font-semibold">{tr("Status")}</th>
+                <th className="px-4 py-3 font-semibold">{tr("Redeemed")}</th>
+                <th className="px-4 py-3 font-semibold hidden md:table-cell">{tr("Schedule")}</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
@@ -352,7 +358,7 @@ function PromotionsInner() {
                     <span className="text-ink-300 font-normal">{p.max_total_redemptions ? ` / ${p.max_total_redemptions}` : ""}</span>
                   </td>
                   <td className="px-4 py-3 text-ink-500 hidden md:table-cell">
-                    {format(new Date(p.starts_at), "MMM d")} – {format(new Date(p.ends_at), "MMM d")}
+                    {fmt(new Date(p.starts_at), "MMM d")} – {fmt(new Date(p.ends_at), "MMM d")}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Actions p={p} />

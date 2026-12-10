@@ -1,5 +1,7 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
+
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -79,7 +81,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
           <Link href="/dashboard" onClick={onClose}>
             <Wordmark />
           </Link>
-          <button onClick={onClose} className="lg:hidden p-2 rounded-full hover:bg-white/10" aria-label="Close menu">
+          <button onClick={onClose} className="lg:hidden p-2 rounded-full hover:bg-white/10" aria-label={tr("Close menu")}>
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -87,7 +89,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
         <nav className="flex-1 px-3 overflow-y-auto scrollbar-thin space-y-7">
           {sections.map((s) => (
             <div key={s.title}>
-              <div className="px-3 pb-2 text-[11px] text-white/35 font-medium">{s.title}</div>
+              <div className="px-3 pb-2 text-[11px] text-white/35 font-medium">{tr(s.title)}</div>
               <div className="space-y-0.5">
                 {s.items.map((item) => {
                   const isActive =
@@ -110,7 +112,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
                       >
                         <item.icon className="w-[15px] h-[15px]" />
                       </span>
-                      {item.label}
+                      {tr(item.label)}
                     </Link>
                   );
                 })}
@@ -128,10 +130,10 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
             <span className="absolute right-3 top-3 w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center" aria-hidden>
               <Zap className="w-[18px] h-[18px]" strokeWidth={2} />
             </span>
-            <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-white/70">{tier} plan</div>
-            <div className="font-extrabold text-[15px] mt-1 leading-tight tracking-[-0.02em] pr-10">Reach more people with a bigger radius</div>
+            <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-white/70">{tr("{tier} plan", { tier: tr(tier) })}</div>
+            <div className="font-extrabold text-[15px] mt-1 leading-tight tracking-[-0.02em] pr-10">{tr("Reach more people with a bigger radius")}</div>
             <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold bg-white text-ink-900 rounded-full px-3 py-1.5">
-              Upgrade <ArrowUpRight className="w-3.5 h-3.5" />
+              {tr("Upgrade")} <ArrowUpRight className="w-3.5 h-3.5" />
             </span>
           </Link>
         )}
@@ -144,7 +146,7 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
             <span className="w-7 h-7 rounded-full flex items-center justify-center bg-white/[0.06]">
               <LogOut className="w-[15px] h-[15px]" />
             </span>
-            Log out
+            {tr("Log out")}
           </button>
         </div>
       </aside>

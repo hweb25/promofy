@@ -1,10 +1,11 @@
+import { LangProvider } from "@/lib/i18n";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 
 export const metadata: Metadata = {
-  title: "Promofy - Business Dashboard",
-  description: "Manage your promotions and grow your business with Promofy",
+  title: "Promofy - Panel de negocio",
+  description: "Administra tus promociones y haz crecer tu negocio con Promofy",
 };
 
 export const viewport: Viewport = {
@@ -15,7 +16,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="es">
       <head>
         <link
           rel="icon"
@@ -23,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        {children}
+        <LangProvider>{children}</LangProvider>
         <Toaster
           position="top-right"
           toastOptions={{

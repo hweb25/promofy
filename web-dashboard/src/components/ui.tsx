@@ -1,5 +1,7 @@
 "use client";
 
+import { getLang, tr } from "@/lib/i18n";
+
 import { useMemo, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { cn, effectiveStatus } from "@/lib/utils";
@@ -91,8 +93,8 @@ export function EmptyState({
       <div className="w-16 h-16 rounded-full bg-tint-peach flex items-center justify-center mb-4">
         <Icon className="w-7 h-7 text-ink-900" />
       </div>
-      <p className="font-semibold text-ink-900">{title}</p>
-      {text && <p className="text-sm text-ink-500 mt-1 max-w-sm">{text}</p>}
+      <p className="font-semibold text-ink-900">{typeof title === "string" ? tr(title) : title}</p>
+      {text && <p className="text-sm text-ink-500 mt-1 max-w-sm">{typeof text === "string" ? tr(text) : text}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -225,7 +227,7 @@ export function StatCard({
     <div className={cn("card-tint p-5 flex flex-col gap-4 animate-fade-up min-h-[150px]", t.card)}>
       <CardIcon icon={Icon} />
       <div className="relative pr-14">
-        <span className="card-title">{label}</span>
+        <span className="card-title">{tr(label)}</span>
       </div>
       <div className="relative flex items-end justify-between gap-2 mt-auto">
         <div>
@@ -236,7 +238,7 @@ export function StatCard({
                 {delta > 0 ? "↑" : delta < 0 ? "↓" : "•"} {Math.abs(delta)}%
               </span>
             )}
-            {hint && <span className="text-xs text-ink-900/60">{hint}</span>}
+            {hint && <span className="text-xs text-ink-900/60">{tr(hint)}</span>}
           </div>
         </div>
         {series && series.length > 1 && <Sparkline data={series} color="#111215" />}
@@ -285,10 +287,18 @@ export function StatusBadge({ promo }: { promo: Pick<Promotion, "status" | "star
           s === "active" ? "bg-primary-400 animate-pulse" : "bg-current opacity-60"
         )}
       />
-      {s}
+      {getLang() === "es" ? BADGE_ES[s] ?? s : s}
     </span>
   );
 }
+
+const BADGE_ES: Record<string, string> = {
+  active: "activa",
+  paused: "pausada",
+  expired: "expirada",
+  draft: "borrador",
+  scheduled: "programada",
+};
 
 /* ---------- Multi-series area chart ---------- */
 
@@ -343,7 +353,7 @@ export function AreaChart({
             )}
           >
             <span className="w-2.5 h-2.5 rounded-full" style={{ background: hidden[s.key] ? "#dcd8e8" : s.color }} />
-            {s.label}
+            {tr(s.label)}
           </button>
         ))}
       </div>
@@ -413,7 +423,7 @@ export function AreaChart({
               <div key={s.key} className="flex items-center justify-between gap-4">
                 <span className="flex items-center gap-1.5 text-white/70">
                   <span className="w-2 h-2 rounded-full" style={{ background: s.color }} />
-                  {s.label}
+                  {tr(s.label)}
                 </span>
                 <span className="font-semibold">{s.values[hover] ?? 0}</span>
               </div>
@@ -444,7 +454,7 @@ export function Segmented<T extends string | number>({
           onClick={() => onChange(o.value)}
           className={value === o.value ? "pill-tab-active" : "pill-tab bg-white"}
         >
-          {o.label}
+          {tr(o.label)}
         </button>
       ))}
     </div>

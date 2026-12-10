@@ -1,5 +1,7 @@
 "use client";
 
+import { LangSwitch, tr } from "@/lib/i18n";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -23,7 +25,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
   return (
     <header className="sticky top-0 z-30 bg-ink-100/85 backdrop-blur px-4 sm:px-6 lg:px-8 pt-4 pb-3">
       <div className="flex items-center gap-3">
-        <button onClick={onMenu} className="icon-btn lg:hidden" aria-label="Open menu">
+        <button onClick={onMenu} className="icon-btn lg:hidden" aria-label={tr("Open menu")}>
           <Menu className="w-[18px] h-[18px]" />
         </button>
         <Link href="/dashboard" className="lg:hidden">
@@ -43,22 +45,23 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search promotions…"
+            placeholder={tr("Search promotions…")}
             className="bg-transparent outline-none text-sm flex-1 placeholder:text-ink-300"
           />
         </form>
 
         <div className="ml-auto flex items-center gap-2">
+          <LangSwitch />
           <Link href="/dashboard/promotions?new=1" className="btn-primary hidden sm:inline-flex !py-2.5">
-            <Plus className="w-4 h-4" /> New promotion
+            <Plus className="w-4 h-4" /> {tr("New promotion")}
           </Link>
-          <Link href="/dashboard/redeem" className="icon-btn" aria-label="Redeem a code">
+          <Link href="/dashboard/redeem" className="icon-btn" aria-label={tr("Redeem a code")}>
             <QrCode className="w-[18px] h-[18px]" />
           </Link>
-          <Link href="/dashboard/analytics" className="icon-btn hidden sm:flex" aria-label="Activity">
+          <Link href="/dashboard/analytics" className="icon-btn hidden sm:flex" aria-label={tr("Activity")}>
             <Bell className="w-[18px] h-[18px]" />
           </Link>
-          <Link href="/dashboard/settings" aria-label="Business settings">
+          <Link href="/dashboard/settings" aria-label={tr("Business settings")}>
             {business?.logo_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={business.logo_url} alt="" className="w-10 h-10 rounded-full object-cover" />
@@ -119,7 +122,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <Link
             href="/dashboard/promotions?new=1"
             className="sm:hidden fixed bottom-5 right-5 z-30 w-14 h-14 rounded-full bg-ink-900 text-white shadow-lift flex items-center justify-center active:scale-95 transition-transform"
-            aria-label="New promotion"
+            aria-label={tr("New promotion")}
           >
             <Plus className="w-6 h-6" />
           </Link>

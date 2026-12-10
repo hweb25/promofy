@@ -1,5 +1,7 @@
 "use client";
 
+import { LangSwitch, tr } from "@/lib/i18n";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -32,12 +34,12 @@ export default function AuthPage() {
           redirectTo: `${window.location.origin}/dashboard/settings`,
         });
         if (error) throw error;
-        toast.success("Check your inbox for a reset link.");
+        toast.success(tr("Check your inbox for a reset link."));
         setResetMode(false);
       } else if (isLogin) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        toast.success("Welcome back!");
+        toast.success(tr("Welcome back!"));
         router.push("/dashboard");
       } else {
         const { error } = await supabase.auth.signUp({
@@ -46,11 +48,11 @@ export default function AuthPage() {
           options: { data: { full_name: name, role: "business_owner" } },
         });
         if (error) throw error;
-        toast.success("Account created! Please check your email to verify.");
+        toast.success(tr("Account created! Please check your email to verify."));
         setIsLogin(true);
       }
     } catch (err: any) {
-      toast.error(err.message || "Authentication failed");
+      toast.error(err.message || tr("Authentication failed"));
     } finally {
       setLoading(false);
     }
@@ -64,12 +66,14 @@ export default function AuthPage() {
     if (error) toast.error(error.message);
   }
 
-  const heading = resetMode ? "Reset password" : isLogin ? "Welcome back" : "Create your account";
-  const sub = resetMode
-    ? "We'll email you a link to set a new password."
-    : isLogin
-    ? "Sign in to manage your promotions"
-    : "Start attracting nearby customers today";
+  const heading = tr(resetMode ? "Reset password" : isLogin ? "Welcome back" : "Create your account");
+  const sub = tr(
+    resetMode
+      ? "We'll email you a link to set a new password."
+      : isLogin
+      ? "Sign in to manage your promotions"
+      : "Start attracting nearby customers today"
+  );
 
   return (
     <div className="min-h-screen flex bg-white">
@@ -88,17 +92,18 @@ export default function AuthPage() {
         <div className="relative flex items-center gap-3">
           <LogoMark className="w-11 h-11" />
           <span className="text-2xl font-bold">Promofy</span>
-          <span className="chip bg-white/10 text-white/80 ml-1">Business</span>
+          <span className="chip bg-white/10 text-white/80 ml-1">{tr("Business")}</span>
+          <LangSwitch dark className="ml-auto" />
         </div>
 
         <div className="relative">
           <h1 className="text-5xl font-extrabold leading-[1.1] tracking-tight">
-            Turn people walking by
+            {tr("Turn people walking by")}
             <br />
-            into <span className="bg-gradient-to-r from-primary-400 to-accent-400 bg-clip-text text-transparent">customers.</span>
+            {tr("into")} <span className="bg-gradient-to-r from-primary-400 to-accent-400 bg-clip-text text-transparent">{tr("customers.")}</span>
           </h1>
           <p className="text-white/60 text-lg mt-6 max-w-md">
-            Send hyper-local offers to phones near your door, redeem them with a QR code and watch the results live.
+            {tr("Send hyper-local offers to phones near your door, redeem them with a QR code and watch the results live.")}
           </p>
 
           {/* Floating notification mock */}
@@ -108,17 +113,17 @@ export default function AuthPage() {
               <div className="min-w-0">
                 <div className="flex items-center justify-between text-xs text-white/50">
                   <span>PROMOFY</span>
-                  <span>now</span>
+                  <span>{tr("now")}</span>
                 </div>
-                <div className="font-semibold text-sm mt-0.5">🔥 2x1 Tacos — 120 m away</div>
-                <div className="text-xs text-white/60">Happy hour at La Esquina until 7 pm. Tap to claim.</div>
+                <div className="font-semibold text-sm mt-0.5">{tr("🔥 2x1 Tacos — 120 m away")}</div>
+                <div className="text-xs text-white/60">{tr("Happy hour at La Esquina until 7 pm. Tap to claim.")}</div>
               </div>
             </div>
             <div className="grid grid-cols-3 gap-3">
               {[
-                { icon: MapPin, v: "5 km", l: "Max reach" },
-                { icon: Bell, v: "5 s", l: "Delivery" },
-                { icon: QrCode, v: "1 tap", l: "Redemption" },
+                { icon: MapPin, v: "5 km", l: tr("Max reach") },
+                { icon: Bell, v: "5 s", l: tr("Delivery") },
+                { icon: QrCode, v: tr("1 tap"), l: tr("Redemption") },
               ].map((s) => (
                 <div key={s.l} className="rounded-2xl bg-white/5 border border-white/10 p-3">
                   <s.icon className="w-4 h-4 text-accent-400" />
@@ -130,7 +135,7 @@ export default function AuthPage() {
           </div>
         </div>
 
-        <div className="relative text-white/40 text-sm">&copy; {new Date().getFullYear()} Promofy. All rights reserved.</div>
+        <div className="relative text-white/40 text-sm">&copy; {new Date().getFullYear()} Promofy. {tr("All rights reserved.")}</div>
       </div>
 
       {/* Form */}
@@ -139,6 +144,7 @@ export default function AuthPage() {
           <div className="lg:hidden flex items-center gap-3 mb-10">
             <LogoMark className="w-11 h-11" />
             <span className="text-2xl font-bold">Promofy</span>
+            <LangSwitch className="ml-auto" />
           </div>
 
           <h2 className="text-3xl font-bold tracking-tight">{heading}</h2>
@@ -155,7 +161,7 @@ export default function AuthPage() {
                     isLogin === (i === 0) ? "bg-white shadow-soft text-ink-900" : "text-ink-400"
                   }`}
                 >
-                  {t}
+                  {tr(t)}
                 </button>
               ))}
             </div>
@@ -166,7 +172,7 @@ export default function AuthPage() {
               <Field icon={User}>
                 <input
                   type="text"
-                  placeholder="Business or full name"
+                  placeholder={tr("Business or full name")}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="input pl-11"
@@ -177,7 +183,7 @@ export default function AuthPage() {
             <Field icon={Mail}>
               <input
                 type="email"
-                placeholder="Email address"
+                placeholder={tr("Email address")}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="input pl-11"
@@ -189,7 +195,7 @@ export default function AuthPage() {
               <Field icon={Lock}>
                 <input
                   type={showPw ? "text" : "password"}
-                  placeholder="Password"
+                  placeholder={tr("Password")}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="input pl-11 pr-11"
@@ -201,7 +207,7 @@ export default function AuthPage() {
                   type="button"
                   onClick={() => setShowPw(!showPw)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-300 hover:text-ink-600"
-                  aria-label={showPw ? "Hide password" : "Show password"}
+                  aria-label={tr(showPw ? "Hide password" : "Show password")}
                 >
                   {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -211,19 +217,19 @@ export default function AuthPage() {
             {isLogin && !resetMode && (
               <div className="flex justify-end -mt-1">
                 <button type="button" onClick={() => setResetMode(true)} className="text-sm text-primary-500 font-medium hover:underline">
-                  Forgot password?
+                  {tr("Forgot password?")}
                 </button>
               </div>
             )}
 
             <button type="submit" disabled={loading} className="btn-primary w-full py-3">
-              {loading ? "Please wait…" : resetMode ? "Send reset link" : isLogin ? "Sign in" : "Create account"}
+              {tr(loading ? "Please wait…" : resetMode ? "Send reset link" : isLogin ? "Sign in" : "Create account")}
             </button>
           </form>
 
           {resetMode ? (
             <button onClick={() => setResetMode(false)} className="w-full text-center mt-6 text-sm text-ink-500 hover:text-ink-900">
-              ← Back to sign in
+              {tr("← Back to sign in")}
             </button>
           ) : (
             <>
@@ -232,7 +238,7 @@ export default function AuthPage() {
                   <div className="w-full border-t border-ink-100" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase tracking-wider">
-                  <span className="bg-white px-3 text-ink-300">or</span>
+                  <span className="bg-white px-3 text-ink-300">{tr("or")}</span>
                 </div>
               </div>
 
@@ -243,7 +249,7 @@ export default function AuthPage() {
                   <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
                   <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
                 </svg>
-                Continue with Google
+                {tr("Continue with Google")}
               </button>
             </>
           )}

@@ -1,5 +1,7 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
+
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
@@ -20,7 +22,7 @@ export default function Home() {
       <div className="relative text-center text-white">
         <LogoMark className="w-20 h-20 mx-auto mb-6 animate-pop-in" />
         <h1 className="text-3xl font-bold">Promofy</h1>
-        <p className="text-white/50 mt-1 text-sm">Loading your dashboard…</p>
+        <p className="text-white/50 mt-1 text-sm">{tr("Loading your dashboard…")}</p>
       </div>
     </div>
   );

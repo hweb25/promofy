@@ -1,3 +1,4 @@
+import { fmt } from "@/lib/i18n";
 import { format, startOfDay, subDays } from "date-fns";
 import { supabase } from "@/lib/supabase";
 import type { AnalyticsEvent, Redemption } from "@/types";
@@ -50,7 +51,7 @@ export function bucketByDay(events: AnalyticsEvent[], days: number) {
     const d = subDays(new Date(), days - 1 - i);
     const k = format(d, "yyyy-MM-dd");
     index.set(k, i);
-    labels.push(format(d, days > 31 ? "MMM d" : "MMM d"));
+    labels.push(fmt(d, "MMM d"));
   }
   const series = Object.fromEntries(
     (Object.keys(EVENT_TYPES) as EventKey[]).map((k) => [k, new Array(days).fill(0) as number[]])

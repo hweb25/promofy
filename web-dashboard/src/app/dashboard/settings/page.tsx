@@ -1,5 +1,7 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
+
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import dynamic from "next/dynamic";
@@ -70,44 +72,44 @@ export default function SettingsPage() {
   }
 
   async function findOnMap() {
-    if (!address && !city) return toast.error("Type an address or city first");
+    if (!address && !city) return toast.error(tr("Type an address or city first"));
     setSearching(true);
     const g = await geocodeAddress(address, city);
     setSearching(false);
-    if (!g) return toast.error("Address not found — click the map to place your pin");
+    if (!g) return toast.error(tr("Address not found — click the map to place your pin"));
     setLat(g.lat);
     setLng(g.lng);
-    toast.success("Found it. Drag the pin to adjust.");
+    toast.success(tr("Found it. Drag the pin to adjust."));
   }
 
   function locateMe() {
-    if (!navigator.geolocation) return toast.error("Location isn't available in this browser");
+    if (!navigator.geolocation) return toast.error(tr("Location isn't available in this browser"));
     navigator.geolocation.getCurrentPosition(
       (p) => {
         setLat(p.coords.latitude);
         setLng(p.coords.longitude);
       },
-      () => toast.error("Couldn't get your location"),
+      () => toast.error(tr("Couldn't get your location")),
       { enableHighAccuracy: true, timeout: 10000 },
     );
   }
 
   async function uploadLogo(file: File) {
-    if (!business) return toast.error("Save your business first, then add a logo");
-    if (!file.type.startsWith("image/")) return toast.error("Please choose an image");
+    if (!business) return toast.error(tr("Save your business first, then add a logo"));
+    if (!file.type.startsWith("image/")) return toast.error(tr("Please choose an image"));
     setUploading(true);
     const ext = file.name.split(".").pop()?.toLowerCase() || "png";
     const path = `businesses/${business.id}/logo_${Date.now()}.${ext}`;
     const { error } = await supabase.storage.from("business-assets").upload(path, file, { upsert: true, contentType: file.type });
     if (error) {
       setUploading(false);
-      return toast.error(`Upload failed: ${error.message}`);
+      return toast.error(tr("Upload failed: {msg}", { msg: error.message }));
     }
     const url = supabase.storage.from("business-assets").getPublicUrl(path).data.publicUrl;
     await supabase.from("businesses").update({ logo_url: url }).eq("id", business.id);
     setLogoUrl(url);
     setUploading(false);
-    toast.success("Logo updated");
+    toast.success(tr("Logo updated"));
     refresh();
   }
 
@@ -127,7 +129,7 @@ export default function SettingsPage() {
         }
       }
       if (!coords && !business) {
-        throw new Error("Place your business on the map (search the address or click the map)");
+        throw new Error(tr("Place your business on the map (search the address or click the map)"));
       }
       const payload: Record<string, unknown> = {
         name,
@@ -146,10 +148,10 @@ export default function SettingsPage() {
         ? await supabase.from("businesses").update(payload).eq("id", business.id)
         : await supabase.from("businesses").insert({ ...payload, owner_id: user.id });
       if (error) throw error;
-      toast.success(business ? "Settings saved" : "Business created! 🎉");
+      toast.success(tr(business ? "Settings saved" : "Business created! 🎉"));
       refresh();
     } catch (err: any) {
-      toast.error(err.message || "Failed to save");
+      toast.error(err.message || tr("Failed to save"));
     } finally {
       setSaving(false);
     }
@@ -162,8 +164,8 @@ export default function SettingsPage() {
   return (
     <div className="max-w-5xl">
       <PageHeader
-        title={business ? "Business settings" : "Set up your business"}
-        subtitle={business ? "This is how customers see you in the Promofy app" : "Fill in your details to start publishing promotions"}
+        title={tr(business ? "Business settings" : "Set up your business")}
+        subtitle={tr(business ? "This is how customers see you in the Promofy app" : "Fill in your details to start publishing promotions")}
       />
 
       <form onSubmit={handleSave} className="grid lg:grid-cols-[1fr_340px] gap-6">
@@ -173,7 +175,7 @@ export default function SettingsPage() {
               <div className="w-11 h-11 bg-ink-900 rounded-2xl flex items-center justify-center">
                 <Store className="w-5 h-5 text-white" strokeWidth={1.9} />
               </div>
-              <h2 className="card-title">Basic information</h2>
+              <h2 className="card-title">{tr("Basic information")}</h2>
             </div>
 
             <div className="flex items-center gap-5 mb-6">
@@ -194,22 +196,22 @@ export default function SettingsPage() {
                 </span>
               </button>
               <div className="text-sm">
-                <div className="font-semibold">Logo</div>
-                <div className="text-ink-500">Square image, at least 256×256</div>
+                <div className="font-semibold">{tr("Logo")}</div>
+                <div className="text-ink-500">{tr("Square image, at least 256×256")}</div>
               </div>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="label">Business name *</label>
-                <input value={name} onChange={(e) => setName(e.target.value)} className="input" required placeholder="e.g. La Esquina Bar" />
+                <label className="label">{tr("Business name *")}</label>
+                <input value={name} onChange={(e) => setName(e.target.value)} className="input" required placeholder={tr("e.g. La Esquina Bar")} />
               </div>
               <div>
-                <label className="label">Description</label>
-                <textarea value={description} onChange={(e) => setDescription(e.target.value)} className="input" rows={3} placeholder="Tell customers about your business…" />
+                <label className="label">{tr("Description")}</label>
+                <textarea value={description} onChange={(e) => setDescription(e.target.value)} className="input" rows={3} placeholder={tr("Tell customers about your business…")} />
               </div>
               <div>
-                <label className="label">Category *</label>
+                <label className="label">{tr("Category *")}</label>
                 <div className="flex flex-wrap gap-2">
                   {categories.map((c) => (
                     <button
@@ -220,19 +222,19 @@ export default function SettingsPage() {
                         category === c.value ? "bg-ink-900 text-white" : "bg-ink-50 border border-ink-100 text-ink-600 hover:border-ink-300"
                       }`}
                     >
-                      {c.label}
+                      {tr(c.label)}
                     </button>
                   ))}
                 </div>
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="label">Phone</label>
+                  <label className="label">{tr("Phone")}</label>
                   <input value={phone} onChange={(e) => setPhone(e.target.value)} className="input" placeholder="+52 999 123 4567" />
                 </div>
                 <div>
-                  <label className="label">Email</label>
-                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="input" placeholder="contact@business.com" />
+                  <label className="label">{tr("Email")}</label>
+                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="input" placeholder={tr("contact@business.com")} />
                 </div>
               </div>
             </div>
@@ -243,26 +245,26 @@ export default function SettingsPage() {
               <div className="w-11 h-11 bg-ink-900 rounded-2xl flex items-center justify-center">
                 <MapPin className="w-5 h-5 text-white" strokeWidth={1.9} />
               </div>
-              <h2 className="card-title">Location</h2>
+              <h2 className="card-title">{tr("Location")}</h2>
             </div>
             <div className="grid sm:grid-cols-2 gap-4 mb-4">
               <div>
-                <label className="label">Address *</label>
-                <input value={address} onChange={(e) => setAddress(e.target.value)} className="input" required placeholder="Street address" />
+                <label className="label">{tr("Address *")}</label>
+                <input value={address} onChange={(e) => setAddress(e.target.value)} className="input" required placeholder={tr("Street address")} />
               </div>
               <div>
-                <label className="label">City *</label>
-                <input value={city} onChange={(e) => setCity(e.target.value)} className="input" required placeholder="e.g. Mérida" />
+                <label className="label">{tr("City *")}</label>
+                <input value={city} onChange={(e) => setCity(e.target.value)} className="input" required placeholder={tr("e.g. Mérida")} />
               </div>
             </div>
             <div className="flex flex-wrap gap-2 mb-3">
               <button type="button" onClick={findOnMap} disabled={searching} className="btn-secondary text-sm">
                 {searching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-                Find address on map
+                {tr("Find address on map")}
               </button>
               <button type="button" onClick={locateMe} className="btn-ghost text-sm">
                 <Crosshair className="w-4 h-4" />
-                Use my location
+                {tr("Use my location")}
               </button>
             </div>
             <LocationPicker
@@ -276,8 +278,8 @@ export default function SettingsPage() {
             />
             <p className="text-xs text-ink-400 mt-2">
               {lat != null && lng != null
-                ? `Pin: ${lat.toFixed(6)}, ${lng.toFixed(6)} · drag the pin or click the map to adjust. The circle is your notification radius.`
-                : "Search your address or click the map to place your business."}
+                ? tr("Pin: {lat}, {lng} · drag the pin or click the map to adjust. The circle is your notification radius.", { lat: lat.toFixed(6), lng: lng.toFixed(6) })
+                : tr("Search your address or click the map to place your business.")}
             </p>
           </section>
         </div>
@@ -285,7 +287,7 @@ export default function SettingsPage() {
         <aside className="space-y-6 lg:sticky lg:top-6 h-fit">
           <section className="card p-6">
             <div className="flex items-center gap-2 font-bold">
-              <Radar className="w-5 h-5 text-primary-500" /> Notification radius
+              <Radar className="w-5 h-5 text-primary-500" /> {tr("Notification radius")}
             </div>
             <div className="relative w-40 h-40 mx-auto my-6">
               {[1, 0.66, 0.33].map((s) => (
@@ -299,13 +301,13 @@ export default function SettingsPage() {
             </div>
             <div className="text-center">
               <div className="text-3xl font-bold">{formatDistance(radius)}</div>
-              <div className="text-sm text-ink-500 capitalize">{business?.subscription_tier ?? "free"} plan</div>
+              <div className="text-sm text-ink-500 capitalize">{tr("{tier} plan", { tier: tr(business?.subscription_tier ?? "free") })}</div>
             </div>
           </section>
 
           <button type="submit" disabled={saving} className="btn-primary w-full py-3">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            {saving ? "Saving…" : business ? "Save changes" : "Create business"}
+            {tr(saving ? "Saving…" : business ? "Save changes" : "Create business")}
           </button>
         </aside>
       </form>

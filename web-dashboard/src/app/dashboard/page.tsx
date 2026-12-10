@@ -1,5 +1,7 @@
 "use client";
 
+import { fmt, tr } from "@/lib/i18n";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -100,15 +102,15 @@ export default function DashboardPage() {
           {greeting()}
           {firstName ? `, ${firstName}` : ""}
         </h1>
-        <p className="text-ink-400 text-sm mt-1.5">Let&apos;s get your business on the map.</p>
+        <p className="text-ink-400 text-sm mt-1.5">{tr("Let's get your business on the map.")}</p>
         <div className="grid md:grid-cols-3 gap-4 mt-7">
           <div className="card-tint bg-tint-peach p-7 md:col-span-2 min-h-[240px] flex flex-col">
             <span className="w-12 h-12 rounded-2xl bg-ink-900 text-white flex items-center justify-center relative"><Sparkles className="w-5 h-5" strokeWidth={2} /></span>
             <h2 className="relative text-[28px] font-extrabold tracking-[-0.03em] mt-auto max-w-md leading-[1.1]">
-              Send offers to people walking past your door.
+              {tr("Send offers to people walking past your door.")}
             </h2>
             <Link href="/dashboard/settings" className="btn-primary relative mt-5 w-fit">
-              Set up my business <ArrowRight className="w-4 h-4" />
+              {tr("Set up my business")} <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
           <div className="space-y-4">
@@ -122,8 +124,8 @@ export default function DashboardPage() {
                   {i + 1}
                 </span>
                 <div>
-                  <div className="font-bold text-sm">{s.t}</div>
-                  <div className="text-xs text-ink-400">{s.d}</div>
+                  <div className="font-bold text-sm">{tr(s.t)}</div>
+                  <div className="text-xs text-ink-400">{tr(s.d)}</div>
                 </div>
               </div>
             ))}
@@ -167,14 +169,18 @@ export default function DashboardPage() {
               {firstName ? `, ${firstName}` : ""}
             </h1>
             <p className="text-ink-400 text-sm mt-1.5 max-w-lg">
-              {business.name} · {liveCount} live promotion{liveCount === 1 ? "" : "s"} · radius{" "}
-              {formatDistance(business.geofence_radius_meters ?? 0)}. Here&apos;s what happened nearby.
+              {tr(
+                liveCount === 1
+                  ? "{name} · 1 live promotion · radius {r}. Here's what happened nearby."
+                  : "{name} · {n} live promotions · radius {r}. Here's what happened nearby.",
+                { name: business.name, n: liveCount, r: formatDistance(business.geofence_radius_meters ?? 0) }
+              )}
             </p>
           </div>
           <div className="flex gap-1.5">
             {RANGES.map((r) => (
               <button key={r} onClick={() => setDays(r)} className={days === r ? "pill-tab-active" : "pill-tab bg-white"}>
-                {r === 7 ? "Week" : r === 14 ? "2 weeks" : "Month"}
+                {tr(r === 7 ? "Week" : r === 14 ? "2 weeks" : "Month")}
               </button>
             ))}
           </div>
@@ -184,23 +190,23 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-[0.9fr_1.4fr] gap-5">
           <section className="card-tint bg-tint-peach p-5 animate-fade-up">
             <CardIcon icon={Bell} />
-            <h2 className="card-title relative">Notifications</h2>
+            <h2 className="card-title relative">{tr("Notifications")}</h2>
             <div className="flex gap-5 mt-3 relative">
               <MiniStat value={formatNumber(sent)} label="sent" />
               <MiniStat value={formatNumber(opened)} label="opened" />
               <MiniStat value={`${pct(opened, sent)}%`} label="open rate" />
             </div>
             <div className="mt-4 relative">
-              <MiniBars data={chart.series.notification_sent} labels={chart.labels.map((l) => l.split(" ")[1])} height={96} />
+              <MiniBars data={chart.series.notification_sent} labels={chart.labels.map((l) => l.split(" ").find((x) => /^\d+$/.test(x)) ?? l)} height={96} />
             </div>
           </section>
 
           <section className="card-tint bg-tint-blush p-5 animate-fade-up">
             <CardIcon icon={Activity} />
             <div className="flex items-start justify-between relative">
-              <h2 className="card-title">Activity summary</h2>
+              <h2 className="card-title">{tr("Activity summary")}</h2>
               <Link href="/dashboard/analytics" className="text-[11px] font-semibold text-ink-900/60 hover:text-ink-900 mr-14">
-                Show all
+                {tr("Show all")}
               </Link>
             </div>
             <div className="flex gap-5 mt-3 relative">
@@ -224,7 +230,7 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <section className="card-tint bg-tint-sand p-5 min-h-[130px] animate-fade-up">
             <CardIcon icon={Target} />
-            <h2 className="card-title relative">Conversion</h2>
+            <h2 className="card-title relative">{tr("Conversion")}</h2>
             <div className="flex gap-5 mt-3 relative">
               <MiniStat value={`${pct(redeemed, sent)}%`} label="sent → redeemed" />
               <MiniStat value={`${pct(redeemed, claimed)}%`} label="claimed → used" />
@@ -232,7 +238,7 @@ export default function DashboardPage() {
           </section>
           <section className="card-tint bg-tint-coral p-5 min-h-[130px] animate-fade-up">
             <CardIcon icon={Ticket} />
-            <h2 className="card-title relative">Codes</h2>
+            <h2 className="card-title relative">{tr("Codes")}</h2>
             <div className="flex gap-5 mt-3 relative">
               <MiniStat value={codesRedeemed} label="redeemed" />
               <MiniStat value={codesClaimed} label="waiting" />
@@ -245,11 +251,11 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] gap-5">
           <section className="card p-5 animate-fade-up">
             <div className="flex items-center justify-between gap-2 mb-3">
-              <h2 className="card-title">Your promotions</h2>
+              <h2 className="card-title">{tr("Your promotions")}</h2>
               <div className="flex gap-1">
                 {(["all", "active", "other"] as const).map((f) => (
                   <button key={f} onClick={() => setPromoFilter(f)} className={promoFilter === f ? "pill-tab-active !px-3" : "pill-tab !px-3"}>
-                    {f === "all" ? "All" : f === "active" ? "Live" : "Other"}
+                    {tr(f === "all" ? "All" : f === "active" ? "Live" : "Other")}
                   </button>
                 ))}
               </div>
@@ -257,11 +263,11 @@ export default function DashboardPage() {
             {shownPromos.length === 0 ? (
               <EmptyState
                 icon={Megaphone}
-                title="No promotions here"
-                text="Create one to start reaching people nearby."
+                title={tr("No promotions here")}
+                text={tr("Create one to start reaching people nearby.")}
                 action={
                   <Link href="/dashboard/promotions?new=1" className="btn-primary">
-                    <Plus className="w-4 h-4" /> Create promotion
+                    <Plus className="w-4 h-4" /> {tr("Create promotion")}
                   </Link>
                 }
               />
@@ -301,15 +307,15 @@ export default function DashboardPage() {
 
           <section className="card-tint bg-tint-peach p-5 animate-fade-up">
             <div className="flex items-center justify-between relative">
-              <h2 className="card-title">Promotion details</h2>
+              <h2 className="card-title">{tr("Promotion details")}</h2>
               {promo && (
                 <Link href={`/dashboard/promotions?edit=${promo.id}`} className="chip bg-white text-ink-900 hover:bg-ink-900 hover:text-white">
-                  <Pencil className="w-3 h-3" /> Edit
+                  <Pencil className="w-3 h-3" /> {tr("Edit")}
                 </Link>
               )}
             </div>
             {!promo ? (
-              <p className="text-sm text-ink-900/60 mt-6 relative">Pick a promotion to see its details.</p>
+              <p className="text-sm text-ink-900/60 mt-6 relative">{tr("Pick a promotion to see its details.")}</p>
             ) : (
               <div className="relative mt-4 space-y-4">
                 <div className="flex items-start gap-3">
@@ -321,7 +327,7 @@ export default function DashboardPage() {
                     <div className="flex flex-wrap gap-1.5 mt-1.5">
                       <StatusBadge promo={promo} />
                       <span className="chip bg-white text-ink-700">
-                        {format(new Date(promo.starts_at), "MMM d")} – {format(new Date(promo.ends_at), "MMM d")}
+                        {fmt(new Date(promo.starts_at), "MMM d")} – {fmt(new Date(promo.ends_at), "MMM d")}
                       </span>
                     </div>
                   </div>
@@ -342,10 +348,10 @@ export default function DashboardPage() {
                 ) : null}
                 <div className="flex gap-2 pt-1">
                   <Link href={`/dashboard/promotions?edit=${promo.id}`} className="btn-primary !py-2">
-                    Manage <ArrowUpRight className="w-4 h-4" />
+                    {tr("Manage")} <ArrowUpRight className="w-4 h-4" />
                   </Link>
                   <Link href="/dashboard/analytics" className="btn-secondary !py-2 !bg-white/70 !border-transparent">
-                    Stats
+                    {tr("Stats")}
                   </Link>
                 </div>
               </div>
@@ -357,18 +363,18 @@ export default function DashboardPage() {
       {/* ===== Right column: calendar + timeline ===== */}
       <aside className="card p-5 h-fit xl:sticky xl:top-[84px] animate-fade-up">
         <div className="flex items-center justify-between">
-          <button className="icon-btn !w-8 !h-8" onClick={() => setMonth((m) => addMonths(m, -1))} aria-label="Previous month">
+          <button className="icon-btn !w-8 !h-8" onClick={() => setMonth((m) => addMonths(m, -1))} aria-label={tr("Previous month")}>
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="chip bg-tint-peach text-ink-900 !text-[13px] !px-4">{format(month, "MMMM yyyy")}</span>
-          <button className="icon-btn !w-8 !h-8" onClick={() => setMonth((m) => addMonths(m, 1))} aria-label="Next month">
+          <span className="chip bg-tint-peach text-ink-900 !text-[13px] !px-4">{fmt(month, "MMMM yyyy")}</span>
+          <button className="icon-btn !w-8 !h-8" onClick={() => setMonth((m) => addMonths(m, 1))} aria-label={tr("Next month")}>
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
 
         <div className="grid grid-cols-7 text-center text-[11px] text-ink-400 font-semibold mt-5 mb-1">
           {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
-            <span key={d}>{d}</span>
+            <span key={d}>{tr(d)}</span>
           ))}
         </div>
         <div className="grid grid-cols-7 gap-y-1 text-center">
@@ -397,23 +403,23 @@ export default function DashboardPage() {
         </div>
 
         <Link href="/dashboard/promotions?new=1" className="btn-primary w-full mt-5">
-          <Plus className="w-4 h-4" /> Add promotion
+          <Plus className="w-4 h-4" /> {tr("Add promotion")}
         </Link>
 
         <div className="mt-6 flex items-center justify-between">
           <div>
-            <div className="font-bold">{format(day, "MMMM d")}</div>
-            <div className="text-xs text-ink-400">{isSameDay(day, new Date()) ? "Today's codes" : "Codes that day"}</div>
+            <div className="font-bold">{fmt(day, "MMMM d")}</div>
+            <div className="text-xs text-ink-400">{tr(isSameDay(day, new Date()) ? "Today's codes" : "Codes that day")}</div>
           </div>
           <Link href="/dashboard/redeem" className="chip bg-ink-900 text-white">
-            <QrCode className="w-3 h-3" /> Redeem
+            <QrCode className="w-3 h-3" /> {tr("Redeem")}
           </Link>
         </div>
 
         {dayItems.length === 0 ? (
           <div className="mt-4 rounded-2xl bg-ink-50 p-5 text-center">
             <Bell className="w-5 h-5 mx-auto text-ink-300" />
-            <p className="text-xs text-ink-400 mt-2">No codes claimed or redeemed on this day.</p>
+            <p className="text-xs text-ink-400 mt-2">{tr("No codes claimed or redeemed on this day.")}</p>
           </div>
         ) : (
           <ol className="mt-4 space-y-2 max-h-[360px] overflow-y-auto scrollbar-thin pr-1">
@@ -428,9 +434,9 @@ export default function DashboardPage() {
                       r.status === "redeemed" ? "bg-tint-peach" : r.status === "claimed" ? "bg-tint-blush" : "bg-ink-50"
                     )}
                   >
-                    <div className="text-[13px] font-bold truncate">{r.promotions?.title ?? "Promotion"}</div>
+                    <div className="text-[13px] font-bold truncate">{r.promotions?.title ?? tr("Promotion")}</div>
                     <div className="flex items-center justify-between gap-2 text-[11px] text-ink-900/60 mt-0.5">
-                      <span className="truncate">{r.profiles?.full_name || "Customer"}</span>
+                      <span className="truncate">{r.profiles?.full_name || tr("Customer")}</span>
                       <span className="font-mono">{r.redemption_code}</span>
                     </div>
                   </div>
@@ -448,7 +454,7 @@ function MiniStat({ value, label }: { value: React.ReactNode; label: string }) {
   return (
     <div>
       <div className="text-[26px] font-extrabold leading-none tracking-[-0.03em]">{value}</div>
-      <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-900/50 mt-1.5">{label}</div>
+      <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-900/50 mt-1.5">{tr(label)}</div>
     </div>
   );
 }
@@ -456,7 +462,7 @@ function MiniStat({ value, label }: { value: React.ReactNode; label: string }) {
 function Detail({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="rounded-2xl bg-white/70 px-3 py-2">
-      <dt className="text-[10px] text-ink-400 font-semibold">{label}</dt>
+      <dt className="text-[10px] text-ink-400 font-semibold">{tr(label)}</dt>
       <dd className="font-extrabold text-lg leading-tight">{value}</dd>
     </div>
   );

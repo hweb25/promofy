@@ -1,5 +1,7 @@
 "use client";
 
+import { tr } from "@/lib/i18n";
+
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { Check, Crown, Loader2, Star, Zap } from "lucide-react";
@@ -43,7 +45,7 @@ export default function SubscriptionPage() {
   const [upgrading, setUpgrading] = useState<string | null>(null);
 
   async function handleUpgrade(tier: string) {
-    if (!user || !business) return toast.error("Set up your business first");
+    if (!user || !business) return toast.error(tr("Set up your business first"));
     setUpgrading(tier);
     try {
       const res = await fetch("/api/stripe/checkout", {
@@ -53,16 +55,16 @@ export default function SubscriptionPage() {
       });
       const data = await res.json();
       if (data.url) window.location.href = data.url;
-      else toast.error(data.error || "Payments are not available right now");
+      else toast.error(data.error || tr("Payments are not available right now"));
     } catch {
-      toast.error("Something went wrong. Please try again.");
+      toast.error(tr("Something went wrong. Please try again."));
     } finally {
       setUpgrading(null);
     }
   }
 
   async function handleManageBilling() {
-    if (!business?.stripe_customer_id) return toast.error("No active subscription to manage");
+    if (!business?.stripe_customer_id) return toast.error(tr("No active subscription to manage"));
     try {
       const res = await fetch("/api/stripe/portal", {
         method: "POST",
@@ -71,9 +73,9 @@ export default function SubscriptionPage() {
       });
       const data = await res.json();
       if (data.url) window.location.href = data.url;
-      else toast.error(data.error || "Failed to open billing portal");
+      else toast.error(data.error || tr("Failed to open billing portal"));
     } catch {
-      toast.error("Failed to open billing portal");
+      toast.error(tr("Failed to open billing portal"));
     }
   }
 
@@ -82,16 +84,16 @@ export default function SubscriptionPage() {
 
   return (
     <div>
-      <PageHeader title="Subscription" subtitle="Reach more customers with a bigger radius and more live promotions" />
+      <PageHeader title={tr("Subscription")} subtitle={tr("Reach more customers with a bigger radius and more live promotions")} />
 
       {business?.stripe_customer_id && (
         <div className="mb-8 p-5 rounded-2xl bg-secondary-50 border border-secondary-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <p className="font-semibold text-secondary-700 capitalize">You&apos;re on the {currentTier} plan</p>
-            <p className="text-sm text-secondary-700/80">Manage billing, invoices and your payment method</p>
+            <p className="font-semibold text-secondary-700 capitalize">{tr("You're on the {tier} plan", { tier: tr(currentTier) })}</p>
+            <p className="text-sm text-secondary-700/80">{tr("Manage billing, invoices and your payment method")}</p>
           </div>
           <button onClick={handleManageBilling} className="btn-success">
-            Manage billing
+            {tr("Manage billing")}
           </button>
         </div>
       )}
@@ -116,17 +118,17 @@ export default function SubscriptionPage() {
                     <plan.icon className={cn("w-5 h-5", dark ? "text-accent-400" : "text-primary-500")} />
                   </div>
                   {isCurrent ? (
-                    <span className="chip bg-secondary-500 text-white">Current plan</span>
+                    <span className="chip bg-secondary-500 text-white">{tr("Current plan")}</span>
                   ) : plan.popular ? (
-                    <span className="chip bg-primary-500 text-white">Most popular</span>
+                    <span className="chip bg-primary-500 text-white">{tr("Most popular")}</span>
                   ) : null}
                 </div>
-                <h3 className="text-xl font-bold mt-5">{plan.name}</h3>
+                <h3 className="text-xl font-bold mt-5">{tr(plan.name)}</h3>
                 <div className="mt-2 flex items-baseline gap-1">
-                  <span className="text-4xl font-extrabold">{plan.price}</span>
-                  <span className={dark ? "text-white/50" : "text-ink-400"}>{plan.period}</span>
+                  <span className="text-4xl font-extrabold">{tr(plan.price)}</span>
+                  <span className={dark ? "text-white/50" : "text-ink-400"}>{tr(plan.period)}</span>
                 </div>
-                <p className={cn("text-sm font-semibold mt-2", dark ? "text-accent-400" : "text-primary-500")}>Radius {plan.radius}</p>
+                <p className={cn("text-sm font-semibold mt-2", dark ? "text-accent-400" : "text-primary-500")}>{tr("Radius {r}", { r: plan.radius })}</p>
 
                 <ul className={cn("mt-6 pt-6 space-y-3 border-t", dark ? "border-white/10" : "border-ink-100")}>
                   {plan.features.map((f) => (
@@ -134,7 +136,7 @@ export default function SubscriptionPage() {
                       <span className={cn("w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0", dark ? "bg-secondary-500" : "bg-secondary-50")}>
                         <Check className={cn("w-3 h-3", dark ? "text-white" : "text-secondary-600")} />
                       </span>
-                      {f}
+                      {tr(f)}
                     </li>
                   ))}
                 </ul>
@@ -146,7 +148,7 @@ export default function SubscriptionPage() {
                     className={cn("w-full mt-8 py-3", dark ? "btn-primary" : "btn-secondary")}
                   >
                     {upgrading === plan.tier ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                    {upgrading === plan.tier ? "Redirecting…" : `Upgrade to ${plan.name}`}
+                    {upgrading === plan.tier ? tr("Redirecting…") : tr("Upgrade to {plan}", { plan: tr(plan.name) })}
                   </button>
                 )}
               </div>

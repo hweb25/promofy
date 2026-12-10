@@ -1,3 +1,4 @@
+import { getLang, locale, tr } from "@/lib/i18n";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import type { Promotion } from "@/types";
@@ -19,7 +20,7 @@ export function formatCurrency(amount: number): string {
 }
 
 export function formatNumber(n: number): string {
-  return new Intl.NumberFormat("en-US", { notation: n >= 10000 ? "compact" : "standard" }).format(n);
+  return new Intl.NumberFormat(locale(), { notation: n >= 10000 ? "compact" : "standard" }).format(n);
 }
 
 export function pct(part: number, whole: number): number {
@@ -31,15 +32,15 @@ export function pct(part: number, whole: number): number {
 export function offerLabel(p: Pick<Promotion, "discount_type" | "discount_value">): string {
   switch (p.discount_type) {
     case "percentage":
-      return `${Number(p.discount_value ?? 0)}% OFF`;
+      return getLang() === "es" ? `-${Number(p.discount_value ?? 0)}%` : `${Number(p.discount_value ?? 0)}% OFF`;
     case "fixed":
-      return `$${Number(p.discount_value ?? 0)} OFF`;
+      return getLang() === "es" ? `-$${Number(p.discount_value ?? 0)}` : `$${Number(p.discount_value ?? 0)} OFF`;
     case "bogo":
       return "2x1";
     case "free_item":
-      return "FREE";
+      return tr("FREE");
     default:
-      return "DEAL";
+      return tr("DEAL");
   }
 }
 
@@ -53,9 +54,9 @@ export function effectiveStatus(p: Pick<Promotion, "status" | "starts_at" | "end
 
 export function greeting(): string {
   const h = new Date().getHours();
-  if (h < 12) return "Good morning";
-  if (h < 18) return "Good afternoon";
-  return "Good evening";
+  if (h < 12) return tr("Good morning");
+  if (h < 18) return tr("Good afternoon");
+  return tr("Good evening");
 }
 
 export function downloadCsv(filename: string, rows: (string | number)[][]) {

@@ -1,7 +1,9 @@
 "use client";
 
+import { fmt, fromNow, tr } from "@/lib/i18n";
+
 import { useCallback, useEffect, useRef, useState } from "react";
-import { format, formatDistanceToNow, isToday } from "date-fns";
+import { isToday } from "date-fns";
 import toast from "react-hot-toast";
 import jsQR from "jsqr";
 import {
@@ -86,14 +88,14 @@ export default function RedeemPage() {
         .maybeSingle();
       setBusy(false);
       if (!data) {
-        setResult({ kind: "error", message: "No code found for your business. Check the code and try again." });
+        setResult({ kind: "error", message: tr("No code found for your business. Check the code and try again.") });
         return;
       }
       const r = data as Redemption;
       if (r.status === "redeemed") {
-        setResult({ kind: "error", message: `Already redeemed ${r.redeemed_at ? formatDistanceToNow(new Date(r.redeemed_at), { addSuffix: true }) : ""}.` });
+        setResult({ kind: "error", message: tr("Already redeemed {when}.", { when: r.redeemed_at ? fromNow(new Date(r.redeemed_at)) : "" }) });
       } else if (r.status === "expired" || new Date(r.expires_at) < new Date()) {
-        setResult({ kind: "error", message: "This code has expired. Ask the customer to claim the offer again." });
+        setResult({ kind: "error", message: tr("This code has expired. Ask the customer to claim the offer again.") });
       } else {
         setResult({ kind: "found", r });
       }
@@ -112,10 +114,10 @@ export default function RedeemPage() {
     setBusy(false);
     const res = data as { success: boolean; error?: string } | null;
     if (error || !res?.success) {
-      setResult({ kind: "error", message: res?.error || error?.message || "Could not redeem this code." });
+      setResult({ kind: "error", message: res?.error || error?.message || tr("Could not redeem this code.") });
       return;
     }
-    toast.success("Redeemed! Enjoy serving your customer 🎉");
+    toast.success(tr("Redeemed! Enjoy serving your customer 🎉"));
     setResult({ kind: "success", r: { ...r, status: "redeemed", redeemed_at: new Date().toISOString() } });
     loadHistory();
   }
@@ -158,8 +160,8 @@ export default function RedeemPage() {
       setCamOn(false);
       setCamError(
         e?.name === "NotAllowedError"
-          ? "Camera permission was denied. Allow camera access in your browser, or type the code instead."
-          : "No camera available on this device. Type the code instead."
+          ? tr("Camera permission was denied. Allow camera access in your browser, or type the code instead.")
+          : tr("No camera available on this device. Type the code instead.")
       );
     }
   }
@@ -171,7 +173,7 @@ export default function RedeemPage() {
 
   if (bizLoading) return <PageSkeleton />;
   if (!business) {
-    return <EmptyState icon={QrCode} title="Set up your business first" text="You need a business profile before you can redeem codes." />;
+    return <EmptyState icon={QrCode} title={tr("Set up your business first")} text={tr("You need a business profile before you can redeem codes.")} />;
   }
 
   const today = history.filter((h) => h.status === "redeemed" && h.redeemed_at && isToday(new Date(h.redeemed_at)));
@@ -179,7 +181,7 @@ export default function RedeemPage() {
 
   return (
     <div>
-      <PageHeader title="Redeem codes" subtitle="Scan the customer's QR code or type their 8-character code." />
+      <PageHeader title={tr("Redeem codes")} subtitle={tr("Scan the customer's QR code or type their 8-character code.")} />
 
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
         {/* Scanner */}
@@ -200,19 +202,19 @@ export default function RedeemPage() {
                   <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center mx-auto mb-4">
                     <QrCode className="w-8 h-8" />
                   </div>
-                  <p className="font-semibold">Scan a customer&apos;s QR code</p>
-                  <p className="text-sm text-white/50 mt-1">Works with your phone or laptop camera</p>
+                  <p className="font-semibold">{tr("Scan a customer's QR code")}</p>
+                  <p className="text-sm text-white/50 mt-1">{tr("Works with your phone or laptop camera")}</p>
                   {camError && <p className="text-sm text-red-300 mt-3 max-w-sm mx-auto">{camError}</p>}
                 </div>
               )}
               <div className="absolute bottom-4 left-0 right-0 flex justify-center">
                 {camOn ? (
                   <button onClick={stopCamera} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/15 backdrop-blur text-white text-sm font-semibold hover:bg-white/25">
-                    <CameraOff className="w-4 h-4" /> Stop camera
+                    <CameraOff className="w-4 h-4" /> {tr("Stop camera")}
                   </button>
                 ) : (
                   <button onClick={startCamera} className="btn-primary">
-                    <Camera className="w-4 h-4" /> Start scanning
+                    <Camera className="w-4 h-4" /> {tr("Start scanning")}
                   </button>
                 )}
               </div>
@@ -230,14 +232,14 @@ export default function RedeemPage() {
                 <input
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12))}
-                  placeholder="e.g. 7F3A9C21"
+                  placeholder={tr("e.g. 7F3A9C21")}
                   className="input pl-11 font-mono tracking-[0.3em] text-base uppercase"
                   autoCapitalize="characters"
                   autoComplete="off"
                 />
               </div>
               <button type="submit" disabled={busy || code.length < 4} className="btn-primary">
-                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />} Check code
+                {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />} {tr("Check code")}
               </button>
             </form>
           </div>
@@ -258,7 +260,7 @@ export default function RedeemPage() {
                     <p className="text-ink-500 mt-1">{result.message}</p>
                   </div>
                   <button onClick={reset} className="btn-secondary">
-                    <RotateCcw className="w-4 h-4" /> Try again
+                    <RotateCcw className="w-4 h-4" /> {tr("Try again")}
                   </button>
                 </div>
               ) : (
@@ -273,26 +275,26 @@ export default function RedeemPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs font-semibold uppercase tracking-wide text-ink-400">
-                      {result.kind === "success" ? "Redeemed successfully" : "Valid code"}
+                      {tr(result.kind === "success" ? "Redeemed successfully" : "Valid code")}
                     </div>
-                    <div className="font-bold text-xl truncate">{result.r.promotions?.title ?? "Promotion"}</div>
+                    <div className="font-bold text-xl truncate">{result.r.promotions?.title ?? tr("Promotion")}</div>
                     <div className="text-sm text-ink-500 mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                      <span>Customer: {result.r.profiles?.full_name || "Promofy user"}</span>
+                      <span>{tr("Customer: {name}", { name: result.r.profiles?.full_name || tr("Promofy user") })}</span>
                       <span className="font-mono">{result.r.redemption_code}</span>
                       {result.kind === "found" && (
                         <span className="flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5" /> expires {formatDistanceToNow(new Date(result.r.expires_at), { addSuffix: true })}
+                          <Clock className="w-3.5 h-3.5" /> {tr("expires {when}", { when: fromNow(new Date(result.r.expires_at)) })}
                         </span>
                       )}
                     </div>
                   </div>
                   {result.kind === "found" ? (
                     <button onClick={() => confirmRedeem(result.r)} disabled={busy} className="btn-success py-3 px-6">
-                      {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />} Confirm redemption
+                      {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />} {tr("Confirm redemption")}
                     </button>
                   ) : (
                     <button onClick={reset} className="btn-secondary">
-                      Next customer
+                      {tr("Next customer")}
                     </button>
                   )}
                 </div>
@@ -306,23 +308,23 @@ export default function RedeemPage() {
           <div className="grid grid-cols-2 gap-4">
             <div className="card p-5">
               <div className="text-3xl font-bold text-secondary-600">{today.length}</div>
-              <div className="text-sm text-ink-500 mt-1">Redeemed today</div>
+              <div className="text-sm text-ink-500 mt-1">{tr("Redeemed today")}</div>
             </div>
             <div className="card p-5">
               <div className="text-3xl font-bold text-primary-500">{pending.length}</div>
-              <div className="text-sm text-ink-500 mt-1">Waiting to redeem</div>
+              <div className="text-sm text-ink-500 mt-1">{tr("Waiting to redeem")}</div>
             </div>
           </div>
 
           <div className="card">
             <div className="p-5 pb-3 flex items-center justify-between">
-              <h2 className="card-title">Recent codes</h2>
-              <button onClick={loadHistory} className="btn-ghost" aria-label="Refresh">
+              <h2 className="card-title">{tr("Recent codes")}</h2>
+              <button onClick={loadHistory} className="btn-ghost" aria-label={tr("Refresh")}>
                 <RotateCcw className="w-4 h-4" />
               </button>
             </div>
             {history.length === 0 ? (
-              <EmptyState icon={Ticket} title="No codes yet" text="Codes your customers claim will appear here." />
+              <EmptyState icon={Ticket} title={tr("No codes yet")} text={tr("Codes your customers claim will appear here.")} />
             ) : (
               <ul className="px-2 pb-2 max-h-[520px] overflow-y-auto scrollbar-thin">
                 {history.map((h) => {
@@ -341,9 +343,9 @@ export default function RedeemPage() {
                           )}
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="text-sm font-semibold truncate">{h.promotions?.title ?? "Promotion"}</div>
+                          <div className="text-sm font-semibold truncate">{h.promotions?.title ?? tr("Promotion")}</div>
                           <div className="text-xs text-ink-400">
-                            {h.profiles?.full_name || "Customer"} · {format(new Date(h.redeemed_at || h.claimed_at), "MMM d, HH:mm")}
+                            {h.profiles?.full_name || tr("Customer")} · {fmt(new Date(h.redeemed_at || h.claimed_at), "MMM d, HH:mm")}
                           </div>
                         </div>
                         <div className="text-right">
@@ -354,7 +356,7 @@ export default function RedeemPage() {
                               st === "redeemed" ? "text-secondary-600" : st === "claimed" ? "text-primary-500" : "text-ink-300"
                             )}
                           >
-                            {st === "claimed" ? "Tap to redeem" : st}
+                            {st === "claimed" ? tr("Tap to redeem") : tr(st)}
                           </div>
                         </div>
                       </button>
