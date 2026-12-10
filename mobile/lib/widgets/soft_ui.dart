@@ -2,23 +2,39 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../config/theme.dart';
 
-/// Soft, airy UI kit: rounded white sheets, grey square icon buttons,
-/// pastel stat tiles, black call-to-action cards and big bold titles.
+/// Soft, airy UI kit in the Promofy brand: white sheets, dark text and
+/// brand blue (the splash colours) for every action and highlight.
 class Soft {
   static const ink = Color(0xFF111215);
   static const grey = Color(0xFFF2F3F5);
   static const muted = Color(0xFF9EA3AE);
   static const blueTile = Color(0xFFE4EEFF);
-  static const mintTile = Color(0xFFEAF7E4);
+  static const skyTile = Color(0xFFE3F4FF);
   static const greyTile = Color(0xFFF0F1F3);
 
-  /// The mint → sky gradient used behind full-screen deal pages.
-  static const skyGradient = LinearGradient(
+  /// Brand blue — buttons, selected states, highlights.
+  static const brand = AppTheme.primaryColor;
+  static const brandDeep = Color(0xFF1A45B5);
+
+  /// The splash gradient (diagonal), for cards and buttons.
+  static const brandGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF3B78FF), Color(0xFF2F6BFF), Color(0xFF1A45B5)],
+  );
+
+  /// The splash gradient (vertical), behind full-screen pages.
+  static const brandBackdrop = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFF8FD3F4), Color(0xFFB9F0D6), Color(0xFF9EC9FF)],
-    stops: [0.0, 0.45, 1.0],
+    colors: [Color(0xFF3B78FF), Color(0xFF2F6BFF), Color(0xFF1A45B5)],
+    stops: [0.0, 0.5, 1.0],
   );
+
+  /// Soft blue glow under brand-coloured elements.
+  static List<BoxShadow> get brandGlow => [
+        BoxShadow(color: brand.withOpacity(0.32), blurRadius: 22, offset: const Offset(0, 10)),
+      ];
 
   static const TextStyle hello = TextStyle(
     fontFamily: 'Poppins',
@@ -54,7 +70,7 @@ class Soft {
 
   static List<BoxShadow> get float => [
         BoxShadow(
-          color: const Color(0xFF111215).withOpacity(0.07),
+          color: const Color(0xFF1A45B5).withOpacity(0.08),
           blurRadius: 30,
           offset: const Offset(0, 12),
         ),
@@ -181,7 +197,7 @@ class StatTile extends StatelessWidget {
       width: 42,
       height: 42,
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-      child: Icon(icon, size: 20, color: Soft.ink),
+      child: Icon(icon, size: 20, color: Soft.brand),
     );
     final text = Column(
       crossAxisAlignment: vertical ? CrossAxisAlignment.center : CrossAxisAlignment.start,
@@ -218,7 +234,7 @@ class StatTile extends StatelessWidget {
   }
 }
 
-/// Black gradient card with a headline and two pill buttons.
+/// Brand-blue gradient card (the splash colours) with a headline and two pill buttons.
 class DarkCta extends StatelessWidget {
   final String title;
   final String primary;
@@ -240,12 +256,8 @@ class DarkCta extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 26, 20, 20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(30),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF55585F), Color(0xFF1B1C20), Color(0xFF0A0A0C)],
-        ),
-        boxShadow: Soft.float,
+        gradient: Soft.brandGradient,
+        boxShadow: Soft.brandGlow,
       ),
       child: Column(
         children: [
@@ -287,7 +299,7 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: dark ? Colors.white.withOpacity(0.14) : Colors.white,
+      color: dark ? Colors.white.withOpacity(0.18) : Colors.white,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -299,8 +311,8 @@ class _Pill extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  color: dark ? Colors.white : Soft.ink,
+                  fontWeight: FontWeight.w600,
+                  color: dark ? Colors.white : Soft.brand,
                 )),
           ),
         ),
@@ -382,7 +394,7 @@ class DayBars extends StatelessWidget {
                 width: 15,
                 height: h,
                 decoration: BoxDecoration(
-                  color: on ? const Color(0xFFD4E3FF) : Soft.greyTile,
+                  color: on ? Soft.brand : Soft.greyTile,
                   borderRadius: BorderRadius.circular(6),
                 ),
               ),
@@ -392,7 +404,7 @@ class DayBars extends StatelessWidget {
                     fontFamily: 'Poppins',
                     fontSize: 9.5,
                     fontWeight: on ? FontWeight.w600 : FontWeight.w400,
-                    color: on ? Soft.ink : Soft.muted,
+                    color: on ? Soft.brand : Soft.muted,
                   )),
             ],
           ),

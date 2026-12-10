@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../config/theme.dart';
+import '../../widgets/soft_ui.dart';
 
 class ConsumerShell extends StatelessWidget {
   final Widget child;
@@ -57,7 +58,7 @@ class _FloatingNavBar extends StatelessWidget {
             border: Border.all(color: const Color(0xFFEDEFF2)),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF111215).withOpacity(0.08),
+                color: const Color(0xFF1A45B5).withOpacity(0.10),
                 blurRadius: 30,
                 offset: const Offset(0, 12),
               ),
@@ -115,8 +116,9 @@ class _NavItemWidget extends StatelessWidget {
         height: 50,
         padding: EdgeInsets.symmetric(horizontal: isSelected ? 14 : 11),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF111215) : Colors.transparent,
+          gradient: isSelected ? Soft.brandGradient : null,
           borderRadius: BorderRadius.circular(20),
+          boxShadow: isSelected ? Soft.brandGlow : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

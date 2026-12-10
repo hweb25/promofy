@@ -58,13 +58,24 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       } else {
         context.go('/consumer');
       }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('No se pudo guardar. Revisa tu conexión.', style: TextStyle(fontFamily: 'Poppins')),
-          behavior: SnackBarBehavior.floating,
-        ));
+    } catch (e) {
+      debugPrint('setup save: $e');
+      if (!mounted) return;
+      // The choice is kept on the phone; carry on unless even that failed.
+      if (UserPrefs.current.setupDone) {
+        ref.invalidate(userPrefsProvider);
+        ref.invalidate(nearbyPromotionsProvider);
+        if (widget.editing && context.canPop()) {
+          context.pop();
+        } else {
+          context.go('/consumer');
+        }
+        return;
       }
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('No se pudo guardar. Inténtalo de nuevo.', style: TextStyle(fontFamily: 'Poppins')),
+        behavior: SnackBarBehavior.floating,
+      ));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -74,109 +85,143 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   Widget build(BuildContext context) {
     final canGo = _step == 0 ? _city != null : _interests.isNotEmpty;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: Soft.brandDeep,
         body: DecoratedBox(
-          decoration: const BoxDecoration(gradient: Soft.skyGradient),
-          child: SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                  child: Row(
-                    children: [
-                      if (_step == 1 || widget.editing)
-                        SoftIconButton(
-                          icon: Icons.chevron_left_rounded,
-                          background: Colors.white.withOpacity(0.5),
-                          onTap: () {
-                            if (_step == 1) {
-                              setState(() => _step = 0);
-                            } else if (context.canPop()) {
-                              context.pop();
-                            }
-                          },
-                        )
-                      else
-                        const SizedBox(width: 48, height: 48),
-                      const Spacer(),
-                      _StepDots(step: _step),
-                      const Spacer(),
-                      const SizedBox(width: 48),
-                    ],
-                  ),
+          // Same blue as the splash and login, so the app feels like one piece.
+          decoration: const BoxDecoration(gradient: Soft.brandBackdrop),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -36,
+                top: 40,
+                child: Opacity(
+                  opacity: 0.10,
+                  child: Image.asset('assets/images/promofy_symbol_white.png', width: 190),
                 ),
-                const SizedBox(height: 22),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(_step == 0 ? '¿En qué ciudad\nestás?' : '¿Qué se te\nantoja?',
-                          style: const TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 32,
-                              height: 1.1,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.8,
-                              color: Soft.ink)),
-                      const SizedBox(height: 8),
-                      Text(
-                          _step == 0
-                              ? 'Te mostraremos las ofertas de tu ciudad.'
-                              : 'Elige uno o más. Solo verás y recibirás alertas de lo que elijas.',
-                          style: TextStyle(fontFamily: 'Poppins', fontSize: 14, color: Soft.ink.withOpacity(0.6))),
-                    ],
-                  ),
-                ).animate(key: ValueKey(_step)).fadeIn(duration: 300.ms).slideX(begin: 0.06, end: 0),
-                const SizedBox(height: 18),
-                Expanded(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 280),
-                    child: _step == 0 ? _cities() : _interestGrid(),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 60,
-                    child: ElevatedButton(
-                      onPressed: !canGo || _saving
-                          ? null
-                          : () {
-                              HapticFeedback.selectionClick();
-                              if (_step == 0) {
-                                setState(() => _step = 1);
-                              } else {
-                                _finish();
-                              }
-                            },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Soft.ink,
-                        foregroundColor: Colors.white,
-                        disabledBackgroundColor: Colors.white.withOpacity(0.6),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SafeArea(
+                    bottom: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                      child: Row(
+                        children: [
+                          if (_step == 1 || widget.editing)
+                            SoftIconButton(
+                              icon: Icons.chevron_left_rounded,
+                              background: Colors.white.withOpacity(0.16),
+                              color: Colors.white,
+                              onTap: () {
+                                if (_step == 1) {
+                                  setState(() => _step = 0);
+                                } else if (context.canPop()) {
+                                  context.pop();
+                                }
+                              },
+                            )
+                          else
+                            const SizedBox(width: 48, height: 48),
+                          const Spacer(),
+                          _StepDots(step: _step),
+                          const Spacer(),
+                          const SizedBox(width: 48),
+                        ],
                       ),
-                      child: _saving
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                          : Text(
-                              _step == 0
-                                  ? 'Continuar'
-                                  : (widget.editing ? 'Guardar' : 'Ver mis ofertas'),
-                              style: const TextStyle(
-                                  fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600)),
                     ),
                   ),
-                ),
-              ],
-            ),
+                  const SizedBox(height: 20),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(_step == 0 ? '¿En qué ciudad\nestás?' : '¿Qué se te\nantoja?',
+                            style: const TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 32,
+                                height: 1.1,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.8,
+                                color: Colors.white)),
+                        const SizedBox(height: 8),
+                        Text(
+                            _step == 0
+                                ? 'Te mostraremos las ofertas de tu ciudad.'
+                                : 'Elige uno o más. Solo verás y recibirás alertas de lo que elijas.',
+                            style: TextStyle(
+                                fontFamily: 'Poppins', fontSize: 14, color: Colors.white.withOpacity(0.78))),
+                      ],
+                    ),
+                  ).animate(key: ValueKey(_step)).fadeIn(duration: 300.ms).slideX(begin: 0.06, end: 0),
+                  const SizedBox(height: 24),
+                  Expanded(
+                    child: Container(
+                      width: double.infinity,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+                      ),
+                      child: SafeArea(
+                        top: false,
+                        child: Column(
+                          children: [
+                            const SizedBox(height: 20),
+                            Expanded(
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 280),
+                                child: _step == 0 ? _cities() : _interestGrid(),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                              child: SizedBox(
+                                width: double.infinity,
+                                height: 60,
+                                child: ElevatedButton(
+                                  onPressed: !canGo || _saving
+                                      ? null
+                                      : () {
+                                          HapticFeedback.selectionClick();
+                                          if (_step == 0) {
+                                            setState(() => _step = 1);
+                                          } else {
+                                            _finish();
+                                          }
+                                        },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Soft.brand,
+                                    foregroundColor: Colors.white,
+                                    disabledBackgroundColor: Soft.greyTile,
+                                    disabledForegroundColor: Soft.muted,
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                                  ),
+                                  child: _saving
+                                      ? const SizedBox(
+                                          width: 22,
+                                          height: 22,
+                                          child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
+                                      : Text(
+                                          _step == 0
+                                              ? 'Continuar'
+                                              : (widget.editing ? 'Guardar' : 'Ver mis ofertas'),
+                                          style: const TextStyle(
+                                              fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600)),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
@@ -198,9 +243,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             style: const TextStyle(fontFamily: 'Poppins', fontSize: 15),
             decoration: InputDecoration(
               hintText: 'Buscar ciudad',
-              prefixIcon: const Icon(Icons.search_rounded, color: Soft.ink),
+              prefixIcon: const Icon(Icons.search_rounded, color: Soft.brand),
               filled: true,
-              fillColor: Colors.white,
+              fillColor: Soft.grey,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
               enabledBorder:
                   OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
@@ -220,7 +265,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Material(
-                  color: selected ? Soft.ink : Colors.white,
+                  color: selected ? Soft.brand : Soft.grey,
                   borderRadius: BorderRadius.circular(20),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(20),
@@ -236,11 +281,11 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                             width: 40,
                             height: 40,
                             decoration: BoxDecoration(
-                              color: selected ? Colors.white.withOpacity(0.15) : Soft.blueTile,
+                              color: selected ? Colors.white.withOpacity(0.18) : Colors.white,
                               borderRadius: BorderRadius.circular(13),
                             ),
                             child: Icon(Icons.location_city_rounded,
-                                size: 20, color: selected ? Colors.white : Soft.ink),
+                                size: 20, color: selected ? Colors.white : Soft.brand),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
@@ -294,7 +339,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           duration: const Duration(milliseconds: 160),
           scale: on ? 1.0 : 0.97,
           child: Material(
-            color: on ? Soft.ink : Colors.white,
+            color: on ? Soft.brand : Soft.grey,
             borderRadius: BorderRadius.circular(26),
             child: InkWell(
               borderRadius: BorderRadius.circular(26),
@@ -313,10 +358,10 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            color: on ? Colors.white.withOpacity(0.15) : Soft.blueTile,
+                            color: on ? Colors.white.withOpacity(0.18) : Colors.white,
                             borderRadius: BorderRadius.circular(14),
                           ),
-                          child: Icon(Es.categoryIcons[k], color: on ? Colors.white : Soft.ink),
+                          child: Icon(Es.categoryIcons[k], color: on ? Colors.white : Soft.brand),
                         ),
                         const Spacer(),
                         Icon(on ? Icons.check_circle_rounded : Icons.circle_outlined,
@@ -357,7 +402,7 @@ class _StepDots extends StatelessWidget {
             width: i == step ? 26 : 8,
             height: 8,
             decoration: BoxDecoration(
-              color: i == step ? Soft.ink : Soft.ink.withOpacity(0.2),
+              color: i == step ? Colors.white : Colors.white.withOpacity(0.35),
               borderRadius: BorderRadius.circular(4),
             ),
           ),

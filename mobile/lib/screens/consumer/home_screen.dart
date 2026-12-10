@@ -34,7 +34,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Container(
       color: Colors.white,
       child: RefreshIndicator(
-        color: Soft.ink,
+        color: Soft.brand,
         onRefresh: () async => ref.invalidate(nearbyPromotionsProvider),
         child: CustomScrollView(
           physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
@@ -163,7 +163,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           icon: Icons.percent_rounded,
                           value: maxPercent != null ? '$maxPercent%' : top.discountLabel,
                           caption: 'mejor descuento',
-                          color: Soft.mintTile,
+                          color: Soft.skyTile,
                           onTap: () => _open(top),
                         ),
                       ),
@@ -290,7 +290,7 @@ class _Avatar extends StatelessWidget {
       width: 50,
       height: 50,
       decoration: BoxDecoration(
-        color: Soft.ink,
+        gradient: Soft.brandGradient,
         borderRadius: BorderRadius.circular(17),
       ),
       clipBehavior: Clip.antiAlias,
@@ -488,7 +488,7 @@ class _DealRow extends StatelessWidget {
               const SizedBox(width: 10),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                decoration: BoxDecoration(color: Soft.ink, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: Soft.brand, borderRadius: BorderRadius.circular(14)),
                 child: Text(promo.discountLabel,
                     style: const TextStyle(
                         fontFamily: 'Poppins', fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white)),

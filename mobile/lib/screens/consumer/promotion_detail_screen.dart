@@ -189,13 +189,13 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
     final nearby = ref.watch(nearbyPromotionsProvider).valueOrNull ?? const <Promotion>[];
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
-        backgroundColor: const Color(0xFF9EC9FF),
+        backgroundColor: Soft.brandDeep,
         body: DecoratedBox(
-          decoration: const BoxDecoration(gradient: Soft.skyGradient),
+          decoration: const BoxDecoration(gradient: Soft.brandBackdrop),
           child: async.when(
-            loading: () => const Center(child: CircularProgressIndicator(color: Soft.ink, strokeWidth: 2.4)),
+            loading: () => const Center(child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.4)),
             error: (_, __) => _ErrorState(
               onRetry: () => ref.invalidate(promotionDetailProvider(widget.promotionId)),
               onBack: () => context.pop(),
@@ -238,7 +238,8 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                 children: [
                   SoftIconButton(
                     icon: Icons.chevron_left_rounded,
-                    background: Colors.white.withOpacity(0.45),
+                    background: Colors.white.withOpacity(0.16),
+                    color: Colors.white,
                     onTap: () => context.canPop() ? context.pop() : context.go('/consumer'),
                   ),
                   Expanded(
@@ -246,17 +247,18 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                       children: [
                         const Text('Ofertas',
                             style: TextStyle(
-                                fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: Soft.ink)),
+                                fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
                         if (deals.length > 1)
                           Text('${index + 1} de ${deals.length}',
                               style: TextStyle(
-                                  fontFamily: 'Poppins', fontSize: 12, color: Soft.ink.withOpacity(0.55))),
+                                  fontFamily: 'Poppins', fontSize: 12, color: Colors.white.withOpacity(0.7))),
                       ],
                     ),
                   ),
                   SoftIconButton(
                     icon: Icons.ios_share_rounded,
-                    background: Colors.white.withOpacity(0.45),
+                    background: Colors.white.withOpacity(0.16),
+                    color: Colors.white,
                     onTap: () => Share.share(
                         '${shown.discountLabel} en ${shown.businessName ?? 'Promofy'}: ${shown.title} — encontrado en Promofy'),
                   ),
@@ -298,7 +300,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text('Desliza para ver más negocios',
-                  style: TextStyle(fontFamily: 'Poppins', fontSize: 12, color: Soft.ink.withOpacity(0.55))),
+                  style: TextStyle(fontFamily: 'Poppins', fontSize: 12, color: Colors.white.withOpacity(0.7))),
             ),
           GestureDetector(
             onTap: _showDetails,
@@ -307,12 +309,12 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
               padding: const EdgeInsets.fromLTRB(0, 12, 0, 14),
               child: Column(
                 children: [
-                  const Icon(Icons.keyboard_arrow_up_rounded, color: Soft.ink, size: 22)
+                  const Icon(Icons.keyboard_arrow_up_rounded, color: Colors.white, size: 22)
                       .animate(onPlay: (c) => c.repeat(reverse: true))
                       .moveY(begin: 0, end: -4, duration: 900.ms),
                   const Text('Ver detalles',
                       style: TextStyle(
-                          fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w500, color: Soft.ink)),
+                          fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w500, color: Colors.white)),
                 ],
               ),
             ),
@@ -489,7 +491,7 @@ class _Dots extends StatelessWidget {
             width: i == index ? 22 : 7,
             height: 7,
             decoration: BoxDecoration(
-              color: i == index ? Soft.ink : Soft.ink.withOpacity(0.2),
+              color: i == index ? Colors.white : Colors.white.withOpacity(0.35),
               borderRadius: BorderRadius.circular(4),
             ),
           ),
@@ -722,7 +724,7 @@ class _DetailsSheet extends StatelessWidget {
                   icon: Icons.event_available_rounded,
                   value: DateFormat('d MMM', 'es').format(promo.endsAt),
                   caption: 'termina',
-                  color: Soft.mintTile,
+                  color: Soft.skyTile,
                 ),
               ),
               const SizedBox(width: 10),
@@ -740,7 +742,7 @@ class _DetailsSheet extends StatelessWidget {
           const Text('Bueno saber', style: Soft.section),
           const SizedBox(height: 10),
           const _Term('Muestra el código en caja antes de pagar.'),
-          const _Term('Tu código es válido 30 minutos después de canjearlo.'),
+          const _Term('Tu cupón se guarda en la app (Cupones) y funciona sin internet.'),
           _Term('${promo.maxPerUser} por persona. No acumulable con otras promociones.'),
           const SizedBox(height: 24),
           SizedBox(
@@ -749,7 +751,7 @@ class _DetailsSheet extends StatelessWidget {
             child: ElevatedButton(
               onPressed: active && !claiming ? onClaim : null,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Soft.ink,
+                backgroundColor: Soft.brand,
                 foregroundColor: Colors.white,
                 disabledBackgroundColor: Soft.greyTile,
                 elevation: 0,
@@ -846,15 +848,15 @@ class _ErrorState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.wifi_off_rounded, size: 48, color: Soft.ink),
+              const Icon(Icons.wifi_off_rounded, size: 48, color: Colors.white),
               const SizedBox(height: 14),
               const Text('No pudimos cargar esta oferta',
-                  style: TextStyle(fontFamily: 'Poppins', fontSize: 17, fontWeight: FontWeight.w700, color: Soft.ink)),
+                  style: TextStyle(fontFamily: 'Poppins', fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
               const SizedBox(height: 20),
               WhitePillButton(label: 'Reintentar', icon: Icons.refresh_rounded, onTap: onRetry),
               TextButton(
                 onPressed: onBack,
-                style: TextButton.styleFrom(foregroundColor: Soft.ink),
+                style: TextButton.styleFrom(foregroundColor: Colors.white),
                 child: const Text('Volver', style: TextStyle(fontFamily: 'Poppins')),
               ),
             ],

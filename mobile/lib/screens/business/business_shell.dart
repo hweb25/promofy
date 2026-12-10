@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../config/theme.dart';
+import '../../widgets/soft_ui.dart';
 import '../../widgets/effects.dart';
 
 class BusinessShell extends StatelessWidget {
@@ -89,9 +90,9 @@ class _NavItem extends StatelessWidget {
           width: 56,
           height: 56,
           decoration: BoxDecoration(
-            color: const Color(0xFF111215),
+            gradient: Soft.brandGradient,
             borderRadius: BorderRadius.circular(20),
-            boxShadow: [BoxShadow(color: const Color(0xFF111215).withOpacity(0.25), blurRadius: 18, offset: const Offset(0, 8))],
+            boxShadow: Soft.brandGlow,
           ),
           child: Icon(icon, color: Colors.white, size: 28),
         ),

@@ -48,7 +48,7 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
     return Container(
       color: Colors.white,
       child: RefreshIndicator(
-        color: Soft.ink,
+        color: Soft.brand,
         onRefresh: () => ref.read(couponWalletProvider.notifier).sync(),
         child: ListView(
           physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
@@ -152,7 +152,7 @@ class _Segmented extends StatelessWidget {
               height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: selected ? Soft.ink : Colors.transparent,
+                color: selected ? Soft.brand : Colors.transparent,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Text(
@@ -328,7 +328,7 @@ class _CouponTicket extends StatelessWidget {
                           color: c.isRedeemed
                               ? AppTheme.successColor
                               : active
-                                  ? Soft.ink
+                                  ? Soft.brand
                                   : AppTheme.textSecondary,
                         ),
                         const SizedBox(height: 4),
@@ -343,7 +343,7 @@ class _CouponTicket extends StatelessWidget {
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
                             letterSpacing: active ? 0 : 0.8,
-                            color: active ? Soft.ink : AppTheme.textSecondary,
+                            color: active ? Soft.brand : AppTheme.textSecondary,
                           ),
                         ),
                       ],

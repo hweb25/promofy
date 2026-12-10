@@ -92,7 +92,7 @@ class ProfileScreen extends ConsumerWidget {
     return Container(
       color: Colors.white,
       child: RefreshIndicator(
-        color: Soft.ink,
+        color: Soft.brand,
         onRefresh: () async => ref.invalidate(myRedemptionsProvider),
         child: ListView(
           physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
@@ -106,7 +106,7 @@ class ProfileScreen extends ConsumerWidget {
                   width: 50,
                   height: 50,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: Soft.ink, borderRadius: BorderRadius.circular(17)),
+                  decoration: BoxDecoration(gradient: Soft.brandGradient, borderRadius: BorderRadius.circular(17)),
                   child: Text(name[0].toUpperCase(),
                       style: const TextStyle(
                           fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
@@ -144,7 +144,7 @@ class ProfileScreen extends ConsumerWidget {
                       icon: Icons.verified_rounded,
                       value: n(redeemed),
                       caption: 'usadas',
-                      color: Soft.mintTile,
+                      color: Soft.skyTile,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -182,7 +182,7 @@ class ProfileScreen extends ConsumerWidget {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Material(
-                    color: Soft.ink,
+                    color: Soft.brand,
                     borderRadius: BorderRadius.circular(24),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(24),

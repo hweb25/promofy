@@ -185,7 +185,7 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
                         duration: const Duration(milliseconds: 220),
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         decoration: BoxDecoration(
-                          color: on ? Soft.ink : Soft.grey,
+                          color: on ? Soft.brand : Soft.grey,
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Row(
@@ -348,7 +348,7 @@ class _DealCard extends StatelessWidget {
                       right: 12,
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                        decoration: BoxDecoration(color: Soft.ink, borderRadius: BorderRadius.circular(14)),
+                        decoration: BoxDecoration(color: Soft.brand, borderRadius: BorderRadius.circular(14)),
                         child: Text('Quedan ${promo.remainingRedemptions}',
                             style: const TextStyle(
                                 fontFamily: 'Poppins',
@@ -394,7 +394,7 @@ class _DealCard extends StatelessWidget {
                   Container(
                     width: 44,
                     height: 44,
-                    decoration: BoxDecoration(color: Soft.ink, borderRadius: BorderRadius.circular(15)),
+                    decoration: BoxDecoration(color: Soft.brand, borderRadius: BorderRadius.circular(15)),
                     child: const Icon(Icons.arrow_outward_rounded, color: Colors.white, size: 20),
                   ),
                 ],

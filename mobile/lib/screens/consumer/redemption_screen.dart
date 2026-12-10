@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../config/theme.dart';
+import '../../widgets/soft_ui.dart';
 import '../../services/coupon_export.dart';
 import '../../services/coupon_wallet.dart';
 import '../../services/supabase_service.dart';
@@ -468,9 +469,9 @@ class _ActiveViewState extends State<_ActiveView> {
                 width: 68,
                 height: 68,
                 decoration: BoxDecoration(
-                  color: _ink,
+                  gradient: Soft.brandGradient,
                   borderRadius: BorderRadius.circular(24),
-                  boxShadow: [BoxShadow(color: _ink.withOpacity(0.25), blurRadius: 20, offset: const Offset(0, 10))],
+                  boxShadow: Soft.brandGlow,
                 ),
                 child: Icon(isExpired ? Icons.home_rounded : Icons.check_rounded, color: Colors.white, size: 28),
               ),
@@ -591,7 +592,7 @@ class _RingPainter extends CustomPainter {
       canvas.drawCircle(c + Offset(math.cos(a) * r, math.sin(a) * r), 1.1, track);
     }
     if (progress <= 0) return;
-    final color = urgent ? AppTheme.errorColor : _ink;
+    final color = urgent ? AppTheme.errorColor : AppTheme.primaryColor;
     final arc = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
