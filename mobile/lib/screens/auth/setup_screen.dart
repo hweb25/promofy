@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../services/supabase_service.dart';
 import '../../config/es.dart';
 import '../../providers/prefs_provider.dart';
 import '../../providers/promotion_provider.dart';
@@ -34,6 +35,17 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   }
 
   Future<void> _finish() async {
+    // No real session (e.g. the email isn't confirmed yet): sign in first.
+    if (SupabaseService.auth.currentSession == null) {
+      await saveUserPrefs(city: _city!, interests: _interests.toList());
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Guardado. Inicia sesión para ver tus ofertas.', style: TextStyle(fontFamily: 'Poppins')),
+        behavior: SnackBarBehavior.floating,
+      ));
+      context.go('/auth/login');
+      return;
+    }
     setState(() => _saving = true);
     try {
       await saveUserPrefs(city: _city!, interests: _interests.toList());

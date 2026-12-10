@@ -49,9 +49,10 @@ class PrefsStore {
 
   static String _key(String uid) => 'user_prefs_$uid';
 
+  /// The account's copy, else the copy saved on this phone before signing in.
   static UserPrefs? read(String? uid) {
-    if (uid == null || _sp == null) return null;
-    final raw = _sp!.getString(_key(uid));
+    if (_sp == null) return null;
+    final raw = (uid != null ? _sp!.getString(_key(uid)) : null) ?? _sp!.getString(_key('device'));
     if (raw == null) return null;
     try {
       final m = jsonDecode(raw) as Map<String, dynamic>;
@@ -95,9 +96,10 @@ final userPrefsProvider = Provider<UserPrefs>((ref) {
 /// succeeds; the account copy is best effort and retried on the next start.
 Future<void> saveUserPrefs({required String city, required List<String> interests}) async {
   final id = SupabaseService.currentUserId;
-  if (id != null) {
-    await PrefsStore.write(id, UserPrefs(city: city, interests: interests, setupDone: true));
-  }
+  final local = UserPrefs(city: city, interests: interests, setupDone: true);
+  // Always kept on the phone, so the choice sticks even without a session.
+  await PrefsStore.write('device', local);
+  if (id != null) await PrefsStore.write(id, local);
   try {
     await _pushRemote(city, interests);
   } catch (e) {
