@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<string>es</string>
 	<key>CFBundleDisplayName</key>
 	<string>Promofy</string>
 	<key>CFBundleExecutable</key>
@@ -47,14 +47,23 @@
 	<true/>
 	<!-- Location permissions -->
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Promofy needs your location to show nearby promotions and deals.</string>
+	<string>Promofy usa tu ubicación para mostrarte ofertas cercanas.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Promofy uses your location in the background to notify you when you're near a deal.</string>
+	<string>Promofy usa tu ubicación en segundo plano para avisarte cuando estés cerca de una oferta.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Promofy uses your location in the background to send you nearby promotions.</string>
+	<string>Promofy usa tu ubicación en segundo plano para enviarte ofertas cercanas.</string>
 	<!-- Camera permission for QR scanner -->
 	<key>NSCameraUsageDescription</key>
-	<string>Promofy needs camera access to scan QR codes for promotion redemption.</string>
+	<string>Promofy necesita la cámara para escanear códigos QR al canjear ofertas.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Promofy necesita tus fotos para añadir imágenes a tus ofertas.</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>es</string>
+		<string>en</string>
+	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<!-- Push notifications -->
 	<key>UIBackgroundModes</key>
 	<array>
@@ -62,8 +71,5 @@
 		<string>remote-notification</string>
 		<string>location</string>
 	</array>
-	<!-- Firebase messaging -->
-	<key>FirebaseAppDelegateProxyEnabled</key>
-	<false/>
-</dict>
+	</dict>
 </plist>

@@ -1,8 +1,6 @@
 import Flutter
 import UIKit
-import Firebase
-import GoogleMaps
-import FirebaseMessaging
+import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
@@ -10,34 +8,10 @@ import FirebaseMessaging
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    // Initialize Firebase
-    FirebaseApp.configure()
-
-    // Initialize Google Maps - replace with your API key
-    GMSServices.provideAPIKey("AIzaSyC2okzjGWfkD9A8opg8Mre9mQ0MJfqoCt0")
-
-    // Register for push notifications
-    UNUserNotificationCenter.current().delegate = self
-    application.registerForRemoteNotifications()
-
-    // Set messaging delegate
-    Messaging.messaging().delegate = self
-
+    // Firebase is initialised from Dart (firebase_options.dart); the
+    // firebase_messaging plugin registers for APNs and forwards the token.
+    UNUserNotificationCenter.current().delegate = self as UNUserNotificationCenterDelegate
     GeneratedPluginRegistrant.register(with: self)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
-  }
-
-  // Handle APNs token
-  override func application(_ application: UIApplication,
-                           didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-    Messaging.messaging().apnsToken = deviceToken
-    super.application(application, didRegisterForRemoteNotificationsWithDeviceToken: deviceToken)
-  }
-}
-
-// MARK: - MessagingDelegate
-extension AppDelegate: MessagingDelegate {
-  func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
-    // Token is handled by the Flutter side via firebase_messaging package
   }
 }

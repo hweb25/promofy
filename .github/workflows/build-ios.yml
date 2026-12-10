@@ -1,0 +1,64 @@
+name: Build iOS app
+
+# Builds the iOS app on a GitHub macOS runner. Without an Apple signing
+# certificate the result is an UNSIGNED .ipa: it proves the iOS build works
+# and can be sideloaded (e.g. Sideloadly / AltStore, which re-sign it with
+# your own Apple ID). For TestFlight / App Store, add signing secrets later.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/build-ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.0
+          channel: stable
+          cache: true
+
+      - name: Resolve dependencies
+        run: |
+          flutter pub get
+          cd ios && pod install --repo-update
+
+      - name: Build iOS (no code signing)
+        run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }} --build-name=1.0.${{ github.run_number }} --dart-define=BUILD_NUMBER=${{ github.run_number }}
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa && zip -qry Promofy-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: promofy-ios-unsigned
+          path: mobile/build/ipa/Promofy-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Publish IPA to a GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-build-${{ github.run_number }}
+          name: Promofy iOS build ${{ github.run_number }}
+          make_latest: false
+          body: |
+            Unsigned iOS build of Promofy. Install with Sideloadly or AltStore
+            (they sign it with your Apple ID), or add signing for TestFlight.
+          files: mobile/build/ipa/Promofy-unsigned.ipa
