@@ -41,7 +41,7 @@ class AppTheme {
   static const LinearGradient splashGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFFB8F0D8), Color(0xFF9CCBFF), Color(0xFF7AA8FF)],
+    colors: [Color(0xFF3B78FF), Color(0xFF2F6BFF), Color(0xFF1A45B5)],
   );
 
   static const LinearGradient accentGradient = LinearGradient(

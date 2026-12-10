@@ -12,6 +12,7 @@ import 'config/theme.dart';
 import 'config/router.dart';
 import 'services/supabase_service.dart';
 import 'services/notification_service.dart';
+import 'providers/prefs_provider.dart';
 import 'services/proximity_service.dart';
 
 // Background message handler - must be top-level function
@@ -59,6 +60,11 @@ void main() async {
     } catch (e) {
       debugPrint('Supabase init error: $e');
     }
+
+    // Setup choices kept on the phone (city + interests); upload any that
+    // could not reach the server last time.
+    await PrefsStore.init();
+    unawaited(PrefsStore.syncIfNeeded().catchError((_) {}));
 
     // Set status bar style
     SystemChrome.setSystemUIOverlayStyle(

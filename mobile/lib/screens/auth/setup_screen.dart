@@ -37,6 +37,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     setState(() => _saving = true);
     try {
       await saveUserPrefs(city: _city!, interests: _interests.toList());
+      ref.invalidate(userPrefsProvider);
       ref.invalidate(nearbyPromotionsProvider);
       HapticFeedback.mediumImpact();
       if (!mounted) return;
