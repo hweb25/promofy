@@ -4,6 +4,7 @@ import { LangSwitch, tr } from "@/lib/i18n";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import toast from "react-hot-toast";
 import { Bell, Eye, EyeOff, Lock, Mail, MapPin, QrCode, User } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -20,6 +21,7 @@ export default function AuthPage() {
   const [resetMode, setResetMode] = useState(false);
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("mode") === "signup") setIsLogin(false);
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session) router.replace("/dashboard");
     });
@@ -90,8 +92,12 @@ export default function AuthPage() {
         />
 
         <div className="relative flex items-center gap-3">
-          <LogoMark className="w-11 h-11" />
-          <span className="text-2xl font-bold">Promofy</span>
+          <Link href="/" className="flex items-center gap-3">
+            <Link href="/" className="flex items-center gap-3">
+              <LogoMark className="w-11 h-11" />
+              <span className="text-2xl font-bold">Promofy</span>
+            </Link>
+          </Link>
           <span className="chip bg-white/10 text-white/80 ml-1">{tr("Business")}</span>
           <LangSwitch dark className="ml-auto" />
         </div>
@@ -142,8 +148,10 @@ export default function AuthPage() {
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
         <div className="w-full max-w-md animate-fade-up">
           <div className="lg:hidden flex items-center gap-3 mb-10">
-            <LogoMark className="w-11 h-11" />
-            <span className="text-2xl font-bold">Promofy</span>
+            <Link href="/" className="flex items-center gap-3">
+              <LogoMark className="w-11 h-11" />
+              <span className="text-2xl font-bold">Promofy</span>
+            </Link>
             <LangSwitch className="ml-auto" />
           </div>
 

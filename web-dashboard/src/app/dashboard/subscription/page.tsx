@@ -8,37 +8,15 @@ import { Check, Crown, Loader2, Star, Zap } from "lucide-react";
 import { useBusiness } from "@/lib/business";
 import { cn } from "@/lib/utils";
 import { PageHeader, PageSkeleton } from "@/components/ui";
+import { PLANS } from "@/lib/plans";
 
-const plans = [
-  {
-    tier: "free",
-    name: "Basic",
-    price: "Free",
-    period: "forever",
-    radius: "50 – 100 m",
-    icon: Star,
-    features: ["1 live promotion", "Basic analytics", "QR code redemption", "50–100 m radius"],
-  },
-  {
-    tier: "premium",
-    name: "Premium",
-    price: "$49–79",
-    period: "/month",
-    radius: "500 m – 1 km",
-    icon: Zap,
-    popular: true,
-    features: ["Up to 3 live promotions", "Advanced analytics & ROI", "QR code redemption", "500 m – 1 km radius", "Priority support"],
-  },
-  {
-    tier: "gold",
-    name: "Gold",
-    price: "$129–199",
-    period: "/month",
-    radius: "2 – 5 km",
-    icon: Crown,
-    features: ["Unlimited promotions", "Full analytics suite", "QR code redemption", "2–5 km city-wide radius", "Priority listing in the feed", "Dedicated account manager"],
-  },
-];
+const ICONS = { free: Star, premium: Zap, gold: Crown } as const;
+const plans = PLANS.map((p) => ({
+  ...p,
+  price: p.price === 0 ? "Free" : `$${p.price}`,
+  period: p.price === 0 ? "forever" : "/month",
+  icon: ICONS[p.tier],
+}));
 
 export default function SubscriptionPage() {
   const { business, user, loading } = useBusiness();

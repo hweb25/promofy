@@ -354,4 +354,7 @@ export const es: Record<string, string> = {
   "🔥 2x1 Tacos — 120 m away": "🔥 2x1 en tacos — a 120 m",
   "🚚 Food Truck": "🚚 Food truck",
   "🥐 Bakery": "🥐 Panadería",
+  "Try Promofy with your first offer.": "Prueba Promofy con tu primera oferta.",
+  "For shops that want a steady flow of walk-ins.": "Para negocios que quieren clientes entrando todos los días.",
+  "For busy venues and multi-location brands.": "Para locales con mucho movimiento y marcas con varias sucursales.",
 };
