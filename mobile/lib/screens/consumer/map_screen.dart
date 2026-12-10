@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
+import 'package:latlong2/latlong.dart' hide Path;
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../config/es.dart';
 import '../../config/theme.dart';
@@ -28,10 +28,49 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   static const _categories = ['all', 'restaurant', 'bar', 'cafe', 'food_truck', 'bakery'];
 
+  bool _didFit = false;
+
   @override
   void initState() {
     super.initState();
     _sheetController = DraggableScrollableController();
+  }
+
+  List<Promotion> _filter(List<Promotion> promos) => _selectedCategory == 'all'
+      ? promos
+      : promos.where((p) => p.businessCategory == _selectedCategory).toList();
+
+  /// Frames the user and the visible offers in the part of the map that is not
+  /// covered by the search bar (top) or the deals sheet (bottom).
+  void _fitToOffers() {
+    if (!_mapReady || !mounted) return;
+    final promos = ref.read(nearbyPromotionsProvider).valueOrNull ?? const <Promotion>[];
+    final points = <LatLng>[
+      for (final p in _filter(promos))
+        if (p.latitude != null && p.longitude != null) LatLng(p.latitude!, p.longitude!),
+      if (_myLocation != null) _myLocation!,
+    ];
+    if (points.isEmpty) return;
+    if (points.length == 1) {
+      _mapController.move(points.first, 15);
+      return;
+    }
+    final size = MediaQuery.of(context).size;
+    final sheet = _sheetController.isAttached ? _sheetController.size : 0.28;
+    _mapController.fitCamera(CameraFit.coordinates(
+      coordinates: points,
+      padding: EdgeInsets.fromLTRB(40, MediaQuery.of(context).padding.top + 150, 40, size.height * sheet + 40),
+      maxZoom: 16,
+    ));
+    _didFit = true;
+  }
+
+  void _selectCategory(String cat) {
+    setState(() {
+      _selectedCategory = cat;
+      _selectedPromotion = null;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _fitToOffers());
   }
 
   @override
@@ -44,6 +83,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
   @override
   Widget build(BuildContext context) {
     final nearbyPromos = ref.watch(nearbyPromotionsProvider);
+    ref.listen(nearbyPromotionsProvider, (_, next) {
+      if (next.hasValue && !_didFit) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _fitToOffers());
+      }
+    });
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
@@ -52,9 +96,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
           // ── OpenStreetMap (no API key needed) ───────────────────────────
           nearbyPromos.when(
             data: (promos) {
-              final filtered = _selectedCategory == 'all'
-                  ? promos
-                  : promos.where((p) => p.businessCategory == _selectedCategory).toList();
+              final filtered = _filter(promos);
               final located = filtered
                   .where((p) => p.latitude != null && p.longitude != null)
                   .toList();
@@ -74,12 +116,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 final selected = _selectedPromotion?.id == p.id;
                 return Marker(
                   point: LatLng(p.latitude!, p.longitude!),
-                  width: selected ? 52 : 42,
-                  height: selected ? 52 : 42,
+                  width: selected ? 56 : 46,
+                  height: selected ? 66 : 54,
                   alignment: Alignment.topCenter,
                   child: GestureDetector(
                     onTap: () => setState(() => _selectedPromotion = p),
-                    child: _MapPin(selected: selected),
+                    child: _MapPin(selected: selected, category: p.businessCategory ?? ''),
                   ),
                 );
               }).toList();
@@ -234,7 +276,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       return Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: PressableScale(
-                          onTap: () => setState(() => _selectedCategory = cat),
+                          onTap: () => _selectCategory(cat),
                           pressedScale: 0.94,
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 200),
@@ -343,7 +385,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                           ),
                           const Spacer(),
                           nearbyPromos.when(
-                            data: (p) => Container(
+                            data: (all) => Container(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 4),
                               decoration: BoxDecoration(
@@ -351,7 +393,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
-                                '${p.length} ofertas',
+                                '${_filter(all).length} ${_filter(all).length == 1 ? 'oferta' : 'ofertas'}',
                                 style: const TextStyle(
                                   fontFamily: 'Poppins',
                                   fontSize: 12,
@@ -369,7 +411,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
                     Expanded(
                       child: nearbyPromos.when(
-                        data: (promos) {
+                        data: (all) {
+                          final promos = _filter(all);
                           if (promos.isEmpty) {
                             return Center(
                               child: Padding(
@@ -391,8 +434,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                           color: AppTheme.primaryColor),
                                     ),
                                     const SizedBox(height: 14),
-                                    const Text(
-                                      'No hay ofertas cerca',
+                                    Text(
+                                      all.isEmpty
+                                          ? 'No hay ofertas cerca'
+                                          : 'No hay ofertas de ${(Es.categories[_selectedCategory] ?? _selectedCategory).toLowerCase()} cerca',
                                       style: TextStyle(
                                         fontFamily: 'Poppins',
                                         fontSize: 15,
@@ -401,6 +446,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                       ),
                                     ),
                                     const SizedBox(height: 6),
+                                    if (all.isNotEmpty)
+                                      TextButton(
+                                        onPressed: () => _selectCategory('all'),
+                                        child: Text('Ver las ${all.length} ofertas'),
+                                      )
+                                    else
                                     const Text(
                                       'Mueve el mapa o cambia tus intereses.',
                                       textAlign: TextAlign.center,
@@ -497,7 +548,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     if (position == null || !mounted) return;
     final here = LatLng(position.latitude, position.longitude);
     setState(() => _myLocation = here);
-    if (_mapReady) _mapController.move(here, 15);
+    _fitToOffers();
   }
 }
 
@@ -726,17 +777,47 @@ class _BottomSheetPromoTile extends StatelessWidget {
 
 class _MapPin extends StatelessWidget {
   final bool selected;
-  const _MapPin({required this.selected});
+  final String category;
+  const _MapPin({required this.selected, required this.category});
 
   @override
   Widget build(BuildContext context) {
-    return Icon(
-      Icons.location_on_rounded,
-      size: selected ? 52 : 42,
-      color: selected ? AppTheme.secondaryColor : AppTheme.primaryColor,
-      shadows: const [
-        Shadow(color: Color(0x55000000), blurRadius: 6, offset: Offset(0, 2)),
+    final d = selected ? 48.0 : 38.0;
+    final bg = selected ? AppTheme.secondaryColor : AppTheme.primaryColor;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: d,
+          height: d,
+          decoration: BoxDecoration(
+            color: bg,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 3),
+            boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 8, offset: Offset(0, 3))],
+          ),
+          child: Icon(AppTheme.categoryIcon(category), color: Colors.white, size: selected ? 22 : 18),
+        ),
+        CustomPaint(size: const Size(12, 8), painter: _PinTail(bg)),
       ],
     );
   }
+}
+
+class _PinTail extends CustomPainter {
+  final Color color;
+  _PinTail(this.color);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width / 2, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_PinTail old) => old.color != color;
 }

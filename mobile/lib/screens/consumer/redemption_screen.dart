@@ -181,7 +181,7 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
 
     if (!c.isRedeemed) {
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppTheme.backgroundColor,
         body: _ActiveView(coupon: c, offline: _offline),
       );
     }
@@ -273,237 +273,231 @@ class _ActiveViewState extends State<_ActiveView> {
     final urgent = !isExpired && remaining.inMinutes < 5;
     final total = c.expiresAt.difference(c.claimedAt).inSeconds;
     final progress = isExpired ? 0.0 : (remaining.inSeconds / (total <= 0 ? 1800 : total)).clamp(0.0, 1.0);
-    final timeText = isExpired ? 'Venció' : (short ? '$mm:$ss' : expiryLabel(c));
+    final timeText = isExpired ? 'Venció' : (short ? 'Vence en $mm:$ss' : 'Vence ${expiryLabel(c)}');
+    final timeColor = urgent || isExpired ? AppTheme.errorColor : AppTheme.textSecondary;
+    final code = c.code.length == 8 ? '${c.code.substring(0, 4)} ${c.code.substring(4)}' : c.code;
 
     return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 10, 24, 28),
-        child: Column(
-          children: [
-            Row(
+      child: Column(
+        children: [
+          // ── Top bar ────────────────────────────────────────────────────
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Row(
               children: [
                 _SquareButton(
                   icon: Icons.chevron_left_rounded,
+                  tooltip: 'Atrás',
                   onTap: () => context.canPop() ? context.pop() : context.go('/consumer/coupons'),
                 ),
-                Expanded(
+                const Expanded(
                   child: Text(
-                    c.businessName,
+                    'Tu cupón',
                     textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w500, color: _ink),
+                    style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: _ink),
                   ),
                 ),
                 _SquareButton(
                   icon: Icons.confirmation_number_outlined,
+                  tooltip: 'Mis cupones',
                   onTap: () => context.go('/consumer/coupons'),
                 ),
               ],
             ),
-            const SizedBox(height: 22),
-            Text(
-              c.title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontFamily: 'Poppins', fontSize: 21, height: 1.25, fontWeight: FontWeight.w700, color: _ink),
-            ),
-            const SizedBox(height: 10),
-            _SavedChip(offline: widget.offline),
-            const SizedBox(height: 16),
-            Text(
-              timeText,
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: urgent || isExpired ? AppTheme.errorColor : _ink,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: 290,
-              height: 290,
-              child: Stack(
-                alignment: Alignment.center,
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              child: Column(
                 children: [
+                  // ── The pass ───────────────────────────────────────────
                   Container(
-                    width: 250,
-                    height: 250,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [Color(0xFFDCE8FF), Color(0xFFF2F7FF), Colors.white],
-                        stops: [0.0, 0.7, 1.0],
-                      ),
-                    ),
-                  ),
-                  CustomPaint(
-                    size: const Size(290, 290),
-                    painter: _RingPainter(progress: progress, urgent: urgent),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(26),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF1A45B5).withOpacity(0.10),
-                          blurRadius: 24,
-                          offset: const Offset(0, 10),
+                      borderRadius: BorderRadius.circular(28),
+                      boxShadow: const [
+                        BoxShadow(color: Color(0x0F111215), blurRadius: 2, offset: Offset(0, 1)),
+                        BoxShadow(color: Color(0x14111215), blurRadius: 32, offset: Offset(0, 16)),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        _PassHeader(coupon: c, expired: isExpired),
+                        const _Perforation(),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 4, 24, 22),
+                          child: Column(
+                            children: [
+                              Opacity(
+                                opacity: isExpired ? 0.15 : 1,
+                                child: Semantics(
+                                  label: 'Código QR del cupón',
+                                  child: QrImageView(
+                                    data: c.qrData,
+                                    version: QrVersions.auto,
+                                    size: 216,
+                                    padding: EdgeInsets.zero,
+                                    eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: _ink),
+                                    dataModuleStyle: const QrDataModuleStyle(
+                                      dataModuleShape: QrDataModuleShape.square,
+                                      color: _ink,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              InkWell(
+                                borderRadius: BorderRadius.circular(10),
+                                onTap: () {
+                                  Clipboard.setData(ClipboardData(text: c.code));
+                                  HapticFeedback.selectionClick();
+                                  _snack('Código copiado', ok: true);
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        code,
+                                        style: const TextStyle(
+                                          fontFamily: 'Poppins',
+                                          fontSize: 17,
+                                          letterSpacing: 2.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: _ink,
+                                          fontFeatures: [FontFeature.tabularFigures()],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      const Icon(Icons.content_copy_rounded, size: 15, color: AppTheme.textLight),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 18),
+                              // Countdown: label + slim bar
+                              Row(
+                                children: [
+                                  Icon(isExpired ? Icons.timer_off_outlined : Icons.schedule_rounded, size: 16, color: timeColor),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    timeText,
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: urgent || isExpired ? AppTheme.errorColor : _ink,
+                                      fontFeatures: const [FontFeature.tabularFigures()],
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  _SavedStatus(offline: widget.offline),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(4),
+                                child: LinearProgressIndicator(
+                                  value: progress,
+                                  minHeight: 5,
+                                  backgroundColor: const Color(0xFFECEEF2),
+                                  valueColor: AlwaysStoppedAnimation(urgent ? AppTheme.errorColor : AppTheme.primaryColor),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
-                    child: Opacity(
-                      opacity: isExpired ? 0.2 : 1,
-                      child: QrImageView(
-                        data: c.qrData,
-                        version: QrVersions.auto,
-                        size: 170,
-                        padding: EdgeInsets.zero,
-                        eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: _ink),
-                        dataModuleStyle: const QrDataModuleStyle(
-                          dataModuleShape: QrDataModuleShape.square,
-                          color: _ink,
+                  ).animate().fadeIn(duration: 320.ms).slideY(begin: 0.04, end: 0, curve: Curves.easeOutCubic),
+                  const SizedBox(height: 18),
+                  // ── How to use ─────────────────────────────────────────
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(isExpired ? Icons.info_outline_rounded : Icons.qr_code_scanner_rounded,
+                          size: 18, color: AppTheme.textSecondary),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          isExpired
+                              ? 'Este cupón venció. Busca la oferta de nuevo para obtener otro.'
+                              : 'Muestra este código en caja antes de pagar. El negocio lo escanea y aplica tu descuento.',
+                          style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, height: 1.5, color: AppTheme.textSecondary),
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  // ── Actions: one primary, two secondary ────────────────
+                  if (!isExpired) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      height: 54,
+                      child: ElevatedButton.icon(
+                        onPressed: _busy == _Busy.none ? () => _run(_Busy.image) : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _ink,
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: _ink.withOpacity(0.85),
+                          disabledForegroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          textStyle: const TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600),
+                        ),
+                        icon: _busy == _Busy.image
+                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                            : const Icon(Icons.download_rounded, size: 20),
+                        label: const Text('Guardar en fotos'),
+                      ),
                     ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _ActionButton(
+                            icon: Icons.picture_as_pdf_outlined,
+                            label: 'PDF',
+                            busy: _busy == _Busy.pdf,
+                            onTap: () => _run(_Busy.pdf),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _ActionButton(
+                            icon: Icons.ios_share_rounded,
+                            label: 'Compartir',
+                            busy: _busy == _Busy.share,
+                            onTap: () => _run(_Busy.share),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ] else
+                    SizedBox(
+                      width: double.infinity,
+                      height: 54,
+                      child: ElevatedButton(
+                        onPressed: () => context.go('/consumer'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _ink,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        ),
+                        child: const Text('Ver ofertas', style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600)),
+                      ),
+                    ),
+                  const SizedBox(height: 6),
+                  TextButton(
+                    onPressed: () => context.go('/consumer/coupons'),
+                    child: const Text('Ver mis cupones',
+                        style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
                   ),
                 ],
               ),
-            ).animate().fadeIn(duration: 400.ms).scale(begin: const Offset(0.94, 0.94), curve: Curves.easeOut),
-            const SizedBox(height: 22),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (c.logoUrl != null) ...[
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(9),
-                    child: CachedNetworkImage(
-                      imageUrl: c.logoUrl!,
-                      width: 28,
-                      height: 28,
-                      fit: BoxFit.cover,
-                      errorWidget: (_, __, ___) => const SizedBox(),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                ],
-                Text(
-                  c.discountLabel,
-                  style: const TextStyle(fontFamily: 'Poppins', fontSize: 21, fontWeight: FontWeight.w800, color: _ink),
-                ),
-              ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              isExpired
-                  ? 'Este cupón venció. Busca la oferta de nuevo para obtener otro.'
-                  : 'Muestra este código en caja antes de pagar;\nel negocio lo escanea y aplica tu descuento.',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontFamily: 'Poppins', fontSize: 13.5, height: 1.55, color: AppTheme.textSecondary),
-            ),
-            const SizedBox(height: 16),
-            GestureDetector(
-              onTap: () {
-                Clipboard.setData(ClipboardData(text: c.code));
-                HapticFeedback.selectionClick();
-                _snack('Código copiado');
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                decoration: BoxDecoration(color: const Color(0xFFF2F3F5), borderRadius: BorderRadius.circular(18)),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      c.code,
-                      style: const TextStyle(
-                          fontFamily: 'Poppins', fontSize: 18, letterSpacing: 3, fontWeight: FontWeight.w700, color: _ink),
-                    ),
-                    const SizedBox(width: 10),
-                    const Icon(Icons.copy_rounded, size: 17, color: AppTheme.textSecondary),
-                  ],
-                ),
-              ),
-            ),
-            if (!isExpired) ...[
-              const SizedBox(height: 22),
-              Row(
-                children: [
-                  Expanded(
-                    child: _ActionButton(
-                      icon: Icons.download_rounded,
-                      label: 'Guardar imagen',
-                      primary: true,
-                      busy: _busy == _Busy.image,
-                      onTap: () => _run(_Busy.image),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _ActionButton(
-                      icon: Icons.picture_as_pdf_rounded,
-                      label: 'PDF',
-                      busy: _busy == _Busy.pdf,
-                      onTap: () => _run(_Busy.pdf),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _ActionButton(
-                      icon: Icons.ios_share_rounded,
-                      label: 'Compartir',
-                      busy: _busy == _Busy.share,
-                      onTap: () => _run(_Busy.share),
-                    ),
-                  ),
-                ],
-              ).animate().fadeIn(delay: 200.ms, duration: 350.ms).slideY(begin: 0.15, end: 0),
-            ],
-            const SizedBox(height: 26),
-            GestureDetector(
-              onTap: () => context.go(isExpired ? '/consumer' : '/consumer/coupons'),
-              child: Container(
-                width: 68,
-                height: 68,
-                decoration: BoxDecoration(
-                  gradient: Soft.brandGradient,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: Soft.brandGlow,
-                ),
-                child: Icon(isExpired ? Icons.home_rounded : Icons.check_rounded, color: Colors.white, size: 28),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(isExpired ? 'Volver a ofertas' : 'Listo · ver mis cupones',
-                style: const TextStyle(fontFamily: 'Poppins', fontSize: 12.5, color: AppTheme.textSecondary)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SavedChip extends StatelessWidget {
-  final bool offline;
-  const _SavedChip({required this.offline});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = offline ? const Color(0xFFB26A00) : AppTheme.successColor;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(offline ? Icons.cloud_off_rounded : Icons.offline_pin_rounded, size: 15, color: color),
-          const SizedBox(width: 6),
-          Text(
-            offline ? 'Sin conexión · cupón guardado en tu teléfono' : 'Guardado en tu teléfono · funciona sin internet',
-            style: TextStyle(fontFamily: 'Poppins', fontSize: 11.5, fontWeight: FontWeight.w600, color: color),
           ),
         ],
       ),
@@ -511,42 +505,202 @@ class _SavedChip extends StatelessWidget {
   }
 }
 
+/// Brand-blue top of the pass: business, offer and discount.
+class _PassHeader extends StatelessWidget {
+  final SavedCoupon coupon;
+  final bool expired;
+  const _PassHeader({required this.coupon, required this.expired});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = coupon;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+      decoration: BoxDecoration(
+        gradient: expired
+            ? const LinearGradient(colors: [Color(0xFF8A8F9C), Color(0xFF6B7080)])
+            : Soft.brandGradient,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: c.logoUrl != null
+                    ? CachedNetworkImage(
+                        imageUrl: c.logoUrl!,
+                        fit: BoxFit.cover,
+                        errorWidget: (_, __, ___) => const Icon(Icons.storefront_rounded, size: 18, color: AppTheme.primaryColor),
+                      )
+                    : const Icon(Icons.storefront_rounded, size: 18, color: AppTheme.primaryColor),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  c.businessName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+                child: Text(
+                  c.discountLabel,
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: expired ? AppTheme.textSecondary : AppTheme.primaryDark,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            c.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontSize: 22,
+              height: 1.2,
+              letterSpacing: -0.3,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Ticket tear line: two notches cut into the card's edges and a dashed rule.
+class _Perforation extends StatelessWidget {
+  const _Perforation();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 28,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22),
+            child: CustomPaint(size: const Size(double.infinity, 1), painter: _DashPainter()),
+          ),
+          const Positioned(left: -12, child: _Notch()),
+          const Positioned(right: -12, child: _Notch()),
+        ],
+      ),
+    );
+  }
+}
+
+class _Notch extends StatelessWidget {
+  const _Notch();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 24,
+        height: 24,
+        decoration: const BoxDecoration(color: AppTheme.backgroundColor, shape: BoxShape.circle),
+      );
+}
+
+class _DashPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFDDE0E6)
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round;
+    const dash = 6.0, gap = 6.0;
+    for (var x = 0.0; x < size.width; x += dash + gap) {
+      canvas.drawLine(Offset(x, 0), Offset(math.min(x + dash, size.width), 0), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashPainter old) => false;
+}
+
+/// Quiet "saved on this phone" status inside the pass.
+class _SavedStatus extends StatelessWidget {
+  final bool offline;
+  const _SavedStatus({required this.offline});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = offline ? const Color(0xFFB26A00) : AppTheme.successColor;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(offline ? Icons.cloud_off_rounded : Icons.offline_pin_rounded, size: 14, color: color),
+        const SizedBox(width: 4),
+        Text(
+          offline ? 'Sin conexión · guardado' : 'Funciona sin internet',
+          style: TextStyle(fontFamily: 'Poppins', fontSize: 11.5, fontWeight: FontWeight.w600, color: color),
+        ),
+      ],
+    );
+  }
+}
+
 class _ActionButton extends StatelessWidget {
   final IconData icon;
   final String label;
-  final bool primary;
   final bool busy;
   final VoidCallback onTap;
   const _ActionButton({
     required this.icon,
     required this.label,
-    this.primary = false,
     required this.busy,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final fg = primary ? Colors.white : _ink;
+    const fg = _ink;
     return Material(
-      color: primary ? AppTheme.primaryColor : const Color(0xFFF2F3F5),
-      borderRadius: BorderRadius.circular(20),
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFE2E5EA)),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         onTap: busy ? null : onTap,
         child: SizedBox(
-          height: 74,
-          child: Column(
+          height: 50,
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               busy
-                  ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: fg))
-                  : Icon(icon, color: fg, size: 23),
-              const SizedBox(height: 6),
-              Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w600, color: fg)),
+                  ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: fg))
+                  : Icon(icon, color: fg, size: 19),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: fg)),
+              ),
             ],
           ),
         ),
@@ -560,56 +714,22 @@ const _ink = Color(0xFF111215);
 class _SquareButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
-  const _SquareButton({required this.icon, required this.onTap});
+  final String? tooltip;
+  const _SquareButton({required this.icon, required this.onTap, this.tooltip});
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: const Color(0xFFF2F3F5),
-      borderRadius: BorderRadius.circular(16),
+    final button = Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         onTap: onTap,
-        child: SizedBox(width: 48, height: 48, child: Icon(icon, color: _ink)),
+        child: SizedBox(width: 44, height: 44, child: Icon(icon, color: _ink, size: 22)),
       ),
     );
+    return tooltip == null ? button : Tooltip(message: tooltip!, child: button);
   }
-}
-
-/// Thin countdown ring with a dotted track and a knob at the leading edge.
-class _RingPainter extends CustomPainter {
-  final double progress;
-  final bool urgent;
-  _RingPainter({required this.progress, required this.urgent});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final r = size.width / 2 - 8;
-    final track = Paint()..color = const Color(0xFFD7DBE3);
-    for (var i = 0; i < 90; i++) {
-      final a = 2 * math.pi * i / 90;
-      canvas.drawCircle(c + Offset(math.cos(a) * r, math.sin(a) * r), 1.1, track);
-    }
-    if (progress <= 0) return;
-    final color = urgent ? AppTheme.errorColor : AppTheme.primaryColor;
-    final arc = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.6
-      ..strokeCap = StrokeCap.round;
-    const start = -math.pi / 2;
-    final sweep = 2 * math.pi * progress;
-    canvas.drawArc(Rect.fromCircle(center: c, radius: r), start, sweep, false, arc);
-    final end = start + sweep;
-    canvas.drawCircle(c + Offset(math.cos(start) * r, math.sin(start) * r), 4.5, Paint()..color = color);
-    canvas.drawCircle(c + Offset(math.cos(end) * r, math.sin(end) * r), 7,
-        Paint()..color = AppTheme.primaryColor);
-    canvas.drawCircle(c + Offset(math.cos(end) * r, math.sin(end) * r), 3, Paint()..color = Colors.white);
-  }
-
-  @override
-  bool shouldRepaint(covariant _RingPainter old) => old.progress != progress || old.urgent != urgent;
 }
 
 // ── Success state — confetti peak + "You saved $X" ────────────────────────────
