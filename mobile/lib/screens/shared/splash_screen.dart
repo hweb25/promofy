@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../config/theme.dart';
+import '../../widgets/promofy_logo.dart';
 import '../../services/supabase_service.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -266,34 +267,16 @@ class _LogoWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 110,
-      height: 110,
+      width: 116,
+      height: 116,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(32),
+        borderRadius: BorderRadius.circular(30),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.25),
-            blurRadius: 40,
-            offset: const Offset(0, 16),
-          ),
-          BoxShadow(
-            color: AppTheme.accentColor.withOpacity(0.4),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
+          BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 40, offset: const Offset(0, 16)),
+          BoxShadow(color: AppTheme.primaryColor.withOpacity(0.45), blurRadius: 32, offset: const Offset(0, 8)),
         ],
       ),
-      child: Center(
-        child: ShaderMask(
-          shaderCallback: (bounds) => AppTheme.primaryGradient.createShader(bounds),
-          child: const Icon(
-            Icons.local_offer_rounded,
-            size: 52,
-            color: Colors.white,
-          ),
-        ),
-      ),
+      child: const PromofyLogo(size: 116),
     );
   }
 }

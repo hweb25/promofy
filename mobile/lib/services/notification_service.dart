@@ -73,7 +73,7 @@ class NotificationService {
     if (_ready) return;
     try {
       const init = InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('@drawable/ic_notification'),
         iOS: DarwinInitializationSettings(
           requestAlertPermission: true,
           requestBadgePermission: true,
@@ -204,7 +204,7 @@ class NotificationService {
           channelDescription: _channelDesc,
           importance: Importance.max,
           priority: Priority.high,
-          icon: '@mipmap/ic_launcher',
+          icon: '@drawable/ic_notification',
           color: const Color(0xFF2F6BFF),
           largeIcon: roundLogo != null ? ByteArrayAndroidBitmap(roundLogo) : null,
           styleInformation: style,

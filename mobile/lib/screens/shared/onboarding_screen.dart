@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../widgets/promofy_logo.dart';
 import '../../config/theme.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -269,8 +270,7 @@ class _WelcomePage extends StatelessWidget {
             width: 100,
             height: 100,
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(26),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.2),
@@ -279,9 +279,7 @@ class _WelcomePage extends StatelessWidget {
                 ),
               ],
             ),
-            child: const Center(
-              child: Icon(Icons.local_offer_rounded, size: 50, color: AppTheme.primaryColor),
-            ),
+            child: const PromofyLogo(size: 100),
           )
               .animate()
               .scale(duration: 600.ms, curve: Curves.elasticOut)
