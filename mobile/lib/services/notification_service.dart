@@ -7,6 +7,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'auth_service.dart';
 
 /// Deal notifications with a custom chime and a rich preview card
@@ -109,9 +110,36 @@ class NotificationService {
     } catch (_) {}
   }
 
+  /// Shows a deal push (data-only message from the notify-deal function).
+  /// Also used by the background handler while the app is closed.
+  Future<void> showFromPush(Map<String, dynamic> d) async {
+    final id = d['promotion_id']?.toString();
+    if (id != null) {
+      // Don't alert again for the same deal when walking past it later today.
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final list = prefs.getStringList('notified_promotions') ?? [];
+        if (!list.contains(id)) await prefs.setStringList('notified_promotions', [...list, id]);
+      } catch (_) {}
+    }
+    await showPromotionNotification(
+      title: d['title']?.toString() ?? 'A deal is nearby',
+      body: d['body']?.toString() ?? 'Tap to see it.',
+      promotionId: id,
+      imageUrl: d['image_url']?.toString(),
+      logoUrl: d['business_logo']?.toString(),
+      businessName: d['business_name']?.toString(),
+      discountLabel: d['discount_label']?.toString(),
+    );
+  }
+
   void _handleForegroundMessage(RemoteMessage message) {
     final n = message.notification;
     final d = message.data;
+    if (n == null) {
+      showFromPush(d);
+      return;
+    }
     showPromotionNotification(
       title: n?.title ?? d['title']?.toString() ?? 'A deal is nearby',
       body: n?.body ?? d['body']?.toString() ?? 'Tap to see it.',

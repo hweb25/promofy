@@ -8,6 +8,33 @@ import '../../providers/auth_provider.dart';
 import '../../providers/promotion_provider.dart';
 import '../../widgets/effects.dart';
 import '../../services/notification_service.dart';
+import '../../services/supabase_service.dart';
+
+const _buildNumber = String.fromEnvironment('BUILD_NUMBER', defaultValue: 'dev');
+
+/// Asks the server to send a real push to this phone (Firebase end to end).
+Future<void> _testServerPush(BuildContext context) async {
+  final messenger = ScaffoldMessenger.of(context);
+  void say(String t) => messenger.showSnackBar(SnackBar(
+        content: Text(t, style: const TextStyle(fontFamily: 'Poppins')),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 3),
+      ));
+  say('Asking the server to push you a deal…');
+  try {
+    await SupabaseService.client.functions.invoke('send-notification');
+    say('Sent! It should arrive in a few seconds.');
+  } catch (e) {
+    final m = e.toString();
+    if (m.contains('push_not_configured')) {
+      say('Server push isn\'t switched on yet.');
+    } else if (m.contains('no_push_token') || m.contains('push_token_expired')) {
+      say('This phone isn\'t registered for push yet. Reopen the app and try again.');
+    } else {
+      say('Push failed. Try again in a minute.');
+    }
+  }
+}
 
 /// Fires a real deal alert (sound + rich preview) using the nearest deal.
 Future<void> _testAlert(BuildContext context, WidgetRef ref) async {
@@ -219,6 +246,12 @@ class ProfileScreen extends ConsumerWidget {
             onTap: () => _testAlert(context, ref),
           ),
           _MenuTile(
+            icon: Icons.cloud_upload_rounded,
+            color: AppTheme.primaryColor,
+            label: 'Test a server push',
+            onTap: () => _testServerPush(context),
+          ),
+          _MenuTile(
             icon: Icons.storefront_rounded,
             color: AppTheme.secondaryColor,
             label: 'Switch to Business',
@@ -255,6 +288,11 @@ class ProfileScreen extends ConsumerWidget {
                       fontSize: 15,
                       fontWeight: FontWeight.w700)),
             ),
+          ),
+          const SizedBox(height: 14),
+          const Center(
+            child: Text('Promofy · build $_buildNumber',
+                style: TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textSecondary)),
           ),
         ],
       ),

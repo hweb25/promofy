@@ -14,7 +14,11 @@ import 'services/proximity_service.dart';
 // Background message handler - must be top-level function
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Deal pushes are data-only so we can draw the rich card + play the chime.
+  if (message.notification == null && message.data['title'] != null) {
+    await NotificationService().showFromPush(message.data);
+  }
 }
 
 void main() async {

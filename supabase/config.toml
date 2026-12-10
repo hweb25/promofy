@@ -31,3 +31,6 @@ secret = ""
 
 [storage]
 file_size_limit = "50MiB"
+
+[functions.notify-deal]
+verify_jwt = false

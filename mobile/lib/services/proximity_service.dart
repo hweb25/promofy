@@ -81,6 +81,15 @@ class ProximityService {
       debugPrint(
           'ProximityService: Checking at ${position.latitude}, ${position.longitude}');
 
+      // Remember where this phone is, so new deals nearby can be pushed
+      // even after the app is closed. Ignored if not signed in.
+      if (SupabaseService.currentUserId != null) {
+        SupabaseService.client.rpc('update_my_location', params: {
+          'lat': position.latitude,
+          'lng': position.longitude,
+        }).catchError((_) => null);
+      }
+
       // Call the Supabase RPC function
       final response =
           await SupabaseService.client.rpc('get_nearby_promotions', params: {

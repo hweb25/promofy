@@ -1,105 +1,58 @@
 // Supabase Edge Function: send-notification
-// Sends push notifications via FCM (Firebase Cloud Messaging)
+// "Send me a test push" for the signed-in user: picks a live deal and pushes it
+// to the caller's own phone through Firebase, exactly like a real deal alert.
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
-
-interface NotificationPayload {
-  token: string;
-  platform: string;
-  title: string;
-  body: string;
-  data?: Record<string, string>;
-}
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { corsHeaders, discountLabel, json, pushConfigured, sendDealPush } from "../_shared/fcm.ts";
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { token, platform, title, body, data }: NotificationPayload =
-      await req.json();
+    const admin = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
 
-    if (!token || !title || !body) {
-      return new Response(
-        JSON.stringify({ error: "Missing token, title, or body" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
+    const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const { data: { user } } = await admin.auth.getUser(jwt);
+    if (!user) return json({ error: "Sign in first" }, 401);
 
-    const fcmKey = Deno.env.get("FCM_SERVER_KEY");
-    if (!fcmKey) {
-      return new Response(
-        JSON.stringify({ error: "FCM_SERVER_KEY not configured" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
+    if (!pushConfigured()) return json({ error: "push_not_configured" }, 503);
 
-    // Build FCM payload
-    const fcmPayload: Record<string, any> = {
-      to: token,
-      notification: {
-        title,
-        body,
-        sound: "default",
-        badge: 1,
-      },
-      data: {
-        ...data,
-        click_action: "FLUTTER_NOTIFICATION_CLICK",
-      },
-    };
+    const { data: profile } = await admin
+      .from("profiles").select("push_token, device_platform").eq("id", user.id).single();
+    if (!profile?.push_token) return json({ error: "no_push_token" }, 400);
 
-    // Platform-specific config
-    if (platform === "android") {
-      fcmPayload.android = {
-        priority: "high",
-        notification: {
-          channel_id: "promofy_promotions",
-          color: "#6C5CE7",
-          icon: "ic_notification",
-        },
-      };
-    } else if (platform === "ios") {
-      fcmPayload.apns = {
-        payload: {
-          aps: {
-            sound: "default",
-            badge: 1,
-            "content-available": 1,
-          },
-        },
-      };
-    }
+    const { data: promo } = await admin
+      .from("promotions")
+      .select("id, title, image_url, discount_type, discount_value, businesses!inner(name, logo_url)")
+      .eq("status", "active")
+      .not("image_url", "is", null)
+      .lte("starts_at", new Date().toISOString())
+      .gte("ends_at", new Date().toISOString())
+      .limit(1)
+      .maybeSingle();
 
-    // Send via FCM HTTP v1 API
-    const response = await fetch("https://fcm.googleapis.com/fcm/send", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `key=${fcmKey}`,
-      },
-      body: JSON.stringify(fcmPayload),
+    // deno-lint-ignore no-explicit-any
+    const biz = (promo as any)?.businesses;
+    const label = discountLabel(promo?.discount_type, promo?.discount_value, promo?.title);
+    const result = await sendDealPush(profile.push_token, profile.device_platform, {
+      title: promo ? `${label} at ${biz?.name}` : "Promofy push works 🎉",
+      body: promo ? `${promo.title}. Tap to claim.` : "You'll get deal alerts like this one.",
+      promotion_id: promo?.id,
+      image_url: promo?.image_url,
+      business_logo: biz?.logo_url,
+      business_name: biz?.name,
+      discount_label: promo ? label : null,
     });
 
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(`FCM error: ${JSON.stringify(result)}`);
+    if (result === "invalid_token") {
+      await admin.from("profiles").update({ push_token: null }).eq("id", user.id);
+      return json({ error: "push_token_expired" }, 410);
     }
-
-    return new Response(
-      JSON.stringify({ success: true, fcm_result: result }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    return json({ success: true });
   } catch (err) {
-    return new Response(
-      JSON.stringify({ error: (err as Error).message }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    return json({ error: (err as Error).message }, 500);
   }
 });
