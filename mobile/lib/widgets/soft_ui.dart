@@ -362,7 +362,7 @@ class DayBars extends StatelessWidget {
   final int highlight;
   const DayBars({super.key, required this.values, required this.highlight});
 
-  static const _days = ['mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'];
+  static const _days = ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'];
 
   @override
   Widget build(BuildContext context) {

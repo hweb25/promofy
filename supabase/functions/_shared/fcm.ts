@@ -112,11 +112,11 @@ export async function sendDealPush(token: string, platform: string | null, deal:
 }
 
 export function discountLabel(type?: string | null, value?: number | null, title?: string) {
-  if (type === "percentage") return `${Math.round(value ?? 0)}% OFF`;
+  if (type === "percentage") return `-${Math.round(value ?? 0)}%`;
   if (type === "bogo") return "2x1";
-  if (type === "fixed") return `$${Math.round(value ?? 0)} OFF`;
-  if (type === "free_item") return "FREE";
-  return title ?? "Deal";
+  if (type === "fixed") return `-$${Math.round(value ?? 0)}`;
+  if (type === "free_item") return "GRATIS";
+  return title ?? "Oferta";
 }
 
 export const corsHeaders = {

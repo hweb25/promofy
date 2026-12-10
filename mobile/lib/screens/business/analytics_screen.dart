@@ -15,11 +15,11 @@ import '../../widgets/charts.dart';
 import '../../widgets/effects.dart';
 
 const _labels = {
-  'notification_sent': 'Sent',
-  'notification_opened': 'Opened',
-  'promotion_viewed': 'Viewed',
-  'offer_claimed': 'Claimed',
-  'offer_redeemed': 'Redeemed',
+  'notification_sent': 'Enviadas',
+  'notification_opened': 'Abiertas',
+  'promotion_viewed': 'Vistas',
+  'offer_claimed': 'Canjeadas',
+  'offer_redeemed': 'Usadas',
 };
 const _colors = {
   'notification_sent': Color(0xFF8B5CF6),
@@ -73,7 +73,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
           backgroundColor: AppTheme.backgroundColor,
           surfaceTintColor: Colors.transparent,
           centerTitle: false,
-          title: const Text('Analytics', style: TextStyle(fontFamily: 'Poppins', fontSize: 22, fontWeight: FontWeight.w800)),
+          title: const Text('Estadísticas', style: TextStyle(fontFamily: 'Poppins', fontSize: 22, fontWeight: FontWeight.w800)),
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(52),
             child: Padding(
@@ -92,7 +92,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                           duration: const Duration(milliseconds: 200),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(color: on ? kInk : Colors.transparent, borderRadius: BorderRadius.circular(10)),
-                          child: Text('$d days',
+                          child: Text('$d días',
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 13,
@@ -176,28 +176,28 @@ class _Content extends StatelessWidget {
         childAspectRatio: 1.35,
         padding: EdgeInsets.zero,
         children: [
-          TrendStatCard(label: 'Reach', value: NumberFormat.compact().format(sent), icon: Icons.campaign_rounded, color: _colors['notification_sent']!,
+          TrendStatCard(label: 'Alcance', value: NumberFormat.compact().format(sent), icon: Icons.campaign_rounded, color: _colors['notification_sent']!,
               series: s.series['notification_sent'], trend: s.trend('notification_sent')),
-          TrendStatCard(label: 'Open rate', value: pctLabel(opened, sent), icon: Icons.visibility_rounded, color: AppTheme.infoColor,
-              series: s.series['notification_opened'], hint: '$opened opened'),
-          TrendStatCard(label: 'Claimed', value: NumberFormat.compact().format(claimed), icon: Icons.back_hand_rounded, color: AppTheme.primaryColor,
+          TrendStatCard(label: 'Tasa de apertura', value: pctLabel(opened, sent), icon: Icons.visibility_rounded, color: AppTheme.infoColor,
+              series: s.series['notification_opened'], hint: '$opened abiertas'),
+          TrendStatCard(label: 'Canjeadas', value: NumberFormat.compact().format(claimed), icon: Icons.back_hand_rounded, color: AppTheme.primaryColor,
               series: s.series['offer_claimed'], trend: s.trend('offer_claimed')),
-          TrendStatCard(label: 'Redeemed', value: NumberFormat.compact().format(redeemed), icon: Icons.check_circle_rounded, color: AppTheme.secondaryColor,
-              series: s.series['offer_redeemed'], trend: s.trend('offer_redeemed'), hint: '${pctLabel(redeemed, claimed)} of claims'),
+          TrendStatCard(label: 'Usadas', value: NumberFormat.compact().format(redeemed), icon: Icons.check_circle_rounded, color: AppTheme.secondaryColor,
+              series: s.series['offer_redeemed'], trend: s.trend('offer_redeemed'), hint: '${pctLabel(redeemed, claimed)} de los canjes'),
         ],
       ),
       const SizedBox(height: 16),
 
       // Chart
       card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Performance over time', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
-        const Text('Tap or drag on the chart for daily numbers', style: TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textLight)),
+        const Text('Rendimiento en el tiempo', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+        const Text('Toca o desliza en la gráfica para ver cada día', style: TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textLight)),
         const SizedBox(height: 14),
         if (events.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 28),
             child: Center(
-              child: Text('No activity in this period yet', style: TextStyle(fontFamily: 'Poppins', color: AppTheme.textLight)),
+              child: Text('Aún no hay actividad en este periodo', style: TextStyle(fontFamily: 'Poppins', color: AppTheme.textLight)),
             ),
           )
         else
@@ -212,7 +212,7 @@ class _Content extends StatelessWidget {
 
       // Funnel
       card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Conversion funnel', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+        const Text('Embudo de conversión', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
         const SizedBox(height: 14),
         for (var i = 0; i < kFunnelEvents.length; i++)
           Builder(builder: (_) {
@@ -263,17 +263,17 @@ class _Content extends StatelessWidget {
       card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           const Expanded(
-            child: Text('Busiest hours', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+            child: Text('Horas con más movimiento', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
           ),
           if (peakVal > 0)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
               decoration: BoxDecoration(color: AppTheme.primaryColor.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
-              child: Text('Peak ${peak.toString().padLeft(2, '0')}:00',
+              child: Text('Pico ${peak.toString().padLeft(2, '0')}:00',
                   style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.primaryColor)),
             ),
         ]),
-        const Text('When customers claim and redeem', style: TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textLight)),
+        const Text('Cuándo canjean y usan tus clientes', style: TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textLight)),
         const SizedBox(height: 14),
         HourBars(hours: hours),
       ])),
@@ -284,12 +284,12 @@ class _Content extends StatelessWidget {
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Padding(
             padding: EdgeInsets.fromLTRB(18, 18, 18, 6),
-            child: Text('Top promotions', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+            child: Text('Mejores promociones', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
           ),
           if (ranking.isEmpty)
             const Padding(
               padding: EdgeInsets.fromLTRB(18, 6, 18, 18),
-              child: Text('Create a promotion to see how it performs.', style: TextStyle(fontFamily: 'Poppins', color: AppTheme.textLight)),
+              child: Text('Crea una promoción para ver cómo funciona.', style: TextStyle(fontFamily: 'Poppins', color: AppTheme.textLight)),
             )
           else
             ...ranking.take(8).toList().asMap().entries.map((e) {
@@ -321,7 +321,7 @@ class _Content extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
-                subtitle: Text('${p.discountLabel} · $cl claimed',
+                subtitle: Text('${p.discountLabel} · $cl canjeadas',
                     style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textLight)),
                 trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Text('$red', style: const TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.secondaryColor)),
@@ -348,8 +348,8 @@ class _Content extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                '$redeemed customer${redeemed == 1 ? '' : 's'} walked in through Promofy in the last $days days. '
-                '${ranking.isNotEmpty && (ranking.first.c['offer_redeemed'] ?? 0) > 0 ? '"${ranking.first.p.title}" is your top performer.' : ''}',
+                '$redeemed cliente${redeemed == 1 ? '' : 's'} llegaron por Promofy en los últimos $days días. '
+                '${ranking.isNotEmpty && (ranking.first.c['offer_redeemed'] ?? 0) > 0 ? '"${ranking.first.p.title}" es tu mejor promoción.' : ''}',
                 style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary, height: 1.5),
               ),
             ),
@@ -385,9 +385,9 @@ class _ErrorState extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.cloud_off_rounded, size: 52, color: AppTheme.textLight),
           const SizedBox(height: 12),
-          Text("Couldn't load analytics", style: Theme.of(context).textTheme.titleMedium),
+          Text('No se pudieron cargar las estadísticas', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 14),
-          ElevatedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded, size: 18), label: const Text('Try again')),
+          ElevatedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded, size: 18), label: const Text('Reintentar')),
         ]),
       ),
     );
@@ -405,15 +405,15 @@ class _NoBusiness extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.insights_rounded, size: 52, color: AppTheme.textLight),
           const SizedBox(height: 12),
-          Text('No analytics yet', style: Theme.of(context).textTheme.titleMedium),
+          Text('Aún no hay estadísticas', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           const Text(
-            'Set up your business and publish a promotion to start seeing performance data.',
+            'Configura tu negocio y publica una promoción para empezar a ver resultados.',
             textAlign: TextAlign.center,
             style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary, height: 1.5),
           ),
           const SizedBox(height: 20),
-          ElevatedButton(onPressed: () => context.go('/business/profile'), child: const Text('Set up business')),
+          ElevatedButton(onPressed: () => context.go('/business/profile'), child: const Text('Configurar negocio')),
         ]),
       ),
     );

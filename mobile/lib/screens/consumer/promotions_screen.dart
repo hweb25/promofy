@@ -81,7 +81,7 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen>
             elevation: 0,
             scrolledUnderElevation: 0,
             title: const Text(
-              'All Deals',
+              'Todas las ofertas',
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontWeight: FontWeight.w800,
@@ -121,7 +121,7 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen>
                       ),
                       child: const TextField(
                         decoration: InputDecoration(
-                          hintText: 'Search deals...',
+                          hintText: 'Buscar ofertas...',
                           hintStyle: TextStyle(
                             fontFamily: 'Poppins',
                             color: AppTheme.textLight,
@@ -164,10 +164,10 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen>
                       fontWeight: FontWeight.w500,
                     ),
                     tabs: const [
-                      _FilterTab(icon: Icons.grid_view_rounded, label: 'All'),
-                      _FilterTab(icon: Icons.near_me_rounded, label: 'Nearby'),
-                      _FilterTab(icon: Icons.timer_rounded, label: 'Expiring'),
-                      _FilterTab(icon: Icons.trending_up_rounded, label: 'Popular'),
+                      _FilterTab(icon: Icons.grid_view_rounded, label: 'Todas'),
+                      _FilterTab(icon: Icons.near_me_rounded, label: 'Cerca'),
+                      _FilterTab(icon: Icons.timer_rounded, label: 'Por vencer'),
+                      _FilterTab(icon: Icons.trending_up_rounded, label: 'Populares'),
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -242,7 +242,7 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen>
                     size: 52, color: AppTheme.textLight),
                 const SizedBox(height: 12),
                 const Text(
-                  'Failed to load deals',
+                  'No se pudieron cargar las ofertas',
                   style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 16,
@@ -254,7 +254,7 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen>
                 ElevatedButton.icon(
                   onPressed: () => ref.invalidate(nearbyPromotionsProvider),
                   icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: const Text('Retry'),
+                  label: const Text('Reintentar'),
                 ),
               ],
             ),
@@ -312,18 +312,18 @@ class _EmptyState extends StatelessWidget {
     switch (filter) {
       case _DealsFilter.expiringSoon:
         icon = Icons.timer_off_rounded;
-        message = 'No expiring deals';
-        sub = 'There are no deals expiring in the next 24 hours.';
+        message = 'No hay ofertas por vencer';
+        sub = 'Ninguna oferta vence en las próximas 24 horas.';
         break;
       case _DealsFilter.nearby:
         icon = Icons.location_off_rounded;
-        message = 'No deals nearby';
-        sub = 'Try moving to a different location or expand your radius.';
+        message = 'No hay ofertas cerca';
+        sub = 'Prueba en otra zona o cambia tus intereses.';
         break;
       default:
         icon = Icons.local_offer_outlined;
-        message = 'No deals available';
-        sub = 'Check back later for new promotions in your area!';
+        message = 'No hay ofertas disponibles';
+        sub = '¡Vuelve pronto para ver nuevas promociones en tu zona!';
     }
 
     return Center(
@@ -376,7 +376,7 @@ class _FilterSheet extends StatefulWidget {
 }
 
 class _FilterSheetState extends State<_FilterSheet> {
-  String _category = 'All';
+  String _category = 'Todas';
   String _distance = '2km';
 
   @override
@@ -407,30 +407,30 @@ class _FilterSheetState extends State<_FilterSheet> {
 
             Row(
               children: [
-                Text('Filter Deals',
+                Text('Filtrar ofertas',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 18)),
                 const Spacer(),
                 TextButton(
                   onPressed: () {
                     setState(() {
-                      _category = 'All';
+                      _category = 'Todas';
                       _distance = '2km';
                     });
                   },
-                  child: const Text('Reset'),
+                  child: const Text('Restablecer'),
                 ),
               ],
             ),
 
             const SizedBox(height: 20),
-            Text('Category',
+            Text('Categoría',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: AppTheme.textSecondary, letterSpacing: 0.8)),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: ['All', 'Restaurant', 'Bar', 'Cafe', 'Food Truck', 'Bakery']
+              children: ['Todas', 'Restaurante', 'Bar', 'Cafetería', 'Food truck', 'Panadería']
                   .map((cat) {
                 final isSelected = cat == _category;
                 return GestureDetector(
@@ -459,7 +459,7 @@ class _FilterSheetState extends State<_FilterSheet> {
             ),
 
             const SizedBox(height: 24),
-            Text('Distance',
+            Text('Distancia',
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: AppTheme.textSecondary, letterSpacing: 0.8)),
             const SizedBox(height: 12),
@@ -513,7 +513,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                     ),
                   ),
                   child: const Text(
-                    'Apply Filters',
+                    'Aplicar filtros',
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 15,

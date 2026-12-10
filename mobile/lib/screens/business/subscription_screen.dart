@@ -12,16 +12,16 @@ class SubscriptionScreen extends ConsumerWidget {
     final currentTier = business.valueOrNull?.subscriptionTier ?? 'free';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Subscription')),
+      appBar: AppBar(title: const Text('Suscripción')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Choose Your Plan', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+            const Text('Elige tu plan', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             const Text(
-              'Scale your reach and attract more customers',
+              'Llega más lejos y atrae más clientes',
               style: TextStyle(color: AppTheme.textSecondary, fontSize: 16),
             ),
             const SizedBox(height: 24),
@@ -29,21 +29,21 @@ class SubscriptionScreen extends ConsumerWidget {
             // Free Plan
             _PlanCard(
               tier: 'free',
-              name: 'Basic',
-              price: 'Free',
+              name: 'Básico',
+              price: 'Gratis',
               priceSubtitle: 'forever',
               radius: '50 - 100m',
               features: [
-                '1 Active Promotion',
-                'Basic Analytics',
-                'QR Code Redemption',
-                '50-100m Geofence Radius',
+                '1 promoción activa',
+                'Estadísticas básicas',
+                'Validación con código QR',
+                'Radio de alcance de 50-100 m',
               ],
               isCurrentPlan: currentTier == 'free',
               color: AppTheme.textSecondary,
               onSelect: () => ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: const Text('To switch to Basic, contact support.',
+                  content: const Text('Para cambiar a Básico, contacta a soporte.',
                       style: TextStyle(
                           fontFamily: 'Poppins', fontWeight: FontWeight.w500)),
                   behavior: SnackBarBehavior.floating,
@@ -63,11 +63,11 @@ class SubscriptionScreen extends ConsumerWidget {
               priceSubtitle: '/month',
               radius: '500m - 1km',
               features: [
-                'Up to 3 Active Promotions',
-                'Advanced Analytics & ROI',
-                'QR Code Redemption',
-                '500m - 1km Geofence Radius',
-                'Priority Support',
+                'Hasta 3 promociones activas',
+                'Estadísticas avanzadas y ROI',
+                'Validación con código QR',
+                'Radio de alcance de 500 m - 1 km',
+                'Soporte prioritario',
               ],
               isCurrentPlan: currentTier == 'premium',
               isPopular: true,
@@ -84,12 +84,12 @@ class SubscriptionScreen extends ConsumerWidget {
               priceSubtitle: '/month',
               radius: '2km - 5km',
               features: [
-                'Unlimited Promotions',
-                'Full Analytics Suite',
-                'QR Code Redemption',
-                '2km - 5km (City-wide) Radius',
-                'Priority Listing in Feed',
-                'Dedicated Account Manager',
+                'Promociones ilimitadas',
+                'Estadísticas completas',
+                'Validación con código QR',
+                'Radio de 2 - 5 km (toda la zona)',
+                'Primeros lugares en el listado',
+                'Asesor dedicado',
               ],
               isCurrentPlan: currentTier == 'gold',
               color: const Color(0xFFFFD700),
@@ -98,19 +98,19 @@ class SubscriptionScreen extends ConsumerWidget {
             const SizedBox(height: 32),
 
             // FAQ
-            const Text('Frequently Asked', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text('Preguntas frecuentes', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             _FaqItem(
-              question: 'Can I switch plans anytime?',
-              answer: 'Yes! You can upgrade or downgrade at any time. Changes take effect immediately.',
+              question: '¿Puedo cambiar de plan cuando quiera?',
+              answer: '¡Sí! Puedes subir o bajar de plan en cualquier momento. Los cambios aplican de inmediato.',
             ),
             _FaqItem(
-              question: 'How does billing work?',
-              answer: 'You\'re billed monthly via Stripe. Cancel anytime with no hidden fees.',
+              question: '¿Cómo se cobra?',
+              answer: 'Se cobra cada mes con Stripe. Cancela cuando quieras, sin cargos ocultos.',
             ),
             _FaqItem(
-              question: 'What is the geofence radius?',
-              answer: 'It determines how far from your business customers will receive notifications. Larger radius = more reach.',
+              question: '¿Qué es el radio de alcance?',
+              answer: 'Es la distancia desde tu negocio a la que los clientes reciben alertas. Más radio = más alcance.',
             ),
             const SizedBox(height: 20),
           ],
@@ -124,19 +124,19 @@ class SubscriptionScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Upgrade to $plan'),
-        content: Text('You\'ll be redirected to Stripe to complete payment for the $plan plan.'),
+        title: Text('Cambiar a $plan'),
+        content: Text('Te llevaremos a Stripe para completar el pago del plan $plan.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
               // TODO: Redirect to Stripe checkout
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Stripe checkout coming soon!')),
+                const SnackBar(content: Text('¡El pago con Stripe llega pronto!')),
               );
             },
-            child: const Text('Continue'),
+            child: const Text('Continuar'),
           ),
         ],
       ),
@@ -194,7 +194,7 @@ class _PlanCard extends StatelessWidget {
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(23)),
               ),
               child: const Text(
-                'MOST POPULAR',
+                'MÁS POPULAR',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12, letterSpacing: 1),
               ),
@@ -215,7 +215,7 @@ class _PlanCard extends StatelessWidget {
                           color: color.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Text('CURRENT', style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 11)),
+                        child: Text('ACTUAL', style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 11)),
                       ),
                   ],
                 ),
@@ -232,7 +232,7 @@ class _PlanCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text('Geofence: $radius', style: TextStyle(color: color, fontWeight: FontWeight.w500)),
+                Text('Alcance: $radius', style: TextStyle(color: color, fontWeight: FontWeight.w500)),
                 const SizedBox(height: 16),
                 const Divider(),
                 const SizedBox(height: 12),
@@ -253,7 +253,7 @@ class _PlanCard extends StatelessWidget {
                     child: ElevatedButton(
                       onPressed: onSelect,
                       style: ElevatedButton.styleFrom(backgroundColor: color),
-                      child: Text(tier == 'free' ? 'Downgrade' : 'Upgrade to $name'),
+                      child: Text(tier == 'free' ? 'Bajar de plan' : 'Cambiar a $name'),
                     ),
                   ),
               ],

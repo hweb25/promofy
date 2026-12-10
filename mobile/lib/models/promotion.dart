@@ -103,16 +103,16 @@ class Promotion {
   String get formattedDistance {
     if (distanceMeters == null) return '';
     if (distanceMeters! < 1000) {
-      return '${distanceMeters!.round()}m';
+      return '${distanceMeters!.round()} m';
     }
-    return '${(distanceMeters! / 1000).toStringAsFixed(1)}km';
+    return '${(distanceMeters! / 1000).toStringAsFixed(1)} km';
   }
 
   String get discountLabel {
-    if (discountType == 'percentage') return '${discountValue?.round()}% OFF';
+    if (discountType == 'percentage') return '-${discountValue?.round()}%';
     if (discountType == 'bogo') return '2x1';
-    if (discountType == 'fixed') return '\$${discountValue?.round()} OFF';
-    if (discountType == 'free_item') return 'FREE';
+    if (discountType == 'fixed') return '-\$${discountValue?.round()}';
+    if (discountType == 'free_item') return 'GRATIS';
     return title;
   }
 

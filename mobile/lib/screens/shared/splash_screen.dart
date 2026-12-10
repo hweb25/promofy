@@ -218,7 +218,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                               borderRadius: BorderRadius.circular(50),
                             ),
                             child: Text(
-                              'Deals Near You',
+                              'Ofertas cerca de ti',
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 15,

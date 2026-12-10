@@ -111,8 +111,8 @@ class ProximityService {
           // Send local notification
           final label = Promotion.fromJson(Map<String, dynamic>.from(promo as Map)).discountLabel;
           await _notificationService.showPromotionNotification(
-            title: '$label at ${promo['business_name']}',
-            body: '${promo['title']} · ${_formatDistance(distance)} away. Tap to claim.',
+            title: '$label en ${promo['business_name']}',
+            body: '${promo['title']} · a ${_formatDistance(distance)}. Toca para canjear.',
             promotionId: promoId,
             imageUrl: promo['image_url']?.toString(),
             logoUrl: promo['business_logo']?.toString(),

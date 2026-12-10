@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../../config/es.dart';
 import '../../config/theme.dart';
 import '../../providers/promotion_provider.dart';
 import '../../models/promotion.dart';
@@ -22,10 +23,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
   bool _mapReady = false;
   LatLng? _myLocation;
   Promotion? _selectedPromotion;
-  String _selectedCategory = 'All';
+  String _selectedCategory = 'all';
   late DraggableScrollableController _sheetController;
 
-  static const _categories = ['All', 'Restaurant', 'Bar', 'Cafe', 'Food Truck', 'Bakery'];
+  static const _categories = ['all', 'restaurant', 'bar', 'cafe', 'food_truck', 'bakery'];
 
   @override
   void initState() {
@@ -51,13 +52,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
           // ── OpenStreetMap (no API key needed) ───────────────────────────
           nearbyPromos.when(
             data: (promos) {
-              final filtered = _selectedCategory == 'All'
+              final filtered = _selectedCategory == 'all'
                   ? promos
-                  : promos.where((p) =>
-                      (p.businessCategory ?? '')
-                          .toLowerCase()
-                          .contains(_selectedCategory.toLowerCase()))
-                      .toList();
+                  : promos.where((p) => p.businessCategory == _selectedCategory).toList();
               final located = filtered
                   .where((p) => p.latitude != null && p.longitude != null)
                   .toList();
@@ -144,7 +141,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     alignment: AttributionAlignment.bottomLeft,
                     showFlutterMapAttribution: false,
                     attributions: [
-                      TextSourceAttribution('OpenStreetMap contributors'),
+                      TextSourceAttribution('Colaboradores de OpenStreetMap'),
                     ],
                   ),
                 ],
@@ -163,7 +160,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                         size: 48, color: AppTheme.textLight),
                     const SizedBox(height: 12),
                     const Text(
-                      "Couldn't load nearby deals",
+                      'No se pudieron cargar las ofertas cercanas',
                       style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 15,
@@ -176,7 +173,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       onPressed: () =>
                           ref.invalidate(nearbyPromotionsProvider),
                       icon: const Icon(Icons.refresh_rounded, size: 18),
-                      label: const Text('Try again'),
+                      label: const Text('Reintentar'),
                     ),
                   ],
                 ),
@@ -209,7 +206,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                   color: AppTheme.textLight, size: 20),
                               SizedBox(width: 8),
                               Text(
-                                'Search on map...',
+                                'Buscar en el mapa...',
                                 style: TextStyle(
                                   fontFamily: 'Poppins',
                                   fontSize: 13,
@@ -251,7 +248,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                               boxShadow: AppTheme.softShadow,
                             ),
                             child: Text(
-                              cat,
+                              cat == 'all' ? 'Todas' : (Es.categories[cat] ?? cat),
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 12,
@@ -341,7 +338,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       child: Row(
                         children: [
                           Text(
-                            'Nearby Deals',
+                            'Ofertas cercanas',
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                           const Spacer(),
@@ -354,7 +351,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
-                                '${p.length} deals',
+                                '${p.length} ofertas',
                                 style: const TextStyle(
                                   fontFamily: 'Poppins',
                                   fontSize: 12,
@@ -395,7 +392,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                     ),
                                     const SizedBox(height: 14),
                                     const Text(
-                                      'No deals nearby',
+                                      'No hay ofertas cerca',
                                       style: TextStyle(
                                         fontFamily: 'Poppins',
                                         fontSize: 15,
@@ -405,7 +402,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                     ),
                                     const SizedBox(height: 6),
                                     const Text(
-                                      'Try moving the map or widening your search.',
+                                      'Mueve el mapa o cambia tus intereses.',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontFamily: 'Poppins',
@@ -464,7 +461,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                     size: 40, color: AppTheme.textLight),
                                 const SizedBox(height: 10),
                                 const Text(
-                                  "Couldn't load deals",
+                                  'No se pudieron cargar las ofertas',
                                   style: TextStyle(
                                     fontFamily: 'Poppins',
                                     fontSize: 14,
@@ -476,7 +473,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                 TextButton(
                                   onPressed: () => ref
                                       .invalidate(nearbyPromotionsProvider),
-                                  child: const Text('Try again'),
+                                  child: const Text('Reintentar'),
                                 ),
                               ],
                             ),
@@ -675,7 +672,7 @@ class _BottomSheetPromoTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    promotion.businessName ?? 'Local Business',
+                    promotion.businessName ?? 'Negocio local',
                     style: const TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 11,

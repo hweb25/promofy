@@ -21,8 +21,8 @@ class NotificationService {
   static GoRouter? router;
 
   static const _channelId = 'promofy_deals_v2';
-  static const _channelName = 'Deals near you';
-  static const _channelDesc = 'Rich alerts when a deal is close by';
+  static const _channelName = 'Ofertas cerca de ti';
+  static const _channelDesc = 'Alertas cuando tienes una oferta cerca';
   static const _sound = RawResourceAndroidNotificationSound('promofy_chime');
   static final _vibration = Int64List.fromList([0, 90, 70, 140]);
 
@@ -123,8 +123,8 @@ class NotificationService {
       } catch (_) {}
     }
     await showPromotionNotification(
-      title: d['title']?.toString() ?? 'A deal is nearby',
-      body: d['body']?.toString() ?? 'Tap to see it.',
+      title: d['title']?.toString() ?? 'Hay una oferta cerca',
+      body: d['body']?.toString() ?? 'Toca para verla.',
       promotionId: id,
       imageUrl: d['image_url']?.toString(),
       logoUrl: d['business_logo']?.toString(),
@@ -141,8 +141,8 @@ class NotificationService {
       return;
     }
     showPromotionNotification(
-      title: n?.title ?? d['title']?.toString() ?? 'A deal is nearby',
-      body: n?.body ?? d['body']?.toString() ?? 'Tap to see it.',
+      title: n?.title ?? d['title']?.toString() ?? 'Hay una oferta cerca',
+      body: n?.body ?? d['body']?.toString() ?? 'Toca para verla.',
       promotionId: d['promotion_id']?.toString(),
       imageUrl: d['image_url']?.toString() ?? n?.android?.imageUrl,
       logoUrl: d['business_logo']?.toString(),
@@ -291,7 +291,7 @@ class NotificationService {
     if (name != null && name.isNotEmpty) {
       final maxW = w - textLeft - 40;
       final title = _text(name, 52, FontWeight.w800, Colors.white, maxW);
-      final sub = _text('Deal nearby · Tap to claim', 28, FontWeight.w500, const Color(0xCCFFFFFF), maxW);
+      final sub = _text('Oferta cerca · Toca para canjear', 28, FontWeight.w500, const Color(0xCCFFFFFF), maxW);
       final bottom = h - 48;
       c.drawParagraph(sub, Offset(textLeft, bottom - sub.height));
       c.drawParagraph(title, Offset(textLeft, bottom - sub.height - 4 - title.height));

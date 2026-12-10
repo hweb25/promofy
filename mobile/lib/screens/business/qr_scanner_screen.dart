@@ -72,11 +72,11 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
       final r = await ref.read(insightsServiceProvider).lookupCode(biz.id, code);
       if (!mounted) return;
       if (r == null) {
-        _fail('No code "$code" was found for your business. Check it and try again.');
+        _fail('No encontramos el código "$code" en tu negocio. Revísalo e inténtalo de nuevo.');
       } else if (r.status == 'redeemed') {
-        _fail('This code was already redeemed${r.redeemedAt != null ? ' on ${DateFormat('MMM d, HH:mm').format(r.redeemedAt!)}' : ''}.');
+        _fail('Este código ya se usó${r.redeemedAt != null ? ' el ${DateFormat('d MMM, HH:mm').format(r.redeemedAt!)}' : ''}.');
       } else if (r.effectiveStatus == 'expired') {
-        _fail('This code has expired. Ask the customer to claim the offer again in the app.');
+        _fail('Este código expiró. Pide al cliente que canjee la oferta de nuevo en la app.');
       } else {
         HapticFeedback.mediumImpact();
         setState(() {
@@ -85,7 +85,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
         });
       }
     } catch (_) {
-      _fail("Couldn't check this code. Please try again.");
+      _fail('No se pudo revisar el código. Inténtalo de nuevo.');
     }
   }
 
@@ -105,7 +105,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
         _fail(res['error']?.toString() ?? 'This code could not be redeemed.');
       }
     } catch (_) {
-      _fail("Couldn't redeem this code. Please try again.");
+      _fail('No se pudo validar el código. Inténtalo de nuevo.');
     }
   }
 
@@ -184,8 +184,8 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
           child: Row(children: [
             const Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Redeem a code', style: TextStyle(fontFamily: 'Poppins', fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white)),
-                Text("Scan the customer's QR code", style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: Colors.white70)),
+                Text('Validar un código', style: TextStyle(fontFamily: 'Poppins', fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white)),
+                Text('Escanea el código QR del cliente', style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: Colors.white70)),
               ]),
             ),
             _RoundButton(
@@ -215,7 +215,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
                   const SizedBox(width: 10),
-                  Text('Checking $_code…', style: const TextStyle(fontFamily: 'Poppins', color: Colors.white, fontWeight: FontWeight.w600)),
+                  Text('Revisando $_code…', style: const TextStyle(fontFamily: 'Poppins', color: Colors.white, fontWeight: FontWeight.w600)),
                 ]),
               ),
             _TodayStrip(),
@@ -228,7 +228,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                 child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Icon(Icons.keyboard_rounded, color: kInk),
                   SizedBox(width: 8),
-                  Text('Type the code instead', style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w700, color: kInk)),
+                  Text('Escribir el código', style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w700, color: kInk)),
                 ]),
               ),
             ),
@@ -259,7 +259,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
 
     final Color tone = ok ? AppTheme.secondaryColor : err ? AppTheme.errorColor : AppTheme.primaryColor;
     final IconData icon = ok ? Icons.check_rounded : err ? Icons.close_rounded : Icons.confirmation_number_rounded;
-    final String heading = ok ? 'Redeemed!' : err ? "Can't redeem" : 'Valid code';
+    final String heading = ok ? '¡Validado!' : err ? 'No se puede validar' : 'Código válido';
 
     return Container(
       color: AppTheme.backgroundColor,
@@ -296,15 +296,15 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(r.promotionTitle, style: const TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
                   const SizedBox(height: 12),
-                  _InfoRow(icon: Icons.person_rounded, label: 'Customer', value: r.customerName),
-                  _InfoRow(icon: Icons.tag_rounded, label: 'Code', value: r.code, mono: true),
+                  _InfoRow(icon: Icons.person_rounded, label: 'Cliente', value: r.customerName),
+                  _InfoRow(icon: Icons.tag_rounded, label: 'Código', value: r.code, mono: true),
                   if (review)
                     _InfoRow(
                       icon: Icons.timer_outlined,
-                      label: 'Expires',
+                      label: 'Expira',
                       value: '${DateFormat('HH:mm').format(r.expiresAt)} (in ${r.expiresAt.difference(DateTime.now()).inMinutes.clamp(0, 9999)} min)',
                     ),
-                  if (ok) _InfoRow(icon: Icons.check_circle_rounded, label: 'Redeemed', value: DateFormat('MMM d, HH:mm').format(DateTime.now())),
+                  if (ok) _InfoRow(icon: Icons.check_circle_rounded, label: 'Usado', value: DateFormat('d MMM, HH:mm').format(DateTime.now())),
                 ]),
               ).animate().fadeIn(delay: 150.ms, duration: 300.ms).slideY(begin: 0.1, end: 0),
             ],
@@ -321,7 +321,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                     icon: _stage == _Stage.redeeming
                         ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
                         : const Icon(Icons.check_circle_rounded, color: Colors.white),
-                    label: const Text('Confirm redemption',
+                    label: const Text('Confirmar',
                         style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
                   ),
                 ),
@@ -333,11 +333,11 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                 child: ElevatedButton.icon(
                   onPressed: _reset,
                   icon: const Icon(Icons.qr_code_scanner_rounded),
-                  label: Text(ok ? 'Next customer' : 'Try again'),
+                  label: Text(ok ? 'Siguiente cliente' : 'Reintentar'),
                 ),
               ),
             const SizedBox(height: 8),
-            TextButton(onPressed: () => context.go('/business'), child: const Text('Back to dashboard')),
+            TextButton(onPressed: () => context.go('/business'), child: const Text('Volver al inicio')),
           ]),
         ),
       ),
@@ -352,9 +352,9 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(24, 20, 24, MediaQuery.of(ctx).viewInsets.bottom + 24),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Enter the code', style: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+          const Text('Escribe el código', style: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
           const SizedBox(height: 4),
-          const Text('8 characters, shown under the QR code in the customer’s app.',
+          const Text('8 caracteres, aparece bajo el QR en la app del cliente.',
               style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary)),
           const SizedBox(height: 16),
           TextField(
@@ -379,7 +379,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                 Navigator.pop(ctx);
                 _lookup(ctrl.text);
               },
-              child: const Text('Check code'),
+              child: const Text('Revisar código'),
             ),
           ),
         ]),
@@ -408,9 +408,9 @@ class _TodayStrip extends ConsumerWidget {
           ),
         );
     return Row(children: [
-      pill('$today', 'Redeemed today', AppTheme.secondaryColor),
+      pill('$today', 'Validados hoy', AppTheme.secondaryColor),
       const SizedBox(width: 10),
-      pill('$waiting', 'Waiting', AppTheme.accentLight),
+      pill('$waiting', 'Pendientes', AppTheme.accentLight),
     ]);
   }
 }

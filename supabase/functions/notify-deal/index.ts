@@ -45,8 +45,8 @@ Deno.serve(async (req: Request) => {
       const dist = person.distance_meters < 1000
         ? `${Math.round(person.distance_meters)} m`
         : `${(person.distance_meters / 1000).toFixed(1)} km`;
-      const title = `${label} at ${biz.name}`;
-      const body = `New deal ${dist} from you: ${promo.title}. Tap to claim.`;
+      const title = `${label} en ${biz.name}`;
+      const body = `Nueva oferta a ${dist} de ti: ${promo.title}. Toca para canjear.`;
 
       try {
         const result = await sendDealPush(person.push_token, person.device_platform, {

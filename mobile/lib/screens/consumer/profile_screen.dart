@@ -20,18 +20,18 @@ Future<void> _testServerPush(BuildContext context) async {
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 3),
       ));
-  say('Asking the server to push you a deal…');
+  say('Pidiendo al servidor que te envíe una oferta…');
   try {
     await SupabaseService.client.functions.invoke('send-notification');
-    say('Sent! It should arrive in a few seconds.');
+    say('¡Enviada! Llegará en unos segundos.');
   } catch (e) {
     final m = e.toString();
     if (m.contains('push_not_configured')) {
-      say('Server push isn\'t switched on yet.');
+      say('Las notificaciones del servidor aún no están activas.');
     } else if (m.contains('no_push_token') || m.contains('push_token_expired')) {
-      say('This phone isn\'t registered for push yet. Reopen the app and try again.');
+      say('Este teléfono aún no está registrado. Vuelve a abrir la app e inténtalo de nuevo.');
     } else {
-      say('Push failed. Try again in a minute.');
+      say('No se pudo enviar. Inténtalo en un minuto.');
     }
   }
 }
@@ -40,7 +40,7 @@ Future<void> _testServerPush(BuildContext context) async {
 Future<void> _testAlert(BuildContext context, WidgetRef ref) async {
   final messenger = ScaffoldMessenger.of(context);
   messenger.showSnackBar(const SnackBar(
-    content: Text('Sending a test alert…', style: TextStyle(fontFamily: 'Poppins')),
+    content: Text('Enviando una alerta de prueba…', style: TextStyle(fontFamily: 'Poppins')),
     behavior: SnackBarBehavior.floating,
     duration: Duration(seconds: 2),
   ));
@@ -49,8 +49,8 @@ Future<void> _testAlert(BuildContext context, WidgetRef ref) async {
     if (promos.isNotEmpty) {
       final p = promos.first;
       await NotificationService().showPromotionNotification(
-        title: '${p.discountLabel} at ${p.businessName ?? 'a place nearby'}',
-        body: '${p.title}${p.formattedDistance.isEmpty ? '' : ' · ${p.formattedDistance} away'}. Tap to claim.',
+        title: '${p.discountLabel} en ${p.businessName ?? 'un lugar cerca'}',
+        body: '${p.title}${p.formattedDistance.isEmpty ? '' : ' · a ${p.formattedDistance}'}. Toca para canjear.',
         promotionId: p.id,
         imageUrl: p.imageUrl,
         logoUrl: p.businessLogo,
@@ -61,8 +61,8 @@ Future<void> _testAlert(BuildContext context, WidgetRef ref) async {
     }
   } catch (_) {}
   await NotificationService().showPromotionNotification(
-    title: '2x1 at Taquería Masaryk',
-    body: '2x1 tacos al pastor · 250m away. Tap to claim.',
+    title: '2x1 en Taquería Masaryk',
+    body: '2x1 en tacos al pastor · a 250 m. Toca para canjear.',
     imageUrl: 'https://images.unsplash.com/photo-1582234372722-50d7ccc30ebd?auto=format&fit=crop&q=80&w=1000',
     logoUrl: 'https://images.unsplash.com/photo-1660180750968-4fbc84789a96?auto=format&fit=crop&q=80&w=240&h=240',
     businessName: 'Taquería Masaryk',
@@ -73,7 +73,7 @@ Future<void> _testAlert(BuildContext context, WidgetRef ref) async {
 void _comingSoon(BuildContext context) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: const Text('Coming soon ✨',
+      content: const Text('Muy pronto ✨',
           style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w500)),
       behavior: SnackBarBehavior.floating,
       duration: const Duration(seconds: 2),
@@ -91,7 +91,7 @@ class ProfileScreen extends ConsumerWidget {
     final profile = ref.watch(profileProvider);
     final redemptions = ref.watch(myRedemptionsProvider);
 
-    final name = profile.valueOrNull?['full_name']?.toString() ?? 'Member';
+    final name = profile.valueOrNull?['full_name']?.toString() ?? 'Miembro';
     final email = profile.valueOrNull?['email']?.toString() ?? '';
     final initial = name.isNotEmpty ? name[0].toUpperCase() : 'U';
 
@@ -155,7 +155,7 @@ class ProfileScreen extends ConsumerWidget {
                               color: AppTheme.backgroundColor, width: 2),
                         ),
                         child: const Text(
-                          'Member',
+                          'Miembro',
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 10,
@@ -199,7 +199,7 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               _StatCard(
                 value: claimed,
-                label: 'Claimed',
+                label: 'Canjeadas',
                 icon: Icons.local_offer_rounded,
                 color: AppTheme.successColor,
                 loading: loading,
@@ -207,7 +207,7 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(width: 12),
               _StatCard(
                 value: redeemed,
-                label: 'Redeemed',
+                label: 'Usadas',
                 icon: Icons.verified_rounded,
                 color: AppTheme.infoColor,
                 loading: loading,
@@ -215,7 +215,7 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(width: 12),
               _StatCard(
                 value: active,
-                label: 'Active',
+                label: 'Activas',
                 icon: Icons.bolt_rounded,
                 color: AppTheme.accentColor,
                 loading: loading,
@@ -236,37 +236,37 @@ class ProfileScreen extends ConsumerWidget {
           _MenuTile(
             icon: Icons.confirmation_number_rounded,
             color: AppTheme.primaryColor,
-            label: 'My Redemptions',
+            label: 'Mis canjes',
             onTap: () => _comingSoon(context),
           ),
           _MenuTile(
             icon: Icons.favorite_rounded,
             color: AppTheme.errorColor,
-            label: 'Favorites',
+            label: 'Favoritos',
             onTap: () => _comingSoon(context),
           ),
           _MenuTile(
             icon: Icons.notifications_active_rounded,
             color: AppTheme.infoColor,
-            label: 'Test a deal alert',
+            label: 'Probar una alerta',
             onTap: () => _testAlert(context, ref),
           ),
           _MenuTile(
             icon: Icons.cloud_upload_rounded,
             color: AppTheme.primaryColor,
-            label: 'Test a server push',
+            label: 'Probar notificación del servidor',
             onTap: () => _testServerPush(context),
           ),
           _MenuTile(
             icon: Icons.storefront_rounded,
             color: AppTheme.secondaryColor,
-            label: 'Switch to Business',
+            label: 'Cambiar a negocio',
             onTap: () => context.go('/auth/role-select'),
           ),
           _MenuTile(
             icon: Icons.help_rounded,
             color: AppTheme.violetAccent,
-            label: 'Help & Support',
+            label: 'Ayuda y soporte',
             onTap: () => _comingSoon(context),
           ),
 
@@ -288,7 +288,7 @@ class ProfileScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(16)),
               ),
               icon: const Icon(Icons.logout_rounded, size: 19),
-              label: const Text('Log Out',
+              label: const Text('Cerrar sesión',
                   style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 15,

@@ -48,7 +48,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         }
       }
     } catch (e) {
-      setState(() => _error = 'Invalid email or password. Please try again.');
+      setState(() => _error = 'Correo o contraseña incorrectos. Inténtalo de nuevo.');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -59,7 +59,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final authService = ref.read(authServiceProvider);
       await authService.signInWithGoogle();
     } catch (e) {
-      setState(() => _error = 'Google sign-in failed. Please try again.');
+      setState(() => _error = 'No se pudo iniciar sesión con Google. Inténtalo de nuevo.');
     }
   }
 
@@ -67,7 +67,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     try {
       await ref.read(authServiceProvider).signInWithFacebook();
     } catch (e) {
-      setState(() => _error = 'Facebook sign-in failed.');
+      setState(() => _error = 'No se pudo iniciar sesión con Facebook.');
     }
   }
 
@@ -120,7 +120,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: 16),
 
                     const Text(
-                      'Welcome Back!',
+                      '¡Bienvenido de nuevo!',
                       style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 26,
@@ -132,7 +132,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: 4),
 
                     Text(
-                      'Sign in to continue',
+                      'Inicia sesión para continuar',
                       style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 14,
@@ -189,13 +189,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
-                        hintText: 'Email address',
+                        hintText: 'Correo electrónico',
                         prefixIcon: Icon(Icons.email_outlined,
                             color: AppTheme.textLight, size: 20),
                       ),
                       validator: (v) {
-                        if (v == null || v.isEmpty) return 'Email is required';
-                        if (!v.contains('@')) return 'Enter a valid email';
+                        if (v == null || v.isEmpty) return 'El correo es obligatorio';
+                        if (!v.contains('@')) return 'Escribe un correo válido';
                         return null;
                       },
                     )
@@ -210,7 +210,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       controller: _passwordController,
                       obscureText: _obscurePassword,
                       decoration: InputDecoration(
-                        hintText: 'Password',
+                        hintText: 'Contraseña',
                         prefixIcon: Icon(Icons.lock_outline_rounded,
                             color: AppTheme.textLight, size: 20),
                         suffixIcon: IconButton(
@@ -226,8 +226,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
                       validator: (v) {
-                        if (v == null || v.isEmpty) return 'Password is required';
-                        if (v.length < 6) return 'At least 6 characters required';
+                        if (v == null || v.isEmpty) return 'La contraseña es obligatoria';
+                        if (v.length < 6) return 'Mínimo 6 caracteres';
                         return null;
                       },
                     )
@@ -247,7 +247,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               horizontal: 4, vertical: 8),
                         ),
                         child: const Text(
-                          'Forgot Password?',
+                          '¿Olvidaste tu contraseña?',
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 13,
@@ -291,7 +291,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   ),
                                 )
                               : const Text(
-                                  'Sign In',
+                                  'Iniciar sesión',
                                   style: TextStyle(
                                     fontFamily: 'Poppins',
                                     fontSize: 16,
@@ -318,7 +318,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 14),
                           child: Text(
-                            'or continue with',
+                            'o continúa con',
                             style: TextStyle(
                               fontFamily: 'Poppins',
                               color: AppTheme.textLight,
@@ -371,7 +371,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          "Don't have an account? ",
+                          '¿No tienes cuenta? ',
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             color: AppTheme.textSecondary,
@@ -381,7 +381,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         GestureDetector(
                           onTap: () => context.go('/auth/register'),
                           child: const Text(
-                            'Sign Up',
+                            'Regístrate',
                             style: TextStyle(
                               fontFamily: 'Poppins',
                               color: AppTheme.primaryColor,

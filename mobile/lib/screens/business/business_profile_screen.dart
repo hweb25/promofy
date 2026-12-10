@@ -61,7 +61,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
         'category': _category,
         'address_line1': _addressController.text.trim(),
         'city': _cityController.text.trim(),
-        'country': 'CO',
+        'country': 'MX',
         'phone': _phoneController.text.trim(),
         'latitude': 4.7110, // TODO: Use actual geocoded location
         'longitude': -74.0721,
@@ -80,7 +80,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
         HapticFeedback.heavyImpact();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('✅ Business saved',
+            content: const Text('✅ Negocio guardado',
                 style: TextStyle(
                     fontFamily: 'Poppins', fontWeight: FontWeight.w600)),
             backgroundColor: AppTheme.successColor,
@@ -96,7 +96,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
         HapticFeedback.heavyImpact();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text("Couldn't save. Please try again.",
+            content: const Text('No se pudo guardar. Inténtalo de nuevo.',
                 style: TextStyle(
                     fontFamily: 'Poppins', fontWeight: FontWeight.w500)),
             backgroundColor: AppTheme.errorColor,
@@ -126,7 +126,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isExisting ? 'Business Settings' : 'Set Up Business'),
+        title: Text(_isExisting ? 'Ajustes del negocio' : 'Configurar negocio'),
         actions: [
           if (_isExisting)
             PopupMenuButton<String>(
@@ -141,8 +141,8 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
                 }
               },
               itemBuilder: (_) => [
-                const PopupMenuItem(value: 'switch', child: Text('Switch to Consumer')),
-                const PopupMenuItem(value: 'logout', child: Text('Sign Out')),
+                const PopupMenuItem(value: 'switch', child: Text('Cambiar a cliente')),
+                const PopupMenuItem(value: 'logout', child: Text('Cerrar sesión')),
               ],
             ),
         ],
@@ -182,29 +182,29 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
 
               TextFormField(
                 controller: _nameController,
-                decoration: const InputDecoration(hintText: 'Business Name', prefixIcon: Icon(Icons.store)),
-                validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                decoration: const InputDecoration(hintText: 'Nombre del negocio', prefixIcon: Icon(Icons.store)),
+                validator: (v) => v == null || v.isEmpty ? 'Obligatorio' : null,
               ),
               const SizedBox(height: 16),
 
               TextFormField(
                 controller: _descriptionController,
                 maxLines: 3,
-                decoration: const InputDecoration(hintText: 'Description', prefixIcon: Icon(Icons.description)),
+                decoration: const InputDecoration(hintText: 'Descripción', prefixIcon: Icon(Icons.description)),
               ),
               const SizedBox(height: 16),
 
               // Category
-              const Text('Category', style: TextStyle(fontWeight: FontWeight.w600)),
+              const Text('Categoría', style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 children: [
-                  ('restaurant', 'Restaurant', Icons.restaurant),
+                  ('restaurant', 'Restaurante', Icons.restaurant),
                   ('bar', 'Bar', Icons.local_bar),
-                  ('cafe', 'Cafe', Icons.coffee),
-                  ('food_truck', 'Food Truck', Icons.delivery_dining),
-                  ('bakery', 'Bakery', Icons.cake),
+                  ('cafe', 'Cafetería', Icons.coffee),
+                  ('food_truck', 'Food truck', Icons.delivery_dining),
+                  ('bakery', 'Panadería', Icons.cake),
                 ].map((c) => ChoiceChip(
                   avatar: Icon(c.$3, size: 18),
                   label: Text(c.$2),
@@ -217,22 +217,22 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
 
               TextFormField(
                 controller: _addressController,
-                decoration: const InputDecoration(hintText: 'Address', prefixIcon: Icon(Icons.location_on)),
-                validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                decoration: const InputDecoration(hintText: 'Dirección', prefixIcon: Icon(Icons.location_on)),
+                validator: (v) => v == null || v.isEmpty ? 'Obligatorio' : null,
               ),
               const SizedBox(height: 16),
 
               TextFormField(
                 controller: _cityController,
-                decoration: const InputDecoration(hintText: 'City', prefixIcon: Icon(Icons.location_city)),
-                validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                decoration: const InputDecoration(hintText: 'Ciudad', prefixIcon: Icon(Icons.location_city)),
+                validator: (v) => v == null || v.isEmpty ? 'Obligatorio' : null,
               ),
               const SizedBox(height: 16),
 
               TextFormField(
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(hintText: 'Phone', prefixIcon: Icon(Icons.phone)),
+                decoration: const InputDecoration(hintText: 'Teléfono', prefixIcon: Icon(Icons.phone)),
               ),
               const SizedBox(height: 32),
 
@@ -256,8 +256,8 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Subscription Plan', style: TextStyle(fontWeight: FontWeight.w600)),
-                              Text('Manage your plan and billing', style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
+                              Text('Plan de suscripción', style: TextStyle(fontWeight: FontWeight.w600)),
+                              Text('Administra tu plan y facturación', style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
                             ],
                           ),
                         ),
@@ -309,7 +309,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
                         child: CircularProgressIndicator(
                             strokeWidth: 2.5, color: Colors.white))
                     : Text(
-                        _isExisting ? 'Save changes' : 'Create business',
+                        _isExisting ? 'Guardar cambios' : 'Crear negocio',
                         style: const TextStyle(
                           fontFamily: 'Poppins',
                           fontSize: 16,

@@ -16,7 +16,7 @@ Deno.serve(async (req: Request) => {
 
     const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
     const { data: { user } } = await admin.auth.getUser(jwt);
-    if (!user) return json({ error: "Sign in first" }, 401);
+    if (!user) return json({ error: "Inicia sesión primero" }, 401);
 
     if (!pushConfigured()) return json({ error: "push_not_configured" }, 503);
 
@@ -38,8 +38,8 @@ Deno.serve(async (req: Request) => {
     const biz = (promo as any)?.businesses;
     const label = discountLabel(promo?.discount_type, promo?.discount_value, promo?.title);
     const result = await sendDealPush(profile.push_token, profile.device_platform, {
-      title: promo ? `${label} at ${biz?.name}` : "Promofy push works 🎉",
-      body: promo ? `${promo.title}. Tap to claim.` : "You'll get deal alerts like this one.",
+      title: promo ? `${label} en ${biz?.name}` : "¡Las notificaciones de Promofy funcionan! 🎉",
+      body: promo ? `${promo.title}. Toca para canjear.` : "Recibirás alertas de ofertas como esta.",
       promotion_id: promo?.id,
       image_url: promo?.image_url,
       business_logo: biz?.logo_url,

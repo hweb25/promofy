@@ -52,10 +52,10 @@ class BusinessRedemption {
       claimedAt: DateTime.parse(j['claimed_at']).toLocal(),
       redeemedAt: j['redeemed_at'] == null ? null : DateTime.parse(j['redeemed_at']).toLocal(),
       expiresAt: DateTime.parse(j['expires_at']).toLocal(),
-      promotionTitle: promo?['title'] ?? 'Promotion',
+      promotionTitle: promo?['title'] ?? 'Promoción',
       customerName: (profile?['full_name'] as String?)?.trim().isNotEmpty == true
           ? profile!['full_name']
-          : 'Promofy customer',
+          : 'Cliente Promofy',
     );
   }
 }

@@ -21,18 +21,18 @@ class _FloatingNavBar extends StatelessWidget {
   const _FloatingNavBar();
 
   static const _items = [
-    _NavItemData(icon: Icons.home_rounded, outlinedIcon: Icons.home_outlined, label: 'Home', route: '/consumer'),
+    _NavItemData(icon: Icons.home_rounded, outlinedIcon: Icons.home_outlined, label: 'Inicio', route: '/consumer'),
     _NavItemData(
-        icon: Icons.explore_rounded, outlinedIcon: Icons.explore_outlined, label: 'Explore', route: '/consumer/map'),
+        icon: Icons.explore_rounded, outlinedIcon: Icons.explore_outlined, label: 'Explorar', route: '/consumer/map'),
     _NavItemData(
         icon: Icons.local_offer_rounded,
         outlinedIcon: Icons.local_offer_outlined,
-        label: 'Deals',
+        label: 'Ofertas',
         route: '/consumer/promotions'),
     _NavItemData(
         icon: Icons.person_rounded,
         outlinedIcon: Icons.person_outline_rounded,
-        label: 'Profile',
+        label: 'Perfil',
         route: '/consumer/profile'),
   ];
 

@@ -19,7 +19,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _ctaHidden = false;
 
   static const _weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
-  static const _dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  static const _dayNames = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
   void _open(Promotion p) => context.push('/consumer/promotion/${p.id}');
 
@@ -66,7 +66,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Hello,', style: Soft.hello),
+                    const Text('Hola,', style: Soft.hello),
                     Text(name, style: Soft.display, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ],
                 ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.1, end: 0),
@@ -79,9 +79,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 SliverToBoxAdapter(
                   child: _Message(
                     icon: Icons.wifi_off_rounded,
-                    title: 'Could not load deals',
-                    body: 'Check your connection and pull to refresh.',
-                    action: 'Retry',
+                    title: 'No se pudieron cargar las ofertas',
+                    body: 'Revisa tu conexión y desliza hacia abajo para actualizar.',
+                    action: 'Reintentar',
                     onAction: () => ref.invalidate(nearbyPromotionsProvider),
                   ),
                 ),
@@ -100,9 +100,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         SliverToBoxAdapter(
           child: _Message(
             icon: Icons.near_me_rounded,
-            title: 'No deals around you yet',
-            body: 'Turn on location, or open the map to explore other areas.',
-            action: 'Open map',
+            title: 'Aún no hay ofertas cerca',
+            body: 'Activa tu ubicación, cambia tus intereses o abre el mapa para explorar otras zonas.',
+            action: 'Abrir mapa',
             onAction: () => context.go('/consumer/map'),
           ),
         ),
@@ -133,7 +133,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 30, 24, 14),
-          child: Text('Around you', style: Soft.section),
+          child: Text('Cerca de ti', style: Soft.section),
         ),
       ),
       SliverToBoxAdapter(
@@ -149,7 +149,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     vertical: true,
                     icon: Icons.local_offer_rounded,
                     value: '${promos.length}',
-                    caption: promos.length == 1 ? 'live deal' : 'live deals',
+                    caption: promos.length == 1 ? 'oferta activa' : 'ofertas activas',
                     color: Soft.blueTile,
                     onTap: () => context.go('/consumer/promotions'),
                   ),
@@ -162,7 +162,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: StatTile(
                           icon: Icons.percent_rounded,
                           value: maxPercent != null ? '$maxPercent%' : top.discountLabel,
-                          caption: 'best discount',
+                          caption: 'mejor descuento',
                           color: Soft.mintTile,
                           onTap: () => _open(top),
                         ),
@@ -172,7 +172,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: StatTile(
                           icon: Icons.near_me_rounded,
                           value: closest.formattedDistance.isEmpty ? '—' : closest.formattedDistance,
-                          caption: 'closest deal',
+                          caption: 'oferta más cerca',
                           color: Soft.greyTile,
                           onTap: () => _open(closest),
                         ),
@@ -201,7 +201,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Most deals', style: Soft.label),
+                      const Text('Más ofertas', style: Soft.label),
                       Text(_dayNames[busiest],
                           style: const TextStyle(
                               fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: Soft.ink)),
@@ -219,9 +219,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 22, 24, 0),
             child: DarkCta(
-              title: '${top.discountLabel} at ${top.businessName ?? 'a place'} near you!',
-              secondary: 'Skip',
-              primary: "Let's go",
+              title: '¡${top.discountLabel} en ${top.businessName ?? 'un lugar'} cerca de ti!',
+              secondary: 'Omitir',
+              primary: '¡Vamos!',
               onSecondary: () => setState(() => _ctaHidden = true),
               onPrimary: () => _open(top),
             ),
@@ -229,8 +229,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ),
       SliverToBoxAdapter(
         child: _Header(
-          title: 'Near you',
-          action: 'Map',
+          title: 'Cerca de ti',
+          action: 'Mapa',
           onAction: () => context.go('/consumer/map'),
         ),
       ),
@@ -250,7 +250,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
       ),
-      SliverToBoxAdapter(child: _Header(title: 'All deals')),
+      SliverToBoxAdapter(child: _Header(title: 'Todas las ofertas')),
       SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 24),
         sliver: SliverList.separated(

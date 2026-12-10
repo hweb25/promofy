@@ -31,7 +31,7 @@ class BusinessHomeScreen extends ConsumerWidget {
         data: (biz) => biz == null ? const _BusinessSetupPrompt() : _Dashboard(biz: biz),
         loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
         error: (e, _) => _ErrorState(
-          message: "Couldn't load your business",
+          message: 'No se pudo cargar tu negocio',
           onRetry: () => ref.invalidate(myBusinessProvider),
         ),
       ),
@@ -80,7 +80,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('LAST 14 DAYS',
+                const Text('ÚLTIMOS 14 DÍAS',
                     style: TextStyle(fontFamily: 'Poppins', fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1, color: AppTheme.textLight)),
                 const SizedBox(height: 10),
                 events.when(
@@ -98,7 +98,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 20, 8, 4),
-              child: SectionTitle('Latest codes', action: 'Redeem', onAction: () => context.go('/business/scanner')),
+              child: SectionTitle('Últimos códigos', action: 'Validar', onAction: () => context.go('/business/scanner')),
             ),
           ),
           SliverToBoxAdapter(
@@ -116,7 +116,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 22, 8, 8),
-              child: SectionTitle('Your promotions', action: '+ New', onAction: () => context.push('/business/promotions/create')),
+              child: SectionTitle('Tus promociones', action: '+ Nueva', onAction: () => context.push('/business/promotions/create')),
             ),
           ),
           SliverToBoxAdapter(
@@ -141,7 +141,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          '${f == 'active' ? 'Live' : f[0].toUpperCase() + f.substring(1)}  $count',
+                          '${f == 'active' ? 'Activa' : f[0].toUpperCase() + f.substring(1)}  $count',
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 13,
@@ -169,7 +169,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
                   child: Padding(
                     padding: EdgeInsets.all(32),
                     child: Center(
-                      child: Text('Nothing here yet', style: TextStyle(fontFamily: 'Poppins', color: AppTheme.textLight)),
+                      child: Text('Aún no hay nada aquí', style: TextStyle(fontFamily: 'Poppins', color: AppTheme.textLight)),
                     ),
                   ),
                 );
@@ -236,12 +236,12 @@ class _DashboardState extends ConsumerState<_Dashboard> {
               StatusPill(status: status),
             ]),
             const SizedBox(height: 4),
-            Text('${p.currentRedemptions}${p.maxTotalRedemptions != null ? ' / ${p.maxTotalRedemptions}' : ''} redeemed · ends ${DateFormat('MMM d').format(p.endsAt)}',
+            Text('${p.currentRedemptions}${p.maxTotalRedemptions != null ? ' / ${p.maxTotalRedemptions}' : ''} usadas · termina ${DateFormat('d MMM').format(p.endsAt)}',
                 style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textSecondary)),
             const SizedBox(height: 12),
             _ActionTile(
               icon: Icons.edit_rounded,
-              label: 'Edit promotion',
+              label: 'Editar promoción',
               onTap: () {
                 Navigator.pop(ctx);
                 context.push('/business/promotions/create', extra: p);
@@ -250,7 +250,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
             if (status != 'expired')
               _ActionTile(
                 icon: p.status == 'active' ? Icons.pause_circle_rounded : Icons.play_circle_rounded,
-                label: p.status == 'active' ? 'Pause' : 'Go live',
+                label: p.status == 'active' ? 'Pausar' : 'Activar',
                 color: p.status == 'active' ? AppTheme.warningColor : AppTheme.secondaryColor,
                 onTap: () {
                   Navigator.pop(ctx);
@@ -259,7 +259,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
               ),
             _ActionTile(
               icon: Icons.copy_rounded,
-              label: 'Duplicate as draft',
+              label: 'Duplicar como borrador',
               onTap: () {
                 Navigator.pop(ctx);
                 _duplicate(p);
@@ -267,7 +267,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
             ),
             _ActionTile(
               icon: Icons.delete_rounded,
-              label: 'Delete',
+              label: 'Eliminar',
               color: AppTheme.errorColor,
               onTap: () {
                 Navigator.pop(ctx);
@@ -284,32 +284,32 @@ class _DashboardState extends ConsumerState<_Dashboard> {
     final goingLive = p.status != 'active';
     final limit = AppConfig.tierPromotionLimits[biz.subscriptionTier] ?? 1;
     if (goingLive && liveCount >= limit) {
-      showPromofySnack(context, 'Your ${biz.subscriptionTier} plan allows $limit live promotion${limit == 1 ? '' : 's'}. Pause one or upgrade.', error: true);
+      showPromofySnack(context, 'Tu plan ${biz.subscriptionTier} permite $limit promocion${limit == 1 ? '' : 'es'} activa${limit == 1 ? '' : 's'}. Pausa una o mejora tu plan.', error: true);
       return;
     }
     try {
       await ref.read(promotionServiceProvider).updatePromotion(p.id, {'status': goingLive ? 'active' : 'paused'});
       HapticFeedback.mediumImpact();
-      if (mounted) showPromofySnack(context, goingLive ? '🚀 Promotion is live' : 'Promotion paused');
+      if (mounted) showPromofySnack(context, goingLive ? '🚀 La promoción está activa' : 'Promoción pausada');
       ref.invalidate(businessPromotionsProvider(biz.id));
     } catch (_) {
-      if (mounted) showPromofySnack(context, "Couldn't update the promotion", error: true);
+      if (mounted) showPromofySnack(context, 'No se pudo actualizar la promoción', error: true);
     }
   }
 
   Future<void> _duplicate(Promotion p) async {
     final length = p.endsAt.difference(p.startsAt);
     final data = p.toJson()
-      ..['title'] = '${p.title} (copy)'
+      ..['title'] = '${p.title} (copia)'
       ..['status'] = 'draft'
       ..['starts_at'] = DateTime.now().toUtc().toIso8601String()
       ..['ends_at'] = DateTime.now().add(length.inHours < 24 ? const Duration(days: 1) : length).toUtc().toIso8601String();
     try {
       await ref.read(promotionServiceProvider).createPromotion(data);
-      if (mounted) showPromofySnack(context, 'Duplicated as draft');
+      if (mounted) showPromofySnack(context, 'Duplicada como borrador');
       ref.invalidate(businessPromotionsProvider(biz.id));
     } catch (_) {
-      if (mounted) showPromofySnack(context, "Couldn't duplicate", error: true);
+      if (mounted) showPromofySnack(context, 'No se pudo duplicar', error: true);
     }
   }
 
@@ -317,14 +317,14 @@ class _DashboardState extends ConsumerState<_Dashboard> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete promotion?'),
-        content: Text('"${p.title}" will be removed for good.', style: const TextStyle(fontFamily: 'Poppins')),
+        title: const Text('¿Eliminar promoción?'),
+        content: Text('"${p.title}" se eliminará para siempre.', style: const TextStyle(fontFamily: 'Poppins')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
-            child: const Text('Delete'),
+            child: const Text('Eliminar'),
           ),
         ],
       ),
@@ -332,10 +332,10 @@ class _DashboardState extends ConsumerState<_Dashboard> {
     if (ok != true) return;
     try {
       await ref.read(promotionServiceProvider).deletePromotion(p.id);
-      if (mounted) showPromofySnack(context, 'Promotion deleted');
+      if (mounted) showPromofySnack(context, 'Promoción eliminada');
       ref.invalidate(businessPromotionsProvider(biz.id));
     } catch (_) {
-      if (mounted) showPromofySnack(context, "Couldn't delete", error: true);
+      if (mounted) showPromofySnack(context, 'No se pudo eliminar', error: true);
     }
   }
 }
@@ -348,9 +348,9 @@ class _Hero extends StatelessWidget {
 
   String get _greeting {
     final h = DateTime.now().hour;
-    if (h < 12) return 'Good morning';
-    if (h < 18) return 'Good afternoon';
-    return 'Good evening';
+    if (h < 12) return 'Buenos días';
+    if (h < 18) return 'Buenas tardes';
+    return 'Buenas noches';
   }
 
   @override
@@ -416,12 +416,12 @@ class _Hero extends StatelessWidget {
               ]),
               const SizedBox(height: 14),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                _HeroChip(icon: Icons.workspace_premium_rounded, label: '${biz.subscriptionTier[0].toUpperCase()}${biz.subscriptionTier.substring(1)} plan'),
-                _HeroChip(icon: Icons.radar_rounded, label: 'Radius $radius'),
+                _HeroChip(icon: Icons.workspace_premium_rounded, label: 'Plan ${biz.subscriptionTier[0].toUpperCase()}${biz.subscriptionTier.substring(1)}'),
+                _HeroChip(icon: Icons.radar_rounded, label: 'Radio $radius'),
                 _HeroChip(
                   icon: Icons.circle,
                   iconColor: AppTheme.secondaryColor,
-                  label: '$liveCount live',
+                  label: '$liveCount activas',
                   tint: AppTheme.secondaryColor.withOpacity(0.2),
                 ),
               ]),
@@ -430,7 +430,7 @@ class _Hero extends StatelessWidget {
                 Expanded(
                   child: _HeroButton(
                     icon: Icons.add_rounded,
-                    label: 'New promo',
+                    label: 'Nueva promo',
                     primary: true,
                     onTap: () => context.push('/business/promotions/create'),
                   ),
@@ -439,7 +439,7 @@ class _Hero extends StatelessWidget {
                 Expanded(
                   child: _HeroButton(
                     icon: Icons.qr_code_scanner_rounded,
-                    label: 'Redeem code',
+                    label: 'Validar código',
                     onTap: () => context.go('/business/scanner'),
                   ),
                 ),
@@ -515,7 +515,7 @@ class _StatsGrid extends StatelessWidget {
     final redeemed = series.total('offer_redeemed');
     final cards = [
       TrendStatCard(
-        label: 'Reached',
+        label: 'Alcanzados',
         value: NumberFormat.compact().format(sent),
         icon: Icons.campaign_rounded,
         color: const Color(0xFF8B5CF6),
@@ -523,15 +523,15 @@ class _StatsGrid extends StatelessWidget {
         trend: series.trend('notification_sent'),
       ),
       TrendStatCard(
-        label: 'Opened',
+        label: 'Abiertas',
         value: NumberFormat.compact().format(opened),
         icon: Icons.visibility_rounded,
         color: AppTheme.infoColor,
         series: series.series['notification_opened'],
-        hint: '${pctLabel(opened, sent)} open rate',
+        hint: '${pctLabel(opened, sent)} de apertura',
       ),
       TrendStatCard(
-        label: 'Redeemed',
+        label: 'Usadas',
         value: NumberFormat.compact().format(redeemed),
         icon: Icons.check_circle_rounded,
         color: AppTheme.secondaryColor,
@@ -539,11 +539,11 @@ class _StatsGrid extends StatelessWidget {
         trend: series.trend('offer_redeemed'),
       ),
       TrendStatCard(
-        label: 'Conversion',
+        label: 'Conversión',
         value: pctLabel(redeemed, sent),
         icon: Icons.trending_up_rounded,
         color: AppTheme.primaryColor,
-        hint: '$claimed claimed',
+        hint: '$claimed canjeadas',
       ),
     ];
     return GridView.count(
@@ -575,7 +575,7 @@ class _RedemptionsCard extends StatelessWidget {
                 Icon(Icons.confirmation_number_outlined, color: AppTheme.textLight),
                 SizedBox(width: 12),
                 Expanded(
-                  child: Text('Codes your customers claim will show up here.',
+                  child: Text('Aquí aparecerán los códigos que canjeen tus clientes.',
                       style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary)),
                 ),
               ]),
@@ -596,13 +596,13 @@ class _RedemptionsCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
-                  subtitle: Text('${r.customerName} · ${DateFormat('MMM d, HH:mm').format(r.redeemedAt ?? r.claimedAt)}',
+                  subtitle: Text('${r.customerName} · ${DateFormat('d MMM, HH:mm').format(r.redeemedAt ?? r.claimedAt)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textLight)),
                   trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                     Text(r.code, style: const TextStyle(fontFamily: 'monospace', fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textSecondary)),
-                    Text(s == 'claimed' ? 'Tap to redeem' : s,
+                    Text(s == 'claimed' ? 'Toca para validar' : s,
                         style: TextStyle(fontFamily: 'Poppins', fontSize: 10, fontWeight: FontWeight.w700, color: c)),
                   ]),
                 );
@@ -644,7 +644,7 @@ class _PromoCard extends StatelessWidget {
                   Row(children: [
                     const Icon(Icons.calendar_today_rounded, size: 12, color: AppTheme.textLight),
                     const SizedBox(width: 4),
-                    Text('${DateFormat('MMM d').format(promo.startsAt)} – ${DateFormat('MMM d').format(promo.endsAt)}',
+                    Text('${DateFormat('d MMM').format(promo.startsAt)} – ${DateFormat('d MMM').format(promo.endsAt)}',
                         style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textSecondary)),
                     if (promo.activeTimeStart != null) ...[
                       const SizedBox(width: 10),
@@ -656,7 +656,7 @@ class _PromoCard extends StatelessWidget {
                   ]),
                   const SizedBox(height: 8),
                   Row(children: [
-                    Text('${promo.currentRedemptions}${cap != null ? ' / $cap' : ''} redeemed',
+                    Text('${promo.currentRedemptions}${cap != null ? ' / $cap' : ''} usadas',
                         style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
                     if (fill != null) ...[
                       const SizedBox(width: 10),
@@ -759,10 +759,10 @@ class _EmptyPromotions extends StatelessWidget {
           child: const Icon(Icons.campaign_rounded, size: 38, color: AppTheme.primaryColor),
         ),
         const SizedBox(height: 16),
-        Text('No promotions yet', style: Theme.of(context).textTheme.titleMedium),
+        Text('Aún no tienes promociones', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         const Text(
-          'Create your first promotion to start attracting nearby customers.',
+          'Crea tu primera promoción para atraer clientes cercanos.',
           textAlign: TextAlign.center,
           style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary, height: 1.5),
         ),
@@ -770,7 +770,7 @@ class _EmptyPromotions extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           height: 52,
-          child: ElevatedButton.icon(onPressed: onCreate, icon: const Icon(Icons.add_rounded, size: 20), label: const Text('Create a promotion')),
+          child: ElevatedButton.icon(onPressed: onCreate, icon: const Icon(Icons.add_rounded, size: 20), label: const Text('Crear una promoción')),
         ),
       ]),
     );
@@ -798,16 +798,16 @@ class _BusinessSetupPrompt extends StatelessWidget {
               child: const Icon(Icons.storefront_rounded, size: 36, color: Colors.white),
             ).animate().scale(begin: const Offset(0.6, 0.6), duration: 500.ms, curve: Curves.easeOutBack),
             const SizedBox(height: 28),
-            const Text('Set up your business',
+            const Text('Configura tu negocio',
                 style: TextStyle(fontFamily: 'Poppins', fontSize: 30, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15)),
             const SizedBox(height: 10),
-            Text('Add your name, category and address — then start sending offers to people walking nearby.',
+            Text('Agrega nombre, categoría y dirección, y empieza a enviar ofertas a quien pase cerca.',
                 style: TextStyle(fontFamily: 'Poppins', fontSize: 15, color: Colors.white.withOpacity(0.65), height: 1.5)),
             const SizedBox(height: 28),
             for (final s in const [
-              (Icons.storefront_rounded, 'Add your business'),
-              (Icons.campaign_rounded, 'Create a promotion'),
-              (Icons.qr_code_scanner_rounded, 'Redeem customer codes'),
+              (Icons.storefront_rounded, 'Agrega tu negocio'),
+              (Icons.campaign_rounded, 'Crear una promoción'),
+              (Icons.qr_code_scanner_rounded, 'Valida códigos de clientes'),
             ])
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
@@ -826,7 +826,7 @@ class _BusinessSetupPrompt extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               height: 56,
-              child: ElevatedButton(onPressed: () => context.go('/business/profile'), child: const Text('Get started')),
+              child: ElevatedButton(onPressed: () => context.go('/business/profile'), child: const Text('Empezar')),
             ),
           ]),
         ),
@@ -850,7 +850,7 @@ class _ErrorState extends StatelessWidget {
           const SizedBox(height: 12),
           Text(message, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 14),
-          ElevatedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded, size: 18), label: const Text('Try again')),
+          ElevatedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded, size: 18), label: const Text('Reintentar')),
         ]),
       ),
     );
@@ -870,9 +870,9 @@ class _InlineError extends StatelessWidget {
         const Icon(Icons.error_outline_rounded, color: AppTheme.errorColor, size: 20),
         const SizedBox(width: 10),
         const Expanded(
-          child: Text("Couldn't load this — tap to retry.", style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary)),
+          child: Text('No se pudo cargar. Toca para reintentar.', style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary)),
         ),
-        TextButton(onPressed: onRetry, child: const Text('Retry')),
+        TextButton(onPressed: onRetry, child: const Text('Reintentar')),
       ]),
     );
   }

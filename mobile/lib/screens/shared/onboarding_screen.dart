@@ -103,7 +103,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         ),
                         child: const Text(
-                          'Skip',
+                          'Omitir',
                           style: TextStyle(
                             fontFamily: 'Poppins',
                             fontWeight: FontWeight.w600,
@@ -188,7 +188,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               ),
                             ),
                             child: Text(
-                              _currentPage == 4 ? 'Get Started' : 'Continue',
+                              _currentPage == 4 ? 'Empezar' : 'Continuar',
                               style: const TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 16,
@@ -206,7 +206,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           child: TextButton(
                             onPressed: () => _finishOnboarding(),
                             child: Text(
-                              'Already have an account? Sign In',
+                              '¿Ya tienes cuenta? Inicia sesión',
                               style: TextStyle(
                                 fontFamily: 'Poppins',
                                 color: AppTheme.textSecondary,
@@ -290,7 +290,7 @@ class _WelcomePage extends StatelessWidget {
           const SizedBox(height: 24),
 
           Text(
-            'Welcome to\nPromofy',
+            'Bienvenido a\nPromofy',
             style: const TextStyle(
               fontFamily: 'Poppins',
               fontSize: 34,
@@ -307,7 +307,7 @@ class _WelcomePage extends StatelessWidget {
           const SizedBox(height: 12),
 
           Text(
-            'Discover exclusive deals from local\nrestaurants, bars & cafes near you.',
+            'Descubre ofertas exclusivas de restaurantes,\nbares y cafeterías cerca de ti.',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 15,
@@ -328,9 +328,9 @@ class _WelcomePage extends StatelessWidget {
             runSpacing: 10,
             alignment: WrapAlignment.center,
             children: [
-              _FeaturePill(Icons.location_on_rounded, 'Near You'),
-              _FeaturePill(Icons.bolt_rounded, 'Real-time'),
-              _FeaturePill(Icons.qr_code_rounded, 'Easy Redeem'),
+              _FeaturePill(Icons.location_on_rounded, 'Cerca de ti'),
+              _FeaturePill(Icons.bolt_rounded, 'En tiempo real'),
+              _FeaturePill(Icons.qr_code_rounded, 'Canje fácil'),
             ],
           )
               .animate()
@@ -383,14 +383,14 @@ class _CategoriesPage extends StatelessWidget {
   const _CategoriesPage({required this.selected, required this.onToggle});
 
   static const _categories = [
-    ('Restaurant', Icons.restaurant_rounded, Color(0xFFFF6B35)),
+    ('Restaurante', Icons.restaurant_rounded, Color(0xFFFF6B35)),
     ('Bar', Icons.local_bar_rounded, Color(0xFF7C3AED)),
-    ('Cafe', Icons.coffee_rounded, Color(0xFF92400E)),
-    ('Food Truck', Icons.delivery_dining_rounded, Color(0xFF059669)),
-    ('Bakery', Icons.cake_rounded, Color(0xFFDB2777)),
+    ('Cafetería', Icons.coffee_rounded, Color(0xFF92400E)),
+    ('Food truck', Icons.delivery_dining_rounded, Color(0xFF059669)),
+    ('Panadería', Icons.cake_rounded, Color(0xFFDB2777)),
     ('Pizza', Icons.local_pizza_rounded, Color(0xFFDC2626)),
     ('Sushi', Icons.set_meal_rounded, Color(0xFF0284C7)),
-    ('Fast Food', Icons.fastfood_rounded, Color(0xFFD97706)),
+    ('Comida rápida', Icons.fastfood_rounded, Color(0xFFD97706)),
   ];
 
   @override
@@ -402,7 +402,7 @@ class _CategoriesPage extends StatelessWidget {
         children: [
           const SizedBox(height: 24),
           const Text(
-            'What are you\ninterested in?',
+            '¿Qué te\ninteresa?',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 28,
@@ -416,7 +416,7 @@ class _CategoriesPage extends StatelessWidget {
               .slideX(begin: -0.2, end: 0, duration: 400.ms, curve: Curves.easeOut),
           const SizedBox(height: 6),
           Text(
-            'Select all that apply',
+            'Elige todas las que quieras',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 14,
@@ -527,7 +527,7 @@ class _AgePage extends StatelessWidget {
         children: [
           const SizedBox(height: 24),
           const Text(
-            'How old\nare you?',
+            '¿Cuántos años\ntienes?',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 32,
@@ -538,7 +538,7 @@ class _AgePage extends StatelessWidget {
           ).animate().fadeIn(duration: 400.ms).slideX(begin: -0.2, end: 0, duration: 400.ms),
           const SizedBox(height: 6),
           Text(
-            'Help us personalise your deals',
+            'Ayúdanos a personalizar tus ofertas',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 14,
@@ -657,7 +657,7 @@ class _LocationPage extends StatelessWidget {
           const SizedBox(height: 28),
 
           const Text(
-            'Enable your\nlocation',
+            'Activa tu\nubicación',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 32,
@@ -671,7 +671,7 @@ class _LocationPage extends StatelessWidget {
           const SizedBox(height: 12),
 
           Text(
-            'Promofy uses your location to show\nexclusive deals in real time, near you.',
+            'Promofy usa tu ubicación para mostrarte\nofertas exclusivas cerca de ti, en tiempo real.',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 14,
@@ -699,7 +699,7 @@ class _LocationPage extends StatelessWidget {
               ),
               icon: const Icon(Icons.my_location_rounded),
               label: const Text(
-                'Enable Location',
+                'Activar ubicación',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 15,
@@ -752,7 +752,7 @@ class _NotificationsPage extends StatelessWidget {
           const SizedBox(height: 28),
 
           const Text(
-            'Turn on\nNotifications',
+            'Activa las\nnotificaciones',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 32,
@@ -766,7 +766,7 @@ class _NotificationsPage extends StatelessWidget {
           const SizedBox(height: 12),
 
           Text(
-            'Get notified when you\'re near a hot deal.\nNo spam — just deals you\'ll love.',
+            'Te avisamos cuando estés cerca de una oferta.\nSin spam, solo ofertas que te van a encantar.',
             style: TextStyle(
               fontFamily: 'Poppins',
               fontSize: 14,
@@ -793,7 +793,7 @@ class _NotificationsPage extends StatelessWidget {
               ),
               icon: const Icon(Icons.notifications_rounded),
               label: const Text(
-                'Enable Notifications',
+                'Activar notificaciones',
                 style: TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 15,

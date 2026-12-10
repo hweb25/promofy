@@ -98,20 +98,20 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
   }
 
   String _discountLabel(Map<String, dynamic>? promo) {
-    if (promo == null) return 'Deal';
+    if (promo == null) return 'Oferta';
     final type = promo['discount_type'];
     final val = (promo['discount_value'] as num?)?.round();
     switch (type) {
       case 'percentage':
-        return '$val% OFF';
+        return '-$val%';
       case 'bogo':
         return '2 × 1';
       case 'fixed':
-        return '\$$val OFF';
+        return '-\$$val';
       case 'free_item':
-        return 'FREE';
+        return 'GRATIS';
       default:
-        return promo['title']?.toString() ?? 'Deal';
+        return promo['title']?.toString() ?? 'Oferta';
     }
   }
 
@@ -145,7 +145,7 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
       return Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          title: const Text('Your Offer'),
+          title: const Text('Tu oferta'),
           backgroundColor: AppTheme.surfaceColor,
           foregroundColor: AppTheme.textPrimary,
         ),
@@ -159,11 +159,11 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
                   const Icon(Icons.wifi_off_rounded,
                       size: 52, color: AppTheme.textLight),
                   const SizedBox(height: 14),
-                  Text("We couldn't load your code",
+                  Text('No pudimos cargar tu código',
                       style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 8),
                   const Text(
-                    'Check your connection and try again.',
+                    'Revisa tu conexión e inténtalo de nuevo.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: 'Poppins',
@@ -182,12 +182,12 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
                         _loadRedemption();
                       },
                       icon: const Icon(Icons.refresh_rounded, size: 18),
-                      label: const Text('Try again'),
+                      label: const Text('Reintentar'),
                     ),
                   ),
                   TextButton(
                     onPressed: () => context.go('/consumer'),
-                    child: const Text('Back to deals'),
+                    child: const Text('Volver a ofertas'),
                   ),
                 ],
               ),
@@ -201,7 +201,7 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
       return Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          title: const Text('Your Offer'),
+          title: const Text('Tu oferta'),
           backgroundColor: AppTheme.surfaceColor,
           foregroundColor: AppTheme.textPrimary,
         ),
@@ -230,7 +230,7 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
           code: code,
           businessName: business?['name']?.toString() ?? 'Business',
           logoUrl: business?['logo_url']?.toString(),
-          promoTitle: promotion?['title']?.toString() ?? 'Promotion',
+          promoTitle: promotion?['title']?.toString() ?? 'Promoción',
           discountLabel: _discountLabel(promotion),
           timeRemaining: _timeRemaining,
           totalTime: total,
@@ -242,14 +242,14 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('Redeemed'),
+        title: const Text('Usada'),
         backgroundColor: AppTheme.successColor,
         foregroundColor: Colors.white,
       ),
       body: _SuccessView(
         businessName: business?['name']?.toString() ?? 'the business',
         discountLabel: _discountLabel(promotion),
-        promoTitle: promotion?['title']?.toString() ?? 'your deal',
+        promoTitle: promotion?['title']?.toString() ?? 'tu oferta',
         savedLabel: _savedLabel(promotion),
         onDone: () => context.go('/consumer'),
       ),
@@ -331,7 +331,7 @@ class _ActiveView extends StatelessWidget {
             ),
             const SizedBox(height: 22),
             Text(
-              isExpired ? 'Expired' : '$mm:$ss',
+              isExpired ? 'Expirado' : '$mm:$ss',
               style: TextStyle(
                 fontFamily: 'Poppins',
                 fontSize: 14,
@@ -420,8 +420,8 @@ class _ActiveView extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               isExpired
-                  ? 'This code has expired. Claim the deal again to get a new one.'
-                  : 'Show this code at the counter before you pay,\nthe staff scans it to apply your discount.',
+                  ? 'Este código expiró. Canjea la oferta de nuevo para obtener otro.'
+                  : 'Muestra este código en caja antes de pagar;\nel personal lo escanea para aplicar tu descuento.',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontFamily: 'Poppins',
@@ -436,7 +436,7 @@ class _ActiveView extends StatelessWidget {
                 Clipboard.setData(ClipboardData(text: code));
                 HapticFeedback.selectionClick();
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                  content: Text('Code copied', style: TextStyle(fontFamily: 'Poppins')),
+                  content: Text('Código copiado', style: TextStyle(fontFamily: 'Poppins')),
                   behavior: SnackBarBehavior.floating,
                   backgroundColor: _ink,
                 ));
@@ -483,7 +483,7 @@ class _ActiveView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text(isExpired ? 'Back to deals' : 'Done',
+            Text(isExpired ? 'Volver a ofertas' : 'Listo',
                 style: const TextStyle(fontFamily: 'Poppins', fontSize: 12.5, color: AppTheme.textSecondary)),
           ],
         ),
@@ -607,7 +607,7 @@ class _SuccessView extends StatelessWidget {
                     .fadeIn(duration: 250.ms),
                 const SizedBox(height: 28),
                 const Text(
-                  'Redeemed!',
+                  '¡Canjeado!',
                   style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 32,
@@ -620,7 +620,7 @@ class _SuccessView extends StatelessWidget {
                     .slideY(begin: 0.3, end: 0, delay: 200.ms, duration: 400.ms),
                 const SizedBox(height: 8),
                 Text(
-                  'Enjoy your deal at $businessName 🎉',
+                  'Disfruta tu oferta en $businessName 🎉',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontFamily: 'Poppins',
@@ -632,7 +632,7 @@ class _SuccessView extends StatelessWidget {
                 if (savedLabel != null) ...[
                   const SizedBox(height: 22),
                   const Text(
-                    'You saved',
+                    'Ahorraste',
                     style: TextStyle(
                       fontFamily: 'Poppins',
                       fontSize: 13,
@@ -691,7 +691,7 @@ class _SuccessView extends StatelessWidget {
                       const SizedBox(width: 14),
                       Flexible(
                         child: Text(
-                          'unlocked on\n$promoTitle',
+                          'desbloqueado en\n$promoTitle',
                           style: const TextStyle(
                             fontFamily: 'Poppins',
                             fontSize: 13,
@@ -718,7 +718,7 @@ class _SuccessView extends StatelessWidget {
                       foregroundColor: Colors.white,
                     ),
                     child: const Text(
-                      'Done',
+                      'Listo',
                       style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 16,

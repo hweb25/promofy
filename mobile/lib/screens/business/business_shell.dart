@@ -27,26 +27,26 @@ class BusinessShell extends StatelessWidget {
               children: [
                 _NavItem(
                   icon: Icons.dashboard_rounded,
-                  label: 'Dashboard',
+                  label: 'Inicio',
                   isSelected: location == '/business',
                   onTap: () => context.go('/business'),
                 ),
                 _NavItem(
                   icon: Icons.bar_chart_rounded,
-                  label: 'Analytics',
+                  label: 'Estadísticas',
                   isSelected: location == '/business/analytics',
                   onTap: () => context.go('/business/analytics'),
                 ),
                 _NavItem(
                   icon: Icons.qr_code_scanner_rounded,
-                  label: 'Scan',
+                  label: 'Escanear',
                   isSelected: location == '/business/scanner',
                   onTap: () => context.go('/business/scanner'),
                   isHighlighted: true,
                 ),
                 _NavItem(
                   icon: Icons.store_rounded,
-                  label: 'Profile',
+                  label: 'Perfil',
                   isSelected: location == '/business/profile',
                   onTap: () => context.go('/business/profile'),
                 ),

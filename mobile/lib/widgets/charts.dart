@@ -116,7 +116,7 @@ class _LineChartState extends State<LineChart> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [0, n ~/ 2, n - 1]
                         .where((i) => i >= 0 && i < n)
-                        .map((i) => Text(DateFormat('MMM d').format(widget.days[i]),
+                        .map((i) => Text(DateFormat('d MMM').format(widget.days[i]),
                             style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppTheme.textLight)))
                         .toList(),
                   ),
@@ -133,7 +133,7 @@ class _LineChartState extends State<LineChart> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(DateFormat('EEE, MMM d').format(widget.days[_hover!]),
+                          Text(DateFormat('EEE d MMM').format(widget.days[_hover!]),
                               style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
                           const SizedBox(height: 4),
                           ...visible.map((s) => Row(mainAxisSize: MainAxisSize.min, children: [

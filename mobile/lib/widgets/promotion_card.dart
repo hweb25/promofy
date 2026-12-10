@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
+import '../config/es.dart';
 import '../config/theme.dart';
 import '../models/promotion.dart';
 import 'effects.dart';
@@ -196,7 +197,7 @@ class _FullCard extends StatelessWidget {
                         Row(
                           children: [
                             Text(
-                              promotion.businessName ?? 'Local Business',
+                              promotion.businessName ?? 'Negocio local',
                               style: const TextStyle(
                                 fontFamily: 'Poppins',
                                 fontSize: 12,
@@ -216,7 +217,7 @@ class _FullCard extends StatelessWidget {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                promotion.businessCategory!,
+                                Es.category(promotion.businessCategory),
                                 style: TextStyle(
                                   fontFamily: 'Poppins',
                                   fontSize: 11,
@@ -249,7 +250,7 @@ class _FullCard extends StatelessWidget {
                       ],
                     ),
                     child: const Text(
-                      'Claim',
+                      'Canjear',
                       style: TextStyle(
                         fontFamily: 'Poppins',
                         fontSize: 13,
@@ -351,7 +352,7 @@ class _CompactCard extends StatelessWidget {
                       onTap: () => ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: const Text(
-                              'Saved to favorites ✨ (coming soon)',
+                              'Guardado en favoritos ✨ (muy pronto)',
                               style: TextStyle(
                                   fontFamily: 'Poppins',
                                   fontWeight: FontWeight.w500)),
@@ -435,7 +436,7 @@ class _CompactCard extends StatelessWidget {
                                 ],
                               )
                             : Text(
-                                promotion.businessName ?? 'Local Business',
+                                promotion.businessName ?? 'Negocio local',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -545,10 +546,10 @@ class _TimerBadgeState extends State<_TimerBadge> {
   }
 
   String get _label {
-    if (_remaining.isNegative) return 'Expired';
-    if (_remaining.inDays >= 1) return '${_remaining.inDays}d left';
-    if (_remaining.inHours >= 1) return '${_remaining.inHours}h left';
-    return '${_remaining.inMinutes}m left';
+    if (_remaining.isNegative) return 'Expirada';
+    if (_remaining.inDays >= 1) return 'Quedan ${_remaining.inDays} d';
+    if (_remaining.inHours >= 1) return 'Quedan ${_remaining.inHours} h';
+    return 'Quedan ${_remaining.inMinutes} min';
   }
 
   bool get _isUrgent => !_remaining.isNegative && _remaining.inHours < 3;
@@ -633,13 +634,13 @@ class _MetaRow extends StatelessWidget {
           if (lowStock)
             _MetaChip(
               icon: Icons.local_fire_department_rounded,
-              label: 'Only ${promotion.remainingRedemptions} left',
+              label: 'Solo quedan ${promotion.remainingRedemptions}',
               color: AppTheme.accentColor,
             )
           else if (claimed > 0)
             _MetaChip(
               icon: Icons.people_alt_rounded,
-              label: '$claimed claimed',
+              label: '$claimed canjeadas',
               color: AppTheme.textSecondary,
             ),
         ],
