@@ -301,8 +301,8 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                   if (review)
                     _InfoRow(
                       icon: Icons.timer_outlined,
-                      label: 'Expira',
-                      value: '${DateFormat('HH:mm').format(r.expiresAt)} (in ${r.expiresAt.difference(DateTime.now()).inMinutes.clamp(0, 9999)} min)',
+                      label: 'Vence',
+                      value: _expiresText(r.expiresAt),
                     ),
                   if (ok) _InfoRow(icon: Icons.check_circle_rounded, label: 'Usado', value: DateFormat('d MMM, HH:mm').format(DateTime.now())),
                 ]),
@@ -466,4 +466,11 @@ class _RoundButton extends StatelessWidget {
       ),
     );
   }
+}
+
+String _expiresText(DateTime at) {
+  final left = at.difference(DateTime.now());
+  if (left.inHours >= 24) return '${DateFormat('d MMM, HH:mm', 'es').format(at)} (en ${left.inDays} d)';
+  if (left.inHours >= 1) return '${DateFormat('HH:mm').format(at)} (en ${left.inHours} h)';
+  return '${DateFormat('HH:mm').format(at)} (en ${left.inMinutes.clamp(0, 59)} min)';
 }

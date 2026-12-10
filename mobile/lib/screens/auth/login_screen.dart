@@ -5,9 +5,12 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../config/theme.dart';
 import '../../widgets/promofy_logo.dart';
 import '../../providers/auth_provider.dart';
+import '../../services/auth_service.dart';
+import '../../widgets/confirm_email_sheet.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  final String? initialEmail;
+  const LoginScreen({super.key, this.initialEmail});
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -20,6 +23,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _isLoading = false;
   bool _obscurePassword = true;
   String? _error;
+  bool _needsConfirm = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialEmail != null) _emailController.text = widget.initialEmail!;
+  }
 
   @override
   void dispose() {
@@ -33,6 +43,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() {
       _isLoading = true;
       _error = null;
+      _needsConfirm = false;
     });
     try {
       final authService = ref.read(authServiceProvider);
@@ -40,6 +51,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
+      await authService.ensureProfile();
       if (mounted) {
         final role = ref.read(userRoleProvider);
         if (role == 'business_owner' || role == 'admin') {
@@ -49,7 +61,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         }
       }
     } catch (e) {
-      setState(() => _error = 'Correo o contraseña incorrectos. Inténtalo de nuevo.');
+      setState(() {
+        _error = authErrorEs(e);
+        _needsConfirm = e.toString().toLowerCase().contains('not confirmed');
+      });
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -169,7 +184,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 color: AppTheme.errorColor, size: 18),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                              Text(
                                 _error!,
                                 style: const TextStyle(
                                   fontFamily: 'Poppins',
@@ -177,6 +195,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   fontSize: 13,
                                   fontWeight: FontWeight.w500,
                                 ),
+                              ),
+                              if (_needsConfirm)
+                                GestureDetector(
+                                  onTap: () => showConfirmEmailSheet(context,
+                                      email: _emailController.text.trim()),
+                                  child: const Padding(
+                                    padding: EdgeInsets.only(top: 6),
+                                    child: Text('Reenviar correo de confirmación',
+                                        style: TextStyle(
+                                          fontFamily: 'Poppins',
+                                          color: AppTheme.primaryColor,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                        )),
+                                  ),
+                                ),
+                                ],
                               ),
                             ),
                           ],

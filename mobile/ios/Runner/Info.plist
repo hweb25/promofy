@@ -56,7 +56,9 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Promofy necesita la cámara para escanear códigos QR al canjear ofertas.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Promofy necesita tus fotos para añadir imágenes a tus ofertas.</string>
+	<string>Promofy usa tus fotos para añadir imágenes a tus ofertas y guardar tus cupones en el álbum Promofy.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Promofy guarda tus cupones en tus fotos para que puedas mostrarlos en el negocio.</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>es</string>

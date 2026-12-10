@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../config/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/promotion_provider.dart';
 import '../../services/notification_service.dart';
 import '../../services/supabase_service.dart';
 import '../../widgets/soft_ui.dart';
+import '../../services/coupon_wallet.dart';
 
 const _buildNumber = String.fromEnvironment('BUILD_NUMBER', defaultValue: 'dev');
 
@@ -84,7 +86,7 @@ class ProfileScreen extends ConsumerWidget {
     final list = redemptions.valueOrNull ?? const [];
     final claimed = list.length;
     final redeemed = list.where((r) => r.isRedeemed).length;
-    final activeCodes = list.where((r) => r.canRedeem).toList();
+    final coupons = ref.watch(couponWalletProvider).where((c) => c.isActive).toList();
     String n(int v) => redemptions.isLoading ? '–' : '$v';
 
     return Container(
@@ -150,7 +152,7 @@ class ProfileScreen extends ConsumerWidget {
                     child: StatTile(
                       vertical: true,
                       icon: Icons.qr_code_rounded,
-                      value: n(activeCodes.length),
+                      value: '${coupons.length}',
                       caption: 'activas',
                       color: Soft.greyTile,
                     ),
@@ -158,12 +160,25 @@ class ProfileScreen extends ConsumerWidget {
                 ],
               ),
             ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.08, end: 0),
-            if (activeCodes.isNotEmpty) ...[
+            if (coupons.isNotEmpty) ...[
               const SizedBox(height: 28),
-              const Text('Códigos activos', style: Soft.section),
+              Row(
+                children: [
+                  const Text('Mis cupones', style: Soft.section),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () => context.go('/consumer/coupons'),
+                    child: const Text('Ver todos',
+                        style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.primaryColor)),
+                  ),
+                ],
+              ),
               const SizedBox(height: 12),
-              ...activeCodes.map((r) {
-                final mins = r.timeRemaining.inMinutes;
+              ...coupons.take(3).map((c) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Material(
@@ -171,7 +186,7 @@ class ProfileScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(24),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(24),
-                      onTap: () => context.push('/consumer/redemption/${r.id}'),
+                      onTap: () => context.push('/consumer/redemption/${c.id}'),
                       child: Padding(
                         padding: const EdgeInsets.all(14),
                         child: Row(
@@ -188,14 +203,15 @@ class ProfileScreen extends ConsumerWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(r.redemptionCode,
+                                  Text('${c.discountLabel} · ${c.businessName}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                           fontFamily: 'Poppins',
-                                          fontSize: 16,
-                                          letterSpacing: 2,
+                                          fontSize: 15,
                                           fontWeight: FontWeight.w700,
                                           color: Colors.white)),
-                                  Text(mins < 1 ? 'Vence en menos de un minuto' : 'Vence en $mins min',
+                                  Text('${c.code} · ${expiryLabel(c)}',
                                       style: TextStyle(
                                           fontFamily: 'Poppins',
                                           fontSize: 12.5,

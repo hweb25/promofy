@@ -8,7 +8,10 @@ import 'package:share_plus/share_plus.dart';
 import '../../config/es.dart';
 import '../../config/theme.dart';
 import '../../models/promotion.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/promotion_provider.dart';
+import '../../services/coupon_wallet.dart';
+import '../../services/supabase_service.dart';
 import '../../widgets/soft_ui.dart';
 
 /// Deal screen: swipe left/right between the nearby businesses, tap the
@@ -43,20 +46,105 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
 
   Future<void> _claim(String id) async {
     HapticFeedback.mediumImpact();
+    if (SupabaseService.auth.currentSession == null) {
+      _askToSignIn();
+      return;
+    }
+    // Already holding a coupon for this deal? Open it (works offline too).
+    final wallet = ref.read(couponWalletProvider.notifier);
+    await wallet.ready.timeout(const Duration(seconds: 2), onTimeout: () {});
+    if (!mounted) return;
+    final existing = wallet.activeFor(id);
+    if (existing != null) {
+      context.push('/consumer/redemption/${existing.id}');
+      return;
+    }
     setState(() => _isClaiming = true);
     try {
-      final result = await ref.read(promotionServiceProvider).claimPromotion(id);
-      if (result['success'] == true && mounted) {
+      await ref.read(authServiceProvider).ensureProfile();
+      final result =
+          await ref.read(promotionServiceProvider).claimPromotion(id).timeout(const Duration(seconds: 15));
+      if (!mounted) return;
+      if (result['success'] == true) {
         HapticFeedback.heavyImpact();
         context.push('/consumer/redemption/${result['redemption_id']}');
-      } else if (mounted) {
-        _snack(result['error']?.toString() ?? 'No pudimos canjear esta oferta');
+        return;
       }
-    } catch (_) {
-      if (mounted) _snack('Algo salió mal. Inténtalo de nuevo.');
+      final err = result['error']?.toString() ?? '';
+      if (err.toLowerCase().contains('already')) {
+        // Older server: it refuses a second claim, so find the coupon we have.
+        await wallet.sync();
+        final again = wallet.activeFor(id);
+        if (again != null && mounted) {
+          context.push('/consumer/redemption/${again.id}');
+          return;
+        }
+      }
+      if (err.startsWith('Inicia sesión')) {
+        _askToSignIn();
+      } else {
+        _snack(claimErrorEs(err));
+      }
+    } catch (e) {
+      if (!mounted) return;
+      final m = e.toString();
+      if (m.contains('consumer_id') || m.contains('JWT')) {
+        _askToSignIn();
+      } else {
+        _snack('No pudimos canjear la oferta. Revisa tu conexión e inténtalo de nuevo.');
+      }
     } finally {
       if (mounted) setState(() => _isClaiming = false);
     }
+  }
+
+  void _askToSignIn() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 26, 24, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: AppTheme.primaryColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: const Icon(Icons.confirmation_number_rounded, size: 36, color: AppTheme.primaryColor),
+              ),
+              const SizedBox(height: 16),
+              const Text('Inicia sesión para canjear',
+                  style: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w800, color: Soft.ink)),
+              const SizedBox(height: 8),
+              const Text(
+                'Tus cupones se guardan en tu cuenta y en este teléfono, para mostrarlos en el negocio cuando quieras.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontFamily: 'Poppins', fontSize: 14, height: 1.5, color: AppTheme.textSecondary),
+              ),
+              const SizedBox(height: 22),
+              SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: ElevatedButton(
+                  onPressed: () async {
+                    Navigator.of(sheet).pop();
+                    await SupabaseService.auth.signOut().catchError((_) {});
+                    if (mounted) context.go('/auth/login');
+                  },
+                  child: const Text('Iniciar sesión'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _snack(String msg) {

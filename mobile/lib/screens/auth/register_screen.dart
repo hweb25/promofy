@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../config/theme.dart';
 import '../../providers/auth_provider.dart';
+import '../../services/auth_service.dart';
+import '../../widgets/confirm_email_sheet.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -42,16 +44,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     });
     try {
       final authService = ref.read(authServiceProvider);
-      await authService.signUp(
-        email: _emailController.text.trim(),
+      final email = _emailController.text.trim();
+      final res = await authService.signUp(
+        email: email,
         password: _passwordController.text,
         fullName: _nameController.text.trim(),
       );
-      if (mounted) {
+      if (!mounted) return;
+      if (res.session != null) {
         context.go('/auth/role-select');
+      } else {
+        // The project asks new accounts to confirm their email first:
+        // there is no session yet, so send them to sign in afterwards.
+        await showConfirmEmailSheet(context, email: email);
+        if (mounted) context.go('/auth/login?email=${Uri.encodeQueryComponent(email)}');
       }
     } catch (e) {
-      setState(() => _error = 'No se pudo crear la cuenta. Inténtalo de nuevo.');
+      setState(() => _error = authErrorEs(e));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

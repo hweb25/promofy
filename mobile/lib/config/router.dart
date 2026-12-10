@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../services/supabase_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/promotion.dart';
 import '../providers/auth_provider.dart';
@@ -15,6 +16,7 @@ import '../screens/consumer/promotions_screen.dart';
 import '../screens/consumer/promotion_detail_screen.dart';
 import '../screens/consumer/profile_screen.dart';
 import '../screens/consumer/redemption_screen.dart';
+import '../screens/consumer/coupons_screen.dart';
 import '../screens/business/business_shell.dart';
 import '../screens/business/business_home_screen.dart';
 import '../screens/business/create_promotion_screen.dart';
@@ -31,7 +33,9 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/splash',
     redirect: (context, state) {
-      final isLoggedIn = authState.valueOrNull != null;
+      // A real session, not just "an auth event happened" (after sign-up with
+      // email confirmation there is an event but no session).
+      final isLoggedIn = authState.valueOrNull?.session != null || SupabaseService.auth.currentSession != null;
       final isAuthRoute = state.matchedLocation.startsWith('/auth');
       final isSplash = state.matchedLocation == '/splash';
       final isOnboarding = state.matchedLocation == '/onboarding';
@@ -54,7 +58,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/onboarding', builder: (_, __) => const OnboardingScreen()),
 
       // Auth
-      GoRoute(path: '/auth/login', builder: (_, __) => const LoginScreen()),
+      GoRoute(
+          path: '/auth/login',
+          builder: (_, s) => LoginScreen(initialEmail: s.uri.queryParameters['email'])),
       GoRoute(path: '/auth/register', builder: (_, __) => const RegisterScreen()),
       GoRoute(path: '/auth/role-select', builder: (_, __) => const RoleSelectionScreen()),
       GoRoute(
@@ -77,6 +83,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/consumer/promotions',
             builder: (_, __) => const PromotionsScreen(),
+          ),
+          GoRoute(
+            path: '/consumer/coupons',
+            builder: (_, __) => const CouponsScreen(),
           ),
           GoRoute(
             path: '/consumer/profile',

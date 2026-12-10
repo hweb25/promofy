@@ -11,8 +11,9 @@ final authStateProvider = StreamProvider<AuthState>((ref) {
   return SupabaseService.auth.onAuthStateChange;
 });
 
-// Current user
+// Current user — re-read on every sign-in / sign-out.
 final currentUserProvider = Provider<User?>((ref) {
+  ref.watch(authStateProvider);
   return SupabaseService.auth.currentUser;
 });
 

@@ -27,7 +27,7 @@ android {
         applicationId = "com.promofy.app"
         // Firebase BoM 33.x requires API 23+; keep this explicit so the
         // manifest merge doesn't fail on the default flutter.minSdkVersion.
-        minSdk = 23
+        minSdk = 24
         targetSdk = 34
         versionCode = flutter.versionCode
         versionName = flutter.versionName

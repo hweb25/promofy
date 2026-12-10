@@ -80,7 +80,7 @@ class PromotionService {
       'p_promotion_id': promotionId,
     });
 
-    return response as Map<String, dynamic>;
+    return Map<String, dynamic>.from(response as Map);
   }
 
   // Get consumer's redemptions

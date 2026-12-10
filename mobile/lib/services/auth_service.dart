@@ -5,6 +5,27 @@ class AuthService {
   final _auth = SupabaseService.auth;
   final _client = SupabaseService.client;
 
+  /// Make sure this account has a profile row (claims need one). Accounts
+  /// created before the sign-up trigger existed may not.
+  Future<void> ensureProfile() async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+    try {
+      final row = await _client.from('profiles').select('id').eq('id', user.id).maybeSingle();
+      if (row == null) {
+        await _client.from('profiles').insert({
+          'id': user.id,
+          'full_name': user.userMetadata?['full_name'] ?? '',
+        });
+      }
+    } catch (_) {}
+  }
+
+  /// Resend the "confirm your email" message.
+  Future<void> resendConfirmation(String email) async {
+    await _auth.resend(type: OtpType.signup, email: email);
+  }
+
   // Email/Password Sign Up
   Future<AuthResponse> signUp({
     required String email,
@@ -98,4 +119,30 @@ class AuthService {
   // Current session
   Session? get currentSession => _auth.currentSession;
   User? get currentUser => _auth.currentUser;
+}
+
+/// Auth errors in plain Spanish.
+String authErrorEs(Object e) {
+  final m = (e is AuthException ? e.message : e.toString()).toLowerCase();
+  if (m.contains('email not confirmed')) {
+    return 'Confirma tu correo antes de entrar: abre el enlace que te enviamos (revisa también spam).';
+  }
+  if (m.contains('invalid login credentials')) return 'Correo o contraseña incorrectos. Inténtalo de nuevo.';
+  if (m.contains('already registered') || m.contains('already been registered') || m.contains('user already exists')) {
+    return 'Ya existe una cuenta con este correo. Inicia sesión.';
+  }
+  if (m.contains('sending') && m.contains('email')) {
+    return 'No pudimos enviar el correo de confirmación. Inténtalo más tarde.';
+  }
+  if (m.contains('rate limit') || m.contains('too many') || m.contains('security purposes')) {
+    return 'Demasiados intentos. Espera un minuto e inténtalo de nuevo.';
+  }
+  if (m.contains('password') && (m.contains('6') || m.contains('weak') || m.contains('short'))) {
+    return 'La contraseña debe tener al menos 6 caracteres.';
+  }
+  if (m.contains('invalid') && m.contains('email')) return 'Ese correo no parece válido.';
+  if (m.contains('socket') || m.contains('network') || m.contains('failed host') || m.contains('timed out')) {
+    return 'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
+  }
+  return 'Algo salió mal. Inténtalo de nuevo.';
 }

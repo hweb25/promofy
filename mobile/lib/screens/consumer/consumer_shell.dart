@@ -30,6 +30,11 @@ class _FloatingNavBar extends StatelessWidget {
         label: 'Ofertas',
         route: '/consumer/promotions'),
     _NavItemData(
+        icon: Icons.confirmation_number_rounded,
+        outlinedIcon: Icons.confirmation_number_outlined,
+        label: 'Cupones',
+        route: '/consumer/coupons'),
+    _NavItemData(
         icon: Icons.person_rounded,
         outlinedIcon: Icons.person_outline_rounded,
         label: 'Perfil',
@@ -44,8 +49,8 @@ class _FloatingNavBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Container(
-          margin: const EdgeInsets.fromLTRB(18, 4, 18, 12),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          margin: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(30),
@@ -108,7 +113,7 @@ class _NavItemWidget extends StatelessWidget {
         duration: const Duration(milliseconds: 260),
         curve: Curves.easeOutCubic,
         height: 50,
-        padding: EdgeInsets.symmetric(horizontal: isSelected ? 16 : 12),
+        padding: EdgeInsets.symmetric(horizontal: isSelected ? 14 : 11),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF111215) : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
