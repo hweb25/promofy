@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/promotion.dart';
 import '../providers/auth_provider.dart';
+import '../providers/prefs_provider.dart';
+import '../screens/auth/setup_screen.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/auth/role_selection_screen.dart';
@@ -37,7 +39,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (isSplash || isOnboarding) return null;
 
       if (!isLoggedIn && !isAuthRoute) return '/auth/login';
-      if (isLoggedIn && isAuthRoute) return '/consumer';
+      if (isLoggedIn && isAuthRoute && state.matchedLocation != '/auth/role-select') return '/consumer';
+
+      // New customers pick their city and interests once before browsing.
+      if (isLoggedIn && state.matchedLocation.startsWith('/consumer') && !UserPrefs.current.setupDone) {
+        return '/setup';
+      }
 
       return null;
     },
@@ -50,6 +57,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/auth/login', builder: (_, __) => const LoginScreen()),
       GoRoute(path: '/auth/register', builder: (_, __) => const RegisterScreen()),
       GoRoute(path: '/auth/role-select', builder: (_, __) => const RoleSelectionScreen()),
+      GoRoute(
+        path: '/setup',
+        builder: (_, state) => SetupScreen(editing: state.uri.queryParameters['edit'] == '1'),
+      ),
 
       // Consumer App
       ShellRoute(

@@ -228,6 +228,12 @@ class ProfileScreen extends ConsumerWidget {
 
           // ── Menu ────────────────────────────────────────────────────────
           _MenuTile(
+            icon: Icons.tune_rounded,
+            color: AppTheme.primaryColor,
+            label: 'Mi ciudad e intereses',
+            onTap: () => context.push('/setup?edit=1'),
+          ),
+          _MenuTile(
             icon: Icons.confirmation_number_rounded,
             color: AppTheme.primaryColor,
             label: 'My Redemptions',

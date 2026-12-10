@@ -5,11 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../config/es.dart';
 import '../../config/theme.dart';
 import '../../models/promotion.dart';
 import '../../providers/promotion_provider.dart';
 import '../../widgets/soft_ui.dart';
 
+/// Deal screen: swipe left/right between the nearby businesses, tap the
+/// photo to open it full screen, scroll up for the full deal details.
 class PromotionDetailScreen extends ConsumerStatefulWidget {
   final String promotionId;
   const PromotionDetailScreen({super.key, required this.promotionId});
@@ -22,27 +25,35 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
   bool _isClaiming = false;
   final _scroll = ScrollController();
   final _detailsKey = GlobalKey();
+  PageController? _pages;
+  String? _currentId;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentId = widget.promotionId;
+  }
 
   @override
   void dispose() {
     _scroll.dispose();
+    _pages?.dispose();
     super.dispose();
   }
 
-  Future<void> _claimOffer() async {
+  Future<void> _claim(String id) async {
     HapticFeedback.mediumImpact();
     setState(() => _isClaiming = true);
     try {
-      final service = ref.read(promotionServiceProvider);
-      final result = await service.claimPromotion(widget.promotionId);
+      final result = await ref.read(promotionServiceProvider).claimPromotion(id);
       if (result['success'] == true && mounted) {
         HapticFeedback.heavyImpact();
         context.push('/consumer/redemption/${result['redemption_id']}');
       } else if (mounted) {
-        _snack(result['error']?.toString() ?? 'Could not claim this deal');
+        _snack(result['error']?.toString() ?? 'No pudimos canjear esta oferta');
       }
-    } catch (e) {
-      if (mounted) _snack('Something went wrong. Please try again.');
+    } catch (_) {
+      if (mounted) _snack('Algo salió mal. Inténtalo de nuevo.');
     } finally {
       if (mounted) setState(() => _isClaiming = false);
     }
@@ -65,6 +76,25 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
     }
   }
 
+  void _openPhoto(Promotion p) {
+    HapticFeedback.selectionClick();
+    Navigator.of(context).push(PageRouteBuilder(
+      opaque: false,
+      barrierColor: Colors.black,
+      transitionDuration: const Duration(milliseconds: 280),
+      reverseTransitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (_, __, ___) => _PhotoViewer(promo: p),
+      transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
+    ));
+  }
+
+  /// The list the user swipes through: nearby deals (already filtered by
+  /// their interests), with the opened deal first if it isn't in that list.
+  List<Promotion> _deals(Promotion opened, List<Promotion> nearby) {
+    if (nearby.any((n) => n.id == opened.id)) return nearby;
+    return [opened, ...nearby];
+  }
+
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(promotionDetailProvider(widget.promotionId));
@@ -82,14 +112,20 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
               onRetry: () => ref.invalidate(promotionDetailProvider(widget.promotionId)),
               onBack: () => context.pop(),
             ),
-            data: (p) {
-              final idx = nearby.indexWhere((n) => n.id == p.id);
-              final distance = idx >= 0 ? nearby[idx].formattedDistance : p.formattedDistance;
-              final others = nearby.where((n) => n.id != p.id).toList();
-              final next = others.isEmpty
-                  ? null
-                  : (idx >= 0 && idx + 1 < nearby.length ? nearby[idx + 1] : others.first);
-              return _body(p, distance, next);
+            data: (opened) {
+              final deals = _deals(opened, nearby);
+              var index = deals.indexWhere((d) => d.id == _currentId);
+              if (index < 0) index = 0;
+              _pages ??= PageController(initialPage: index, viewportFraction: 0.86);
+              final current = deals[index];
+              // Full record (hours, limits…) for the deal on screen; the
+              // swipe list only carries the summary.
+              final full = ref.watch(promotionDetailProvider(current.id)).valueOrNull;
+              final shown = full ?? current;
+              final distance = current.distanceMeters != null
+                  ? Es.distance(current.distanceMeters)
+                  : Es.distance(shown.distanceMeters);
+              return _body(deals, index, shown, distance);
             },
           ),
         ),
@@ -97,10 +133,9 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
     );
   }
 
-  Widget _body(Promotion p, String distance, Promotion? next) {
+  Widget _body(List<Promotion> deals, int index, Promotion shown, String distance) {
     final size = MediaQuery.of(context).size;
-    final heroH = (size.height * 0.62).clamp(440.0, 600.0);
-    final words = p.discountLabel.split(' ');
+    final cardH = (size.height * 0.6).clamp(420.0, 640.0);
 
     return SingleChildScrollView(
       controller: _scroll,
@@ -118,150 +153,76 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                     background: Colors.white.withOpacity(0.45),
                     onTap: () => context.canPop() ? context.pop() : context.go('/consumer'),
                   ),
-                  const Expanded(
-                    child: Text('Deals',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w500, color: Soft.ink)),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        const Text('Ofertas',
+                            style: TextStyle(
+                                fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: Soft.ink)),
+                        if (deals.length > 1)
+                          Text('${index + 1} de ${deals.length}',
+                              style: TextStyle(
+                                  fontFamily: 'Poppins', fontSize: 12, color: Soft.ink.withOpacity(0.55))),
+                      ],
+                    ),
                   ),
                   SoftIconButton(
                     icon: Icons.ios_share_rounded,
                     background: Colors.white.withOpacity(0.45),
                     onTap: () => Share.share(
-                        '${p.discountLabel} at ${p.businessName ?? 'Promofy'}: ${p.title} — found on Promofy'),
+                        '${shown.discountLabel} en ${shown.businessName ?? 'Promofy'}: ${shown.title} — encontrado en Promofy'),
                   ),
                 ],
               ),
             ),
           ),
+          const SizedBox(height: 18),
           SizedBox(
-            height: heroH,
-            child: Stack(
-              children: [
-                // Big photo, bleeding off the left edge like the athlete cut-out.
-                Positioned(
-                  left: 0,
-                  top: 24,
-                  bottom: 30,
-                  width: size.width * 0.56,
-                  child: Hero(
-                    tag: 'promo-${p.id}',
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: const BorderRadius.horizontal(right: Radius.circular(40)),
-                        boxShadow: [
-                          BoxShadow(
-                              color: const Color(0xFF1A45B5).withOpacity(0.25),
-                              blurRadius: 40,
-                              offset: const Offset(10, 20)),
-                        ],
-                      ),
-                      child: Photo(p.imageUrl,
-                          radius: const BorderRadius.horizontal(right: Radius.circular(40))),
-                    ),
-                  ),
+            height: cardH,
+            child: PageView.builder(
+              controller: _pages,
+              itemCount: deals.length,
+              physics: const BouncingScrollPhysics(),
+              onPageChanged: (i) {
+                HapticFeedback.selectionClick();
+                setState(() => _currentId = deals[i].id);
+              },
+              itemBuilder: (_, i) => AnimatedBuilder(
+                animation: _pages!,
+                builder: (_, child) {
+                  var page = i.toDouble();
+                  if (_pages!.hasClients && _pages!.position.haveDimensions) page = _pages!.page ?? page;
+                  final t = (1 - (page - i).abs() * 0.08).clamp(0.9, 1.0);
+                  return Transform.scale(scale: t, child: child);
+                },
+                child: _DealCard(
+                  promo: deals[i],
+                  claiming: _isClaiming && i == index,
+                  onPhoto: () => _openPhoto(deals[i]),
+                  onClaim: deals[i].isCurrentlyActive ? () => _claim(deals[i].id) : null,
                 ),
-                Positioned(
-                  left: size.width * 0.56 + 18,
-                  right: 20,
-                  top: 24,
-                  bottom: 30,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (next == null)
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: LogoAvatar(p.businessLogo, size: 86, radius: 26),
-                        )
-                      else
-                        GestureDetector(
-                          onTap: () => context.pushReplacement('/consumer/promotion/${next.id}'),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.5),
-                                    borderRadius: BorderRadius.circular(28),
-                                  ),
-                                  child: Photo(next.imageUrl,
-                                      width: 84, height: 84, radius: BorderRadius.circular(24)),
-                                ),
-                              ).animate().fadeIn(delay: 150.ms).scale(begin: const Offset(0.9, 0.9)),
-                              const SizedBox(height: 12),
-                              Text('Next',
-                                  style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontSize: 12.5,
-                                      color: Soft.ink.withOpacity(0.55))),
-                              Text(next.businessName ?? next.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontSize: 14,
-                                      height: 1.25,
-                                      fontWeight: FontWeight.w600,
-                                      color: Soft.ink)),
-                            ],
-                          ),
-                        ),
-                      const Spacer(),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          words.join('\n'),
-                          style: const TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 42,
-                            height: 1.0,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -1.2,
-                            color: Soft.ink,
-                          ),
-                        ),
-                      ).animate().fadeIn(delay: 100.ms, duration: 500.ms).slideX(begin: 0.15, end: 0),
-                      const SizedBox(height: 10),
-                      Text(p.businessName ?? '',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: Soft.ink.withOpacity(0.75))),
-                      const SizedBox(height: 22),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: WhitePillButton(
-                          label: 'Claim',
-                          loading: _isClaiming,
-                          onTap: p.isCurrentlyActive ? _claimOffer : null,
-                        ),
-                      ).animate().fadeIn(delay: 250.ms).slideY(begin: 0.3, end: 0),
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
+          const SizedBox(height: 14),
+          if (deals.length > 1) _Dots(count: deals.length, index: index),
+          if (deals.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text('Desliza para ver más negocios',
+                  style: TextStyle(fontFamily: 'Poppins', fontSize: 12, color: Soft.ink.withOpacity(0.55))),
+            ),
           GestureDetector(
             onTap: _showDetails,
             behavior: HitTestBehavior.opaque,
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 14),
+              padding: const EdgeInsets.fromLTRB(0, 12, 0, 14),
               child: Column(
                 children: [
                   const Icon(Icons.keyboard_arrow_up_rounded, color: Soft.ink, size: 22)
                       .animate(onPlay: (c) => c.repeat(reverse: true))
                       .moveY(begin: 0, end: -4, duration: 900.ms),
-                  const Text('View deal',
+                  const Text('Ver detalles',
                       style: TextStyle(
                           fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w500, color: Soft.ink)),
                 ],
@@ -270,13 +231,281 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
           ),
           _DetailsSheet(
             key: _detailsKey,
-            promo: p,
+            promo: shown,
             distance: distance,
             claiming: _isClaiming,
-            onClaim: _claimOffer,
+            onClaim: () => _claim(shown.id),
             onMap: () => context.go('/consumer/map'),
+            onPhoto: () => _openPhoto(shown),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Big photo card for one deal: discount, business and a Claim button on top
+/// of the photo. Tapping the photo opens it full screen.
+class _DealCard extends StatelessWidget {
+  final Promotion promo;
+  final bool claiming;
+  final VoidCallback onPhoto;
+  final VoidCallback? onClaim;
+  const _DealCard({required this.promo, required this.claiming, required this.onPhoto, required this.onClaim});
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(36);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: [
+            BoxShadow(color: const Color(0xFF1A45B5).withOpacity(0.25), blurRadius: 36, offset: const Offset(0, 18)),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: radius,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              GestureDetector(
+                onTap: onPhoto,
+                child: Hero(tag: 'promo-${promo.id}', child: Photo(promo.imageUrl)),
+              ),
+              // Fade so the white text stays readable on any photo.
+              IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0, 0.35, 0.55, 1],
+                      colors: [
+                        Colors.black.withOpacity(0.25),
+                        Colors.transparent,
+                        Colors.transparent,
+                        Colors.black.withOpacity(0.82),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 16,
+                left: 16,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+                  child: Text(promo.discountLabel,
+                      style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.5,
+                          color: Soft.ink)),
+                ),
+              ),
+              Positioned(
+                top: 16,
+                right: 16,
+                child: GestureDetector(
+                  onTap: onPhoto,
+                  child: Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(color: Colors.black.withOpacity(0.35), shape: BoxShape.circle),
+                    child: const Icon(Icons.zoom_out_map_rounded, color: Colors.white, size: 20),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 18,
+                right: 18,
+                bottom: 18,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        LogoAvatar(promo.businessLogo, size: 44, radius: 14),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(promo.businessName ?? '',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white)),
+                              Text(
+                                [
+                                  Es.category(promo.businessCategory),
+                                  if (promo.distanceMeters != null) 'a ${Es.distance(promo.distanceMeters)}',
+                                ].where((s) => s.isNotEmpty).join('  ·  '),
+                                style: TextStyle(
+                                    fontFamily: 'Poppins', fontSize: 12, color: Colors.white.withOpacity(0.8)),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(promo.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 22,
+                            height: 1.15,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.4,
+                            color: Colors.white)),
+                    const SizedBox(height: 14),
+                    WhitePillButton(
+                      label: onClaim != null ? 'Canjear' : 'No disponible',
+                      loading: claiming,
+                      onTap: onClaim,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Dots extends StatelessWidget {
+  final int count;
+  final int index;
+  const _Dots({required this.count, required this.index});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        for (var i = 0; i < count; i++)
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            margin: const EdgeInsets.symmetric(horizontal: 3),
+            width: i == index ? 22 : 7,
+            height: 7,
+            decoration: BoxDecoration(
+              color: i == index ? Soft.ink : Soft.ink.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Full-screen photo with pinch-to-zoom. Tap the X or swipe down to close.
+class _PhotoViewer extends StatefulWidget {
+  final Promotion promo;
+  const _PhotoViewer({required this.promo});
+
+  @override
+  State<_PhotoViewer> createState() => _PhotoViewerState();
+}
+
+class _PhotoViewerState extends State<_PhotoViewer> {
+  double _drag = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.promo;
+    final fade = (1 - _drag.abs() / 400).clamp(0.3, 1.0);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: Colors.black.withOpacity(fade),
+        body: Stack(
+          children: [
+            GestureDetector(
+              onVerticalDragUpdate: (d) => setState(() => _drag += d.delta.dy),
+              onVerticalDragEnd: (d) {
+                if (_drag.abs() > 120 || d.velocity.pixelsPerSecond.dy.abs() > 900) {
+                  Navigator.of(context).pop();
+                } else {
+                  setState(() => _drag = 0);
+                }
+              },
+              child: Center(
+                child: Transform.translate(
+                  offset: Offset(0, _drag),
+                  child: InteractiveViewer(
+                    minScale: 1,
+                    maxScale: 4,
+                    child: Hero(
+                      tag: 'promo-${p.id}',
+                      child: AspectRatio(
+                        aspectRatio: 3 / 4,
+                        child: Photo(p.imageUrl),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: SoftIconButton(
+                    icon: Icons.close_rounded,
+                    background: Colors.white.withOpacity(0.18),
+                    color: Colors.white,
+                    onTap: () => Navigator.of(context).pop(),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 20,
+              right: 20,
+              bottom: 24 + MediaQuery.of(context).padding.bottom,
+              child: Opacity(
+                opacity: fade,
+                child: Row(
+                  children: [
+                    LogoAvatar(p.businessLogo, size: 48, radius: 15),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(p.businessName ?? '',
+                              style: const TextStyle(
+                                  fontFamily: 'Poppins',
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white)),
+                          Text('${p.discountLabel} · ${p.title}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontFamily: 'Poppins', fontSize: 13, color: Colors.white.withOpacity(0.75))),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -288,6 +517,7 @@ class _DetailsSheet extends StatelessWidget {
   final bool claiming;
   final VoidCallback onClaim;
   final VoidCallback onMap;
+  final VoidCallback onPhoto;
   const _DetailsSheet({
     super.key,
     required this.promo,
@@ -295,20 +525,19 @@ class _DetailsSheet extends StatelessWidget {
     required this.claiming,
     required this.onClaim,
     required this.onMap,
+    required this.onPhoto,
   });
 
   String _hours() {
     final s = promo.activeTimeStart, e = promo.activeTimeEnd;
-    if (s == null || e == null) return 'All day';
+    if (s == null || e == null) return 'Todo el día';
     String fmt(String t) => t.length >= 5 ? t.substring(0, 5) : t;
     return '${fmt(s)} – ${fmt(e)}';
   }
 
   String _days() {
-    const order = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
-    if (promo.activeDays.isEmpty || promo.activeDays.length == 7) return 'Every day';
-    final d = order.where(promo.activeDays.contains).map((x) => x[0].toUpperCase() + x.substring(1, 3));
-    return d.join(', ');
+    if (promo.activeDays.isEmpty || promo.activeDays.length == 7) return 'Todos los días';
+    return Es.days.keys.where(promo.activeDays.contains).map((d) => Es.days[d]!).join(', ');
   }
 
   @override
@@ -340,10 +569,9 @@ class _DetailsSheet extends StatelessWidget {
                             fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: Soft.ink)),
                     Text(
                       [
-                        if ((promo.businessCategory ?? '').isNotEmpty)
-                          promo.businessCategory![0].toUpperCase() + promo.businessCategory!.substring(1),
-                        if (distance.isNotEmpty) '$distance away',
-                      ].join('  ·  '),
+                        Es.category(promo.businessCategory),
+                        if (distance.isNotEmpty) 'a $distance',
+                      ].where((s) => s.isNotEmpty).join('  ·  '),
                       style: Soft.label,
                     ),
                   ],
@@ -367,6 +595,11 @@ class _DetailsSheet extends StatelessWidget {
                 style: const TextStyle(
                     fontFamily: 'Poppins', fontSize: 14, height: 1.6, color: AppTheme.textSecondary)),
           ],
+          const SizedBox(height: 16),
+          GestureDetector(
+            onTap: onPhoto,
+            child: Photo(promo.imageUrl, height: 180, width: double.infinity, radius: BorderRadius.circular(24)),
+          ),
           if (promo.originalPriceLabel != null && promo.discountedPriceLabel != null) ...[
             const SizedBox(height: 16),
             Row(
@@ -399,8 +632,8 @@ class _DetailsSheet extends StatelessWidget {
               Expanded(
                 child: _InfoTile(
                   icon: Icons.event_available_rounded,
-                  value: DateFormat('MMM d').format(promo.endsAt),
-                  caption: 'ends',
+                  value: DateFormat('d MMM', 'es').format(promo.endsAt),
+                  caption: 'termina',
                   color: Soft.mintTile,
                 ),
               ),
@@ -409,18 +642,18 @@ class _DetailsSheet extends StatelessWidget {
                 child: _InfoTile(
                   icon: Icons.groups_rounded,
                   value: left != null ? '$left' : '${promo.currentRedemptions}',
-                  caption: left != null ? 'left' : 'claimed',
+                  caption: left != null ? 'disponibles' : 'canjeadas',
                   color: Soft.greyTile,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 22),
-          const Text('Good to know', style: Soft.section),
+          const Text('Bueno saber', style: Soft.section),
           const SizedBox(height: 10),
-          _Term('Show the code at the counter before paying.'),
-          _Term('Your code is valid for 30 minutes after claiming.'),
-          _Term('${promo.maxPerUser} per person. Can\'t be combined with other offers.'),
+          const _Term('Muestra el código en caja antes de pagar.'),
+          const _Term('Tu código es válido 30 minutos después de canjearlo.'),
+          _Term('${promo.maxPerUser} por persona. No acumulable con otras promociones.'),
           const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
@@ -437,7 +670,7 @@ class _DetailsSheet extends StatelessWidget {
               child: claiming
                   ? const SizedBox(
                       width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                  : Text(active ? 'Claim ${promo.discountLabel}' : 'Not available right now',
+                  : Text(active ? 'Canjear ${promo.discountLabel}' : 'No disponible ahora',
                       style: const TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600)),
             ),
           ),
@@ -527,14 +760,14 @@ class _ErrorState extends StatelessWidget {
             children: [
               const Icon(Icons.wifi_off_rounded, size: 48, color: Soft.ink),
               const SizedBox(height: 14),
-              const Text("We couldn't load this deal",
+              const Text('No pudimos cargar esta oferta',
                   style: TextStyle(fontFamily: 'Poppins', fontSize: 17, fontWeight: FontWeight.w700, color: Soft.ink)),
               const SizedBox(height: 20),
-              WhitePillButton(label: 'Try again', icon: Icons.refresh_rounded, onTap: onRetry),
+              WhitePillButton(label: 'Reintentar', icon: Icons.refresh_rounded, onTap: onRetry),
               TextButton(
                 onPressed: onBack,
                 style: TextButton.styleFrom(foregroundColor: Soft.ink),
-                child: const Text('Go back', style: TextStyle(fontFamily: 'Poppins')),
+                child: const Text('Volver', style: TextStyle(fontFamily: 'Poppins')),
               ),
             ],
           ),
