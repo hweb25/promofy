@@ -45,36 +45,27 @@ class _FloatingNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).matchedLocation;
-    return ColoredBox(
-      color: Colors.white,
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Soft.line)),
+      ),
       child: SafeArea(
         top: false,
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(14, 4, 14, 12),
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: const Color(0xFFEDEFF2)),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF1A45B5).withOpacity(0.10),
-                blurRadius: 30,
-                offset: const Offset(0, 12),
-              ),
-            ],
-          ),
+        child: SizedBox(
+          height: 60,
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: _items.map((item) {
               final selected = location == item.route;
-              return _NavItemWidget(
-                item: item,
-                isSelected: selected,
-                onTap: () {
-                  if (!selected) HapticFeedback.selectionClick();
-                  context.go(item.route);
-                },
+              return Expanded(
+                child: _NavItemWidget(
+                  item: item,
+                  isSelected: selected,
+                  onTap: () {
+                    if (!selected) HapticFeedback.selectionClick();
+                    context.go(item.route);
+                  },
+                ),
               );
             }).toList(),
           ),
@@ -107,44 +98,28 @@ class _NavItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOutCubic,
-        height: 50,
-        padding: EdgeInsets.symmetric(horizontal: isSelected ? 14 : 11),
-        decoration: BoxDecoration(
-          gradient: isSelected ? Soft.brandGradient : null,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: isSelected ? Soft.brandGlow : null,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+    final color = isSelected ? AppTheme.primaryColor : const Color(0xFF8E929C);
+    return Semantics(
+      selected: isSelected,
+      button: true,
+      label: item.label,
+      child: InkResponse(
+        onTap: onTap,
+        radius: 32,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              isSelected ? item.icon : item.outlinedIcon,
-              size: 22,
-              color: isSelected ? Colors.white : AppTheme.textLight,
-            ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 260),
-              curve: Curves.easeOutCubic,
-              child: isSelected
-                  ? Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Text(
-                        item.label,
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
+            Icon(isSelected ? item.icon : item.outlinedIcon, size: 24, color: color),
+            const SizedBox(height: 3),
+            Text(
+              item.label,
+              maxLines: 1,
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 11,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                color: color,
+              ),
             ),
           ],
         ),

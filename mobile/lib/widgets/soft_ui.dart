@@ -33,33 +33,38 @@ class Soft {
 
   /// Soft blue glow under brand-coloured elements.
   static List<BoxShadow> get brandGlow => [
-        BoxShadow(color: brand.withOpacity(0.32), blurRadius: 22, offset: const Offset(0, 10)),
+        BoxShadow(color: brand.withOpacity(0.22), blurRadius: 14, offset: const Offset(0, 6)),
       ];
 
+  /// Small muted line above a page title ("Hola,").
   static const TextStyle hello = TextStyle(
     fontFamily: 'Poppins',
-    fontSize: 30,
-    height: 1.1,
-    fontWeight: FontWeight.w800,
-    color: Color(0xFFC4C7CE),
-    letterSpacing: -0.6,
+    fontSize: 14,
+    height: 1.3,
+    fontWeight: FontWeight.w500,
+    color: muted,
   );
 
+  /// Page title.
   static const TextStyle display = TextStyle(
     fontFamily: 'Poppins',
-    fontSize: 30,
-    height: 1.1,
-    fontWeight: FontWeight.w800,
+    fontSize: 26,
+    height: 1.2,
+    fontWeight: FontWeight.w700,
     color: ink,
-    letterSpacing: -0.6,
+    letterSpacing: -0.5,
   );
 
   static const TextStyle section = TextStyle(
     fontFamily: 'Poppins',
-    fontSize: 16,
-    fontWeight: FontWeight.w600,
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
     color: ink,
+    letterSpacing: -0.2,
   );
+
+  /// Hairline used for dividers and card borders.
+  static const line = Color(0xFFE9EBEF);
 
   static const TextStyle label = TextStyle(
     fontFamily: 'Poppins',
@@ -70,9 +75,9 @@ class Soft {
 
   static List<BoxShadow> get float => [
         BoxShadow(
-          color: const Color(0xFF1A45B5).withOpacity(0.08),
-          blurRadius: 30,
-          offset: const Offset(0, 12),
+          color: const Color(0xFF111215).withOpacity(0.08),
+          blurRadius: 18,
+          offset: const Offset(0, 6),
         ),
       ];
 }
@@ -90,21 +95,21 @@ class SoftIconButton extends StatelessWidget {
     this.onTap,
     this.background,
     this.color,
-    this.size = 48,
+    this.size = 44,
   });
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: background ?? Soft.grey,
-      borderRadius: BorderRadius.circular(size * 0.34),
+      borderRadius: BorderRadius.circular(size * 0.3),
       child: InkWell(
-        borderRadius: BorderRadius.circular(size * 0.34),
+        borderRadius: BorderRadius.circular(size * 0.3),
         onTap: onTap,
         child: SizedBox(
           width: size,
           height: size,
-          child: Icon(icon, size: size * 0.42, color: color ?? Soft.ink),
+          child: Icon(icon, size: size * 0.5, color: color ?? Soft.ink),
         ),
       ),
     );
@@ -165,10 +170,10 @@ class LogoAvatar extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: Colors.white, width: 2),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 10, offset: const Offset(0, 4))],
+        color: Colors.white,
+        border: Border.all(color: Soft.line),
       ),
-      child: Photo(url, width: size, height: size, radius: BorderRadius.circular(radius - 2)),
+      child: Photo(url, width: size, height: size, radius: BorderRadius.circular(radius - 1)),
     );
   }
 }
@@ -194,10 +199,10 @@ class StatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chip = Container(
-      width: 42,
-      height: 42,
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-      child: Icon(icon, size: 20, color: Soft.brand),
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+      child: Icon(icon, size: 18, color: Soft.brand),
     );
     final text = Column(
       crossAxisAlignment: vertical ? CrossAxisAlignment.center : CrossAxisAlignment.start,
@@ -208,7 +213,7 @@ class StatTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontFamily: 'Poppins',
-              fontSize: vertical ? 24 : 17,
+              fontSize: vertical ? 20 : 17,
               fontWeight: FontWeight.w700,
               color: Soft.ink,
               height: 1.15,
@@ -222,11 +227,11 @@ class StatTile extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(26)),
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(16)),
         child: vertical
             ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: [chip, const SizedBox(height: 16), text],
+                children: [chip, const SizedBox(height: 10), text],
               )
             : Row(children: [chip, const SizedBox(width: 12), Expanded(child: text)]),
       ),
@@ -253,11 +258,10 @@ class DarkCta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 26, 20, 20),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(18),
         gradient: Soft.brandGradient,
-        boxShadow: Soft.brandGlow,
       ),
       child: Column(
         children: [
@@ -265,12 +269,12 @@ class DarkCta extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontFamily: 'Poppins',
-                fontSize: 19,
+                fontSize: 16,
                 height: 1.35,
                 fontWeight: FontWeight.w600,
                 color: Colors.white,
               )),
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
@@ -300,12 +304,12 @@ class _Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: dark ? Colors.white.withOpacity(0.18) : Colors.white,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: SizedBox(
-          height: 56,
+          height: 46,
           child: Center(
             child: Text(label,
                 style: TextStyle(
@@ -339,14 +343,14 @@ class WhitePillButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(14),
       elevation: 0,
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(14),
         onTap: loading ? null : onTap,
         child: Container(
-          height: 60,
-          padding: const EdgeInsets.symmetric(horizontal: 30),
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 22),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -356,9 +360,9 @@ class WhitePillButton extends StatelessWidget {
               else ...[
                 Text(label,
                     style: const TextStyle(
-                        fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w500, color: Soft.ink)),
-                const SizedBox(width: 10),
-                Icon(icon, size: 22, color: Soft.ink),
+                        fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: Soft.ink)),
+                const SizedBox(width: 8),
+                Icon(icon, size: 20, color: Soft.ink),
               ],
             ],
           ),
