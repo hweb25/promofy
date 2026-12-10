@@ -22,7 +22,7 @@ CFG
 if [ -d web-dashboard/node_modules ]; then
   ln -s "$ROOT/web-dashboard/node_modules" "$W/node_modules"
 else
-  (cd "$W" && npm ci --no-audit --no-fund)
+  (cd "$W" && if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi)
 fi
 
 # Public values (the same ones the mobile app ships with).
