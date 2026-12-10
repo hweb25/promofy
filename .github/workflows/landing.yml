@@ -1,0 +1,44 @@
+name: Publish landing page
+
+# Rebuilds https://promofy.youssefelkarmi.tech (GitHub Pages, gh-pages branch)
+# whenever the landing page or its pieces change.
+on:
+  push:
+    branches: [main]
+    paths:
+      - web-dashboard/src/app/page.tsx
+      - web-dashboard/src/app/layout.tsx
+      - web-dashboard/src/app/globals.css
+      - web-dashboard/src/components/ui.tsx
+      - web-dashboard/src/lib/**
+      - web-dashboard/public/**
+      - web-dashboard/tailwind.config.ts
+      - scripts/build-landing.sh
+      - .github/workflows/landing.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: landing
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: ./scripts/build-landing.sh
+      - name: Push to gh-pages
+        run: |
+          cd landing-out
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Landing page from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages

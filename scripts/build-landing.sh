@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Builds the public landing page (web-dashboard/src/app/page.tsx) as a static
+# site in landing-out/, ready for GitHub Pages at $LANDING_DOMAIN.
+# Sign-in / sign-up buttons point to the dashboard at $DASHBOARD_URL.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ROOT=$PWD
+DOMAIN=${LANDING_DOMAIN:-promofy.youssefelkarmi.tech}
+APP=${DASHBOARD_URL:-https://dashboardpro.youssefelkarmi.tech}
+
+W=$(mktemp -d)
+trap 'rm -rf "$W"' EXIT
+tar -C web-dashboard --exclude=node_modules --exclude=.next --exclude=out -cf - . | tar -xf - -C "$W"
+# Only the landing page: the dashboard, sign-in and API stay on $APP.
+rm -rf "$W/src/app/api" "$W/src/app/auth" "$W/src/app/dashboard"
+sed -i "s#\"/auth#\"$APP/auth#g; s#\"/dashboard#\"$APP/dashboard#g" "$W/src/app/page.tsx"
+sed -i "s#images: \[\"/brand/#images: [\"https://$DOMAIN/brand/#" "$W/src/app/layout.tsx"
+cat > "$W/next.config.js" <<'CFG'
+module.exports = { output: "export", trailingSlash: true, images: { unoptimized: true } };
+CFG
+
+if [ -d web-dashboard/node_modules ]; then
+  ln -s "$ROOT/web-dashboard/node_modules" "$W/node_modules"
+else
+  (cd "$W" && npm ci --no-audit --no-fund)
+fi
+
+# Public values (the same ones the mobile app ships with).
+export NEXT_PUBLIC_SUPABASE_URL=https://dgaspeqiaazcqaatjedr.supabase.co
+export NEXT_PUBLIC_SUPABASE_ANON_KEY=$(sed -n "s/.*supabaseAnonKey = '\(.*\)';/\1/p" mobile/lib/config/app_config.dart)
+export NEXT_TELEMETRY_DISABLED=1
+(cd "$W" && npx next build)
+
+rm -rf landing-out
+cp -r "$W/out" landing-out
+echo "$DOMAIN" > landing-out/CNAME
+touch landing-out/.nojekyll
+echo "✓ landing-out/ ready for https://$DOMAIN"
