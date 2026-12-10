@@ -191,7 +191,7 @@ export default function DashboardPage() {
           <section className="card-tint bg-tint-peach p-5 animate-fade-up">
             <CardIcon icon={Bell} />
             <h2 className="card-title relative">{tr("Notifications")}</h2>
-            <div className="flex gap-5 mt-3 relative">
+            <div className="flex flex-wrap gap-x-5 gap-y-3 mt-3 relative pr-14">
               <MiniStat value={formatNumber(sent)} label="sent" />
               <MiniStat value={formatNumber(opened)} label="opened" />
               <MiniStat value={`${pct(opened, sent)}%`} label="open rate" />

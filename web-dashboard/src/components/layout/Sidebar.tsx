@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useBusiness } from "@/lib/business";
+import { LogoMark } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import {
   LayoutGrid,
@@ -41,8 +42,9 @@ const sections = [
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn("font-extrabold tracking-tight text-[22px] leading-none", className)}>
-      promofy<span className="text-primary-500">.</span>
+    <span className={cn("inline-flex items-center gap-2.5 font-extrabold tracking-tight text-[22px] leading-none", className)}>
+      <LogoMark className="w-9 h-9 rounded-xl ring-1 ring-white/10" />
+      Promofy
     </span>
   );
 }
