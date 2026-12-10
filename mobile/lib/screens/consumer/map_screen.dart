@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -9,6 +10,7 @@ import '../../config/theme.dart';
 import '../../providers/promotion_provider.dart';
 import '../../models/promotion.dart';
 import '../../widgets/effects.dart';
+import '../../widgets/soft_ui.dart';
 
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
@@ -26,7 +28,18 @@ class _MapScreenState extends ConsumerState<MapScreen>
   String _selectedCategory = 'all';
   late DraggableScrollableController _sheetController;
 
-  static const _categories = ['all', 'restaurant', 'bar', 'cafe', 'food_truck', 'bakery'];
+  static const _categories = ['all', 'restaurant', 'cafe', 'bar', 'bakery', 'food_truck', 'other'];
+
+  // Deals per category, for the counts on the filter chips.
+  Map<String, int> _countsByCategory(List<Promotion>? promos) {
+    if (promos == null) return const {};
+    final counts = <String, int>{'all': promos.length};
+    for (final p in promos) {
+      final c = _categories.contains(p.businessCategory) ? p.businessCategory! : 'other';
+      counts[c] = (counts[c] ?? 0) + 1;
+    }
+    return counts;
+  }
 
   bool _didFit = false;
 
@@ -38,7 +51,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   List<Promotion> _filter(List<Promotion> promos) => _selectedCategory == 'all'
       ? promos
-      : promos.where((p) => p.businessCategory == _selectedCategory).toList();
+      : promos.where((p) => (_categories.contains(p.businessCategory) ? p.businessCategory : 'other') == _selectedCategory).toList();
 
   /// Frames the user and the visible offers in the part of the map that is not
   /// covered by the search bar (top) or the deals sheet (bottom).
@@ -106,9 +119,9 @@ class _MapScreenState extends ConsumerState<MapScreen>
                         point: LatLng(p.latitude!, p.longitude!),
                         radius: (p.geofenceRadius ?? 200).toDouble(),
                         useRadiusInMeter: true,
-                        color: AppTheme.primaryColor.withOpacity(0.08),
-                        borderColor: AppTheme.primaryColor.withOpacity(0.25),
-                        borderStrokeWidth: 2,
+                        color: Soft.brand.withOpacity(0.06),
+                        borderColor: Soft.brand.withOpacity(0.18),
+                        borderStrokeWidth: 1.5,
                       ))
                   .toList();
 
@@ -116,8 +129,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 final selected = _selectedPromotion?.id == p.id;
                 return Marker(
                   point: LatLng(p.latitude!, p.longitude!),
-                  width: selected ? 56 : 46,
-                  height: selected ? 66 : 54,
+                  width: 64,
+                  height: 72,
                   alignment: Alignment.topCenter,
                   child: GestureDetector(
                     onTap: () => setState(() => _selectedPromotion = p),
@@ -164,15 +177,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
                         height: 22,
                         child: Container(
                           decoration: BoxDecoration(
-                            color: const Color(0xFF2F80ED),
+                            gradient: Soft.brandGradient,
                             shape: BoxShape.circle,
                             border: Border.all(color: Colors.white, width: 3),
                             boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF2F80ED).withOpacity(0.35),
-                                blurRadius: 10,
-                                spreadRadius: 4,
-                              ),
+                              BoxShadow(color: Soft.brand.withOpacity(0.16), spreadRadius: 9),
+                              BoxShadow(color: Soft.brand.withOpacity(0.25), blurRadius: 10, offset: const Offset(0, 3)),
                             ],
                           ),
                         ),
@@ -264,47 +274,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
                 ),
 
                 // Category filter chips
-                SizedBox(
-                  height: 38,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    itemCount: _categories.length,
-                    itemBuilder: (context, i) {
-                      final cat = _categories[i];
-                      final isSelected = cat == _selectedCategory;
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: PressableScale(
-                          onTap: () => _selectCategory(cat),
-                          pressedScale: 0.94,
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? AppTheme.primaryColor
-                                  : Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: AppTheme.softShadow,
-                            ),
-                            child: Text(
-                              cat == 'all' ? 'Todas' : (Es.categories[cat] ?? cat),
-                              style: TextStyle(
-                                fontFamily: 'Poppins',
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: isSelected
-                                    ? Colors.white
-                                    : AppTheme.textSecondary,
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                _CategoryChips(
+                  categories: _categories,
+                  selected: _selectedCategory,
+                  counts: _countsByCategory(nearbyPromos.valueOrNull),
+                  onSelect: _selectCategory,
                 ),
               ],
             ),
@@ -582,8 +556,9 @@ class _PromotionMapCard extends StatelessWidget {
               width: 58,
               height: 58,
               decoration: BoxDecoration(
-                gradient: AppTheme.accentGradient,
-                borderRadius: BorderRadius.circular(16),
+                gradient: Soft.brandGradient,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [BoxShadow(color: Soft.brand.withOpacity(0.22), blurRadius: 12, offset: const Offset(0, 5))],
               ),
               child: Center(
                 child: Text(
@@ -739,18 +714,18 @@ class _BottomSheetPromoTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
-                    gradient: AppTheme.accentGradient,
-                    borderRadius: BorderRadius.circular(8),
+                    color: Soft.brand.withOpacity(0.09),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     promotion.discountLabel,
                     style: const TextStyle(
                       fontFamily: 'Poppins',
-                      fontSize: 10,
+                      fontSize: 10.5,
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                      color: Soft.brand,
                     ),
                   ),
                 ),
@@ -760,9 +735,9 @@ class _BottomSheetPromoTile extends StatelessWidget {
                     promotion.formattedDistance,
                     style: const TextStyle(
                       fontFamily: 'Poppins',
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: AppTheme.primaryColor,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w500,
+                      color: Soft.muted,
                     ),
                   ),
                 ],
@@ -782,32 +757,37 @@ class _MapPin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final d = selected ? 48.0 : 38.0;
-    final bg = selected ? AppTheme.secondaryColor : AppTheme.primaryColor;
+    final d = selected ? 46.0 : 36.0;
     return Column(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        Container(
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutBack,
           width: d,
           height: d,
           decoration: BoxDecoration(
-            color: bg,
+            gradient: Soft.brandGradient,
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.white, width: 3),
-            boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 8, offset: Offset(0, 3))],
+            border: Border.all(color: Colors.white, width: selected ? 3.5 : 3),
+            boxShadow: [
+              if (selected) BoxShadow(color: Soft.brand.withOpacity(0.16), spreadRadius: 7),
+              BoxShadow(
+                color: Soft.brandDeep.withOpacity(selected ? 0.35 : 0.25),
+                blurRadius: selected ? 16 : 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-          child: Icon(AppTheme.categoryIcon(category), color: Colors.white, size: selected ? 22 : 18),
+          child: Icon(Es.categoryIcons[category] ?? Icons.local_offer_rounded, color: Colors.white, size: d * 0.46),
         ),
-        CustomPaint(size: const Size(12, 8), painter: _PinTail(bg)),
+        CustomPaint(size: const Size(12, 7), painter: _PinTipPainter()),
       ],
     );
   }
 }
 
-class _PinTail extends CustomPainter {
-  final Color color;
-  _PinTail(this.color);
-
+class _PinTipPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final path = Path()
@@ -815,9 +795,183 @@ class _PinTail extends CustomPainter {
       ..lineTo(size.width, 0)
       ..lineTo(size.width / 2, size.height)
       ..close();
-    canvas.drawPath(path, Paint()..color = color);
+    canvas.drawShadow(path, Soft.brandDeep.withOpacity(0.4), 2, false);
+    canvas.drawPath(path, Paint()..color = Colors.white);
   }
 
   @override
-  bool shouldRepaint(_PinTail old) => old.color != color;
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+
+/// Filter chips over the map: icon, name and how many deals each has.
+/// Categories without deals are hidden (unless selected); the row fades at
+/// the edge so it's clear it scrolls, and the tapped chip slides into view.
+class _CategoryChips extends StatelessWidget {
+  final List<String> categories;
+  final String selected;
+  final Map<String, int> counts;
+  final ValueChanged<String> onSelect;
+
+  const _CategoryChips({
+    required this.categories,
+    required this.selected,
+    required this.counts,
+    required this.onSelect,
+  });
+
+  static const _short = {
+    'all': 'Todas',
+    'restaurant': 'Restaurantes',
+    'cafe': 'Cafeterías',
+    'bar': 'Bares',
+    'bakery': 'Postres',
+    'food_truck': 'Food trucks',
+    'other': 'Otros',
+  };
+
+  static IconData _icon(String c) =>
+      c == 'all' ? Icons.apps_rounded : (Es.categoryIcons[c] ?? Icons.storefront_rounded);
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = counts.isEmpty
+        ? categories.where((c) => c != 'other').toList()
+        : categories.where((c) => c == 'all' || c == selected || (counts[c] ?? 0) > 0).toList();
+
+    return SizedBox(
+      height: 46,
+      child: ShaderMask(
+        shaderCallback: (r) => const LinearGradient(
+          colors: [Colors.white, Colors.white, Colors.transparent],
+          stops: [0, 0.9, 1],
+        ).createShader(r),
+        blendMode: BlendMode.dstIn,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 0, 32, 0),
+          clipBehavior: Clip.none,
+          itemCount: visible.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          itemBuilder: (context, i) {
+            final cat = visible[i];
+            return Builder(builder: (chipContext) {
+              return _Chip(
+                label: _short[cat] ?? (Es.categories[cat] ?? cat),
+                icon: _icon(cat),
+                count: counts[cat],
+                selected: cat == selected,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onSelect(cat);
+                  Scrollable.ensureVisible(chipContext,
+                      alignment: 0.5,
+                      duration: const Duration(milliseconds: 320),
+                      curve: Curves.easeOutCubic);
+                },
+              );
+            });
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _Chip extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final int? count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _Chip({
+    required this.label,
+    required this.icon,
+    required this.count,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? Colors.white : Soft.ink;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: count == null ? label : '$label, $count ofertas',
+      child: PressableScale(
+        onTap: onTap,
+        pressedScale: 0.94,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+          height: 44,
+          padding: const EdgeInsets.fromLTRB(6, 6, 12, 6),
+          decoration: BoxDecoration(
+            gradient: selected ? Soft.brandGradient : null,
+            color: selected ? null : Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: selected ? Colors.transparent : const Color(0xFFE6ECF8),
+              width: 1,
+            ),
+            boxShadow: selected
+                ? Soft.brandGlow
+                : [
+                    BoxShadow(
+                      color: Soft.brand.withOpacity(0.10),
+                      blurRadius: 14,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 240),
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: selected ? Colors.white.withOpacity(0.2) : Soft.brand.withOpacity(0.09),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 17, color: selected ? Colors.white : Soft.brand),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w600, color: fg),
+              ),
+              if (count != null && count! > 0) ...[
+                const SizedBox(width: 8),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 240),
+                  constraints: const BoxConstraints(minWidth: 22),
+                  height: 22,
+                  padding: const EdgeInsets.symmetric(horizontal: 7),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: selected ? Colors.white : Soft.grey,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Text(
+                    '$count',
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: selected ? Soft.brand : Soft.muted,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

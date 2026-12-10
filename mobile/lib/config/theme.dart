@@ -464,16 +464,15 @@ class AppTheme {
   }
 
   // ── Utility: Category Colors ───────────────────────────────────────────────
+  // Category accents stay in the Promofy blue family (no black/navy).
   static Color categoryColor(String category) {
     switch (category.toLowerCase()) {
       case 'restaurant':  return const Color(0xFF2F6BFF);
-      case 'bar':         return const Color(0xFF111215);
-      case 'cafe':        return const Color(0xFF1A45B5);
-      case 'food truck':  return const Color(0xFF3A3D45);
+      case 'bar':         return const Color(0xFF4C63E6);
+      case 'cafe':        return const Color(0xFF1F55E0);
+      case 'food_truck':
+      case 'food truck':  return const Color(0xFF3B78FF);
       case 'bakery':      return const Color(0xFF5C8FFF);
-      case 'pizza':       return const Color(0xFF1F55E0);
-      case 'sushi':       return const Color(0xFF2F6BFF);
-      case 'fast food':   return const Color(0xFF173A8F);
       default:            return primaryColor;
     }
   }
