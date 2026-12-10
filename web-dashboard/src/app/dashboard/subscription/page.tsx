@@ -4,13 +4,13 @@ import { tr } from "@/lib/i18n";
 
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { Check, Crown, Loader2, Star, Zap } from "lucide-react";
+import { Check, Crown, Loader2, Map, Star, Zap } from "lucide-react";
 import { useBusiness } from "@/lib/business";
 import { cn } from "@/lib/utils";
 import { PageHeader, PageSkeleton } from "@/components/ui";
-import { PLANS } from "@/lib/plans";
+import { PLANS, planFor } from "@/lib/plans";
 
-const ICONS = { free: Star, premium: Zap, gold: Crown } as const;
+const ICONS = { free: Star, premium: Zap, gold: Crown, state: Map } as const;
 const plans = PLANS.map((p) => ({
   ...p,
   price: p.price === 0 ? "Free" : `$${p.price}`,
@@ -62,12 +62,12 @@ export default function SubscriptionPage() {
 
   return (
     <div>
-      <PageHeader title={tr("Subscription")} subtitle={tr("Reach more customers with a bigger radius and more live promotions")} />
+      <PageHeader title={tr("Subscription")} subtitle={tr("Choose how far your notifications go: 5 km, 15 km, your whole city or your whole state.")} />
 
       {business?.stripe_customer_id && (
         <div className="mb-8 p-5 rounded-2xl bg-secondary-50 border border-secondary-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <p className="font-semibold text-secondary-700 capitalize">{tr("You're on the {tier} plan", { tier: tr(currentTier) })}</p>
+            <p className="font-semibold text-secondary-700 capitalize">{tr("You're on the {tier} plan", { tier: tr(planFor(currentTier).name) })}</p>
             <p className="text-sm text-secondary-700/80">{tr("Manage billing, invoices and your payment method")}</p>
           </div>
           <button onClick={handleManageBilling} className="btn-success">
@@ -76,7 +76,7 @@ export default function SubscriptionPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-6 items-start">
         {plans.map((plan) => {
           const isCurrent = plan.tier === currentTier;
           const dark = plan.popular;
@@ -106,7 +106,7 @@ export default function SubscriptionPage() {
                   <span className="text-4xl font-extrabold">{tr(plan.price)}</span>
                   <span className={dark ? "text-white/50" : "text-ink-400"}>{tr(plan.period)}</span>
                 </div>
-                <p className={cn("text-sm font-semibold mt-2", dark ? "text-accent-400" : "text-primary-500")}>{tr("Radius {r}", { r: plan.radius })}</p>
+                <p className={cn("text-sm font-semibold mt-2", dark ? "text-accent-400" : "text-primary-500")}>{tr("Reach: {r}", { r: tr(plan.reach) })}</p>
 
                 <ul className={cn("mt-6 pt-6 space-y-3 border-t", dark ? "border-white/10" : "border-ink-100")}>
                   {plan.features.map((f) => (
@@ -123,7 +123,7 @@ export default function SubscriptionPage() {
                   <button
                     onClick={() => handleUpgrade(plan.tier)}
                     disabled={upgrading === plan.tier}
-                    className={cn("w-full mt-8 py-3", dark ? "btn-primary" : "btn-secondary")}
+                    className={cn("w-full mt-8 py-3", dark ? "btn-accent" : "btn-secondary")}
                   >
                     {upgrading === plan.tier ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                     {upgrading === plan.tier ? tr("Redirecting…") : tr("Upgrade to {plan}", { plan: tr(plan.name) })}

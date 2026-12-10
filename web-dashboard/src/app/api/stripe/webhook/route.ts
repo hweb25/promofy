@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
+import { PLANS } from "@/lib/plans";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2024-04-10",
@@ -11,10 +12,8 @@ const supabaseAdmin = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
 
-const TIER_RADIUS: Record<string, number> = {
-  premium: 1000,
-  gold: 5000,
-};
+const TIER_RADIUS: Record<string, number> = Object.fromEntries(PLANS.map((p) => [p.tier, p.radiusMeters]));
+const FREE_RADIUS = TIER_RADIUS.free;
 
 export async function POST(req: NextRequest) {
   const body = await req.text();
@@ -45,7 +44,7 @@ export async function POST(req: NextRequest) {
             .from("businesses")
             .update({
               subscription_tier: tier,
-              geofence_radius: TIER_RADIUS[tier] || 100,
+              geofence_radius_meters: TIER_RADIUS[tier] || FREE_RADIUS,
               stripe_customer_id: session.customer as string,
               stripe_subscription_id: session.subscription as string,
             })
@@ -67,7 +66,7 @@ export async function POST(req: NextRequest) {
             .from("businesses")
             .update({
               subscription_tier: isActive ? (tier ?? "free") : "free",
-              geofence_radius: isActive ? (TIER_RADIUS[tier!] || 100) : 100,
+              geofence_radius_meters: isActive ? (TIER_RADIUS[tier!] || FREE_RADIUS) : FREE_RADIUS,
             })
             .eq("id", businessId);
         }
@@ -83,7 +82,7 @@ export async function POST(req: NextRequest) {
             .from("businesses")
             .update({
               subscription_tier: "free",
-              geofence_radius: 100,
+              geofence_radius_meters: FREE_RADIUS,
               stripe_subscription_id: null,
             })
             .eq("id", businessId);

@@ -10,11 +10,12 @@ export interface Business {
   email?: string;
   address_line1: string;
   city: string;
+  state?: string | null;
   country: string;
   latitude?: number;
   longitude?: number;
   operating_hours: Record<string, { open: string; close: string }>;
-  subscription_tier: "free" | "premium" | "gold";
+  subscription_tier: "free" | "premium" | "gold" | "state";
   geofence_radius_meters: number;
   stripe_customer_id?: string;
   stripe_subscription_id?: string;

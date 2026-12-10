@@ -8,7 +8,7 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import { Bell, Eye, EyeOff, Lock, Mail, MapPin, QrCode, User } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { LogoMark } from "@/components/ui";
+import { BrandLogo, LogoMark } from "@/components/ui";
 
 export default function AuthPage() {
   const router = useRouter();
@@ -92,11 +92,8 @@ export default function AuthPage() {
         />
 
         <div className="relative flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-3">
-              <LogoMark className="w-11 h-11" />
-              <span className="text-2xl font-bold">Promofy</span>
-            </Link>
+          <Link href="/" aria-label="Promofy">
+            <BrandLogo dark size="lg" />
           </Link>
           <span className="chip bg-white/10 text-white/80 ml-1">{tr("Business")}</span>
           <LangSwitch dark className="ml-auto" />
@@ -148,9 +145,8 @@ export default function AuthPage() {
       <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
         <div className="w-full max-w-md animate-fade-up">
           <div className="lg:hidden flex items-center gap-3 mb-10">
-            <Link href="/" className="flex items-center gap-3">
-              <LogoMark className="w-11 h-11" />
-              <span className="text-2xl font-bold">Promofy</span>
+            <Link href="/" aria-label="Promofy">
+              <BrandLogo size="lg" />
             </Link>
             <LangSwitch className="ml-auto" />
           </div>

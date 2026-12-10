@@ -27,9 +27,10 @@ import { useBusiness } from "@/lib/business";
 import { cn, effectiveStatus, offerLabel } from "@/lib/utils";
 import type { Promotion } from "@/types";
 import { EmptyState, PageHeader, PageSkeleton, StatusBadge } from "@/components/ui";
+import { PLANS } from "@/lib/plans";
 import PromotionEditor from "@/components/PromotionEditor";
 
-const TIER_LIMITS: Record<string, number> = { free: 1, premium: 3, gold: Infinity };
+const TIER_LIMITS: Record<string, number> = Object.fromEntries(PLANS.map((p) => [p.tier, p.maxLive]));
 type Filter = "all" | "active" | "scheduled" | "paused" | "draft" | "expired";
 
 export default function PromotionsPage() {

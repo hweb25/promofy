@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { LangSwitch, tr, useLang } from "@/lib/i18n";
-import { LogoMark } from "@/components/ui";
+import { BrandLogo, LogoMark } from "@/components/ui";
 import { PLANS } from "@/lib/plans";
 
 const APK_URL = "https://github.com/hweb25/promofy/releases/latest/download/app-release.apk";
@@ -37,9 +37,8 @@ export default function Landing() {
       <header className="fixed top-0 inset-x-0 z-50">
         <div className="mx-auto max-w-6xl px-4 pt-4">
           <div className="flex items-center gap-3 rounded-full bg-ink-900/85 backdrop-blur-xl border border-white/10 pl-3 pr-2 py-2 shadow-2xl shadow-black/20">
-            <Link href="/" className="flex items-center gap-2.5 text-white">
-              <LogoMark className="w-9 h-9 rounded-xl" />
-              <span className="font-extrabold text-lg tracking-tight">Promofy</span>
+            <Link href="/" aria-label="Promofy" className="pl-1">
+              <BrandLogo dark size="sm" />
             </Link>
             <nav className="hidden md:flex items-center gap-1 mx-auto">
               {nav.map((n) => (
@@ -119,7 +118,7 @@ export default function Landing() {
             </div>
             <div className="mt-12 grid grid-cols-3 max-w-md gap-6">
               {[
-                ["5 km", t("alcance máximo", "max reach")],
+                ["5 km", t("gratis, siempre", "free, forever")],
                 ["5 s", t("en llegar", "to deliver")],
                 ["1 toque", t("para canjear", "to redeem")],
               ].map(([a, b]) => (
@@ -258,9 +257,9 @@ export default function Landing() {
           <SectionHead
             eyebrow={t("Precios", "Pricing")}
             title={t("Planes simples que crecen contigo", "Simple plans that grow with you")}
-            text={t("Empieza gratis. Cambia o cancela cuando quieras, sin permanencia.", "Start free. Upgrade or cancel any time, no lock-in.")}
+            text={t("Elige hasta dónde llegan tus notificaciones: 5 km gratis, 15 km, toda tu ciudad o todo tu estado. Cambia o cancela cuando quieras.", "Choose how far your notifications reach: 5 km free, 15 km, your whole city or your whole state. Change or cancel any time.")}
           />
-          <div className="mt-14 grid md:grid-cols-3 gap-5 items-stretch">
+          <div className="mt-14 grid md:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
             {PLANS.map((p) => (
               <div
                 key={p.tier}
@@ -274,7 +273,10 @@ export default function Landing() {
                     {t("Más popular", "Most popular")}
                   </span>
                 )}
-                <h3 className="text-lg">{tr(p.name)}</h3>
+                <span className={"inline-flex self-start items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold " + (p.popular ? "bg-white/10 text-primary-200" : "bg-primary-50 text-primary-600")}>
+                  <MapPin className="w-3.5 h-3.5" /> {tr(p.reach)}
+                </span>
+                <h3 className="mt-4 text-lg">{tr(p.name)}</h3>
                 <p className={"mt-1 text-sm " + (p.popular ? "text-white/60" : "text-ink-500")}>{tr(p.blurb)}</p>
                 <div className="mt-6 flex items-end gap-1">
                   <span className="text-5xl font-extrabold tracking-tight">{p.price === 0 ? t("Gratis", "Free") : `$${p.price}`}</span>
@@ -314,6 +316,7 @@ export default function Landing() {
             {[
               [t("¿Necesito una app para mi negocio?", "Do I need an app for my business?"), t("No. Todo se maneja desde este panel web. Tus clientes usan la app de Promofy.", "No. Everything is managed from this web dashboard. Your customers use the Promofy app.")],
               [t("¿Cómo saben mis clientes de la oferta?", "How do customers hear about my offer?"), t("Cuando alguien con la app está dentro de tu radio y le interesa tu categoría, recibe una notificación con la foto de tu oferta.", "When someone with the app is inside your radius and interested in your category, they get a notification with your offer photo.")],
+              [t("¿Hasta dónde llegan mis notificaciones?", "How far do my notifications reach?"), t("Depende de tu paquete: Local llega a 5 km a la redonda (gratis), Zona a 15 km, Ciudad a todas las personas de tu ciudad y Estado a todo tu estado.", "It depends on your package: Local reaches 5 km around you (free), Zone 15 km, City everyone in your city, and State your whole state.")],
               [t("¿Pueden recibir demasiadas notificaciones?", "Could people get too many notifications?"), t("No. Promofy limita cuántas recibe cada persona al día y nunca repite la misma oferta.", "No. Promofy caps how many each person gets per day and never repeats the same offer.")],
               [t("¿Puedo cancelar en cualquier momento?", "Can I cancel any time?"), t("Sí. Los planes son mensuales y puedes cambiar o cancelar desde el panel.", "Yes. Plans are monthly and you can change or cancel from the dashboard.")],
               [t("¿En qué ciudades funciona?", "Which cities does it work in?"), t("En cualquier lugar: la cercanía se calcula con GPS. Empezamos en las principales ciudades de México.", "Anywhere: proximity is based on GPS. We're starting in Mexico's main cities.")],
@@ -345,10 +348,7 @@ export default function Landing() {
 
       {/* ---------- Footer ---------- */}
       <footer className="mx-auto max-w-6xl px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-ink-400">
-        <div className="flex items-center gap-2.5 text-ink-900">
-          <LogoMark className="w-8 h-8 rounded-xl" />
-          <span className="font-extrabold">Promofy</span>
-        </div>
+        <BrandLogo size="sm" />
         <div className="flex flex-wrap justify-center gap-6">
           {nav.map((n) => (
             <a key={n.href} href={n.href} className="hover:text-ink-900">{n.label}</a>

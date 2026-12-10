@@ -9,6 +9,22 @@ import type { Promotion } from "@/types";
 
 /* ---------- Brand ---------- */
 
+/** Full logo: symbol + "Promofy". Blue symbol on light backgrounds, white symbol on dark ones. */
+export function BrandLogo({ dark = false, size = "md", className }: { dark?: boolean; size?: "sm" | "md" | "lg"; className?: string }) {
+  const sym = { sm: "w-7 h-7", md: "w-9 h-9", lg: "w-11 h-11" }[size];
+  const txt = { sm: "text-xl", md: "text-2xl", lg: "text-[28px]" }[size];
+  return (
+    <span className={cn("inline-flex items-center gap-2 font-extrabold tracking-[-0.03em] leading-none", txt, className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={dark ? "/brand/promofy-symbol-white.png" : "/brand/promofy-symbol-blue.png"} alt="" className={cn(sym, "object-contain shrink-0")} />
+      <span>
+        <span className={dark ? "text-primary-400" : "text-primary-500"}>Promo</span>
+        <span className={dark ? "text-white" : "text-ink-900"}>fy</span>
+      </span>
+    </span>
+  );
+}
+
 export function LogoMark({ className }: { className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element

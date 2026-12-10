@@ -42,5 +42,11 @@ Future<void> saveUserPrefs({required String city, required List<String> interest
     try {
       await SupabaseService.client.from('profiles').update({'preferred_categories': interests}).eq('id', id);
     } catch (_) {}
+    // City/state power the City and State packages (columns added in migration 005).
+    try {
+      await SupabaseService.client
+          .from('profiles')
+          .update({'city': city, 'state': cityByName(city)?.state}).eq('id', id);
+    } catch (_) {}
   }
 }

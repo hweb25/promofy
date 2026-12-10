@@ -1,39 +1,64 @@
-// One source of truth for plans, used by the landing page and the
-// Subscription page. Text is English; Spanish comes from tr()/i18n-es.ts.
-export type PlanTier = "free" | "premium" | "gold";
+// One source of truth for plans, used by the landing page, the Subscription
+// page, promotion limits and the Stripe webhook. Text is English; Spanish
+// comes from tr()/i18n-es.ts.
+//
+// Each package is a reach level for push notifications:
+//   Local (free) 5 km · Zone 15 km · City (whole city) · State (whole state)
+// Tier keys match the database enum `subscription_tier`.
+export type PlanTier = "free" | "premium" | "gold" | "state";
 
 export const PLANS: {
   tier: PlanTier;
   name: string;
   price: number; // USD per month
   blurb: string;
-  radius: string;
+  reach: string; // short label for the reach
+  radiusMeters: number; // notification radius stored on the business
+  maxLive: number; // live promotions allowed at once
   popular?: boolean;
   features: string[];
 }[] = [
   {
     tier: "free",
-    name: "Basic",
+    name: "Local",
     price: 0,
-    blurb: "Try Promofy with your first offer.",
-    radius: "50 – 100 m",
-    features: ["1 live promotion", "Basic analytics", "QR code redemption", "50–100 m radius"],
+    blurb: "Reach people around your door.",
+    reach: "5 km",
+    radiusMeters: 5_000,
+    maxLive: 1,
+    features: ["Notifications within 5 km", "1 live promotion", "Basic analytics", "QR code redemption"],
   },
   {
     tier: "premium",
-    name: "Premium",
+    name: "Zone",
     price: 49,
-    blurb: "For shops that want a steady flow of walk-ins.",
-    radius: "500 m – 1 km",
+    blurb: "Cover your whole neighbourhood and beyond.",
+    reach: "15 km",
+    radiusMeters: 15_000,
+    maxLive: 3,
     popular: true,
-    features: ["Up to 3 live promotions", "Advanced analytics & ROI", "QR code redemption", "500 m – 1 km radius", "Priority support"],
+    features: ["Notifications within 15 km", "Up to 3 live promotions", "Advanced analytics & ROI", "QR code redemption", "Priority support"],
   },
   {
     tier: "gold",
-    name: "Gold",
+    name: "City",
     price: 129,
-    blurb: "For busy venues and multi-location brands.",
-    radius: "2 – 5 km",
-    features: ["Unlimited promotions", "Full analytics suite", "QR code redemption", "2–5 km city-wide radius", "Priority listing in the feed", "Dedicated account manager"],
+    blurb: "Every customer in your city hears about you.",
+    reach: "Whole city",
+    radiusMeters: 40_000,
+    maxLive: Infinity,
+    features: ["Notifications to your whole city", "Unlimited promotions", "Full analytics suite", "Priority listing in the feed", "QR code redemption"],
+  },
+  {
+    tier: "state",
+    name: "State",
+    price: 299,
+    blurb: "For brands with branches across the state.",
+    reach: "Whole state",
+    radiusMeters: 300_000,
+    maxLive: Infinity,
+    features: ["Notifications to your whole state", "Unlimited promotions", "Full analytics suite", "Top placement in the feed", "Dedicated account manager"],
   },
 ];
+
+export const planFor = (tier?: string | null) => PLANS.find((p) => p.tier === tier) ?? PLANS[0];

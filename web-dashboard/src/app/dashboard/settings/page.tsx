@@ -9,7 +9,16 @@ import { Camera, Crosshair, Loader2, MapPin, Radar, Save, Search, Store } from "
 import { geocodeOSM, parseLocation } from "@/components/LocationPicker";
 import { supabase } from "@/lib/supabase";
 import { useBusiness } from "@/lib/business";
-import { formatDistance } from "@/lib/utils";
+
+const MX_STATES = [
+  "Aguascalientes", "Baja California", "Baja California Sur", "Campeche", "Chiapas", "Chihuahua",
+  "Ciudad de México", "Coahuila", "Colima", "Durango", "Estado de México", "Guanajuato", "Guerrero",
+  "Hidalgo", "Jalisco", "Michoacán", "Morelos", "Nayarit", "Nuevo León", "Oaxaca", "Puebla", "Querétaro",
+  "Quintana Roo", "San Luis Potosí", "Sinaloa", "Sonora", "Tabasco", "Tamaulipas", "Tlaxcala", "Veracruz",
+  "Yucatán", "Zacatecas",
+];
+import { planFor } from "@/lib/plans";
+import Link from "next/link";
 import { PageHeader, PageSkeleton } from "@/components/ui";
 
 const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
@@ -37,6 +46,7 @@ export default function SettingsPage() {
   const [category, setCategory] = useState("restaurant");
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
+  const [stateName, setStateName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
@@ -50,6 +60,7 @@ export default function SettingsPage() {
     setCategory(business.category);
     setAddress(business.address_line1 || "");
     setCity(business.city || "");
+    setStateName(business.state || "");
     setPhone(business.phone || "");
     setEmail(business.email || "");
     setLogoUrl(business.logo_url || null);
@@ -137,6 +148,7 @@ export default function SettingsPage() {
         category,
         address_line1: address,
         city,
+        state: stateName || null,
         country: business?.country || "MX",
         phone,
         email,
@@ -159,7 +171,7 @@ export default function SettingsPage() {
 
   if (loading) return <PageSkeleton />;
 
-  const radius = business?.geofence_radius_meters ?? 100;
+  const radius = planFor(business?.subscription_tier).radiusMeters;
 
   return (
     <div className="max-w-5xl">
@@ -247,7 +259,7 @@ export default function SettingsPage() {
               </div>
               <h2 className="card-title">{tr("Location")}</h2>
             </div>
-            <div className="grid sm:grid-cols-2 gap-4 mb-4">
+            <div className="grid sm:grid-cols-3 gap-4 mb-4">
               <div>
                 <label className="label">{tr("Address *")}</label>
                 <input value={address} onChange={(e) => setAddress(e.target.value)} className="input" required placeholder={tr("Street address")} />
@@ -255,6 +267,15 @@ export default function SettingsPage() {
               <div>
                 <label className="label">{tr("City *")}</label>
                 <input value={city} onChange={(e) => setCity(e.target.value)} className="input" required placeholder={tr("e.g. Mérida")} />
+              </div>
+              <div>
+                <label className="label">{tr("State")}</label>
+                <select value={stateName} onChange={(e) => setStateName(e.target.value)} className="input">
+                  <option value="">{tr("Choose…")}</option>
+                  {MX_STATES.map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
               </div>
             </div>
             <div className="flex flex-wrap gap-2 mb-3">
@@ -300,8 +321,13 @@ export default function SettingsPage() {
               <span className="absolute inset-0 m-auto w-4 h-4 rounded-full bg-primary-500 shadow-glow" />
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold">{formatDistance(radius)}</div>
-              <div className="text-sm text-ink-500 capitalize">{tr("{tier} plan", { tier: tr(business?.subscription_tier ?? "free") })}</div>
+              <div className="text-3xl font-bold">{tr(planFor(business?.subscription_tier).reach)}</div>
+              <div className="text-sm text-ink-500">{tr("{tier} plan", { tier: tr(planFor(business?.subscription_tier).name) })}</div>
+              {business?.subscription_tier !== "state" && (
+                <Link href="/dashboard/subscription" className="inline-block mt-3 text-sm font-semibold text-primary-600 hover:underline">
+                  {tr("Reach more people")} →
+                </Link>
+              )}
             </div>
           </section>
 

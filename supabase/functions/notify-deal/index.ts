@@ -26,7 +26,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: promo, error } = await db
       .from("promotions")
-      .select("id, business_id, title, image_url, discount_type, discount_value, businesses!inner(name, logo_url)")
+      .select("id, business_id, title, image_url, discount_type, discount_value, businesses!inner(name, logo_url, city)")
       .eq("id", promotion_id)
       .single();
     if (error || !promo) return json({ error: "promotion not found" }, 404);
@@ -42,11 +42,14 @@ Deno.serve(async (req: Request) => {
 
     let sent = 0;
     for (const person of audience ?? []) {
-      const dist = person.distance_meters < 1000
-        ? `${Math.round(person.distance_meters)} m`
-        : `${(person.distance_meters / 1000).toFixed(1)} km`;
+      const d = person.distance_meters as number | null;
       const title = `${label} en ${biz.name}`;
-      const body = `Nueva oferta a ${dist} de ti: ${promo.title}. Toca para canjear.`;
+      // City/State packages reach people far away (or with no recent GPS):
+      // mention the city instead of a distance.
+      const where = d == null || d > 20000
+        ? (biz.city ? `en ${biz.city}` : "cerca de ti")
+        : `a ${d < 1000 ? `${Math.round(d)} m` : `${(d / 1000).toFixed(1)} km`} de ti`;
+      const body = `Nueva oferta ${where}: ${promo.title}. Toca para canjear.`;
 
       try {
         const result = await sendDealPush(person.push_token, person.device_platform, {

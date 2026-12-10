@@ -59,7 +59,7 @@ class City {
 }
 
 const mexicanCities = <City>[
-  City('Ciudad de México', 'CDMX', 19.4326, -99.1332),
+  City('Ciudad de México', 'Ciudad de México', 19.4326, -99.1332),
   City('Guadalajara', 'Jalisco', 20.6597, -103.3496),
   City('Monterrey', 'Nuevo León', 25.6866, -100.3161),
   City('Puebla', 'Puebla', 19.0414, -98.2063),
@@ -69,7 +69,7 @@ const mexicanCities = <City>[
   City('Tijuana', 'Baja California', 32.5149, -117.0382),
   City('León', 'Guanajuato', 21.1250, -101.6860),
   City('Toluca', 'Estado de México', 19.2826, -99.6557),
-  City('San Luis Potosí', 'SLP', 22.1565, -100.9855),
+  City('San Luis Potosí', 'San Luis Potosí', 22.1565, -100.9855),
   City('Oaxaca', 'Oaxaca', 17.0732, -96.7266),
 ];
 

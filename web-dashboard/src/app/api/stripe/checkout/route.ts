@@ -15,6 +15,8 @@ const supabaseAdmin = createClient(
 const PRICE_IDS: Record<string, string> = {
   premium: process.env.STRIPE_PREMIUM_PRICE_ID || "price_1TICCK2cfjexrkBqpbr03cXE",
   gold: process.env.STRIPE_GOLD_PRICE_ID || "price_1TICCL2cfjexrkBqIFUwYHbg",
+  // State plan: create the price in Stripe and set this env var.
+  ...(process.env.STRIPE_STATE_PRICE_ID ? { state: process.env.STRIPE_STATE_PRICE_ID } : {}),
 };
 
 export async function POST(req: NextRequest) {

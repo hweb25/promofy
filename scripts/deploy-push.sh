@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Turns on server push for Promofy in one go.
 #   SUPABASE_ACCESS_TOKEN=sbp_... ./scripts/deploy-push.sh [firebase-service-account.json]
-# - applies migration 004_push.sql
+# - applies migrations 004_push.sql and 005_packages.sql
 # - deploys send-notification and notify-deal
 # - sets PUSH_HOOK_SECRET (+ FIREBASE_SERVICE_ACCOUNT if a JSON file is given)
 # - points the database trigger at notify-deal
@@ -17,8 +17,9 @@ sql() {
     curl -fsS -X POST "$API/database/query" -H "$AUTH" -H "Content-Type: application/json" -d @- >/dev/null
 }
 
-echo "→ Database: migration 004_push.sql"
+echo "→ Database: migrations 004_push.sql, 005_packages.sql"
 sql < supabase/migrations/004_push.sql
+sql < supabase/migrations/005_packages.sql
 
 SECRET=$(openssl rand -hex 24)
 echo "→ Function secrets"
