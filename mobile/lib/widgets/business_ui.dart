@@ -23,7 +23,7 @@ Color promoStatusColor(String s) {
     case 'paused':
       return AppTheme.warningColor;
     case 'scheduled':
-      return const Color(0xFF5C8FFF);
+      return const Color(0xFF3DDC97);
     case 'draft':
       return AppTheme.infoColor;
     default:
@@ -85,7 +85,7 @@ class PromoBanner extends StatelessWidget {
         child: Stack(fit: StackFit.expand, children: [
           const DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [Color(0xFF8FB5FF), AppTheme.primaryColor], begin: Alignment.topLeft, end: Alignment.bottomRight),
+              gradient: LinearGradient(colors: [Color(0xFF8FE3BC), AppTheme.primaryColor], begin: Alignment.topLeft, end: Alignment.bottomRight),
             ),
           ),
           if (imageUrl != null && imageUrl!.isNotEmpty)

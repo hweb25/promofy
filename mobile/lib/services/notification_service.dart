@@ -96,7 +96,7 @@ class NotificationService {
             enableVibration: true,
             vibrationPattern: _vibration,
             enableLights: true,
-            ledColor: const Color(0xFF2F6BFF),
+            ledColor: const Color(0xFF111215),
           ));
       _ready = true;
     } catch (e) {
@@ -205,7 +205,7 @@ class NotificationService {
           importance: Importance.max,
           priority: Priority.high,
           icon: '@drawable/ic_notification',
-          color: const Color(0xFF2F6BFF),
+          color: const Color(0xFF111215),
           largeIcon: roundLogo != null ? ByteArrayAndroidBitmap(roundLogo) : null,
           styleInformation: style,
           playSound: true,

@@ -4,7 +4,7 @@ import '../config/theme.dart';
 import '../models/promotion.dart';
 import 'soft_ui.dart';
 
-/// Discount tag: solid brand blue, white bold text ("-30%", "2x1").
+/// Discount tag: mint with dark bold text ("-30%", "2x1").
 class DiscountTag extends StatelessWidget {
   final String label;
   final bool onPhoto;
@@ -15,7 +15,7 @@ class DiscountTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: AppTheme.primaryColor,
+        color: Soft.mint,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
@@ -25,7 +25,7 @@ class DiscountTag extends StatelessWidget {
           fontSize: 12,
           height: 1.25,
           fontWeight: FontWeight.w700,
-          color: Colors.white,
+          color: Soft.ink,
         ),
       ),
     );

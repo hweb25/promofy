@@ -402,7 +402,7 @@ class _ActiveViewState extends State<_ActiveView> {
                                   value: progress,
                                   minHeight: 5,
                                   backgroundColor: const Color(0xFFECEEF2),
-                                  valueColor: AlwaysStoppedAnimation(urgent ? AppTheme.errorColor : AppTheme.primaryColor),
+                                  valueColor: AlwaysStoppedAnimation(urgent ? AppTheme.errorColor : Soft.mint),
                                 ),
                               ),
                             ],
@@ -493,7 +493,7 @@ class _ActiveViewState extends State<_ActiveView> {
                   TextButton(
                     onPressed: () => context.go('/consumer/coupons'),
                     child: const Text('Ver mis cupones',
-                        style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
+                        style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, color: Soft.ink)),
                   ),
                 ],
               ),
@@ -555,14 +555,14 @@ class _PassHeader extends StatelessWidget {
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(color: expired ? Colors.white : Soft.mint, borderRadius: BorderRadius.circular(10)),
                 child: Text(
                   c.discountLabel,
                   style: TextStyle(
                     fontFamily: 'Poppins',
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    color: expired ? AppTheme.textSecondary : AppTheme.primaryDark,
+                    color: expired ? AppTheme.textSecondary : Soft.ink,
                   ),
                 ),
               ),

@@ -288,8 +288,8 @@ class _Photo extends StatelessWidget {
       child: CachedNetworkImage(
         imageUrl: _photo(id),
         fit: BoxFit.cover,
-        placeholder: (_, __) => Container(color: const Color(0xFFDCE8FF)),
-        errorWidget: (_, __, ___) => Container(color: const Color(0xFFDCE8FF)),
+        placeholder: (_, __) => Container(color: const Color(0xFFD6F5E6)),
+        errorWidget: (_, __, ___) => Container(color: const Color(0xFFD6F5E6)),
       ),
     );
   }
@@ -393,7 +393,7 @@ class _MapHero extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFEEF4FF),
+        color: const Color(0xFFEEF9F3),
         borderRadius: BorderRadius.circular(32),
       ),
       clipBehavior: Clip.antiAlias,

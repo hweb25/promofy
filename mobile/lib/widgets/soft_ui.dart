@@ -8,26 +8,31 @@ class Soft {
   static const ink = Color(0xFF111215);
   static const grey = Color(0xFFF2F3F5);
   static const muted = Color(0xFF9EA3AE);
-  static const blueTile = Color(0xFFE4EEFF);
-  static const skyTile = Color(0xFFE3F4FF);
+  /// Mint tiles behind icons (historic name).
+  static const blueTile = Color(0xFFE3F8EE);
+  static const skyTile = Color(0xFFEEF9F3);
+
+  /// Mint accent for tags and highlights, with dark text on top.
+  static const mint = Color(0xFF3DDC97);
+  static const mintDeep = Color(0xFF0B5C3E);
   static const greyTile = Color(0xFFF0F1F3);
 
-  /// Brand blue — buttons, selected states, highlights.
+  /// Ink — buttons and selected states.
   static const brand = AppTheme.primaryColor;
-  static const brandDeep = Color(0xFF1A45B5);
+  static const brandDeep = Color(0xFF0B0C0E);
 
   /// The splash gradient (diagonal), for cards and buttons.
   static const brandGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF3B78FF), Color(0xFF2F6BFF), Color(0xFF1A45B5)],
+    colors: [Color(0xFF2B2D33), Color(0xFF111215), Color(0xFF0B0C0E)],
   );
 
   /// The splash gradient (vertical), behind full-screen pages.
   static const brandBackdrop = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFF3B78FF), Color(0xFF2F6BFF), Color(0xFF1A45B5)],
+    colors: [Color(0xFF2B2D33), Color(0xFF111215), Color(0xFF0B0C0E)],
     stops: [0.0, 0.5, 1.0],
   );
 

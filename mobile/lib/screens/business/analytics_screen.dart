@@ -22,7 +22,7 @@ const _labels = {
   'offer_redeemed': 'Usadas',
 };
 const _colors = {
-  'notification_sent': Color(0xFF8FB5FF),
+  'notification_sent': Color(0xFF8FE3BC),
   'notification_opened': AppTheme.infoColor,
   'promotion_viewed': AppTheme.accentColor,
   'offer_claimed': AppTheme.primaryColor,

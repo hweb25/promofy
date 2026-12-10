@@ -3,11 +3,13 @@ import 'package:flutter/services.dart';
 
 class AppTheme {
   // ── Brand Colors ──────────────────────────────────────────────────────────
-  static const Color primaryColor = Color(0xFF2F6BFF);   // Promofy blue
-  static const Color primaryLight = Color(0xFF8FB5FF);
-  static const Color primaryDark  = Color(0xFF1A45B5);
-  static const Color accentColor  = Color(0xFF5C8FFF);   // light blue
-  static const Color accentLight  = Color(0xFFBCD3FF);
+  static const Color primaryColor = Color(0xFF111215);   // ink: actions, selection
+  static const Color primaryLight = Color(0xFF8FE3BC);
+  static const Color primaryDark  = Color(0xFF0B0C0E);
+  static const Color accentColor  = Color(0xFF3DDC97);   // mint: highlights, tags
+  static const Color mintSoft     = Color(0xFFE3F8EE);   // mint tiles
+  static const Color mintDeep     = Color(0xFF0B5C3E);   // text/icons on mint
+  static const Color accentLight  = Color(0xFFC9F3DF);
 
   static const Color secondaryColor = Color(0xFF111215); // black CTA
   static const Color successColor   = Color(0xFF14B85C);
@@ -35,19 +37,19 @@ class AppTheme {
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF5C8FFF), primaryColor, Color(0xFF1F55E0)],
+    colors: [Color(0xFF2B2D33), primaryColor, Color(0xFF0B0C0E)],
   );
 
   static const LinearGradient splashGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFF3B78FF), Color(0xFF2F6BFF), Color(0xFF1A45B5)],
+    colors: [Color(0xFF2B2D33), Color(0xFF111215), Color(0xFF0B0C0E)],
   );
 
   static const LinearGradient accentGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [accentColor, primaryColor],
+    colors: [Color(0xFF2B2D33), primaryColor],
   );
 
   // Teal "action/confirm" gradient — Promofy's equivalent of the Rappi-style
@@ -60,7 +62,7 @@ class AppTheme {
 
   // Violet kept as a secondary accent for the promo banner + avatar
   // (per the Stitch design: orange everywhere, violet on the banner/avatar).
-  static const Color violetAccent = Color(0xFF1F55E0);
+  static const Color violetAccent = Color(0xFF1E2026);
   static const LinearGradient bannerGradient = LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
@@ -70,7 +72,7 @@ class AppTheme {
   static const LinearGradient cardHeaderGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [primaryColor, primaryLight],
+    colors: [Color(0xFF2B2D33), primaryColor],
   );
 
   // ── Shadows ───────────────────────────────────────────────────────────────
@@ -117,12 +119,12 @@ class AppTheme {
         brightness: Brightness.light,
         primary: primaryColor,
         onPrimary: Colors.white,
-        primaryContainer: const Color(0xFFDCE8FF),
+        primaryContainer: const Color(0xFFD6F5E6),
         onPrimaryContainer: primaryDark,
         secondary: accentColor,
         onSecondary: Colors.white,
-        secondaryContainer: const Color(0xFFEEF4FF),
-        onSecondaryContainer: const Color(0xFF173A8F),
+        secondaryContainer: const Color(0xFFEEF9F3),
+        onSecondaryContainer: const Color(0xFF0B5C3E),
         tertiary: secondaryColor,
         onTertiary: Colors.white,
         tertiaryContainer: const Color(0xFFE6F7EE),
@@ -467,12 +469,12 @@ class AppTheme {
   // Category accents stay in the Promofy blue family (no black/navy).
   static Color categoryColor(String category) {
     switch (category.toLowerCase()) {
-      case 'restaurant':  return const Color(0xFF2F6BFF);
+      case 'restaurant':  return const Color(0xFF111215);
       case 'bar':         return const Color(0xFF4C63E6);
-      case 'cafe':        return const Color(0xFF1F55E0);
+      case 'cafe':        return const Color(0xFF1E2026);
       case 'food_truck':
-      case 'food truck':  return const Color(0xFF3B78FF);
-      case 'bakery':      return const Color(0xFF5C8FFF);
+      case 'food truck':  return const Color(0xFF2B2D33);
+      case 'bakery':      return const Color(0xFF3DDC97);
       default:            return primaryColor;
     }
   }
