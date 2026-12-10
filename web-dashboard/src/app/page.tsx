@@ -349,11 +349,14 @@ export default function Landing() {
       {/* ---------- Footer ---------- */}
       <footer className="mx-auto max-w-6xl px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-ink-400">
         <BrandLogo size="sm" />
-        <div className="flex flex-wrap justify-center gap-6">
+        <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
           {nav.map((n) => (
             <a key={n.href} href={n.href} className="hover:text-ink-900">{n.label}</a>
           ))}
           <Link href="/auth" className="hover:text-ink-900">{t("Acceso negocios", "Business login")}</Link>
+          <Link href="/privacidad" className="hover:text-ink-900">{t("Privacidad", "Privacy")}</Link>
+          <Link href="/terminos" className="hover:text-ink-900">{t("Términos", "Terms")}</Link>
+          <Link href="/eliminar-cuenta" className="hover:text-ink-900">{t("Eliminar cuenta", "Delete account")}</Link>
         </div>
         <p>© {new Date().getFullYear()} Promofy</p>
       </footer>

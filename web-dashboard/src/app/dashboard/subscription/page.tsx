@@ -9,6 +9,14 @@ import { useBusiness } from "@/lib/business";
 import { cn } from "@/lib/utils";
 import { PageHeader, PageSkeleton } from "@/components/ui";
 import { PLANS, planFor } from "@/lib/plans";
+import { supabase } from "@/lib/supabase";
+
+// API calls carry the Supabase session so the server knows who is asking.
+async function authHeaders(): Promise<Record<string, string>> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  return { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) };
+}
 
 const ICONS = { free: Star, premium: Zap, gold: Crown, state: Map } as const;
 const plans = PLANS.map((p) => ({
@@ -28,8 +36,8 @@ export default function SubscriptionPage() {
     try {
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tier, userId: user.id, businessId: business.id }),
+        headers: await authHeaders(),
+        body: JSON.stringify({ tier, businessId: business.id }),
       });
       const data = await res.json();
       if (data.url) window.location.href = data.url;
@@ -46,8 +54,8 @@ export default function SubscriptionPage() {
     try {
       const res = await fetch("/api/stripe/portal", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ customerId: business.stripe_customer_id }),
+        headers: await authHeaders(),
+        body: JSON.stringify({ businessId: business.id }),
       });
       const data = await res.json();
       if (data.url) window.location.href = data.url;

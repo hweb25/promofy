@@ -6,6 +6,7 @@ import '../../config/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/business_provider.dart';
 import '../../widgets/effects.dart';
+import '../../widgets/account_actions.dart';
 
 class BusinessProfileScreen extends ConsumerStatefulWidget {
   const BusinessProfileScreen({super.key});
@@ -138,11 +139,21 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
                 } else if (v == 'logout') {
                   await ref.read(authServiceProvider).signOut();
                   if (mounted) context.go('/auth/login');
+                } else if (v == 'privacy') {
+                  await openLegal(context, 'privacidad');
+                } else if (v == 'terms') {
+                  await openLegal(context, 'terminos');
+                } else if (v == 'delete') {
+                  await confirmDeleteAccount(context, ref);
                 }
               },
               itemBuilder: (_) => [
                 const PopupMenuItem(value: 'switch', child: Text('Cambiar a cliente')),
                 const PopupMenuItem(value: 'logout', child: Text('Cerrar sesión')),
+                const PopupMenuItem(value: 'privacy', child: Text('Privacidad')),
+                const PopupMenuItem(value: 'terms', child: Text('Términos')),
+                const PopupMenuItem(
+                    value: 'delete', child: Text('Eliminar cuenta', style: TextStyle(color: Color(0xFFE5484D)))),
               ],
             ),
         ],

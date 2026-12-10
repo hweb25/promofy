@@ -41,6 +41,7 @@ supabase/.temp/
 run_migration.js
 package.json
 package-lock.json
+!web-dashboard/package-lock.json
 node_modules/
 
 # Keep the web dashboard manifest tracked

@@ -5,7 +5,7 @@ import { tr } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import dynamic from "next/dynamic";
-import { Camera, Crosshair, Loader2, MapPin, Radar, Save, Search, Store } from "lucide-react";
+import { Camera, Crosshair, Loader2, MapPin, Radar, Save, Search, Store, Trash2 } from "lucide-react";
 import { geocodeOSM, parseLocation } from "@/components/LocationPicker";
 import { supabase } from "@/lib/supabase";
 import { useBusiness } from "@/lib/business";
@@ -337,6 +337,64 @@ export default function SettingsPage() {
           </button>
         </aside>
       </form>
+
+      <DeleteAccount />
     </div>
+  );
+}
+
+// Account deletion (required by Apple/Google; also linked from /eliminar-cuenta).
+function DeleteAccount() {
+  const [confirming, setConfirming] = useState(false);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const word = tr("DELETE");
+
+  async function remove() {
+    setBusy(true);
+    const { data, error } = await supabase.rpc("delete_my_account");
+    if (error || !(data as { success?: boolean } | null)?.success) {
+      setBusy(false);
+      return toast.error(tr("Could not delete the account. Please try again."));
+    }
+    await supabase.auth.signOut();
+    window.location.href = "/";
+  }
+
+  return (
+    <section className="card p-6 mt-6 border border-red-100">
+      <div className="flex items-center gap-2 font-bold text-red-600">
+        <Trash2 className="w-5 h-5" /> {tr("Delete account")}
+      </div>
+      <p className="text-sm text-ink-500 mt-2 max-w-2xl">
+        {tr("Deletes your account, your business, its promotions and statistics. This cannot be undone. Cancel any paid plan first under Subscription → Manage.")}
+      </p>
+      {!confirming ? (
+        <button type="button" onClick={() => setConfirming(true)} className="btn-secondary mt-4 !text-red-600">
+          {tr("Delete account")}
+        </button>
+      ) : (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={tr("Type {word} to confirm", { word })}
+            className="input max-w-xs"
+          />
+          <button
+            type="button"
+            disabled={busy || text.trim().toUpperCase() !== word}
+            onClick={remove}
+            className="btn-primary !bg-red-600 hover:!bg-red-700 disabled:opacity-50"
+          >
+            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+            {tr("Delete forever")}
+          </button>
+          <button type="button" onClick={() => { setConfirming(false); setText(""); }} className="text-sm text-ink-500 hover:text-ink-900">
+            {tr("Cancel")}
+          </button>
+        </div>
+      )}
+    </section>
   );
 }

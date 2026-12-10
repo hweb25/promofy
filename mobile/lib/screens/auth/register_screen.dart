@@ -6,6 +6,7 @@ import '../../config/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/confirm_email_sheet.dart';
+import '../../widgets/account_actions.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -367,15 +368,20 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     const SizedBox(height: 24),
 
                     // Terms note
-                    Text(
-                      'Al crear una cuenta aceptas nuestros\nTérminos del servicio y Aviso de privacidad.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 11,
-                        color: AppTheme.textLight,
-                        height: 1.5,
-                      ),
+                    Column(
+                      children: [
+                        Text(
+                          'Al crear una cuenta aceptas nuestros Términos y el Aviso de privacidad:',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 11,
+                            color: AppTheme.textLight,
+                            height: 1.5,
+                          ),
+                        ),
+                        LegalLinks(color: AppTheme.primaryColor),
+                      ],
                     ).animate().fadeIn(delay: 380.ms, duration: 400.ms),
 
                     const SizedBox(height: 20),

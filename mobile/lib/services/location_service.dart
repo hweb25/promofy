@@ -5,15 +5,11 @@ import 'package:permission_handler/permission_handler.dart';
 class LocationService {
   StreamSubscription<Position>? _positionSubscription;
 
-  // Request location permissions
+  // Location is only used while the app is open ("when in use"); the app
+  // never tracks people in the background.
   Future<bool> requestPermissions() async {
-    var status = await Permission.locationWhenInUse.request();
-    if (status.isGranted) {
-      // Also request "always" for background geofencing
-      final alwaysStatus = await Permission.locationAlways.request();
-      return alwaysStatus.isGranted || status.isGranted;
-    }
-    return false;
+    final status = await Permission.locationWhenInUse.request();
+    return status.isGranted;
   }
 
   // Check if location services are enabled

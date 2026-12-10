@@ -53,7 +53,7 @@ export default function RedeemPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const rafRef = useRef<number>();
+  const rafRef = useRef<number | undefined>(undefined);
 
   const loadHistory = useCallback(async () => {
     if (business) setHistory(await fetchRedemptions(business.id, 30));

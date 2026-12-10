@@ -8,6 +8,7 @@ import '../../providers/promotion_provider.dart';
 import '../../services/notification_service.dart';
 import '../../services/supabase_service.dart';
 import '../../widgets/soft_ui.dart';
+import '../../widgets/account_actions.dart';
 import '../../services/coupon_wallet.dart';
 
 const _buildNumber = String.fromEnvironment('BUILD_NUMBER', defaultValue: 'dev');
@@ -115,7 +116,10 @@ class ProfileScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 30),
             const Text('Hola,', style: Soft.hello),
-            Text(name, style: Soft.display, maxLines: 2, overflow: TextOverflow.ellipsis),
+            GestureDetector(
+              onTap: () => showEditNameSheet(context, ref, fullName),
+              child: Text(name, style: Soft.display, maxLines: 2, overflow: TextOverflow.ellipsis),
+            ),
             if (email.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(email, style: Soft.label.copyWith(fontSize: 13.5)),
@@ -232,6 +236,12 @@ class ProfileScreen extends ConsumerWidget {
             const Text('Ajustes', style: Soft.section),
             const SizedBox(height: 12),
             _Row(
+              icon: Icons.person_outline_rounded,
+              label: 'Tu nombre',
+              caption: fullName.isEmpty ? 'Dinos cómo llamarte' : fullName,
+              onTap: () => showEditNameSheet(context, ref, fullName),
+            ),
+            _Row(
               icon: Icons.tune_rounded,
               label: 'Mi ciudad e intereses',
               caption: 'Elige qué ofertas quieres ver',
@@ -279,7 +289,17 @@ class ProfileScreen extends ConsumerWidget {
                     style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600)),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
+            Center(
+              child: TextButton.icon(
+                onPressed: () => confirmDeleteAccount(context, ref),
+                style: TextButton.styleFrom(foregroundColor: const Color(0xFFE5484D)),
+                icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                label: const Text('Eliminar cuenta',
+                    style: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600)),
+              ),
+            ),
+            const LegalLinks(),
             Center(child: Text('Promofy · build $_buildNumber', style: Soft.label.copyWith(fontSize: 12))),
           ],
         ),

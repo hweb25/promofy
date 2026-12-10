@@ -229,6 +229,14 @@ export default function AuthPage() {
             <button type="submit" disabled={loading} className="btn-primary w-full py-3">
               {tr(loading ? "Please wait…" : resetMode ? "Send reset link" : isLogin ? "Sign in" : "Create account")}
             </button>
+            {!isLogin && !resetMode && (
+              <p className="text-xs text-ink-400 text-center leading-relaxed">
+                {tr("By creating an account you accept the")}{" "}
+                <Link href="/terminos" className="underline hover:text-ink-900">{tr("Terms")}</Link>{" "}
+                {tr("and the")}{" "}
+                <Link href="/privacidad" className="underline hover:text-ink-900">{tr("Privacy policy")}</Link>.
+              </p>
+            )}
           </form>
 
           {resetMode ? (

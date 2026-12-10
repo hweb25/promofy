@@ -1,23 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
-import { createClient } from "@supabase/supabase-js";
 import { PLANS } from "@/lib/plans";
+import { supabaseAdmin } from "@/lib/server-auth";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2024-04-10",
 });
-
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
 
 const TIER_RADIUS: Record<string, number> = Object.fromEntries(PLANS.map((p) => [p.tier, p.radiusMeters]));
 const FREE_RADIUS = TIER_RADIUS.free;
 
 export async function POST(req: NextRequest) {
   const body = await req.text();
-  const signature = req.headers.get("stripe-signature")!;
+  const signature = req.headers.get("stripe-signature");
+  if (!signature || !process.env.STRIPE_WEBHOOK_SECRET) {
+    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+  }
 
   let event: Stripe.Event;
 
