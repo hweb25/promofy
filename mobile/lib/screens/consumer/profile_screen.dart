@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:shimmer/shimmer.dart';
-import '../../config/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/promotion_provider.dart';
-import '../../widgets/effects.dart';
 import '../../services/notification_service.dart';
 import '../../services/supabase_service.dart';
+import '../../widgets/soft_ui.dart';
 
 const _buildNumber = String.fromEnvironment('BUILD_NUMBER', defaultValue: 'dev');
 
@@ -70,309 +68,203 @@ Future<void> _testAlert(BuildContext context, WidgetRef ref) async {
   );
 }
 
-void _comingSoon(BuildContext context) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(
-      content: const Text('Muy pronto ✨',
-          style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w500)),
-      behavior: SnackBarBehavior.floating,
-      duration: const Duration(seconds: 2),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-    ),
-  );
-}
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(profileProvider);
+    final profile = ref.watch(profileProvider).valueOrNull;
     final redemptions = ref.watch(myRedemptionsProvider);
+    final isOwner = ref.watch(isBusinessOwnerProvider);
 
-    final name = profile.valueOrNull?['full_name']?.toString() ?? 'Miembro';
-    final email = profile.valueOrNull?['email']?.toString() ?? '';
-    final initial = name.isNotEmpty ? name[0].toUpperCase() : 'U';
+    final fullName = profile?['full_name']?.toString().trim() ?? '';
+    final name = fullName.isEmpty ? 'Miembro' : fullName;
+    final email = profile?['email']?.toString() ?? ref.watch(currentUserProvider)?.email ?? '';
+    final list = redemptions.valueOrNull ?? const [];
+    final claimed = list.length;
+    final redeemed = list.where((r) => r.isRedeemed).length;
+    final activeCodes = list.where((r) => r.canRedeem).toList();
+    String n(int v) => redemptions.isLoading ? '–' : '$v';
 
-    final loading = redemptions.isLoading;
-    final claimed = redemptions.valueOrNull?.length ?? 0;
-    final redeemed =
-        redemptions.valueOrNull?.where((r) => r.isRedeemed).length ?? 0;
-    final active =
-        redemptions.valueOrNull?.where((r) => r.canRedeem).length ?? 0;
-
-    return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
-        children: [
-          SafeArea(bottom: false, child: const SizedBox(height: 12)),
-
-          // ── Identity ────────────────────────────────────────────────────
-          Center(
-            child: Column(
+    return Container(
+      color: Colors.white,
+      child: RefreshIndicator(
+        color: Soft.ink,
+        onRefresh: () async => ref.invalidate(myRedemptionsProvider),
+        child: ListView(
+          physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+          padding: EdgeInsets.fromLTRB(24, MediaQuery.of(context).padding.top + 14, 24, 40),
+          children: [
+            Row(
               children: [
-                Stack(
-                  alignment: Alignment.bottomCenter,
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
-                      width: 96,
-                      height: 96,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: AppTheme.bannerGradient,
-                        border: Border.all(color: AppTheme.accentColor, width: 3),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppTheme.primaryDark.withOpacity(0.25),
-                            blurRadius: 20,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        initial,
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 38,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      bottom: -8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 3),
-                        decoration: BoxDecoration(
-                          gradient: AppTheme.accentGradient,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                              color: AppTheme.backgroundColor, width: 2),
-                        ),
-                        child: const Text(
-                          'Miembro',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                SoftIconButton(icon: Icons.home_outlined, onTap: () => context.go('/consumer')),
+                const Spacer(),
+                Container(
+                  width: 50,
+                  height: 50,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: Soft.ink, borderRadius: BorderRadius.circular(17)),
+                  child: Text(name[0].toUpperCase(),
+                      style: const TextStyle(
+                          fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
                 ),
-                const SizedBox(height: 18),
-                Text(
-                  name,
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.textPrimary,
+              ],
+            ),
+            const SizedBox(height: 30),
+            const Text('Hola,', style: Soft.hello),
+            Text(name, style: Soft.display, maxLines: 2, overflow: TextOverflow.ellipsis),
+            if (email.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(email, style: Soft.label.copyWith(fontSize: 13.5)),
+            ],
+            const SizedBox(height: 28),
+            const Text('Tus ahorros', style: Soft.section),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 168,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: StatTile(
+                      vertical: true,
+                      icon: Icons.local_offer_rounded,
+                      value: n(claimed),
+                      caption: 'canjeadas',
+                      color: Soft.blueTile,
+                    ),
                   ),
-                ),
-                if (email.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    email,
-                    style: const TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 13,
-                      color: AppTheme.textSecondary,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: StatTile(
+                      vertical: true,
+                      icon: Icons.verified_rounded,
+                      value: n(redeemed),
+                      caption: 'usadas',
+                      color: Soft.mintTile,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: StatTile(
+                      vertical: true,
+                      icon: Icons.qr_code_rounded,
+                      value: n(activeCodes.length),
+                      caption: 'activas',
+                      color: Soft.greyTile,
                     ),
                   ),
                 ],
-              ],
-            ),
-          ).animate().fadeIn(duration: 400.ms),
-
-          const SizedBox(height: 24),
-
-          // ── Stat cards ──────────────────────────────────────────────────
-          Row(
-            children: [
-              _StatCard(
-                value: claimed,
-                label: 'Canjeadas',
-                icon: Icons.local_offer_rounded,
-                color: AppTheme.successColor,
-                loading: loading,
               ),
-              const SizedBox(width: 12),
-              _StatCard(
-                value: redeemed,
-                label: 'Usadas',
-                icon: Icons.verified_rounded,
-                color: AppTheme.infoColor,
-                loading: loading,
-              ),
-              const SizedBox(width: 12),
-              _StatCard(
-                value: active,
-                label: 'Activas',
-                icon: Icons.bolt_rounded,
-                color: AppTheme.accentColor,
-                loading: loading,
-              ),
+            ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.08, end: 0),
+            if (activeCodes.isNotEmpty) ...[
+              const SizedBox(height: 28),
+              const Text('Códigos activos', style: Soft.section),
+              const SizedBox(height: 12),
+              ...activeCodes.map((r) {
+                final mins = r.timeRemaining.inMinutes;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Material(
+                    color: Soft.ink,
+                    borderRadius: BorderRadius.circular(24),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(24),
+                      onTap: () => context.push('/consumer/redemption/${r.id}'),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 46,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.12), borderRadius: BorderRadius.circular(15)),
+                              child: const Icon(Icons.qr_code_2_rounded, color: Colors.white),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(r.redemptionCode,
+                                      style: const TextStyle(
+                                          fontFamily: 'Poppins',
+                                          fontSize: 16,
+                                          letterSpacing: 2,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.white)),
+                                  Text(mins < 1 ? 'Vence en menos de un minuto' : 'Vence en $mins min',
+                                      style: TextStyle(
+                                          fontFamily: 'Poppins',
+                                          fontSize: 12.5,
+                                          color: Colors.white.withOpacity(0.65))),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
             ],
-          ).animate().fadeIn(delay: 120.ms, duration: 400.ms).slideY(
-              begin: 0.15, end: 0, delay: 120.ms, duration: 400.ms),
-
-          const SizedBox(height: 24),
-
-          // ── Menu ────────────────────────────────────────────────────────
-          _MenuTile(
-            icon: Icons.tune_rounded,
-            color: AppTheme.primaryColor,
-            label: 'Mi ciudad e intereses',
-            onTap: () => context.push('/setup?edit=1'),
-          ),
-          _MenuTile(
-            icon: Icons.confirmation_number_rounded,
-            color: AppTheme.primaryColor,
-            label: 'Mis canjes',
-            onTap: () => _comingSoon(context),
-          ),
-          _MenuTile(
-            icon: Icons.favorite_rounded,
-            color: AppTheme.errorColor,
-            label: 'Favoritos',
-            onTap: () => _comingSoon(context),
-          ),
-          _MenuTile(
-            icon: Icons.notifications_active_rounded,
-            color: AppTheme.infoColor,
-            label: 'Probar una alerta',
-            onTap: () => _testAlert(context, ref),
-          ),
-          _MenuTile(
-            icon: Icons.cloud_upload_rounded,
-            color: AppTheme.primaryColor,
-            label: 'Probar notificación del servidor',
-            onTap: () => _testServerPush(context),
-          ),
-          _MenuTile(
-            icon: Icons.storefront_rounded,
-            color: AppTheme.secondaryColor,
-            label: 'Cambiar a negocio',
-            onTap: () => context.go('/auth/role-select'),
-          ),
-          _MenuTile(
-            icon: Icons.help_rounded,
-            color: AppTheme.violetAccent,
-            label: 'Ayuda y soporte',
-            onTap: () => _comingSoon(context),
-          ),
-
-          const SizedBox(height: 14),
-
-          // ── Log out (outlined) ──────────────────────────────────────────
-          SizedBox(
-            height: 54,
-            child: OutlinedButton.icon(
-              onPressed: () async {
-                await ref.read(authServiceProvider).signOut();
-                if (context.mounted) context.go('/auth/login');
-              },
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppTheme.errorColor,
-                side: BorderSide(
-                    color: AppTheme.errorColor.withOpacity(0.4), width: 1.5),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
-              ),
-              icon: const Icon(Icons.logout_rounded, size: 19),
-              label: const Text('Cerrar sesión',
-                  style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700)),
+            const SizedBox(height: 28),
+            const Text('Ajustes', style: Soft.section),
+            const SizedBox(height: 12),
+            _Row(
+              icon: Icons.tune_rounded,
+              label: 'Mi ciudad e intereses',
+              caption: 'Elige qué ofertas quieres ver',
+              onTap: () => context.push('/setup?edit=1'),
             ),
-          ),
-          const SizedBox(height: 14),
-          const Center(
-            child: Text('Promofy · build $_buildNumber',
-                style: TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textSecondary)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Stat card ───────────────────────────────────────────────────────────────
-class _StatCard extends StatelessWidget {
-  final int value;
-  final String label;
-  final IconData icon;
-  final Color color;
-  final bool loading;
-  const _StatCard({
-    required this.value,
-    required this.label,
-    required this.icon,
-    required this.color,
-    required this.loading,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
-        decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 22),
-            const SizedBox(height: 8),
-            if (loading)
-              Shimmer.fromColors(
-                baseColor: color.withOpacity(0.25),
-                highlightColor: color.withOpacity(0.5),
-                child: Container(
-                  width: 26,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
+            _Row(
+              icon: Icons.notifications_active_outlined,
+              label: 'Probar una alerta',
+              caption: 'Escucha el sonido y mira la vista previa',
+              onTap: () => _testAlert(context, ref),
+            ),
+            _Row(
+              icon: Icons.cloud_upload_outlined,
+              label: 'Probar notificación del servidor',
+              caption: 'Una oferta real enviada a este teléfono',
+              onTap: () => _testServerPush(context),
+            ),
+            _Row(
+              icon: Icons.storefront_outlined,
+              label: isOwner ? 'Modo negocio' : 'Registra tu negocio',
+              caption: isOwner ? 'Gestiona tus ofertas y valida códigos' : 'Publica ofertas para la gente cerca',
+              onTap: () => context.go(isOwner ? '/business' : '/auth/role-select'),
+            ),
+            _Row(
+              icon: Icons.map_outlined,
+              label: 'Explorar el mapa',
+              caption: 'Mira todas las ofertas a tu alrededor',
+              onTap: () => context.go('/consumer/map'),
+            ),
+            const SizedBox(height: 18),
+            SizedBox(
+              height: 58,
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  await ref.read(authServiceProvider).signOut();
+                  if (context.mounted) context.go('/auth/login');
+                },
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Soft.ink,
+                  side: const BorderSide(color: Color(0xFFE1E4EA), width: 1.5),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
                 ),
-              )
-            else
-              TweenAnimationBuilder<int>(
-                tween: IntTween(begin: 0, end: value),
-                duration: const Duration(milliseconds: 900),
-                curve: Curves.easeOutCubic,
-                builder: (context, v, _) => Text(
-                  '$v',
-                  style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    color: color,
-                  ),
-                ),
-              ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textSecondary,
+                icon: const Icon(Icons.logout_rounded, size: 19),
+                label: const Text('Cerrar sesión',
+                    style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600)),
               ),
             ),
+            const SizedBox(height: 16),
+            Center(child: Text('Promofy · build $_buildNumber', style: Soft.label.copyWith(fontSize: 12))),
           ],
         ),
       ),
@@ -380,59 +272,48 @@ class _StatCard extends StatelessWidget {
   }
 }
 
-// ── Menu tile (flat card) ───────────────────────────────────────────────────
-class _MenuTile extends StatelessWidget {
+class _Row extends StatelessWidget {
   final IconData icon;
-  final Color color;
   final String label;
+  final String caption;
   final VoidCallback onTap;
-  const _MenuTile({
-    required this.icon,
-    required this.color,
-    required this.label,
-    required this.onTap,
-  });
+  const _Row({required this.icon, required this.label, required this.caption, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: PressableScale(
-        onTap: onTap,
-        pressedScale: 0.98,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          decoration: BoxDecoration(
-            color: AppTheme.surfaceColor,
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: AppTheme.softShadow,
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(13),
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: Soft.grey,
+        borderRadius: BorderRadius.circular(24),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(15)),
+                  child: Icon(icon, color: Soft.ink, size: 21),
                 ),
-                child: Icon(icon, color: color, size: 21),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label,
+                          style: const TextStyle(
+                              fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: Soft.ink)),
+                      Text(caption, style: Soft.label),
+                    ],
                   ),
                 ),
-              ),
-              const Icon(Icons.chevron_right_rounded,
-                  color: AppTheme.textLight, size: 22),
-            ],
+                const Icon(Icons.chevron_right_rounded, color: Soft.muted),
+              ],
+            ),
           ),
         ),
       ),

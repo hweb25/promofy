@@ -15,6 +15,7 @@ import '../../providers/promotion_provider.dart';
 import '../../services/insights_service.dart';
 import '../../widgets/business_ui.dart';
 import '../../widgets/effects.dart';
+import '../../widgets/soft_ui.dart';
 
 const _kDays = 14;
 
@@ -26,7 +27,7 @@ class BusinessHomeScreen extends ConsumerWidget {
     final business = ref.watch(myBusinessProvider);
 
     return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
+      backgroundColor: Colors.white,
       body: business.when(
         data: (biz) => biz == null ? const _BusinessSetupPrompt() : _Dashboard(biz: biz),
         loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
@@ -348,9 +349,9 @@ class _Hero extends StatelessWidget {
 
   String get _greeting {
     final h = DateTime.now().hour;
-    if (h < 12) return 'Buenos días';
-    if (h < 18) return 'Buenas tardes';
-    return 'Buenas noches';
+    if (h < 12) return 'Buenos días,';
+    if (h < 18) return 'Buenas tardes,';
+    return 'Buenas noches,';
   }
 
   @override
@@ -358,96 +359,64 @@ class _Hero extends StatelessWidget {
     final radius = biz.geofenceRadiusMeters < 1000
         ? '${biz.geofenceRadiusMeters} m'
         : '${(biz.geofenceRadiusMeters / 1000).toStringAsFixed(1)} km';
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [kInk, kInk2, Color(0xFF3A1410)]),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
-      ),
-      child: Stack(children: [
-        Positioned(
-          right: -60,
-          top: -40,
-          child: Container(
-            width: 220,
-            height: 220,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(colors: [AppTheme.primaryColor.withOpacity(0.45), Colors.transparent]),
-            ),
-          ),
-        ),
-        SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 16, 22),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('$_greeting 👋', style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: Colors.white.withOpacity(0.6))),
-                    const SizedBox(height: 2),
-                    Row(children: [
-                      Flexible(
-                        child: Text(biz.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontFamily: 'Poppins', fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white)),
+    return ColoredBox(
+      color: Colors.white,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 14, 24, 8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              SoftIconButton(
+                icon: Icons.qr_code_scanner_rounded,
+                onTap: () => context.go('/business/scanner'),
+              ),
+              const Spacer(),
+              PressableScale(
+                onTap: () => context.go('/business/profile'),
+                child: biz.logoUrl != null && biz.logoUrl!.isNotEmpty
+                    ? LogoAvatar(biz.logoUrl, size: 50, radius: 17)
+                    : Container(
+                        width: 50,
+                        height: 50,
+                        decoration: BoxDecoration(color: kInk, borderRadius: BorderRadius.circular(17)),
+                        child: const Icon(Icons.storefront_rounded, color: Colors.white, size: 22),
                       ),
-                      if (biz.isVerified) ...[
-                        const SizedBox(width: 6),
-                        const Icon(Icons.verified_rounded, color: AppTheme.accentLight, size: 20),
-                      ],
-                    ]),
-                  ]),
-                ),
-                PressableScale(
-                  onTap: () => context.go('/business/profile'),
-                  child: Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(14),
-                      image: biz.logoUrl != null ? DecorationImage(image: NetworkImage(biz.logoUrl!), fit: BoxFit.cover) : null,
-                    ),
-                    child: biz.logoUrl == null ? const Icon(Icons.storefront_rounded, color: Colors.white, size: 22) : null,
-                  ),
-                ),
-              ]),
-              const SizedBox(height: 14),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                _HeroChip(icon: Icons.workspace_premium_rounded, label: 'Plan ${biz.subscriptionTier[0].toUpperCase()}${biz.subscriptionTier.substring(1)}'),
-                _HeroChip(icon: Icons.radar_rounded, label: 'Radio $radius'),
-                _HeroChip(
-                  icon: Icons.circle,
-                  iconColor: AppTheme.secondaryColor,
-                  label: '$liveCount activas',
-                  tint: AppTheme.secondaryColor.withOpacity(0.2),
-                ),
-              ]),
-              const SizedBox(height: 18),
-              Row(children: [
-                Expanded(
-                  child: _HeroButton(
-                    icon: Icons.add_rounded,
-                    label: 'Nueva promo',
-                    primary: true,
-                    onTap: () => context.push('/business/promotions/create'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _HeroButton(
-                    icon: Icons.qr_code_scanner_rounded,
-                    label: 'Validar código',
-                    onTap: () => context.go('/business/scanner'),
-                  ),
-                ),
-              ]),
+              ),
             ]),
-          ),
+            const SizedBox(height: 28),
+            Text(_greeting, style: Soft.hello),
+            Row(children: [
+              Flexible(
+                child: Text(biz.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: Soft.display),
+              ),
+              if (biz.isVerified) ...[
+                const SizedBox(width: 8),
+                const Icon(Icons.verified_rounded, color: AppTheme.primaryColor, size: 24),
+              ],
+            ]),
+            const SizedBox(height: 14),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              _HeroChip(
+                icon: Icons.workspace_premium_outlined,
+                label: 'Plan ${biz.subscriptionTier[0].toUpperCase()}${biz.subscriptionTier.substring(1)}',
+              ),
+              _HeroChip(icon: Icons.radar_rounded, label: 'Radio $radius'),
+              _HeroChip(icon: Icons.circle, label: '$liveCount activas', dot: liveCount > 0),
+            ]),
+            const SizedBox(height: 22),
+            DarkCta(
+              title: liveCount == 0
+                  ? 'Publica una oferta y llega a quien pasa frente a tu puerta'
+                  : 'Sigue así: lanza otra oferta hoy',
+              secondary: 'Validar',
+              primary: 'Nueva promo',
+              onSecondary: () => context.go('/business/scanner'),
+              onPrimary: () => context.push('/business/promotions/create'),
+            ),
+          ]),
         ),
-      ]),
+      ),
     );
   }
 }
@@ -455,49 +424,20 @@ class _Hero extends StatelessWidget {
 class _HeroChip extends StatelessWidget {
   final IconData icon;
   final String label;
-  final Color? iconColor;
-  final Color? tint;
-  const _HeroChip({required this.icon, required this.label, this.iconColor, this.tint});
+  final bool dot;
+  const _HeroChip({required this.icon, required this.label, this.dot = false});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(color: tint ?? Colors.white.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(color: Soft.grey, borderRadius: BorderRadius.circular(14)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: iconColor != null ? 8 : 13, color: iconColor ?? Colors.white),
-        const SizedBox(width: 5),
-        Text(label, style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white)),
+        Icon(icon, size: icon == Icons.circle ? 8 : 15, color: dot ? const Color(0xFF22B573) : kInk),
+        const SizedBox(width: 6),
+        Text(label,
+            style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w600, color: kInk)),
       ]),
-    );
-  }
-}
-
-class _HeroButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool primary;
-  final VoidCallback onTap;
-  const _HeroButton({required this.icon, required this.label, required this.onTap, this.primary = false});
-
-  @override
-  Widget build(BuildContext context) {
-    return PressableScale(
-      onTap: onTap,
-      child: Container(
-        height: 48,
-        decoration: BoxDecoration(
-          gradient: primary ? AppTheme.primaryGradient : null,
-          color: primary ? null : Colors.white.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: primary ? AppTheme.floatingShadow : null,
-        ),
-        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(icon, color: Colors.white, size: 20),
-          const SizedBox(width: 6),
-          Text(label, style: const TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w700, color: Colors.white)),
-        ]),
-      ),
     );
   }
 }
@@ -518,7 +458,7 @@ class _StatsGrid extends StatelessWidget {
         label: 'Alcanzados',
         value: NumberFormat.compact().format(sent),
         icon: Icons.campaign_rounded,
-        color: const Color(0xFF8B5CF6),
+        color: const Color(0xFF8FB5FF),
         series: series.series['notification_sent'],
         trend: series.trend('notification_sent'),
       ),
@@ -526,7 +466,7 @@ class _StatsGrid extends StatelessWidget {
         label: 'Abiertas',
         value: NumberFormat.compact().format(opened),
         icon: Icons.visibility_rounded,
-        color: AppTheme.infoColor,
+        color: const Color(0xFF7DCB8E),
         series: series.series['notification_opened'],
         hint: '${pctLabel(opened, sent)} de apertura',
       ),
@@ -718,7 +658,7 @@ class _GridSkeleton extends StatelessWidget {
           child: Container(height: 112, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20))),
         );
     return Shimmer.fromColors(
-      baseColor: const Color(0xFFE8E4F7),
+      baseColor: const Color(0xFFECEEF2),
       highlightColor: Colors.white,
       child: Column(children: [
         Row(children: [card(), const SizedBox(width: 12), card()]),
@@ -736,7 +676,7 @@ class _BoxSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: const Color(0xFFE8E4F7),
+      baseColor: const Color(0xFFECEEF2),
       highlightColor: Colors.white,
       child: Container(height: height, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20))),
     );

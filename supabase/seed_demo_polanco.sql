@@ -64,6 +64,33 @@ select nb.id, b.p_title, b.p_desc, b.d_type, b.d_value, b.orig,
        b.t_start::time, b.t_end::time, 1
 from new_b nb join b on b.name = nb.name;
 
+
+-- 4. Real photos (free Unsplash photos): cover + logo per place, one photo per deal
+with ph(name, cover, logo, promo) as (
+  values
+  ('Café Lincoln',              '1593443320739-77f74939d0da', '1541167760496-1628856ab772', '1541167760496-1628856ab772'),
+  ('Taquería Masaryk',          '1660180750968-4fbc84789a96', '1582234372722-50d7ccc30ebd', '1582234372722-50d7ccc30ebd'),
+  ('Panadería Arquímedes',      '1608198093002-ad4e005484ec', '1617859047277-9f47d2bd9696', '1617859047277-9f47d2bd9696'),
+  ('Bar Horacio',               '1566417713940-fe7c737a9ef2', '1597241693839-07d7fb803af1', '1597241693839-07d7fb803af1'),
+  ('Sushi Homero',              '1553621042-f6e147245754',    '1611143669185-af224c5e3252', '1611143669185-af224c5e3252'),
+  ('Smoothie Bar Lago Alberto', '1627308594190-a057cd4bfac8', '1703668956608-e2693e00754b', '1703668956608-e2693e00754b'),
+  ('Pizzería Granada',          '1579751626657-72bc17010498', '1571997478779-2adcbbe9ab2f', '1571997478779-2adcbbe9ab2f'),
+  ('Food Truck Ejército',       '1561758033-d89a9ad46330',    '1551782450-a2132b4ba21d',    '1551782450-a2132b4ba21d'),
+  ('Repostería Parques',        '1499636136210-6f4ee915583e', '1558961363-fa8fdf82db35',    '1558961363-fa8fdf82db35')
+),
+upd as (
+  update businesses b
+     set cover_image_url = 'https://images.unsplash.com/photo-' || ph.cover || '?auto=format&fit=crop&q=80&w=1200',
+         logo_url        = 'https://images.unsplash.com/photo-' || ph.logo  || '?auto=format&fit=crop&q=80&w=240&h=240'
+    from ph
+   where b.name = ph.name and b.owner_id = 'd3110000-0000-4000-8000-000000000001'
+  returning b.id, ph.promo
+)
+update promotions p
+   set image_url = 'https://images.unsplash.com/photo-' || upd.promo || '?auto=format&fit=crop&q=80&w=1000'
+  from upd
+ where p.business_id = upd.id;
+
 commit;
 
 -- Check: should list 9 demo promotions

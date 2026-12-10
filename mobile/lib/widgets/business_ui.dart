@@ -5,8 +5,8 @@ import '../models/promotion.dart';
 import 'charts.dart';
 
 /// Ink color shared with the web dashboard's dark surfaces.
-const kInk = Color(0xFF110E22);
-const kInk2 = Color(0xFF1C1730);
+const kInk = Color(0xFF111215);
+const kInk2 = Color(0xFF2B2D33);
 
 /// "active" may still be stored for a promo whose dates have passed or not started.
 String effectivePromoStatus(Promotion p) {
@@ -23,7 +23,7 @@ Color promoStatusColor(String s) {
     case 'paused':
       return AppTheme.warningColor;
     case 'scheduled':
-      return const Color(0xFF8B5CF6);
+      return const Color(0xFF5C8FFF);
     case 'draft':
       return AppTheme.infoColor;
     default:
@@ -85,7 +85,7 @@ class PromoBanner extends StatelessWidget {
         child: Stack(fit: StackFit.expand, children: [
           const DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [Color(0xFFFF7A52), AppTheme.accentColor], begin: Alignment.topLeft, end: Alignment.bottomRight),
+              gradient: LinearGradient(colors: [Color(0xFF8FB5FF), AppTheme.primaryColor], begin: Alignment.topLeft, end: Alignment.bottomRight),
             ),
           ),
           if (imageUrl != null && imageUrl!.isNotEmpty)
@@ -146,15 +146,15 @@ class TrendStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: AppTheme.surfaceColor, borderRadius: BorderRadius.circular(20), boxShadow: AppTheme.softShadow),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: Color.lerp(color, Colors.white, 0.86), borderRadius: BorderRadius.circular(26)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(
             width: 34,
             height: 34,
-            decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(11)),
-            child: Icon(icon, color: color, size: 18),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+            child: Icon(icon, color: kInk, size: 18),
           ),
           const Spacer(),
           if (trend != null)
@@ -194,7 +194,7 @@ class TrendStatCard extends StatelessWidget {
                 Text(hint!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppTheme.textLight)),
             ]),
           ),
-          if (series != null && series!.length > 1) Sparkline(values: series!, color: color, width: 54, height: 26),
+          if (series != null && series!.length > 1) Sparkline(values: series!, color: kInk, width: 54, height: 26),
         ]),
       ]),
     );
@@ -210,9 +210,13 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(children: [
-      Expanded(child: Text(title, style: const TextStyle(fontFamily: 'Poppins', fontSize: 17, fontWeight: FontWeight.w700, color: AppTheme.textPrimary))),
+      Expanded(child: Text(title, style: const TextStyle(fontFamily: 'Poppins', fontSize: 17, fontWeight: FontWeight.w700, color: kInk))),
       if (action != null)
-        TextButton(onPressed: onAction, child: Text(action!)),
+        TextButton(
+          onPressed: onAction,
+          style: TextButton.styleFrom(foregroundColor: kInk),
+          child: Text(action!, style: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600)),
+        ),
     ]);
   }
 }

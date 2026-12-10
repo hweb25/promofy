@@ -89,16 +89,16 @@ class _NavItem extends StatelessWidget {
           width: 56,
           height: 56,
           decoration: BoxDecoration(
-            gradient: AppTheme.primaryGradient,
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: AppTheme.floatingShadow,
+            color: const Color(0xFF111215),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [BoxShadow(color: const Color(0xFF111215).withOpacity(0.25), blurRadius: 18, offset: const Offset(0, 8))],
           ),
           child: Icon(icon, color: Colors.white, size: 28),
         ),
       );
     }
 
-    final color = isSelected ? AppTheme.primaryColor : AppTheme.textLight;
+    final color = isSelected ? const Color(0xFF111215) : AppTheme.textLight;
     return PressableScale(
       haptic: false,
       onTap: () {
