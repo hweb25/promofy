@@ -1,529 +1,438 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:shimmer/shimmer.dart';
 import '../../config/theme.dart';
+import '../../models/promotion.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/promotion_provider.dart';
-import '../../widgets/promotion_card.dart';
-import '../../widgets/effects.dart';
+import '../../widgets/soft_ui.dart';
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(profileProvider);
-    final nearbyPromos = ref.watch(nearbyPromotionsProvider);
-    final name =
-        profile.valueOrNull?['full_name']?.toString().split(' ').first ?? 'there';
-
-    return RefreshIndicator(
-      onRefresh: () async => ref.invalidate(nearbyPromotionsProvider),
-      color: AppTheme.primaryColor,
-      child: CustomScrollView(
-        slivers: [
-          // ── Clean white header: location + search + FAB ──────────────────
-          SliverToBoxAdapter(child: _Header(name: name)),
-
-          // ── Promo banner ─────────────────────────────────────────────────
-          const SliverToBoxAdapter(child: _PromoBanner()),
-
-          // ── Category grid (4 columns) ────────────────────────────────────
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 4),
-              child: GridView.count(
-                crossAxisCount: 4,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 16,
-                crossAxisSpacing: 8,
-                childAspectRatio: 0.8,
-                children: const [
-                  _CategoryIcon('Restaurant', Icons.restaurant_rounded, Color(0xFFFF6B35)),
-                  _CategoryIcon('Pizza', Icons.local_pizza_rounded, Color(0xFFDC2626)),
-                  _CategoryIcon('Burgers', Icons.lunch_dining_rounded, Color(0xFFD97706)),
-                  _CategoryIcon('Sushi', Icons.set_meal_rounded, Color(0xFF0284C7)),
-                  _CategoryIcon('Cafe', Icons.coffee_rounded, Color(0xFF92400E)),
-                  _CategoryIcon('Bakery', Icons.cake_rounded, Color(0xFFDB2777)),
-                  _CategoryIcon('Bar', Icons.local_bar_rounded, Color(0xFF7C3AED)),
-                  _CategoryIcon('More', Icons.grid_view_rounded, AppTheme.primaryColor),
-                ],
-              ),
-            ),
-          ),
-
-          // ── Near you ─────────────────────────────────────────────────────
-          const SliverToBoxAdapter(child: _SectionHeader(title: 'Near you')),
-          SliverToBoxAdapter(
-            child: nearbyPromos.when(
-              data: (promos) {
-                if (promos.isEmpty) return const SizedBox.shrink();
-                final list = promos.take(6).toList();
-                return SizedBox(
-                  height: 232,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: list.length,
-                    itemBuilder: (context, index) {
-                      final promo = list[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 14),
-                        child: SizedBox(
-                          width: 210,
-                          child: PromotionCard(
-                            promotion: promo,
-                            compact: true,
-                            onTap: () =>
-                                context.push('/consumer/promotion/${promo.id}'),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                );
-              },
-              loading: () => _HorizontalShimmer(),
-              error: (_, __) => const SizedBox.shrink(),
-            ),
-          ),
-
-          // ── Popular now ──────────────────────────────────────────────────
-          const SliverToBoxAdapter(
-              child: _SectionHeader(title: 'Popular now', hot: true)),
-          nearbyPromos.when(
-            data: (promos) {
-              if (promos.isEmpty) {
-                return SliverToBoxAdapter(child: _EmptyDeals(ref: ref));
-              }
-              final popular = [...promos]
-                ..sort((a, b) =>
-                    b.currentRedemptions.compareTo(a.currentRedemptions));
-              return SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final promo = popular[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: PromotionCard(
-                          promotion: promo,
-                          onTap: () =>
-                              context.push('/consumer/promotion/${promo.id}'),
-                        ),
-                      )
-                          .animate()
-                          .fadeIn(
-                              delay: Duration(milliseconds: 60 * index),
-                              duration: 400.ms)
-                          .slideY(
-                              begin: 0.15,
-                              end: 0,
-                              delay: Duration(milliseconds: 60 * index),
-                              duration: 400.ms,
-                              curve: Curves.easeOut);
-                    },
-                    childCount: popular.length,
-                  ),
-                ),
-              );
-            },
-            loading: () => SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              sliver: SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (_, __) => const Padding(
-                    padding: EdgeInsets.only(bottom: 16),
-                    child: _CardShimmer(),
-                  ),
-                  childCount: 4,
-                ),
-              ),
-            ),
-            error: (e, _) => SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.all(40),
-                child: Column(
-                  children: [
-                    const Icon(Icons.wifi_off_rounded,
-                        size: 52, color: AppTheme.textLight),
-                    const SizedBox(height: 12),
-                    Text('Could not load deals',
-                        style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: () =>
-                          ref.invalidate(nearbyPromotionsProvider),
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          const SliverToBoxAdapter(child: SizedBox(height: 32)),
-        ],
-      ),
-    );
-  }
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-// ── Clean header (location + search + FAB) ────────────────────────────────────
-class _Header extends StatelessWidget {
-  final String name;
-  const _Header({required this.name});
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  bool _ctaHidden = false;
+
+  static const _weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+  static const _dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+  void _open(Promotion p) => context.push('/consumer/promotion/${p.id}');
 
   @override
   Widget build(BuildContext context) {
-    final initial = name.isNotEmpty ? name[0].toUpperCase() : 'U';
+    final profile = ref.watch(profileProvider).valueOrNull;
+    final nearby = ref.watch(nearbyPromotionsProvider);
+    final fullName = profile?['full_name']?.toString().trim() ?? '';
+    final name = fullName.isEmpty ? 'there' : fullName.split(' ').first;
+    final avatar = profile?['avatar_url']?.toString();
+
     return Container(
-      color: AppTheme.surfaceColor,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'YOUR AREA',
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.4,
-                            color: AppTheme.textLight,
-                          ),
-                        ),
-                        const SizedBox(height: 1),
-                        Row(
-                          children: [
-                            const Icon(Icons.location_on_rounded,
-                                size: 17, color: AppTheme.primaryColor),
-                            const SizedBox(width: 3),
-                            Text(
-                              'Deals near you',
-                              style: const TextStyle(
-                                fontFamily: 'Poppins',
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: AppTheme.textPrimary,
-                              ),
-                            ),
-                            const Icon(Icons.keyboard_arrow_down_rounded,
-                                size: 18, color: AppTheme.textPrimary),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  // notification bell
-                  GestureDetector(
-                    onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: const Text(
-                          "You're all caught up — no new notifications",
-                          style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontWeight: FontWeight.w500),
-                        ),
-                        behavior: SnackBarBehavior.floating,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14)),
-                        margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      color: Colors.white,
+      child: RefreshIndicator(
+        color: Soft.ink,
+        onRefresh: () async => ref.invalidate(nearbyPromotionsProvider),
+        child: CustomScrollView(
+          physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+          slivers: [
+            SliverToBoxAdapter(
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 14, 24, 0),
+                  child: Row(
+                    children: [
+                      SoftIconButton(
+                        icon: Icons.grid_view_rounded,
+                        onTap: () => context.go('/consumer/promotions'),
                       ),
-                    ),
-                    child: Container(
-                      width: 42,
-                      height: 42,
-                      margin: const EdgeInsets.only(right: 10),
-                      decoration: BoxDecoration(
-                        color: AppTheme.inputFill,
-                        borderRadius: BorderRadius.circular(14),
+                      const Spacer(),
+                      GestureDetector(
+                        onTap: () => context.go('/consumer/profile'),
+                        child: _Avatar(url: avatar, name: name),
                       ),
-                      child: const Icon(Icons.notifications_none_rounded,
-                          color: AppTheme.textPrimary, size: 21),
-                    ),
-                  ),
-                  // avatar → profile
-                  GestureDetector(
-                    onTap: () => context.go('/consumer/profile'),
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: const BoxDecoration(
-                        gradient: AppTheme.bannerGradient,
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        initial,
-                        style: const TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              const _SearchBar(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Search pill + FAB ─────────────────────────────────────────────────────────
-class _SearchBar extends StatelessWidget {
-  const _SearchBar();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: GestureDetector(
-            onTap: () => context.push('/consumer/promotions'),
-            child: Container(
-              height: 50,
-              decoration: BoxDecoration(
-                color: AppTheme.inputFill,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: const Row(
-                children: [
-                  SizedBox(width: 14),
-                  Icon(Icons.search_rounded,
-                      color: AppTheme.textLight, size: 21),
-                  SizedBox(width: 10),
-                  Text(
-                    'Search deals, places…',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      color: AppTheme.textLight,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        GestureDetector(
-          onTap: () => context.push('/consumer/promotions'),
-          child: Container(
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(
-              color: AppTheme.primaryColor,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: AppTheme.primaryColor.withOpacity(0.4),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: const Icon(Icons.tune_rounded, color: Colors.white, size: 21),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ── Promo banner ──────────────────────────────────────────────────────────────
-class _PromoBanner extends StatelessWidget {
-  const _PromoBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-      child: PressableScale(
-        onTap: () => context.push('/consumer/promotions'),
-        child: Container(
-          height: 116,
-          decoration: BoxDecoration(
-            gradient: AppTheme.bannerGradient,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: AppTheme.cardShadow,
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Stack(
-            children: [
-              Positioned(
-                right: -6,
-                bottom: -18,
-                child: Text(
-                  '🎉',
-                  style: TextStyle(
-                    fontSize: 92,
-                    color: Colors.white.withOpacity(0.25),
+                    ],
                   ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.all(18),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 30, 24, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
-                      'Up to 50% OFF',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'this week at top local spots',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white.withOpacity(0.92),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      child: const Text(
-                        'Explore deals',
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: AppTheme.violetAccent,
-                        ),
-                      ),
-                    ),
+                    const Text('Hello,', style: Soft.hello),
+                    Text(name, style: Soft.display, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ],
-                ),
+                ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.1, end: 0),
               ),
-            ],
-          ),
+            ),
+            ...nearby.when(
+              data: (promos) => _content(promos),
+              loading: () => [const SliverToBoxAdapter(child: _Loading())],
+              error: (_, __) => [
+                SliverToBoxAdapter(
+                  child: _Message(
+                    icon: Icons.wifi_off_rounded,
+                    title: 'Could not load deals',
+                    body: 'Check your connection and pull to refresh.',
+                    action: 'Retry',
+                    onAction: () => ref.invalidate(nearbyPromotionsProvider),
+                  ),
+                ),
+              ],
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 40)),
+          ],
         ),
       ),
     );
   }
+
+  List<Widget> _content(List<Promotion> promos) {
+    if (promos.isEmpty) {
+      return [
+        SliverToBoxAdapter(
+          child: _Message(
+            icon: Icons.near_me_rounded,
+            title: 'No deals around you yet',
+            body: 'Turn on location, or open the map to explore other areas.',
+            action: 'Open map',
+            onAction: () => context.go('/consumer/map'),
+          ),
+        ),
+      ];
+    }
+
+    final byDistance = [...promos]
+      ..sort((a, b) => (a.distanceMeters ?? 1e9).compareTo(b.distanceMeters ?? 1e9));
+    final closest = byDistance.first;
+    final best = [...promos]..sort((a, b) => _score(b).compareTo(_score(a)));
+    final top = best.first;
+    final percentDeals = promos.where((p) => p.discountType == 'percentage').toList();
+    final maxPercent = percentDeals.isEmpty
+        ? null
+        : percentDeals.map((p) => p.discountValue ?? 0).reduce((a, b) => a > b ? a : b).round();
+
+    final perDay = List.generate(7, (i) {
+      return promos.where((p) => p.activeDays.isEmpty || p.activeDays.contains(_weekdays[i])).length;
+    });
+    var busiest = 0;
+    for (var i = 1; i < 7; i++) {
+      if (perDay[i] > perDay[busiest]) busiest = i;
+    }
+    final today = DateTime.now().weekday - 1;
+    if (perDay[today] == perDay[busiest]) busiest = today;
+
+    return [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 30, 24, 14),
+          child: Text('Around you', style: Soft.section),
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: SizedBox(
+            height: 196,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: StatTile(
+                    vertical: true,
+                    icon: Icons.local_offer_rounded,
+                    value: '${promos.length}',
+                    caption: promos.length == 1 ? 'live deal' : 'live deals',
+                    color: Soft.blueTile,
+                    onTap: () => context.go('/consumer/promotions'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: StatTile(
+                          icon: Icons.percent_rounded,
+                          value: maxPercent != null ? '$maxPercent%' : top.discountLabel,
+                          caption: 'best discount',
+                          color: Soft.mintTile,
+                          onTap: () => _open(top),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: StatTile(
+                          icon: Icons.near_me_rounded,
+                          value: closest.formattedDistance.isEmpty ? '—' : closest.formattedDistance,
+                          caption: 'closest deal',
+                          color: Soft.greyTile,
+                          onTap: () => _open(closest),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ).animate().fadeIn(delay: 80.ms, duration: 400.ms).slideY(begin: 0.08, end: 0),
+      ),
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(22, 16, 16, 14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: const Color(0xFFEDEFF2)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Most deals', style: Soft.label),
+                      Text(_dayNames[busiest],
+                          style: const TextStyle(
+                              fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: Soft.ink)),
+                    ],
+                  ),
+                ),
+                DayBars(values: perDay, highlight: busiest),
+              ],
+            ),
+          ),
+        ).animate().fadeIn(delay: 140.ms, duration: 400.ms),
+      ),
+      if (!_ctaHidden)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 22, 24, 0),
+            child: DarkCta(
+              title: '${top.discountLabel} at ${top.businessName ?? 'a place'} near you!',
+              secondary: 'Skip',
+              primary: "Let's go",
+              onSecondary: () => setState(() => _ctaHidden = true),
+              onPrimary: () => _open(top),
+            ),
+          ).animate().fadeIn(delay: 200.ms, duration: 400.ms).slideY(begin: 0.1, end: 0),
+        ),
+      SliverToBoxAdapter(
+        child: _Header(
+          title: 'Near you',
+          action: 'Map',
+          onAction: () => context.go('/consumer/map'),
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: SizedBox(
+          height: 300,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            itemCount: byDistance.length.clamp(0, 8),
+            separatorBuilder: (_, __) => const SizedBox(width: 14),
+            itemBuilder: (_, i) => _FeatureCard(promo: byDistance[i], onTap: () => _open(byDistance[i]))
+                .animate()
+                .fadeIn(delay: (60 * i).ms, duration: 350.ms)
+                .slideX(begin: 0.1, end: 0),
+          ),
+        ),
+      ),
+      SliverToBoxAdapter(child: _Header(title: 'All deals')),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        sliver: SliverList.separated(
+          itemCount: best.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          itemBuilder: (_, i) => _DealRow(promo: best[i], onTap: () => _open(best[i])),
+        ),
+      ),
+    ];
+  }
+
+  double _score(Promotion p) {
+    switch (p.discountType) {
+      case 'percentage':
+        return (p.discountValue ?? 0);
+      case 'bogo':
+        return 50;
+      case 'free_item':
+        return 45;
+      case 'fixed':
+        return 25;
+      default:
+        return 10;
+    }
+  }
 }
 
-// ── Section header ──────────────────────────────────────────────────────────────
-class _SectionHeader extends StatelessWidget {
+class _Avatar extends StatelessWidget {
+  final String? url;
+  final String name;
+  const _Avatar({required this.url, required this.name});
+
+  @override
+  Widget build(BuildContext context) {
+    final hasPhoto = url != null && url!.isNotEmpty;
+    return Container(
+      width: 50,
+      height: 50,
+      decoration: BoxDecoration(
+        color: Soft.ink,
+        borderRadius: BorderRadius.circular(17),
+      ),
+      clipBehavior: Clip.antiAlias,
+      alignment: Alignment.center,
+      child: hasPhoto
+          ? Photo(url, width: 50, height: 50)
+          : Text(
+              name.isNotEmpty ? name[0].toUpperCase() : 'P',
+              style: const TextStyle(
+                  fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white),
+            ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
   final String title;
-  final bool hot;
-  const _SectionHeader({required this.title, this.hot = false});
+  final String? action;
+  final VoidCallback? onAction;
+  const _Header({required this.title, this.action, this.onAction});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 26, 20, 12),
+      padding: const EdgeInsets.fromLTRB(24, 30, 16, 14),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 19,
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
-              if (hot) ...[
-                const SizedBox(width: 6),
-                const Icon(Icons.local_fire_department_rounded,
-                    size: 18, color: AppTheme.accentColor),
-              ],
-            ],
-          ),
-          GestureDetector(
-            onTap: () => context.go('/consumer/promotions'),
-            child: const Text(
-              'See all',
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.primaryColor,
+          Expanded(child: Text(title, style: Soft.section)),
+          if (action != null)
+            TextButton(
+              onPressed: onAction,
+              style: TextButton.styleFrom(foregroundColor: Soft.ink),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(action!,
+                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w500)),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.arrow_forward_rounded, size: 16),
+                ],
               ),
             ),
-          ),
         ],
       ),
     );
   }
 }
 
-// ── Category Icon ─────────────────────────────────────────────────────────────
-class _CategoryIcon extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final Color color;
-  const _CategoryIcon(this.label, this.icon, this.color);
+/// Tall photo card ("program" card in the reference).
+class _FeatureCard extends StatelessWidget {
+  final Promotion promo;
+  final VoidCallback onTap;
+  const _FeatureCard({required this.promo, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return PressableScale(
-      onTap: () => context.push('/consumer/promotions'),
-      pressedScale: 0.92,
-      child: Semantics(
-        button: true,
-        label: label,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 220,
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(30), boxShadow: Soft.float),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            Container(
-              width: 58,
-              height: 58,
+            Hero(tag: 'promo-${promo.id}', child: Photo(promo.imageUrl)),
+            const DecoratedBox(
               decoration: BoxDecoration(
-                color: color.withOpacity(0.14),
-                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x00000000), Color(0x00000000), Color(0xCC0A0A0C)],
+                  stops: [0, 0.42, 1],
+                ),
               ),
-              child: Icon(icon, color: color, size: 27),
             ),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              style: const TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 10.5,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textSecondary,
+            Positioned(
+              top: 14,
+              left: 14,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                child: Text(promo.discountLabel,
+                    style: const TextStyle(
+                        fontFamily: 'Poppins', fontSize: 12.5, fontWeight: FontWeight.w800, color: Soft.ink)),
               ),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            ),
+            if (promo.formattedDistance.isNotEmpty)
+              Positioned(
+                top: 14,
+                right: 14,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.35), borderRadius: BorderRadius.circular(14)),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.near_me_rounded, size: 12, color: Colors.white),
+                      const SizedBox(width: 4),
+                      Text(promo.formattedDistance,
+                          style: const TextStyle(
+                              fontFamily: 'Poppins', fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white)),
+                    ],
+                  ),
+                ),
+              ),
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 16,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(promo.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 19,
+                          height: 1.15,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
+                          color: Colors.white)),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      LogoAvatar(promo.businessLogo, size: 30, radius: 10),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(promo.businessName ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white.withOpacity(0.9))),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -532,81 +441,60 @@ class _CategoryIcon extends StatelessWidget {
   }
 }
 
-// ── Empty state ───────────────────────────────────────────────────────────────
-class _EmptyDeals extends StatelessWidget {
-  final WidgetRef ref;
-  const _EmptyDeals({required this.ref});
+/// Compact list row ("Warm Up" card in the reference).
+class _DealRow extends StatelessWidget {
+  final Promotion promo;
+  final VoidCallback onTap;
+  const _DealRow({required this.promo, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 40),
-      child: Column(
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: AppTheme.primaryColor.withOpacity(0.08),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.location_searching_rounded,
-                size: 38, color: AppTheme.primaryColor),
-          ),
-          const SizedBox(height: 16),
-          Text('No deals nearby yet',
-              style: Theme.of(context).textTheme.titleMedium,
-              textAlign: TextAlign.center),
-          const SizedBox(height: 8),
-          const Text(
-            'Pull down to refresh or try widening your search radius.',
-            style: TextStyle(
-              fontFamily: 'Poppins',
-              color: AppTheme.textSecondary,
-              fontSize: 13,
-              height: 1.5,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 18),
-          SizedBox(
-            width: double.infinity,
-            height: 50,
-            child: ElevatedButton.icon(
-              onPressed: () => ref.invalidate(nearbyPromotionsProvider),
-              icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Refresh'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Shimmer loaders ─────────────────────────────────────────────────────────────
-class _HorizontalShimmer extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 232,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: 4,
-        itemBuilder: (_, __) => Padding(
-          padding: const EdgeInsets.only(right: 14),
-          child: Shimmer.fromColors(
-            baseColor: const Color(0xFFEAE9F0),
-            highlightColor: Colors.white,
-            child: Container(
-              width: 210,
-              height: 232,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
+    return Material(
+      color: Soft.grey,
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            children: [
+              Photo(promo.imageUrl, width: 76, height: 76, radius: BorderRadius.circular(18)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      [promo.businessName ?? '', if (promo.formattedDistance.isNotEmpty) promo.formattedDistance]
+                          .join('  ·  '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Soft.label,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(promo.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontFamily: 'Poppins',
+                            fontSize: 15,
+                            height: 1.25,
+                            fontWeight: FontWeight.w700,
+                            color: Soft.ink)),
+                  ],
+                ),
               ),
-            ),
+              const SizedBox(width: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(color: Soft.ink, borderRadius: BorderRadius.circular(14)),
+                child: Text(promo.discountLabel,
+                    style: const TextStyle(
+                        fontFamily: 'Poppins', fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white)),
+              ),
+              const SizedBox(width: 4),
+            ],
           ),
         ),
       ),
@@ -614,19 +502,80 @@ class _HorizontalShimmer extends StatelessWidget {
   }
 }
 
-class _CardShimmer extends StatelessWidget {
-  const _CardShimmer();
+class _Loading extends StatelessWidget {
+  const _Loading();
 
   @override
   Widget build(BuildContext context) {
-    return Shimmer.fromColors(
-      baseColor: const Color(0xFFEAE9F0),
-      highlightColor: Colors.white,
+    Widget box(double h, {double? w}) => Container(
+          height: h,
+          width: w,
+          decoration: BoxDecoration(color: Soft.greyTile, borderRadius: BorderRadius.circular(26)),
+        );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 30, 24, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          box(18, w: 110),
+          const SizedBox(height: 14),
+          SizedBox(
+            height: 196,
+            child: Row(children: [
+              Expanded(child: box(196)),
+              const SizedBox(width: 12),
+              Expanded(child: Column(children: [Expanded(child: box(0)), const SizedBox(height: 12), Expanded(child: box(0))])),
+            ]),
+          ),
+          const SizedBox(height: 12),
+          box(80),
+          const SizedBox(height: 22),
+          box(150),
+        ],
+      ).animate(onPlay: (c) => c.repeat(reverse: true)).fade(begin: 0.55, end: 1, duration: 800.ms),
+    );
+  }
+}
+
+class _Message extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String body;
+  final String action;
+  final VoidCallback onAction;
+  const _Message({
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.action,
+    required this.onAction,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 40, 24, 0),
       child: Container(
-        height: 140,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
+        padding: const EdgeInsets.all(26),
+        decoration: BoxDecoration(color: Soft.blueTile, borderRadius: BorderRadius.circular(30)),
+        child: Column(
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+              child: Icon(icon, color: AppTheme.primaryColor),
+            ),
+            const SizedBox(height: 16),
+            Text(title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700, color: Soft.ink)),
+            const SizedBox(height: 6),
+            Text(body, textAlign: TextAlign.center, style: Soft.label.copyWith(fontSize: 13.5, height: 1.5)),
+            const SizedBox(height: 18),
+            WhitePillButton(label: action, icon: Icons.arrow_forward_rounded, onTap: onAction),
+          ],
         ),
       ),
     );

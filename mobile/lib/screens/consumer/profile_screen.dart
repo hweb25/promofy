@@ -7,6 +7,41 @@ import '../../config/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/promotion_provider.dart';
 import '../../widgets/effects.dart';
+import '../../services/notification_service.dart';
+
+/// Fires a real deal alert (sound + rich preview) using the nearest deal.
+Future<void> _testAlert(BuildContext context, WidgetRef ref) async {
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.showSnackBar(const SnackBar(
+    content: Text('Sending a test alert…', style: TextStyle(fontFamily: 'Poppins')),
+    behavior: SnackBarBehavior.floating,
+    duration: Duration(seconds: 2),
+  ));
+  try {
+    final promos = await ref.read(nearbyPromotionsProvider.future);
+    if (promos.isNotEmpty) {
+      final p = promos.first;
+      await NotificationService().showPromotionNotification(
+        title: '${p.discountLabel} at ${p.businessName ?? 'a place nearby'}',
+        body: '${p.title}${p.formattedDistance.isEmpty ? '' : ' · ${p.formattedDistance} away'}. Tap to claim.',
+        promotionId: p.id,
+        imageUrl: p.imageUrl,
+        logoUrl: p.businessLogo,
+        businessName: p.businessName,
+        discountLabel: p.discountLabel,
+      );
+      return;
+    }
+  } catch (_) {}
+  await NotificationService().showPromotionNotification(
+    title: '2x1 at Taquería Masaryk',
+    body: '2x1 tacos al pastor · 250m away. Tap to claim.',
+    imageUrl: 'https://images.unsplash.com/photo-1582234372722-50d7ccc30ebd?auto=format&fit=crop&q=80&w=1000',
+    logoUrl: 'https://images.unsplash.com/photo-1660180750968-4fbc84789a96?auto=format&fit=crop&q=80&w=240&h=240',
+    businessName: 'Taquería Masaryk',
+    discountLabel: '2x1',
+  );
+}
 
 void _comingSoon(BuildContext context) {
   ScaffoldMessenger.of(context).showSnackBar(
@@ -178,10 +213,10 @@ class ProfileScreen extends ConsumerWidget {
             onTap: () => _comingSoon(context),
           ),
           _MenuTile(
-            icon: Icons.notifications_rounded,
+            icon: Icons.notifications_active_rounded,
             color: AppTheme.infoColor,
-            label: 'Notification Preferences',
-            onTap: () => _comingSoon(context),
+            label: 'Test a deal alert',
+            onTap: () => _testAlert(context, ref),
           ),
           _MenuTile(
             icon: Icons.storefront_rounded,

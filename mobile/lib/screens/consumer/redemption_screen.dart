@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,7 +37,7 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
       final data = await SupabaseService.client
           .from('redemptions')
           .select(
-              '*, promotions(title, description, discount_type, discount_value, original_price), businesses(name)')
+              '*, promotions(title, description, discount_type, discount_value, original_price, image_url), businesses(name, logo_url)')
           .eq('id', widget.redemptionId)
           .single();
 
@@ -215,31 +216,43 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
     final business = _redemption!['businesses'] as Map<String, dynamic>?;
     final isExpired = !_isRedeemed &&
         (_timeRemaining.isNegative || _timeRemaining == Duration.zero);
+    final claimed = DateTime.tryParse(_redemption!['claimed_at']?.toString() ?? '');
+    final expires = DateTime.tryParse(_redemption!['expires_at']?.toString() ?? '');
+    final total = claimed != null && expires != null
+        ? expires.difference(claimed)
+        : const Duration(minutes: 30);
+
+    if (!_isRedeemed) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        body: _ActiveView(
+          qrData: _redemption!['qr_data']?.toString() ?? code,
+          code: code,
+          businessName: business?['name']?.toString() ?? 'Business',
+          logoUrl: business?['logo_url']?.toString(),
+          promoTitle: promotion?['title']?.toString() ?? 'Promotion',
+          discountLabel: _discountLabel(promotion),
+          timeRemaining: _timeRemaining,
+          totalTime: total,
+          isExpired: isExpired,
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: Text(_isRedeemed ? 'Redeemed' : 'Your Offer'),
-        backgroundColor:
-            _isRedeemed ? AppTheme.successColor : AppTheme.surfaceColor,
-        foregroundColor: _isRedeemed ? Colors.white : AppTheme.textPrimary,
+        title: const Text('Redeemed'),
+        backgroundColor: AppTheme.successColor,
+        foregroundColor: Colors.white,
       ),
-      body: _isRedeemed
-          ? _SuccessView(
-              businessName: business?['name']?.toString() ?? 'the business',
-              discountLabel: _discountLabel(promotion),
-              promoTitle: promotion?['title']?.toString() ?? 'your deal',
-              savedLabel: _savedLabel(promotion),
-              onDone: () => context.go('/consumer'),
-            )
-          : _ActiveView(
-              qrData: _redemption!['qr_data']?.toString() ?? code,
-              businessName: business?['name']?.toString() ?? 'Business',
-              promoTitle: promotion?['title']?.toString() ?? 'Promotion',
-              discountLabel: _discountLabel(promotion),
-              timeRemaining: _timeRemaining,
-              isExpired: isExpired,
-            ),
+      body: _SuccessView(
+        businessName: business?['name']?.toString() ?? 'the business',
+        discountLabel: _discountLabel(promotion),
+        promoTitle: promotion?['title']?.toString() ?? 'your deal',
+        savedLabel: _savedLabel(promotion),
+        onDone: () => context.go('/consumer'),
+      ),
     );
   }
 }
@@ -247,154 +260,293 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
 // ── Active state — clean QR card (Stitch style) ───────────────────────────────
 class _ActiveView extends StatelessWidget {
   final String qrData;
+  final String code;
   final String businessName;
+  final String? logoUrl;
   final String promoTitle;
   final String discountLabel;
   final Duration timeRemaining;
+  final Duration totalTime;
   final bool isExpired;
 
   const _ActiveView({
     required this.qrData,
+    required this.code,
     required this.businessName,
+    required this.logoUrl,
     required this.promoTitle,
     required this.discountLabel,
     required this.timeRemaining,
+    required this.totalTime,
     required this.isExpired,
   });
 
   @override
   Widget build(BuildContext context) {
-    final mm = timeRemaining.inMinutes;
+    final mm = timeRemaining.inMinutes.toString().padLeft(2, '0');
     final ss = (timeRemaining.inSeconds % 60).toString().padLeft(2, '0');
     final urgent = !isExpired && timeRemaining.inMinutes < 5;
+    final total = totalTime.inSeconds <= 0 ? 1800 : totalTime.inSeconds;
+    final progress = isExpired ? 0.0 : (timeRemaining.inSeconds / total).clamp(0.0, 1.0);
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
-      child: Column(
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(28, 30, 28, 28),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(28),
-              boxShadow: AppTheme.cardShadow,
-            ),
-            child: Column(
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 10, 24, 28),
+        child: Column(
+          children: [
+            Row(
               children: [
-                Text(
-                  businessName,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.violetAccent,
-                  ),
+                _SquareButton(
+                  icon: Icons.chevron_left_rounded,
+                  onTap: () => context.canPop() ? context.pop() : context.go('/consumer'),
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  '$promoTitle · $discountLabel',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 14,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 26),
-                Opacity(
-                  opacity: isExpired ? 0.25 : 1,
-                  child: QrImageView(
-                    data: qrData,
-                    version: QrVersions.auto,
-                    size: 220,
-                    eyeStyle: const QrEyeStyle(
-                      eyeShape: QrEyeShape.square,
-                      color: AppTheme.textPrimary,
-                    ),
-                    dataModuleStyle: const QrDataModuleStyle(
-                      dataModuleShape: QrDataModuleShape.square,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 22),
-                if (!isExpired) ...[
-                  const Text(
-                    'Show this to the server to redeem',
+                Expanded(
+                  child: Text(
+                    businessName,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
                       fontFamily: 'Poppins',
-                      fontSize: 13,
-                      color: AppTheme.textSecondary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: _ink,
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Expires in: $mm:$ss',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: urgent ? AppTheme.errorColor : AppTheme.textPrimary,
-                    ),
-                  ),
-                ] else
+                ),
+                const SizedBox(width: 48),
+              ],
+            ),
+            const SizedBox(height: 26),
+            Text(
+              promoTitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 21,
+                height: 1.25,
+                fontWeight: FontWeight.w700,
+                color: _ink,
+              ),
+            ),
+            const SizedBox(height: 22),
+            Text(
+              isExpired ? 'Expired' : '$mm:$ss',
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: urgent || isExpired ? AppTheme.errorColor : _ink,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: 290,
+              height: 290,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  // Soft blue glow, like the halo behind the athlete.
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: AppTheme.errorColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Text(
-                      'CODE EXPIRED',
-                      style: TextStyle(
-                        fontFamily: 'Poppins',
-                        color: AppTheme.errorColor,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 15,
-                        letterSpacing: 0.5,
+                    width: 250,
+                    height: 250,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [Color(0xFFDCE8FF), Color(0xFFF2F7FF), Colors.white],
+                        stops: [0.0, 0.7, 1.0],
                       ),
                     ),
                   ),
+                  CustomPaint(
+                    size: const Size(290, 290),
+                    painter: _RingPainter(progress: progress, urgent: urgent),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(26),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF1A45B5).withOpacity(0.10),
+                          blurRadius: 24,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: Opacity(
+                      opacity: isExpired ? 0.2 : 1,
+                      child: QrImageView(
+                        data: qrData,
+                        version: QrVersions.auto,
+                        size: 158,
+                        padding: EdgeInsets.zero,
+                        eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.circle, color: _ink),
+                        dataModuleStyle: const QrDataModuleStyle(
+                          dataModuleShape: QrDataModuleShape.circle,
+                          color: _ink,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ).animate().fadeIn(duration: 400.ms).scale(begin: const Offset(0.94, 0.94), curve: Curves.easeOut),
+            const SizedBox(height: 26),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (logoUrl != null && logoUrl!.isNotEmpty) ...[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(9),
+                    child: Image.network(logoUrl!, width: 28, height: 28, fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const SizedBox()),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Text(
+                  discountLabel,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    color: _ink,
+                  ),
+                ),
               ],
             ),
-          )
-              .animate()
-              .fadeIn(duration: 400.ms)
-              .scale(
-                begin: const Offset(0.95, 0.95),
-                end: const Offset(1, 1),
-                duration: 400.ms,
-                curve: Curves.easeOut,
+            const SizedBox(height: 8),
+            Text(
+              isExpired
+                  ? 'This code has expired. Claim the deal again to get a new one.'
+                  : 'Show this code at the counter before you pay,\nthe staff scans it to apply your discount.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 13.5,
+                height: 1.55,
+                color: AppTheme.textSecondary,
               ),
-          const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            height: 54,
-            child: ElevatedButton(
-              onPressed: () => context.go('/consumer'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    isExpired ? AppTheme.primaryColor : AppTheme.infoColor,
-                foregroundColor: Colors.white,
-              ),
-              child: Text(
-                isExpired ? 'Back to deals' : 'Done',
-                style: const TextStyle(
-                  fontFamily: 'Poppins',
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
+            ),
+            const SizedBox(height: 18),
+            GestureDetector(
+              onTap: () {
+                Clipboard.setData(ClipboardData(text: code));
+                HapticFeedback.selectionClick();
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  content: Text('Code copied', style: TextStyle(fontFamily: 'Poppins')),
+                  behavior: SnackBarBehavior.floating,
+                  backgroundColor: _ink,
+                ));
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF2F3F5),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      code,
+                      style: const TextStyle(
+                        fontFamily: 'Poppins',
+                        fontSize: 18,
+                        letterSpacing: 3,
+                        fontWeight: FontWeight.w700,
+                        color: _ink,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    const Icon(Icons.copy_rounded, size: 17, color: AppTheme.textSecondary),
+                  ],
                 ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 30),
+            GestureDetector(
+              onTap: () => context.go('/consumer'),
+              child: Container(
+                width: 68,
+                height: 68,
+                decoration: BoxDecoration(
+                  color: _ink,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(color: _ink.withOpacity(0.25), blurRadius: 20, offset: const Offset(0, 10)),
+                  ],
+                ),
+                child: Icon(isExpired ? Icons.home_rounded : Icons.check_rounded, color: Colors.white, size: 28),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(isExpired ? 'Back to deals' : 'Done',
+                style: const TextStyle(fontFamily: 'Poppins', fontSize: 12.5, color: AppTheme.textSecondary)),
+          ],
+        ),
       ),
     );
   }
+}
+
+const _ink = Color(0xFF111215);
+
+class _SquareButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+  const _SquareButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFFF2F3F5),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: SizedBox(width: 48, height: 48, child: Icon(icon, color: _ink)),
+      ),
+    );
+  }
+}
+
+/// Thin countdown ring with a dotted track and a knob at the leading edge.
+class _RingPainter extends CustomPainter {
+  final double progress;
+  final bool urgent;
+  _RingPainter({required this.progress, required this.urgent});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2 - 8;
+    final track = Paint()..color = const Color(0xFFD7DBE3);
+    for (var i = 0; i < 90; i++) {
+      final a = 2 * math.pi * i / 90;
+      canvas.drawCircle(c + Offset(math.cos(a) * r, math.sin(a) * r), 1.1, track);
+    }
+    if (progress <= 0) return;
+    final color = urgent ? AppTheme.errorColor : _ink;
+    final arc = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.round;
+    const start = -math.pi / 2;
+    final sweep = 2 * math.pi * progress;
+    canvas.drawArc(Rect.fromCircle(center: c, radius: r), start, sweep, false, arc);
+    final end = start + sweep;
+    canvas.drawCircle(c + Offset(math.cos(start) * r, math.sin(start) * r), 4.5, Paint()..color = color);
+    canvas.drawCircle(c + Offset(math.cos(end) * r, math.sin(end) * r), 7,
+        Paint()..color = AppTheme.primaryColor);
+    canvas.drawCircle(c + Offset(math.cos(end) * r, math.sin(end) * r), 3, Paint()..color = Colors.white);
+  }
+
+  @override
+  bool shouldRepaint(covariant _RingPainter old) => old.progress != progress || old.urgent != urgent;
 }
 
 // ── Success state — confetti peak + "You saved $X" ────────────────────────────

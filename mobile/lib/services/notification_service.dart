@@ -1,153 +1,303 @@
+import 'dart:async';
 import 'dart:io';
-import 'package:flutter/material.dart' show Color;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+import 'package:flutter/material.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
 import 'auth_service.dart';
 
+/// Deal notifications with a custom chime and a rich preview card
+/// (deal photo + business logo + business name + discount).
 class NotificationService {
-  final FirebaseMessaging _messaging = FirebaseMessaging.instance;
-  final FlutterLocalNotificationsPlugin _localNotifications =
-      FlutterLocalNotificationsPlugin();
+  NotificationService._();
+  static final NotificationService _instance = NotificationService._();
+  factory NotificationService() => _instance;
+
+  /// Set by the app so a tapped notification can open its deal.
+  static GoRouter? router;
+
+  static const _channelId = 'promofy_deals_v2';
+  static const _channelName = 'Deals near you';
+  static const _channelDesc = 'Rich alerts when a deal is close by';
+  static const _sound = RawResourceAndroidNotificationSound('promofy_chime');
+  static final _vibration = Int64List.fromList([0, 90, 70, 140]);
+
+  final FlutterLocalNotificationsPlugin _local = FlutterLocalNotificationsPlugin();
   final AuthService _authService = AuthService();
+  bool _ready = false;
 
   Future<void> initialize() async {
     try {
-      // Request permission
-      await _messaging.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-        provisional: false,
-      );
-    } catch (e) {
-      // Permission request may fail on some devices
-      return;
-    }
+      await FirebaseMessaging.instance.requestPermission(alert: true, badge: true, sound: true);
+    } catch (_) {}
+
+    await _ensureLocal();
 
     try {
-      // Initialize local notifications
-      const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-      const iosSettings = DarwinInitializationSettings(
-        requestAlertPermission: true,
-        requestBadgePermission: true,
-        requestSoundPermission: true,
-      );
-      const initSettings = InitializationSettings(
-        android: androidSettings,
-        iOS: iosSettings,
-      );
+      await _local
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+          ?.requestNotificationsPermission();
+    } catch (_) {}
 
-      await _localNotifications.initialize(
-        initSettings,
-        onDidReceiveNotificationResponse: _onNotificationTap,
-      );
-
-      // Create notification channel (Android)
-      const channel = AndroidNotificationChannel(
-        'promofy_promotions',
-        'Promotions',
-        description: 'Nearby promotion notifications',
-        importance: Importance.high,
-      );
-
-      await _localNotifications
-          .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>()
-          ?.createNotificationChannel(channel);
-    } catch (e) {
-      // Local notifications init may fail
-    }
-
+    // App opened by tapping a notification while it was closed.
     try {
-      // Get and save token (only if user is logged in)
-      final token = await _messaging.getToken();
-      if (token != null) {
-        final platform = Platform.isIOS ? 'ios' : 'android';
-        await _authService.updatePushToken(token, platform);
+      final launch = await _local.getNotificationAppLaunchDetails();
+      final id = launch?.notificationResponse?.payload;
+      if ((launch?.didNotificationLaunchApp ?? false) && id != null && id.isNotEmpty) {
+        Future.delayed(const Duration(milliseconds: 1200), () => _openPromotion(id));
       }
+    } catch (_) {}
 
-      // Listen for token refresh
-      _messaging.onTokenRefresh.listen((token) {
-        final platform = Platform.isIOS ? 'ios' : 'android';
-        _authService.updatePushToken(token, platform).catchError((_) {});
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token != null) {
+        await _authService.updatePushToken(token, Platform.isIOS ? 'ios' : 'android');
+      }
+      FirebaseMessaging.instance.onTokenRefresh.listen((token) {
+        _authService.updatePushToken(token, Platform.isIOS ? 'ios' : 'android').catchError((_) {});
       });
-    } catch (e) {
-      // Token operations may fail if not logged in
-    }
+    } catch (_) {}
 
-    // Handle foreground messages
     FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
+    FirebaseMessaging.onMessageOpenedApp.listen((m) {
+      final id = m.data['promotion_id']?.toString();
+      if (id != null) _openPromotion(id);
+    });
+  }
 
-    // Handle background message taps
-    FirebaseMessaging.onMessageOpenedApp.listen(_handleMessageOpenedApp);
+  Future<void> _ensureLocal() async {
+    if (_ready) return;
+    try {
+      const init = InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: true,
+          requestBadgePermission: true,
+          requestSoundPermission: true,
+        ),
+      );
+      await _local.initialize(init, onDidReceiveNotificationResponse: (r) {
+        final id = r.payload;
+        if (id != null && id.isNotEmpty) _openPromotion(id);
+      });
+      await _local
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+          ?.createNotificationChannel(AndroidNotificationChannel(
+            _channelId,
+            _channelName,
+            description: _channelDesc,
+            importance: Importance.max,
+            playSound: true,
+            sound: _sound,
+            enableVibration: true,
+            vibrationPattern: _vibration,
+            enableLights: true,
+            ledColor: const Color(0xFF2F6BFF),
+          ));
+      _ready = true;
+    } catch (e) {
+      debugPrint('Local notifications init error: $e');
+    }
+  }
+
+  void _openPromotion(String id) {
+    try {
+      router?.push('/consumer/promotion/$id');
+    } catch (_) {}
   }
 
   void _handleForegroundMessage(RemoteMessage message) {
-    final notification = message.notification;
-    if (notification == null) return;
-
-    _localNotifications.show(
-      notification.hashCode,
-      notification.title,
-      notification.body,
-      NotificationDetails(
-        android: AndroidNotificationDetails(
-          'promofy_promotions',
-          'Promotions',
-          channelDescription: 'Nearby promotion notifications',
-          importance: Importance.high,
-          priority: Priority.high,
-          icon: '@mipmap/ic_launcher',
-          styleInformation: BigTextStyleInformation(notification.body ?? ''),
-        ),
-        iOS: const DarwinNotificationDetails(
-          presentAlert: true,
-          presentBadge: true,
-          presentSound: true,
-        ),
-      ),
-      payload: message.data['promotion_id'],
+    final n = message.notification;
+    final d = message.data;
+    showPromotionNotification(
+      title: n?.title ?? d['title']?.toString() ?? 'A deal is nearby',
+      body: n?.body ?? d['body']?.toString() ?? 'Tap to see it.',
+      promotionId: d['promotion_id']?.toString(),
+      imageUrl: d['image_url']?.toString() ?? n?.android?.imageUrl,
+      logoUrl: d['business_logo']?.toString(),
+      businessName: d['business_name']?.toString(),
+      discountLabel: d['discount_label']?.toString(),
     );
   }
 
-  void _handleMessageOpenedApp(RemoteMessage message) {
-    // Navigate to promotion detail - handled by router
-  }
-
-  void _onNotificationTap(NotificationResponse response) {
-    // Navigate to promotion detail - handled by router
-  }
-
-  // Show local notification (for geofence triggers)
+  /// Shows a deal alert. When photos are available the expanded view is a
+  /// branded card: the deal photo with the business logo, name and discount.
   Future<void> showPromotionNotification({
     required String title,
     required String body,
     String? promotionId,
+    String? imageUrl,
+    String? logoUrl,
+    String? businessName,
+    String? discountLabel,
   }) async {
-    await _localNotifications.show(
+    await _ensureLocal();
+
+    final results = await Future.wait([_download(imageUrl), _download(logoUrl)]);
+    final photo = results[0];
+    final logo = results[1];
+
+    Uint8List? card;
+    if (photo != null) {
+      try {
+        card = await _composeCard(photo: photo, logo: logo, name: businessName, discount: discountLabel);
+      } catch (e) {
+        debugPrint('Notification card error: $e');
+      }
+    }
+    Uint8List? roundLogo;
+    if (logo != null) {
+      try {
+        roundLogo = await _roundedLogo(logo);
+      } catch (_) {}
+    }
+
+    final StyleInformation style = card != null
+        ? BigPictureStyleInformation(
+            ByteArrayAndroidBitmap(card),
+            largeIcon: roundLogo != null ? ByteArrayAndroidBitmap(roundLogo) : null,
+            hideExpandedLargeIcon: true,
+            contentTitle: title,
+            summaryText: body,
+          )
+        : BigTextStyleInformation(body, contentTitle: title);
+
+    await _local.show(
       DateTime.now().millisecondsSinceEpoch.remainder(100000),
       title,
       body,
       NotificationDetails(
         android: AndroidNotificationDetails(
-          'promofy_promotions',
-          'Promotions',
-          channelDescription: 'Nearby promotion notifications',
-          importance: Importance.high,
+          _channelId,
+          _channelName,
+          channelDescription: _channelDesc,
+          importance: Importance.max,
           priority: Priority.high,
           icon: '@mipmap/ic_launcher',
-          color: const Color(0xFF6C5CE7),
-          styleInformation: BigTextStyleInformation(body),
+          color: const Color(0xFF2F6BFF),
+          largeIcon: roundLogo != null ? ByteArrayAndroidBitmap(roundLogo) : null,
+          styleInformation: style,
+          playSound: true,
+          sound: _sound,
+          enableVibration: true,
+          vibrationPattern: _vibration,
+          ticker: title,
+          category: AndroidNotificationCategory.promo,
         ),
-        iOS: const DarwinNotificationDetails(
-          presentAlert: true,
-          presentBadge: true,
-          presentSound: true,
-        ),
+        iOS: const DarwinNotificationDetails(presentAlert: true, presentBadge: true, presentSound: true),
       ),
       payload: promotionId,
     );
   }
-}
 
-// Color is imported from dart:ui via flutter/material.dart
+  Future<Uint8List?> _download(String? url) async {
+    if (url == null || url.isEmpty) return null;
+    try {
+      final res = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 8));
+      if (res.statusCode == 200 && res.bodyBytes.isNotEmpty) return res.bodyBytes;
+    } catch (_) {}
+    return null;
+  }
+
+  Future<ui.Image> _decode(Uint8List bytes, {int? width}) async {
+    final codec = await ui.instantiateImageCodec(bytes, targetWidth: width);
+    return (await codec.getNextFrame()).image;
+  }
+
+  /// 1024×512 card: photo (cover) + dark fade + logo + name + discount pill.
+  Future<Uint8List> _composeCard({
+    required Uint8List photo,
+    Uint8List? logo,
+    String? name,
+    String? discount,
+  }) async {
+    const w = 1024.0, h = 512.0;
+    final rec = ui.PictureRecorder();
+    final c = Canvas(rec, const Rect.fromLTWH(0, 0, w, h));
+
+    final img = await _decode(photo, width: 1200);
+    final scale = [w / img.width, h / img.height].reduce((a, b) => a > b ? a : b);
+    final sw = w / scale, sh = h / scale;
+    final src = Rect.fromLTWH((img.width - sw) / 2, (img.height - sh) / 2, sw, sh);
+    c.drawImageRect(img, src, const Rect.fromLTWH(0, 0, w, h), Paint()..filterQuality = FilterQuality.high);
+
+    c.drawRect(
+      const Rect.fromLTWH(0, 0, w, h),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          const Offset(0, h * 0.35),
+          const Offset(0, h),
+          [const Color(0x00000000), const Color(0xE60A0A0C)],
+        ),
+    );
+
+    // Discount pill (top-left).
+    if (discount != null && discount.isNotEmpty) {
+      final p = _text(discount, 40, FontWeight.w800, const Color(0xFF111215), 600);
+      final pill = RRect.fromRectAndRadius(
+          Rect.fromLTWH(36, 36, p.maxIntrinsicWidth + 56, 76), const Radius.circular(28));
+      c.drawRRect(pill, Paint()..color = Colors.white);
+      c.drawParagraph(p, Offset(64, 36 + (76 - p.height) / 2));
+    }
+
+    // Logo tile (bottom-left) with a white frame.
+    var textLeft = 40.0;
+    if (logo != null) {
+      const size = 128.0;
+      const box = Rect.fromLTWH(40, h - 40 - size, size, size);
+      c.drawRRect(RRect.fromRectAndRadius(box.inflate(6), const Radius.circular(40)), Paint()..color = Colors.white);
+      final li = await _decode(logo, width: 256);
+      c.save();
+      c.clipRRect(RRect.fromRectAndRadius(box, const Radius.circular(34)));
+      final m = li.width < li.height ? li.width.toDouble() : li.height.toDouble();
+      c.drawImageRect(li, Rect.fromLTWH((li.width - m) / 2, (li.height - m) / 2, m, m), box,
+          Paint()..filterQuality = FilterQuality.high);
+      c.restore();
+      textLeft = 40 + size + 30;
+    }
+
+    // Business name + caption.
+    if (name != null && name.isNotEmpty) {
+      final maxW = w - textLeft - 40;
+      final title = _text(name, 52, FontWeight.w800, Colors.white, maxW);
+      final sub = _text('Deal nearby · Tap to claim', 28, FontWeight.w500, const Color(0xCCFFFFFF), maxW);
+      final bottom = h - 48;
+      c.drawParagraph(sub, Offset(textLeft, bottom - sub.height));
+      c.drawParagraph(title, Offset(textLeft, bottom - sub.height - 4 - title.height));
+    }
+
+    final out = await rec.endRecording().toImage(w.toInt(), h.toInt());
+    final data = await out.toByteData(format: ui.ImageByteFormat.png);
+    return data!.buffer.asUint8List();
+  }
+
+  Future<Uint8List> _roundedLogo(Uint8List bytes) async {
+    const s = 192.0;
+    final rec = ui.PictureRecorder();
+    final c = Canvas(rec, const Rect.fromLTWH(0, 0, s, s));
+    final li = await _decode(bytes, width: 256);
+    c.clipRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, s, s), const Radius.circular(56)));
+    final m = li.width < li.height ? li.width.toDouble() : li.height.toDouble();
+    c.drawImageRect(li, Rect.fromLTWH((li.width - m) / 2, (li.height - m) / 2, m, m),
+        const Rect.fromLTWH(0, 0, s, s), Paint()..filterQuality = FilterQuality.high);
+    final out = await rec.endRecording().toImage(s.toInt(), s.toInt());
+    return (await out.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+  }
+
+  ui.Paragraph _text(String text, double size, FontWeight weight, Color color, double maxWidth) {
+    final b = ui.ParagraphBuilder(ui.ParagraphStyle(
+      fontFamily: 'Poppins',
+      fontSize: size,
+      fontWeight: weight,
+      maxLines: 1,
+      ellipsis: '…',
+    ))
+      ..pushStyle(ui.TextStyle(color: color, letterSpacing: size > 45 ? -1 : 0))
+      ..addText(text);
+    final p = b.build()..layout(ui.ParagraphConstraints(width: maxWidth));
+    return p;
+  }
+}

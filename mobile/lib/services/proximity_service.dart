@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'notification_service.dart';
+import '../models/promotion.dart';
 import 'supabase_service.dart';
 
 class ProximityService {
@@ -99,11 +100,15 @@ class ProximityService {
         // Only notify if within geofence radius and not already notified
         if (distance <= geofenceRadius && !_notifiedPromotions.contains(promoId)) {
           // Send local notification
+          final label = Promotion.fromJson(Map<String, dynamic>.from(promo as Map)).discountLabel;
           await _notificationService.showPromotionNotification(
-            title: '🎉 ${promo['business_name']} — Deal Nearby!',
-            body:
-                '${promo['title']} — ${_formatDistance(distance)} away! Tap to claim.',
+            title: '$label at ${promo['business_name']}',
+            body: '${promo['title']} · ${_formatDistance(distance)} away. Tap to claim.',
             promotionId: promoId,
+            imageUrl: promo['image_url']?.toString(),
+            logoUrl: promo['business_logo']?.toString(),
+            businessName: promo['business_name']?.toString(),
+            discountLabel: label,
           );
 
           // Mark as notified

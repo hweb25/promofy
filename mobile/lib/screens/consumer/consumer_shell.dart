@@ -10,67 +10,63 @@ class ConsumerShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.backgroundColor,
+      backgroundColor: Colors.white,
       body: child,
-      bottomNavigationBar: _FloatingNavBar(),
+      bottomNavigationBar: const _FloatingNavBar(),
     );
   }
 }
 
 class _FloatingNavBar extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final location = GoRouterState.of(context).matchedLocation;
+  const _FloatingNavBar();
 
-    final items = [
-      _NavItemData(
-        icon: Icons.home_rounded,
-        outlinedIcon: Icons.home_outlined,
-        label: 'Home',
-        route: '/consumer',
-      ),
-      _NavItemData(
-        icon: Icons.explore_rounded,
-        outlinedIcon: Icons.explore_outlined,
-        label: 'Explore',
-        route: '/consumer/map',
-      ),
-      _NavItemData(
+  static const _items = [
+    _NavItemData(icon: Icons.home_rounded, outlinedIcon: Icons.home_outlined, label: 'Home', route: '/consumer'),
+    _NavItemData(
+        icon: Icons.explore_rounded, outlinedIcon: Icons.explore_outlined, label: 'Explore', route: '/consumer/map'),
+    _NavItemData(
         icon: Icons.local_offer_rounded,
         outlinedIcon: Icons.local_offer_outlined,
         label: 'Deals',
-        route: '/consumer/promotions',
-      ),
-      _NavItemData(
+        route: '/consumer/promotions'),
+    _NavItemData(
         icon: Icons.person_rounded,
         outlinedIcon: Icons.person_outline_rounded,
         label: 'Profile',
-        route: '/consumer/profile',
-      ),
-    ];
+        route: '/consumer/profile'),
+  ];
 
-    return Container(
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceColor,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(28),
-          topRight: Radius.circular(28),
-        ),
-        boxShadow: AppTheme.navShadow,
-      ),
+  @override
+  Widget build(BuildContext context) {
+    final location = GoRouterState.of(context).matchedLocation;
+    return ColoredBox(
+      color: Colors.white,
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(18, 4, 18, 12),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: const Color(0xFFEDEFF2)),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF111215).withOpacity(0.08),
+                blurRadius: 30,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: items.map((item) {
-              final isSelected = location == item.route;
+            children: _items.map((item) {
+              final selected = location == item.route;
               return _NavItemWidget(
                 item: item,
-                isSelected: isSelected,
+                isSelected: selected,
                 onTap: () {
-                  if (!isSelected) HapticFeedback.selectionClick();
+                  if (!selected) HapticFeedback.selectionClick();
                   context.go(item.route);
                 },
               );
@@ -101,74 +97,47 @@ class _NavItemWidget extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  const _NavItemWidget({
-    required this.item,
-    required this.isSelected,
-    required this.onTap,
-  });
+  const _NavItemWidget({required this.item, required this.isSelected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 72,
-        child: Column(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+        height: 50,
+        padding: EdgeInsets.symmetric(horizontal: isSelected ? 16 : 12),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF111215) : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeInOut,
-              width: isSelected ? 52 : 44,
-              height: isSelected ? 52 : 44,
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? AppTheme.primaryColor.withOpacity(0.12)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    child: Icon(
-                      isSelected ? item.icon : item.outlinedIcon,
-                      key: ValueKey(isSelected),
-                      size: isSelected ? 26 : 24,
-                      color: isSelected ? AppTheme.primaryColor : AppTheme.textLight,
-                    ),
-                  ),
-
-                  // Active dot indicator
-                  if (isSelected)
-                    Positioned(
-                      bottom: 6,
-                      child: Container(
-                        width: 4,
-                        height: 4,
-                        decoration: const BoxDecoration(
-                          color: AppTheme.primaryColor,
-                          shape: BoxShape.circle,
+            Icon(
+              isSelected ? item.icon : item.outlinedIcon,
+              size: 22,
+              color: isSelected ? Colors.white : AppTheme.textLight,
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOutCubic,
+              child: isSelected
+                  ? Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: Text(
+                        item.label,
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
                         ),
                       ),
-                    ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 4),
-
-            AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 200),
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 11,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
-                color: isSelected ? AppTheme.primaryColor : AppTheme.textLight,
-              ),
-              child: Text(item.label),
+                    )
+                  : const SizedBox.shrink(),
             ),
           ],
         ),

@@ -3,27 +3,27 @@ import 'package:flutter/services.dart';
 
 class AppTheme {
   // ── Brand Colors ──────────────────────────────────────────────────────────
-  static const Color primaryColor = Color(0xFFFF441F);   // Rappi orange-red
-  static const Color primaryLight = Color(0xFFFF7A52);
-  static const Color primaryDark  = Color(0xFFC9300A);
-  static const Color accentColor  = Color(0xFFFF8A3D);   // warm orange
-  static const Color accentLight  = Color(0xFFFFA866);
+  static const Color primaryColor = Color(0xFF2F6BFF);   // Promofy blue
+  static const Color primaryLight = Color(0xFF8FB5FF);
+  static const Color primaryDark  = Color(0xFF1A45B5);
+  static const Color accentColor  = Color(0xFF5C8FFF);   // light blue
+  static const Color accentLight  = Color(0xFFBCD3FF);
 
-  static const Color secondaryColor = Color(0xFF00C26E); // Rappi green (CTA/confirm)
+  static const Color secondaryColor = Color(0xFF111215); // black CTA
   static const Color successColor   = Color(0xFF14B85C);
   static const Color warningColor   = Color(0xFFF59E0B);
   static const Color errorColor     = Color(0xFFEF4444);
   static const Color infoColor      = Color(0xFF3B82F6);
 
   // ── Neutrals ──────────────────────────────────────────────────────────────
-  static const Color backgroundColor = Color(0xFFF6F6F9); // clean neutral light
+  static const Color backgroundColor = Color(0xFFF2F3F5); // soft grey canvas
   static const Color surfaceColor    = Color(0xFFFFFFFF);
   static const Color cardColor       = Color(0xFFFFFFFF);
-  static const Color textPrimary     = Color(0xFF1A1033);
-  static const Color textSecondary   = Color(0xFF5E5878);
-  static const Color textLight       = Color(0xFFADA7C0);
-  static const Color dividerColor    = Color(0xFFEDE9F8);
-  static const Color inputFill       = Color(0xFFF1F1F5);
+  static const Color textPrimary     = Color(0xFF111215);
+  static const Color textSecondary   = Color(0xFF6B7080);
+  static const Color textLight       = Color(0xFFB4B8C2);
+  static const Color dividerColor    = Color(0xFFECEEF2);
+  static const Color inputFill       = Color(0xFFF2F3F5);
 
   // ── Dark Mode ─────────────────────────────────────────────────────────────
   static const Color darkBackground = Color(0xFF110E22);
@@ -35,19 +35,19 @@ class AppTheme {
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFFF5A2C), primaryColor, Color(0xFFE63912)],
+    colors: [Color(0xFF5C8FFF), primaryColor, Color(0xFF1F55E0)],
   );
 
   static const LinearGradient splashGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFFFF6B3D), primaryColor, Color(0xFFD6300E)],
+    colors: [Color(0xFFB8F0D8), Color(0xFF9CCBFF), Color(0xFF7AA8FF)],
   );
 
   static const LinearGradient accentGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [accentColor, Color(0xFFFF8E53)],
+    colors: [accentColor, primaryColor],
   );
 
   // Teal "action/confirm" gradient — Promofy's equivalent of the Rappi-style
@@ -55,16 +55,16 @@ class AppTheme {
   static const LinearGradient actionGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [secondaryColor, successColor],
+    colors: [Color(0xFF2B2D33), Color(0xFF111215)],
   );
 
   // Violet kept as a secondary accent for the promo banner + avatar
   // (per the Stitch design: orange everywhere, violet on the banner/avatar).
-  static const Color violetAccent = Color(0xFF6C3DE0);
+  static const Color violetAccent = Color(0xFF1F55E0);
   static const LinearGradient bannerGradient = LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
-    colors: [Color(0xFF7A4BF0), Color(0xFF6C3DE0), Color(0xFF8B5CF6)],
+    colors: [Color(0xFF3A3D45), Color(0xFF111215)],
   );
 
   static const LinearGradient cardHeaderGradient = LinearGradient(
@@ -117,15 +117,15 @@ class AppTheme {
         brightness: Brightness.light,
         primary: primaryColor,
         onPrimary: Colors.white,
-        primaryContainer: const Color(0xFFFFE6DD),
+        primaryContainer: const Color(0xFFDCE8FF),
         onPrimaryContainer: primaryDark,
         secondary: accentColor,
         onSecondary: Colors.white,
-        secondaryContainer: const Color(0xFFFFEDE5),
-        onSecondaryContainer: const Color(0xFF8B3000),
+        secondaryContainer: const Color(0xFFEEF4FF),
+        onSecondaryContainer: const Color(0xFF173A8F),
         tertiary: secondaryColor,
         onTertiary: Colors.white,
-        tertiaryContainer: const Color(0xFFD9FFF6),
+        tertiaryContainer: const Color(0xFFE6F7EE),
         onTertiaryContainer: const Color(0xFF004D3A),
         error: errorColor,
         onError: Colors.white,
@@ -136,7 +136,7 @@ class AppTheme {
         surfaceContainerHighest: inputFill,
         onSurfaceVariant: textSecondary,
         outline: dividerColor,
-        outlineVariant: const Color(0xFFE4DEFF),
+        outlineVariant: const Color(0xFFE1E4EA),
         shadow: Colors.black,
         scrim: Colors.black,
         inverseSurface: darkSurface,
@@ -466,14 +466,14 @@ class AppTheme {
   // ── Utility: Category Colors ───────────────────────────────────────────────
   static Color categoryColor(String category) {
     switch (category.toLowerCase()) {
-      case 'restaurant':  return const Color(0xFFFF6B35);
-      case 'bar':         return const Color(0xFF7C3AED);
-      case 'cafe':        return const Color(0xFF92400E);
-      case 'food truck':  return const Color(0xFF059669);
-      case 'bakery':      return const Color(0xFFDB2777);
-      case 'pizza':       return const Color(0xFFDC2626);
-      case 'sushi':       return const Color(0xFF0284C7);
-      case 'fast food':   return const Color(0xFFD97706);
+      case 'restaurant':  return const Color(0xFF2F6BFF);
+      case 'bar':         return const Color(0xFF111215);
+      case 'cafe':        return const Color(0xFF1A45B5);
+      case 'food truck':  return const Color(0xFF3A3D45);
+      case 'bakery':      return const Color(0xFF5C8FFF);
+      case 'pizza':       return const Color(0xFF1F55E0);
+      case 'sushi':       return const Color(0xFF2F6BFF);
+      case 'fast food':   return const Color(0xFF173A8F);
       default:            return primaryColor;
     }
   }
