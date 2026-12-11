@@ -1,0 +1,54 @@
+# Updates the business dashboard (dashboardpro) on the VPS after every change
+# to web-dashboard/ on main: git pull + docker compose rebuild over SSH.
+#
+# Does nothing until these repository secrets exist
+# (GitHub → Settings → Secrets and variables → Actions):
+#   VPS_HOST         server IP or hostname
+#   VPS_USER         SSH user (default: root)
+#   VPS_SSH_KEY      private key whose public half is in ~/.ssh/authorized_keys on the server
+#   VPS_APP_DIR      folder of the promofy clone on the server (default: /opt/promofy)
+#   VPS_KNOWN_HOSTS  optional: output of `ssh-keyscan <host>` to pin the server key
+name: Deploy dashboard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web-dashboard/**"
+      - ".github/workflows/deploy-dashboard.yml"
+  workflow_dispatch:
+
+concurrency: deploy-dashboard
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      READY: ${{ secrets.VPS_HOST != '' && secrets.VPS_SSH_KEY != '' }}
+    steps:
+      - name: Not set up yet
+        if: env.READY != 'true'
+        run: echo "::notice::Add the VPS_HOST, VPS_USER, VPS_SSH_KEY and VPS_APP_DIR secrets to update dashboardpro automatically."
+
+      - name: Pull and rebuild on the server
+        if: env.READY == 'true'
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          APP_DIR: ${{ secrets.VPS_APP_DIR }}
+          KNOWN: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          if [ -n "$KNOWN" ]; then printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts; else ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null; fi
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes "${SSH_USER:-root}@$HOST" \
+            "set -e; cd '${APP_DIR:-/opt/promofy}'; git pull --ff-only; cd web-dashboard; docker compose up -d --build; docker image prune -f >/dev/null"
+
+      - name: Check the live site
+        if: env.READY == 'true'
+        run: |
+          sleep 10
+          curl -fsS -o /dev/null https://dashboardpro.youssefelkarmi.tech/auth
+          curl -fsS -o /dev/null https://dashboardpro.youssefelkarmi.tech/brand/promofy-symbol-white.png
+          echo "dashboardpro is live with the new version"
