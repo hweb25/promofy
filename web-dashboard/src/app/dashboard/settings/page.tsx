@@ -1,11 +1,11 @@
 "use client";
 
-import { tr } from "@/lib/i18n";
+import { getLang, tr } from "@/lib/i18n";
 
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import dynamic from "next/dynamic";
-import { Camera, Crosshair, Loader2, MapPin, Radar, Save, Search, Store, Trash2 } from "lucide-react";
+import { Camera, Coffee, Croissant, Crosshair, Loader2, MapPin, Martini, Radar, Save, Search, Store, Trash2, Truck, UtensilsCrossed } from "lucide-react";
 import { geocodeOSM, parseLocation } from "@/components/LocationPicker";
 import { supabase } from "@/lib/supabase";
 import { useBusiness } from "@/lib/business";
@@ -27,12 +27,12 @@ const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
 });
 
 const categories = [
-  { value: "restaurant", label: "🍽️ Restaurant" },
-  { value: "bar", label: "🍹 Bar" },
-  { value: "cafe", label: "☕ Cafe" },
-  { value: "food_truck", label: "🚚 Food Truck" },
-  { value: "bakery", label: "🥐 Bakery" },
-  { value: "other", label: "✨ Other" },
+  { value: "restaurant", en: "Restaurant", es: "Restaurante", icon: UtensilsCrossed },
+  { value: "bar", en: "Bar", es: "Bar", icon: Martini },
+  { value: "cafe", en: "Café", es: "Cafetería", icon: Coffee },
+  { value: "food_truck", en: "Food truck", es: "Food truck", icon: Truck },
+  { value: "bakery", en: "Bakery", es: "Panadería", icon: Croissant },
+  { value: "other", en: "Other", es: "Otro", icon: Store },
 ];
 
 export default function SettingsPage() {
@@ -160,7 +160,7 @@ export default function SettingsPage() {
         ? await supabase.from("businesses").update(payload).eq("id", business.id)
         : await supabase.from("businesses").insert({ ...payload, owner_id: user.id });
       if (error) throw error;
-      toast.success(tr(business ? "Settings saved" : "Business created! 🎉"));
+      toast.success(tr(business ? "Settings saved" : "Business created!"));
       refresh();
     } catch (err: any) {
       toast.error(err.message || tr("Failed to save"));
@@ -225,18 +225,23 @@ export default function SettingsPage() {
               <div>
                 <label className="label">{tr("Category *")}</label>
                 <div className="flex flex-wrap gap-2">
-                  {categories.map((c) => (
-                    <button
-                      key={c.value}
-                      type="button"
-                      onClick={() => setCategory(c.value)}
-                      className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                        category === c.value ? "bg-ink-900 text-white" : "bg-ink-50 border border-ink-100 text-ink-600 hover:border-ink-300"
-                      }`}
-                    >
-                      {tr(c.label)}
-                    </button>
-                  ))}
+                  {categories.map((c) => {
+                    const on = category === c.value;
+                    return (
+                      <button
+                        key={c.value}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => setCategory(c.value)}
+                        className={`inline-flex items-center gap-2 h-10 pl-3.5 pr-4 rounded-full text-sm font-medium border transition-colors ${
+                          on ? "bg-ink-900 border-ink-900 text-white" : "bg-white border-ink-200 text-ink-700 hover:border-ink-400"
+                        }`}
+                      >
+                        <c.icon className={`w-[17px] h-[17px] ${on ? "text-primary-300" : "text-ink-400"}`} strokeWidth={1.75} />
+                        {getLang() === "es" ? c.es : c.en}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
               <div className="grid sm:grid-cols-2 gap-4">

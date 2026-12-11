@@ -352,7 +352,7 @@ class _CompactCard extends StatelessWidget {
                       onTap: () => ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: const Text(
-                              'Guardado en favoritos ✨ (muy pronto)',
+                              'Favoritos llega muy pronto',
                               style: TextStyle(
                                   fontFamily: 'Jakarta',
                                   fontWeight: FontWeight.w500)),

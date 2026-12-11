@@ -180,7 +180,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
       HapticFeedback.heavyImpact();
       ref.invalidate(businessPromotionsProvider(biz.id));
       if (!mounted) return;
-      showPromofySnack(context, publish ? (_editing ? '✅ Cambios publicados' : '🎉 ¡Promoción publicada!') : 'Guardada como borrador');
+      showPromofySnack(context, publish ? (_editing ? 'Cambios publicados' : '¡Promoción publicada!') : 'Guardada como borrador');
       context.pop();
     } catch (_) {
       if (mounted) showPromofySnack(context, 'No se pudo guardar la promoción. Inténtalo de nuevo.', error: true);
@@ -611,7 +611,7 @@ class _Preview extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('🔥 ${title.isEmpty ? 'Título de tu promoción' : title}',
+                Text(title.isEmpty ? 'Título de tu promoción' : title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),

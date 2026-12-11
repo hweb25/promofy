@@ -831,7 +831,7 @@ class _SuccessView extends StatelessWidget {
                     .slideY(begin: 0.3, end: 0, delay: 200.ms, duration: 400.ms),
                 const SizedBox(height: 8),
                 Text(
-                  'Disfruta tu oferta en $businessName 🎉',
+                  'Disfruta tu oferta en $businessName.',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontFamily: 'Jakarta',

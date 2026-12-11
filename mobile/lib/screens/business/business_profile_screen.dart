@@ -81,7 +81,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
         HapticFeedback.heavyImpact();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('✅ Negocio guardado',
+            content: const Text('Negocio guardado',
                 style: TextStyle(
                     fontFamily: 'Jakarta', fontWeight: FontWeight.w600)),
             backgroundColor: AppTheme.successColor,

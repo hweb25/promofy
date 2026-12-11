@@ -117,7 +117,7 @@ export default function RedeemPage() {
       setResult({ kind: "error", message: res?.error || error?.message || tr("Could not redeem this code.") });
       return;
     }
-    toast.success(tr("Redeemed! Enjoy serving your customer 🎉"));
+    toast.success(tr("Redeemed! The discount is applied."));
     setResult({ kind: "success", r: { ...r, status: "redeemed", redeemed_at: new Date().toISOString() } });
     loadHistory();
   }

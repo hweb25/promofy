@@ -121,7 +121,7 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
       : await supabase.from("promotions").insert(payload);
     setSaving(null);
     if (error) return toast.error(error.message);
-    toast.success(tr(mode === "publish" ? (promo ? "Promotion updated & live" : "Promotion published! 🚀") : "Saved as draft"));
+    toast.success(tr(mode === "publish" ? (promo ? "Promotion updated & live" : "Promotion published!") : "Saved as draft"));
     onSaved();
   }
 
@@ -318,7 +318,7 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                         <span>{tr("now")}</span>
                       </div>
                       <div className="text-[13px] font-semibold text-ink-900 mt-0.5 truncate">
-                        🔥 {title || tr("Your promotion title")}
+                        {title || tr("Your promotion title")}
                       </div>
                       <div className="text-[11px] text-ink-500 truncate">
                         {tr("{name} · {d} away", { name: business.name, d: formatDistance(Math.min(120, business.geofence_radius_meters || 120)) })}

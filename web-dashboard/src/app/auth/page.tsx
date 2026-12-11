@@ -129,7 +129,7 @@ export default function AuthPage() {
                     <span className="font-semibold tracking-wide">PROMOFY</span>
                     <span>{tr("now")}</span>
                   </div>
-                  <div className="font-semibold text-sm leading-snug truncate">{tr("🔥 2x1 Tacos — 120 m away")}</div>
+                  <div className="font-semibold text-sm leading-snug truncate">{tr("2x1 Tacos — 120 m away")}</div>
                   <div className="text-xs text-ink-500 truncate">{tr("Happy hour at La Esquina until 7 pm. Tap to claim.")}</div>
                 </div>
                 <img src={photo("1565299585323-38d6b0865b47", 160)} alt="" className="w-11 h-11 rounded-xl object-cover flex-shrink-0" />

@@ -33,6 +33,19 @@ export NEXT_TELEMETRY_DISABLED=1
 
 rm -rf landing-out
 cp -r "$W/out" landing-out
+# /auth and /dashboard live on the dashboard site: send anyone who types them here.
+for path in auth dashboard; do
+  mkdir -p "landing-out/$path"
+  cat > "landing-out/$path/index.html" <<HTML
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<title>Promofy</title><meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=$APP/$path">
+<link rel="canonical" href="$APP/$path">
+<script>location.replace("$APP/$path" + location.search + location.hash)</script>
+</head><body><a href="$APP/$path">Promofy</a></body></html>
+HTML
+done
+
 echo "$DOMAIN" > landing-out/CNAME
 touch landing-out/.nojekyll
 echo "✓ landing-out/ ready for https://$DOMAIN"

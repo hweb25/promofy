@@ -291,7 +291,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
     try {
       await ref.read(promotionServiceProvider).updatePromotion(p.id, {'status': goingLive ? 'active' : 'paused'});
       HapticFeedback.mediumImpact();
-      if (mounted) showPromofySnack(context, goingLive ? '🚀 La promoción está activa' : 'Promoción pausada');
+      if (mounted) showPromofySnack(context, goingLive ? 'La promoción está activa' : 'Promoción pausada');
       ref.invalidate(businessPromotionsProvider(biz.id));
     } catch (_) {
       if (mounted) showPromofySnack(context, 'No se pudo actualizar la promoción', error: true);

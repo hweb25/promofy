@@ -443,7 +443,7 @@ function DealsPhone({ t }: { t: (es: string, en: string) => string }) {
   return (
     <Phone>
       <div className="pt-12 px-4">
-        <p className="text-xs text-ink-400">{t("Hola 👋", "Hi 👋")}</p>
+        <p className="text-xs text-ink-400">{t("Hola, Ana", "Hi, Ana")}</p>
         <p className="text-xl font-semibold">{t("Ofertas cerca de ti", "Deals near you")}</p>
         <div className="mt-3 flex gap-2 text-[11px] font-semibold">
           {[t("Todo", "All"), t("Cafés", "Cafés"), t("Bares", "Bars"), t("Comida", "Food")].map((c, i) => (
