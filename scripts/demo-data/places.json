@@ -1,0 +1,626 @@
+[
+ {
+  "name": "Arrocería La Albufera",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "arroceria-la-albufera"
+ },
+ {
+  "name": "Marisquería Malvarrosa",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "marisqueria-malvarrosa"
+ },
+ {
+  "name": "Café Russafa Lab",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "cafe-russafa-lab"
+ },
+ {
+  "name": "Forn de Sant Vicent",
+  "category": "bakery",
+  "city": "Valencia",
+  "slug": "forn-de-sant-vicent"
+ },
+ {
+  "name": "Tapes del Carme",
+  "category": "bar",
+  "city": "Valencia",
+  "slug": "tapes-del-carme"
+ },
+ {
+  "name": "Bodega Mercat Central",
+  "category": "bar",
+  "city": "Valencia",
+  "slug": "bodega-mercat-central"
+ },
+ {
+  "name": "Pizzeria Turia",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "pizzeria-turia"
+ },
+ {
+  "name": "Brunch Benimaclet",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "brunch-benimaclet"
+ },
+ {
+  "name": "Gelateria Colón",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "gelateria-colon"
+ },
+ {
+  "name": "Burger Ciutat de les Arts",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "burger-ciutat-de-les-arts"
+ },
+ {
+  "name": "Food Truck La Marina",
+  "category": "food_truck",
+  "city": "Valencia",
+  "slug": "food-truck-la-marina"
+ },
+ {
+  "name": "Sushi Campanar",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "sushi-campanar"
+ },
+ {
+  "name": "Asador Gran Vía",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "asador-gran-via"
+ },
+ {
+  "name": "Cervecería El Pilar",
+  "category": "bar",
+  "city": "Valencia",
+  "slug": "cerveceria-el-pilar"
+ },
+ {
+  "name": "Café Plaza de la Virgen",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "cafe-plaza-de-la-virgen"
+ },
+ {
+  "name": "Pastelería Russafa",
+  "category": "bakery",
+  "city": "Valencia",
+  "slug": "pasteleria-russafa"
+ },
+ {
+  "name": "Smoothies Jardí del Túria",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "smoothies-jardi-del-turia"
+ },
+ {
+  "name": "Taberna El Cabanyal",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "taberna-el-cabanyal"
+ },
+ {
+  "name": "Food Truck Benimaclet",
+  "category": "food_truck",
+  "city": "Valencia",
+  "slug": "food-truck-benimaclet"
+ },
+ {
+  "name": "Horchatería Plaça Redona",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "horchateria-placa-redona"
+ },
+ {
+  "name": "Café Plaza Mayor Castelló",
+  "category": "cafe",
+  "city": "Castellón de la Plana",
+  "slug": "cafe-plaza-mayor-castello"
+ },
+ {
+  "name": "Taberna del Serrallo",
+  "category": "restaurant",
+  "city": "Tarragona",
+  "slug": "taberna-del-serrallo"
+ },
+ {
+  "name": "Tapes del Born",
+  "category": "bar",
+  "city": "Barcelona",
+  "slug": "tapes-del-born"
+ },
+ {
+  "name": "Gelats de l'Onyar",
+  "category": "cafe",
+  "city": "Girona",
+  "slug": "gelats-de-l-onyar"
+ },
+ {
+  "name": "Boulangerie du Castillet",
+  "category": "bakery",
+  "city": "Perpignan",
+  "slug": "boulangerie-du-castillet"
+ },
+ {
+  "name": "Café Roma Norte",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "cafe-roma-norte"
+ },
+ {
+  "name": "Taquería La Roma",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "taqueria-la-roma"
+ },
+ {
+  "name": "Panadería Condesa",
+  "category": "bakery",
+  "city": "Ciudad de México",
+  "slug": "panaderia-condesa"
+ },
+ {
+  "name": "Mezcalería Amsterdam",
+  "category": "bar",
+  "city": "Ciudad de México",
+  "slug": "mezcaleria-amsterdam"
+ },
+ {
+  "name": "Sushi Parque México",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "sushi-parque-mexico"
+ },
+ {
+  "name": "Pizzería Juárez",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "pizzeria-juarez"
+ },
+ {
+  "name": "Burger Truck Reforma",
+  "category": "food_truck",
+  "city": "Ciudad de México",
+  "slug": "burger-truck-reforma"
+ },
+ {
+  "name": "Café Coyoacán",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "cafe-coyoacan"
+ },
+ {
+  "name": "Churrería Jardín Centenario",
+  "category": "bakery",
+  "city": "Ciudad de México",
+  "slug": "churreria-jardin-centenario"
+ },
+ {
+  "name": "Cantina Centro",
+  "category": "bar",
+  "city": "Ciudad de México",
+  "slug": "cantina-centro"
+ },
+ {
+  "name": "Fonda Madero",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "fonda-madero"
+ },
+ {
+  "name": "Nieves Bellas Artes",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "nieves-bellas-artes"
+ },
+ {
+  "name": "Brunch Narvarte",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "brunch-narvarte"
+ },
+ {
+  "name": "Asador Del Valle",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "asador-del-valle"
+ },
+ {
+  "name": "Food Truck Parque Hundido",
+  "category": "food_truck",
+  "city": "Ciudad de México",
+  "slug": "food-truck-parque-hundido"
+ },
+ {
+  "name": "Smoothies Chapultepec",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "smoothies-chapultepec"
+ },
+ {
+  "name": "Vinos San Ángel",
+  "category": "bar",
+  "city": "Ciudad de México",
+  "slug": "vinos-san-angel"
+ },
+ {
+  "name": "Costillas Santa Fe",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "costillas-santa-fe"
+ },
+ {
+  "name": "Galletas Roma Sur",
+  "category": "bakery",
+  "city": "Ciudad de México",
+  "slug": "galletas-roma-sur"
+ },
+ {
+  "name": "Huevos & Co. Condesa",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "huevos-co-condesa"
+ },
+ {
+  "name": "Bocatería Patraix",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "bocateria-patraix"
+ },
+ {
+  "name": "Café Mestalla",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "cafe-mestalla"
+ },
+ {
+  "name": "Poke Algirós",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "poke-algiros"
+ },
+ {
+  "name": "Cócteles Blasco Ibáñez",
+  "category": "bar",
+  "city": "Valencia",
+  "slug": "cocteles-blasco-ibanez"
+ },
+ {
+  "name": "Panadería El Botànic",
+  "category": "bakery",
+  "city": "Valencia",
+  "slug": "panaderia-el-botanic"
+ },
+ {
+  "name": "Tasca Torres de Serranos",
+  "category": "bar",
+  "city": "Valencia",
+  "slug": "tasca-torres-de-serranos"
+ },
+ {
+  "name": "Pastelería Malilla",
+  "category": "bakery",
+  "city": "Valencia",
+  "slug": "pasteleria-malilla"
+ },
+ {
+  "name": "Arrocería La Llotja",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "arroceria-la-llotja"
+ },
+ {
+  "name": "Chiringuito Nazaret",
+  "category": "bar",
+  "city": "Valencia",
+  "slug": "chiringuito-nazaret"
+ },
+ {
+  "name": "Ramen Burjassot",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "ramen-burjassot"
+ },
+ {
+  "name": "Café Torrefiel",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "cafe-torrefiel"
+ },
+ {
+  "name": "Pasta Fresca Arrancapins",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "pasta-fresca-arrancapins"
+ },
+ {
+  "name": "Heladería La Petxina",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "heladeria-la-petxina"
+ },
+ {
+  "name": "Taquería Russafa",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "taqueria-russafa"
+ },
+ {
+  "name": "Brunch Port Saplaya",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "brunch-port-saplaya"
+ },
+ {
+  "name": "Hamburguesería Ayora",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "hamburgueseria-ayora"
+ },
+ {
+  "name": "Pizzería Jesús",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "pizzeria-jesus"
+ },
+ {
+  "name": "Juice Bar Orriols",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "juice-bar-orriols"
+ },
+ {
+  "name": "Sushi Tarongers",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "sushi-tarongers"
+ },
+ {
+  "name": "Café Plaza del Ayuntamiento",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "cafe-plaza-del-ayuntamiento"
+ },
+ {
+  "name": "Café Kiosco Morisco",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "cafe-kiosco-morisco"
+ },
+ {
+  "name": "Fonda San Rafael",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "fonda-san-rafael"
+ },
+ {
+  "name": "Tortas Tlatelolco",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "tortas-tlatelolco"
+ },
+ {
+  "name": "Mariscos Escandón",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "mariscos-escandon"
+ },
+ {
+  "name": "Pasta Nápoles",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "pasta-napoles"
+ },
+ {
+  "name": "Panadería Mixcoac",
+  "category": "bakery",
+  "city": "Ciudad de México",
+  "slug": "panaderia-mixcoac"
+ },
+ {
+  "name": "Café Tlalpan",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "cafe-tlalpan"
+ },
+ {
+  "name": "Nieves Santa Catarina",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "nieves-santa-catarina"
+ },
+ {
+  "name": "Tacos Azcapotzalco",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "tacos-azcapotzalco"
+ },
+ {
+  "name": "Pizzería Lindavista",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "pizzeria-lindavista"
+ },
+ {
+  "name": "Ramen Anzures",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "ramen-anzures"
+ },
+ {
+  "name": "Bistró Lomas",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "bistro-lomas"
+ },
+ {
+  "name": "Burger Tacubaya",
+  "category": "food_truck",
+  "city": "Ciudad de México",
+  "slug": "burger-tacubaya"
+ },
+ {
+  "name": "Coctelería Medellín",
+  "category": "bar",
+  "city": "Ciudad de México",
+  "slug": "cocteleria-medellin"
+ },
+ {
+  "name": "Sushi Zona Rosa",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "sushi-zona-rosa"
+ },
+ {
+  "name": "Poke Parque España",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "poke-parque-espana"
+ },
+ {
+  "name": "Crepas Coyoacán",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "crepas-coyoacan"
+ },
+ {
+  "name": "Terraza Zócalo",
+  "category": "bar",
+  "city": "Ciudad de México",
+  "slug": "terraza-zocalo"
+ },
+ {
+  "name": "Tacos Narvarte",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "tacos-narvarte"
+ },
+ {
+  "name": "Malteadas Insurgentes",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "malteadas-insurgentes"
+ },
+ {
+  "name": "Fogó de Russafa",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "fogo-de-russafa"
+ },
+ {
+  "name": "Vermut & Gilda Botànic",
+  "category": "bar",
+  "city": "Valencia",
+  "slug": "vermut-gilda-botanic"
+ },
+ {
+  "name": "Torrats Cafè",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "torrats-cafe"
+ },
+ {
+  "name": "Fleca Mestalla",
+  "category": "bakery",
+  "city": "Valencia",
+  "slug": "fleca-mestalla"
+ },
+ {
+  "name": "Bravas sobre Ruedas",
+  "category": "food_truck",
+  "city": "Valencia",
+  "slug": "bravas-sobre-ruedas"
+ },
+ {
+  "name": "Comedor Tlacoquemécatl",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "comedor-tlacoquemecatl"
+ },
+ {
+  "name": "Pulquería La Sirena",
+  "category": "bar",
+  "city": "Ciudad de México",
+  "slug": "pulqueria-la-sirena"
+ },
+ {
+  "name": "Café Tostado Escandón",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "cafe-tostado-escandon"
+ },
+ {
+  "name": "Panadería La Espiga de Portales",
+  "category": "bakery",
+  "city": "Ciudad de México",
+  "slug": "panaderia-la-espiga-de-portales"
+ },
+ {
+  "name": "Tlayudas Rodantes",
+  "category": "food_truck",
+  "city": "Ciudad de México",
+  "slug": "tlayudas-rodantes"
+ },
+ {
+  "name": "Café Lincoln",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "cafe-lincoln"
+ },
+ {
+  "name": "Taquería Masaryk",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "taqueria-masaryk"
+ },
+ {
+  "name": "Panadería Arquímedes",
+  "category": "bakery",
+  "city": "Ciudad de México",
+  "slug": "panaderia-arquimedes"
+ },
+ {
+  "name": "Bar Horacio",
+  "category": "bar",
+  "city": "Ciudad de México",
+  "slug": "bar-horacio"
+ },
+ {
+  "name": "Sushi Homero",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "sushi-homero"
+ },
+ {
+  "name": "Smoothie Bar Lago Alberto",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "smoothie-bar-lago-alberto"
+ },
+ {
+  "name": "Pizzería Granada",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "pizzeria-granada"
+ },
+ {
+  "name": "Food Truck Ejército",
+  "category": "food_truck",
+  "city": "Ciudad de México",
+  "slug": "food-truck-ejercito"
+ },
+ {
+  "name": "Repostería Parques",
+  "category": "bakery",
+  "city": "Ciudad de México",
+  "slug": "reposteria-parques"
+ }
+]
