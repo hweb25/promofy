@@ -78,8 +78,8 @@ class AppTheme {
   // ── Shadows ───────────────────────────────────────────────────────────────
   static List<BoxShadow> get cardShadow => [
         BoxShadow(
-          color: primaryColor.withOpacity(0.10),
-          blurRadius: 24,
+          color: primaryColor.withOpacity(0.06),
+          blurRadius: 18,
           spreadRadius: 0,
           offset: const Offset(0, 8),
         ),
@@ -103,9 +103,9 @@ class AppTheme {
 
   static List<BoxShadow> get floatingShadow => [
         BoxShadow(
-          color: primaryColor.withOpacity(0.30),
-          blurRadius: 20,
-          offset: const Offset(0, 8),
+          color: primaryColor.withOpacity(0.10),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
         ),
       ];
 
@@ -224,26 +224,26 @@ class AppTheme {
         filled: true,
         fillColor: inputFill,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: primaryColor, width: 2),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: primaryColor, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: errorColor, width: 1.5),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: errorColor, width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         hintStyle: const TextStyle(
           fontFamily: 'Jakarta',
           color: textLight,
