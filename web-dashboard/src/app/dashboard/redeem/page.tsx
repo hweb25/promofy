@@ -23,8 +23,8 @@ import { supabase } from "@/lib/supabase";
 import { useBusiness } from "@/lib/business";
 import { fetchRedemptions } from "@/lib/data";
 import { cn } from "@/lib/utils";
-import type { Redemption } from "@/types";
-import { EmptyState, PageHeader, PageSkeleton } from "@/components/ui";
+import type { CustomerCard, Redemption } from "@/types";
+import { CustomerAvatar, EmptyState, PageHeader, PageSkeleton } from "@/components/ui";
 
 type Lookup =
   | { kind: "found"; r: Redemption }
@@ -46,6 +46,7 @@ export default function RedeemPage() {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Lookup | null>(null);
+  const [customer, setCustomer] = useState<CustomerCard | null>(null);
   const [history, setHistory] = useState<Redemption[]>([]);
   const [camOn, setCamOn] = useState(false);
   const [camError, setCamError] = useState<string | null>(null);
@@ -80,6 +81,7 @@ export default function RedeemPage() {
       setCode(c);
       setBusy(true);
       setResult(null);
+      setCustomer(null);
       const { data } = await supabase
         .from("redemptions")
         .select("*, promotions(title)")
@@ -98,6 +100,10 @@ export default function RedeemPage() {
         setResult({ kind: "error", message: tr("This code has expired. Ask the customer to claim the offer again.") });
       } else {
         setResult({ kind: "found", r });
+        // Name and photo from the customer's account (migration 009); the
+        // coupon's own copy is shown until this answers, or if it can't.
+        const { data: card } = await supabase.rpc("redemption_customer", { p_redemption_id: r.id });
+        if (card) setCustomer(card as CustomerCard);
       }
     },
     [business]
@@ -168,6 +174,7 @@ export default function RedeemPage() {
 
   function reset() {
     setResult(null);
+    setCustomer(null);
     setCode("");
   }
 
@@ -256,7 +263,7 @@ export default function RedeemPage() {
                 <div className="flex items-start gap-4">
                   <XCircle className="w-10 h-10 text-red-500 flex-shrink-0" />
                   <div className="flex-1">
-                    <div className="font-bold text-lg">Can&apos;t redeem {code}</div>
+                    <div className="font-semibold text-lg">{tr("Can't redeem {code}", { code })}</div>
                     <p className="text-ink-500 mt-1">{result.message}</p>
                   </div>
                   <button onClick={reset} className="btn-secondary">
@@ -264,40 +271,14 @@ export default function RedeemPage() {
                   </button>
                 </div>
               ) : (
-                <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-                  <div
-                    className={cn(
-                      "w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0",
-                      result.kind === "success" ? "bg-secondary-50 text-secondary-600" : "bg-primary-50 text-primary-600"
-                    )}
-                  >
-                    {result.kind === "success" ? <CheckCircle2 className="w-9 h-9" /> : <Ticket className="w-8 h-8" />}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-semibold uppercase tracking-[0.1em] text-ink-400">
-                      {tr(result.kind === "success" ? "Redeemed successfully" : "Valid code")}
-                    </div>
-                    <div className="font-semibold text-xl truncate">{result.r.promotions?.title ?? tr("Promotion")}</div>
-                    <div className="text-sm text-ink-500 mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                      <span>{tr("Customer: {name}", { name: result.r.customer_name || result.r.profiles?.full_name || tr("Promofy user") })}</span>
-                      <span className="font-mono">{result.r.redemption_code}</span>
-                      {result.kind === "found" && (
-                        <span className="flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5" /> {tr("expires {when}", { when: fromNow(new Date(result.r.expires_at)) })}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  {result.kind === "found" ? (
-                    <button onClick={() => confirmRedeem(result.r)} disabled={busy} className="btn-success py-3 px-6">
-                      {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />} {tr("Confirm redemption")}
-                    </button>
-                  ) : (
-                    <button onClick={reset} className="btn-secondary">
-                      {tr("Next customer")}
-                    </button>
-                  )}
-                </div>
+                <CustomerResult
+                  kind={result.kind}
+                  r={result.r}
+                  customer={customer}
+                  busy={busy}
+                  onConfirm={() => confirmRedeem(result.r)}
+                  onNext={reset}
+                />
               )}
             </div>
           )}
@@ -336,12 +317,15 @@ export default function RedeemPage() {
                         onClick={() => st === "claimed" && lookup(h.redemption_code)}
                         className={cn("w-full text-left flex items-center gap-3 p-3 rounded-xl", st === "claimed" ? "hover:bg-primary-50" : "cursor-default")}
                       >
-                        <span
-                          className={cn(
-                            "w-2 h-2 rounded-full flex-shrink-0",
-                            st === "redeemed" ? "bg-secondary-500" : st === "claimed" ? "bg-primary-500 animate-pulse" : "bg-ink-200"
-                          )}
-                        />
+                        <span className="relative flex-shrink-0">
+                          <CustomerAvatar name={h.customer_name || h.profiles?.full_name} url={h.customer_avatar_url} size={34} />
+                          <span
+                            className={cn(
+                              "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ring-white",
+                              st === "redeemed" ? "bg-secondary-500" : st === "claimed" ? "bg-primary-500" : "bg-ink-200"
+                            )}
+                          />
+                        </span>
                         <div className="min-w-0 flex-1">
                           <div className="text-sm font-semibold truncate">{h.promotions?.title ?? tr("Promotion")}</div>
                           <div className="text-xs text-ink-400">
@@ -367,6 +351,88 @@ export default function RedeemPage() {
             )}
           </div>
         </aside>
+      </div>
+    </div>
+  );
+}
+
+/** The person redeeming: photo and name from their account, then the offer. */
+function CustomerResult({
+  kind,
+  r,
+  customer,
+  busy,
+  onConfirm,
+  onNext,
+}: {
+  kind: "found" | "success";
+  r: Redemption;
+  customer: CustomerCard | null;
+  busy: boolean;
+  onConfirm: () => void;
+  onNext: () => void;
+}) {
+  const done = kind === "success";
+  const name = customer?.name || r.customer_name || r.profiles?.full_name || tr("Promofy customer");
+  const photo = customer?.avatar_url || r.customer_avatar_url;
+  const meta: string[] = [];
+  if (customer?.member_since) meta.push(tr("Customer since {date}", { date: fmt(new Date(customer.member_since), "MMM yyyy") }));
+  if (customer) {
+    const n = customer.previous_visits;
+    meta.push(n === 0 ? tr("First visit here") : n === 1 ? tr("{n} previous visit here", { n }) : tr("{n} previous visits here", { n }));
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex items-center gap-4">
+        <span className="relative">
+          <CustomerAvatar name={name} url={photo} size={68} />
+          <span
+            className={cn(
+              "absolute -bottom-1 -right-1 w-7 h-7 rounded-full ring-4 ring-white flex items-center justify-center text-white",
+              done ? "bg-secondary-500" : "bg-primary-500"
+            )}
+          >
+            {done ? <CheckCircle2 className="w-4 h-4" /> : <Ticket className="w-3.5 h-3.5" />}
+          </span>
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-semibold uppercase tracking-[0.1em] text-ink-400">
+            {tr(done ? "Redeemed successfully" : "Valid code")}
+          </div>
+          <div className="font-semibold text-2xl tracking-[-0.02em] truncate mt-0.5">{name}</div>
+          {meta.length > 0 && <div className="text-sm text-ink-500 mt-0.5">{meta.join(" · ")}</div>}
+        </div>
+      </div>
+
+      <div className="rounded-2xl bg-ink-50 border border-ink-100 px-4 py-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm">
+        <span className="flex items-center gap-2 font-semibold text-ink-900 min-w-0">
+          <Ticket className="w-4 h-4 text-ink-400 flex-shrink-0" />
+          <span className="truncate">{r.promotions?.title ?? tr("Promotion")}</span>
+        </span>
+        <span className="font-mono text-ink-600">{r.redemption_code}</span>
+        {!done && (
+          <span className="flex items-center gap-1 text-ink-500">
+            <Clock className="w-3.5 h-3.5" /> {tr("expires {when}", { when: fromNow(new Date(r.expires_at)) })}
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <p className="text-xs text-ink-400 flex-1">
+          {done
+            ? tr("The customer's coupon now shows it as used.")
+            : tr("Check that the name and photo match the coupon on the customer's phone.")}
+        </p>
+        {done ? (
+          <button onClick={onNext} className="btn-secondary">
+            {tr("Next customer")}
+          </button>
+        ) : (
+          <button onClick={onConfirm} disabled={busy} className="btn-success py-3 px-6">
+            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />} {tr("Confirm redemption")}
+          </button>
+        )}
       </div>
     </div>
   );

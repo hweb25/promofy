@@ -12,6 +12,7 @@ import '../../services/insights_service.dart';
 import '../../services/promotion_service.dart';
 import '../../widgets/business_ui.dart';
 import '../../widgets/effects.dart';
+import '../../widgets/person_avatar.dart';
 
 enum _Stage { scanning, checking, found, redeeming, success, error }
 
@@ -31,6 +32,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
   );
   _Stage _stage = _Stage.scanning;
   BusinessRedemption? _found;
+  CustomerCard? _customer;
   String _code = '';
   String _error = '';
   bool _torch = false;
@@ -81,8 +83,11 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
         HapticFeedback.mediumImpact();
         setState(() {
           _found = r;
+          _customer = null;
           _stage = _Stage.found;
         });
+        final card = await ref.read(insightsServiceProvider).customerCard(r.id);
+        if (mounted && _found?.id == r.id && card != null) setState(() => _customer = card);
       }
     } catch (_) {
       _fail('No se pudo revisar el código. Inténtalo de nuevo.');
@@ -122,6 +127,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
     setState(() {
       _stage = _Stage.scanning;
       _found = null;
+      _customer = null;
       _code = '';
     });
     _controller.start();
@@ -290,7 +296,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, color: AppTheme.textSecondary, height: 1.4)),
             if (review)
-              const Text('Revisa la oferta y confirma para aplicarla.',
+              const Text('Comprueba que el nombre y la foto coinciden\ncon el cupón del cliente, y confirma.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, color: AppTheme.textSecondary, height: 1.4)),
             if (err)
@@ -302,9 +308,12 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(color: AppTheme.surfaceColor, borderRadius: BorderRadius.circular(22), boxShadow: AppTheme.softShadow),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(r.promotionTitle, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 18, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                  _CustomerHeader(r: r, card: _customer),
+                  const SizedBox(height: 14),
+                  const Divider(height: 1, color: Color(0xFFE9EBEF)),
                   const SizedBox(height: 12),
-                  _InfoRow(icon: Icons.person_rounded, label: 'Cliente', value: r.customerName),
+                  Text(r.promotionTitle, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                  const SizedBox(height: 8),
                   _InfoRow(icon: Icons.tag_rounded, label: 'Código', value: r.code, mono: true),
                   if (review)
                     _InfoRow(
@@ -419,6 +428,47 @@ class _TodayStrip extends ConsumerWidget {
       pill('$today', 'Validados hoy', AppTheme.secondaryColor),
       const SizedBox(width: 10),
       pill('$waiting', 'Pendientes', AppTheme.accentLight),
+    ]);
+  }
+}
+
+/// The person redeeming: photo and short name from their account, so staff
+/// can check they match the coupon on the customer's phone.
+class _CustomerHeader extends StatelessWidget {
+  final BusinessRedemption r;
+  final CustomerCard? card;
+  const _CustomerHeader({required this.r, this.card});
+
+  @override
+  Widget build(BuildContext context) {
+    final name = card?.name ?? r.customerName;
+    final photo = card?.avatarUrl ?? r.customerAvatarUrl;
+    final meta = <String>[
+      if (card?.memberSince != null) 'Cliente desde ${DateFormat('MMM yyyy', 'es').format(card!.memberSince!)}',
+      if (card != null)
+        card!.previousVisits == 0
+            ? 'Primera visita'
+            : card!.previousVisits == 1
+                ? '1 visita anterior'
+                : '${card!.previousVisits} visitas anteriores',
+    ];
+    return Row(children: [
+      PersonAvatar(name: name, url: photo, size: 52),
+      const SizedBox(width: 14),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary, letterSpacing: -0.3)),
+          if (meta.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(meta.join(' · '),
+                  style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
+            ),
+        ]),
+      ),
     ]);
   }
 }

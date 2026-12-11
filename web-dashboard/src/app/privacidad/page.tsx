@@ -12,7 +12,7 @@ const sections: LegalSection[] = [
     es: {
       h: "2. Qué datos recopilamos",
       p: [
-        "• Cuenta: correo electrónico, nombre y, si lo das, teléfono. Tu contraseña la guarda cifrada nuestro proveedor de autenticación; nosotros nunca la vemos.",
+        "• Cuenta: correo electrónico, nombre, foto de perfil (si entras con Google o subes una) y, si lo das, teléfono. Tu contraseña la guarda cifrada nuestro proveedor de autenticación; nosotros nunca la vemos.",
         "• Ubicación: tu ubicación aproximada solo mientras usas la app (nunca en segundo plano) y la ciudad que eliges, para mostrarte ofertas cercanas y avisarte de nuevas.",
         "• Preferencias: tus intereses (cafeterías, restaurantes, etc.).",
         "• Cupones: las ofertas que canjeas, el código de cada cupón, cuándo lo usaste y en qué negocio.",
@@ -24,7 +24,7 @@ const sections: LegalSection[] = [
     en: {
       h: "2. What we collect",
       p: [
-        "• Account: email, name and, if you provide it, phone. Your password is stored encrypted by our authentication provider; we never see it.",
+        "• Account: email, name, profile photo (if you sign in with Google or upload one) and, if you provide it, phone. Your password is stored encrypted by our authentication provider; we never see it.",
         "• Location: your approximate location only while you use the app (never in the background) and the city you choose, to show nearby offers and alert you about new ones.",
         "• Preferences: your interests (cafés, restaurants, etc.).",
         "• Coupons: the offers you claim, each coupon code, when you used it and at which business.",
@@ -40,7 +40,8 @@ const sections: LegalSection[] = [
       p: [
         "• Mostrarte ofertas cerca de ti y en tu ciudad, y enviarte avisos de ofertas nuevas.",
         "• Crear y validar tus cupones.",
-        "• Dar a los negocios estadísticas de sus ofertas. Los negocios ven cuántas personas vieron y canjearon una oferta; no ven tu nombre, correo, teléfono ni ubicación.",
+        "• Dar a los negocios estadísticas de sus ofertas. Los negocios ven cuántas personas vieron y canjearon una oferta, sin saber quiénes son.",
+        "• Validar tus cupones. Cuando presentas un cupón en un negocio, ese negocio ve tu nombre con la inicial de tu apellido (por ejemplo, «Ana M.»), tu foto de perfil si tienes, desde cuándo usas Promofy y cuántas veces has canjeado ahí, para comprobar que el cupón es tuyo. Nunca ve tu correo, teléfono ni ubicación.",
         "• Cobrar los planes de pago de los negocios.",
         "• Mantener la seguridad del servicio y prevenir abusos.",
         "No vendemos tus datos ni los usamos para publicidad de terceros.",
@@ -51,7 +52,8 @@ const sections: LegalSection[] = [
       p: [
         "• To show offers near you and in your city, and to alert you about new offers.",
         "• To create and validate your coupons.",
-        "• To give businesses statistics about their offers. Businesses see how many people viewed and redeemed an offer; they do not see your name, email, phone or location.",
+        "• To give businesses statistics about their offers. Businesses see how many people viewed and redeemed an offer, without knowing who they are.",
+        "• To validate your coupons. When you present a coupon at a business, that business sees your first name and last initial (for example \"Ana M.\"), your profile photo if you have one, when you joined Promofy and how many times you have redeemed there, so they can check the coupon is yours. They never see your email, phone or location.",
         "• To bill businesses for paid plans.",
         "• To keep the service secure and prevent abuse.",
         "We do not sell your data or use it for third-party advertising.",

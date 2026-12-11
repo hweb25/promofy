@@ -26,6 +26,7 @@ class BusinessRedemption {
   final DateTime expiresAt;
   final String promotionTitle;
   final String customerName;
+  final String? customerAvatarUrl;
 
   BusinessRedemption({
     required this.id,
@@ -36,6 +37,7 @@ class BusinessRedemption {
     required this.expiresAt,
     required this.promotionTitle,
     required this.customerName,
+    this.customerAvatarUrl,
   });
 
   /// Status after taking the expiry time into account.
@@ -57,8 +59,27 @@ class BusinessRedemption {
               .whereType<String>()
               .map((s) => s.trim())
               .firstWhere((s) => s.isNotEmpty, orElse: () => 'Cliente Promofy'),
+      customerAvatarUrl: j['customer_avatar_url'] as String?,
     );
   }
+}
+
+/// What redemption_customer() (migration 009) tells the business about the
+/// person redeeming: short name and photo from their account, join date and
+/// earlier visits to this business.
+class CustomerCard {
+  final String? name;
+  final String? avatarUrl;
+  final DateTime? memberSince;
+  final int previousVisits;
+  CustomerCard({this.name, this.avatarUrl, this.memberSince, this.previousVisits = 0});
+
+  factory CustomerCard.fromJson(Map<String, dynamic> j) => CustomerCard(
+        name: (j['name'] as String?)?.trim().isNotEmpty == true ? (j['name'] as String).trim() : null,
+        avatarUrl: j['avatar_url'] as String?,
+        memberSince: j['member_since'] == null ? null : DateTime.tryParse(j['member_since'].toString())?.toLocal(),
+        previousVisits: (j['previous_visits'] as num?)?.toInt() ?? 0,
+      );
 }
 
 /// Day-bucketed event counts for charts.
@@ -143,6 +164,16 @@ class InsightsService {
         .eq('redemption_code', code)
         .maybeSingle();
     return row == null ? null : BusinessRedemption.fromJson(row);
+  }
+
+  /// The customer card for a coupon being validated, or null if the
+  /// database doesn't have migration 009 yet or the coupon isn't ours.
+  Future<CustomerCard?> customerCard(String redemptionId) async {
+    try {
+      final res = await _client.rpc('redemption_customer', params: {'p_redemption_id': redemptionId});
+      if (res is Map) return CustomerCard.fromJson(Map<String, dynamic>.from(res));
+    } catch (_) {}
+    return null;
   }
 
   /// Uploads a promotion image to the same bucket the app already uses for logos.

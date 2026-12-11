@@ -472,3 +472,29 @@ export function Segmented<T extends string | number>({
     </div>
   );
 }
+
+/** A customer's photo from their login, or their initials when there is none. */
+export function CustomerAvatar({ name, url, size = 40, className }: { name?: string | null; url?: string | null; size?: number; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  const initials =
+    (name || "")
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase())
+      .join("") || "?";
+  return (
+    <span
+      className={cn("relative inline-flex items-center justify-center rounded-full bg-ink-900 text-white font-semibold overflow-hidden flex-shrink-0", className)}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }}
+      aria-hidden
+    >
+      {url && !failed ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={url} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="absolute inset-0 w-full h-full object-cover" />
+      ) : (
+        initials
+      )}
+    </span>
+  );
+}

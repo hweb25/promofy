@@ -10,6 +10,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../config/theme.dart';
 import '../../widgets/soft_ui.dart';
+import '../../widgets/person_avatar.dart';
+import '../../providers/auth_provider.dart';
 import '../../services/coupon_export.dart';
 import '../../services/coupon_wallet.dart';
 import '../../services/supabase_service.dart';
@@ -202,9 +204,21 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
     }
 
     if (!c.isRedeemed) {
+      // Whose coupon it is: the same short name and photo the business sees
+      // when it validates the code. Works offline from the saved session.
+      final user = ref.watch(currentUserProvider);
+      final profile = ref.watch(profileProvider).valueOrNull;
+      final meta = user?.userMetadata ?? const <String, dynamic>{};
+      String? pick(List<dynamic> v, {bool url = false}) => v
+          .whereType<String>()
+          .map((s) => s.trim())
+          .where((s) => s.isNotEmpty && (!url || s.startsWith('https://')))
+          .firstOrNull;
+      final holder = shortDisplayName(pick([profile?['full_name'], meta['full_name'], meta['name']]));
+      final photo = pick([profile?['avatar_url'], meta['avatar_url'], meta['picture']], url: true);
       return Scaffold(
         backgroundColor: AppTheme.backgroundColor,
-        body: _ActiveView(coupon: c, offline: _offline),
+        body: _ActiveView(coupon: c, offline: _offline, holderName: holder, holderPhoto: photo),
       );
     }
 
@@ -230,7 +244,9 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
 class _ActiveView extends StatefulWidget {
   final SavedCoupon coupon;
   final bool offline;
-  const _ActiveView({required this.coupon, required this.offline});
+  final String? holderName;
+  final String? holderPhoto;
+  const _ActiveView({required this.coupon, required this.offline, this.holderName, this.holderPhoto});
 
   @override
   State<_ActiveView> createState() => _ActiveViewState();
@@ -397,6 +413,21 @@ class _ActiveViewState extends State<_ActiveView> {
                                   ),
                                 ),
                               ),
+                              if (widget.holderName != null) ...[
+                                const SizedBox(height: 14),
+                                Container(
+                                  padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
+                                  decoration: BoxDecoration(color: Soft.grey, borderRadius: BorderRadius.circular(40)),
+                                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                    PersonAvatar(name: widget.holderName, url: widget.holderPhoto, size: 28),
+                                    const SizedBox(width: 8),
+                                    const Text('A nombre de ',
+                                        style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
+                                    Text(widget.holderName!,
+                                        style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: _ink)),
+                                  ]),
+                                ),
+                              ],
                               const SizedBox(height: 18),
                               // Countdown: label + slim bar
                               Row(

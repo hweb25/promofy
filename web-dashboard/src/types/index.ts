@@ -66,7 +66,16 @@ export interface Redemption {
   expires_at: string;
   promotions?: { title: string } | null;
   customer_name?: string | null;
+  customer_avatar_url?: string | null;
   profiles?: { full_name: string | null } | null;
+}
+
+/** What redemption_customer() tells the business about the person redeeming. */
+export interface CustomerCard {
+  name: string | null;
+  avatar_url: string | null;
+  member_since: string | null;
+  previous_visits: number;
 }
 
 export interface AnalyticsEvent {

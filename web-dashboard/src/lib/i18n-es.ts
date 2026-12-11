@@ -384,4 +384,12 @@ export const es: Record<string, string> = {
   "Cancel": "Cancelar",
   "Could not delete the account. Please try again.": "No se pudo eliminar la cuenta. Inténtalo de nuevo.",
   "Deletes your account, your business, its promotions and statistics. This cannot be undone. Cancel any paid plan first under Subscription → Manage.": "Elimina tu cuenta, tu negocio, sus promociones y estadísticas. No se puede deshacer. Antes cancela tu plan de pago en Suscripción → Administrar.",
+  "Promofy customer": "Cliente de Promofy",
+  "Customer since {date}": "Cliente desde {date}",
+  "First visit here": "Primera visita aquí",
+  "{n} previous visit here": "{n} visita anterior aquí",
+  "{n} previous visits here": "{n} visitas anteriores aquí",
+  "Check that the name and photo match the coupon on the customer's phone.": "Comprueba que el nombre y la foto coinciden con el cupón en el teléfono del cliente.",
+  "The customer's coupon now shows it as used.": "El cupón del cliente ya aparece como usado.",
+  "Can't redeem {code}": "No se puede validar {code}",
 };
