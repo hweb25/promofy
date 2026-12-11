@@ -146,14 +146,18 @@ class TrendStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Color.lerp(color, Colors.white, 0.86), borderRadius: BorderRadius.circular(26)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: const Color(0xFFE9EBEF)),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(color: Color.lerp(color, Colors.white, 0.82), borderRadius: BorderRadius.circular(10)),
             child: Icon(icon, color: kInk, size: 18),
           ),
           const Spacer(),
@@ -175,7 +179,7 @@ class TrendStatCard extends StatelessWidget {
               ),
             ),
         ]),
-        const SizedBox(height: 12),
+        const Spacer(),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -183,7 +187,7 @@ class TrendStatCard extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text(value,
-                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 22, fontWeight: FontWeight.w800, color: AppTheme.textPrimary, height: 1.1)),
+                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary, height: 1.15)),
               ),
               const SizedBox(height: 2),
               Text(label,

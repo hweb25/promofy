@@ -173,7 +173,7 @@ class _Content extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
-        childAspectRatio: 1.35,
+        childAspectRatio: 1.15,
         padding: EdgeInsets.zero,
         children: [
           TrendStatCard(label: 'Alcance', value: NumberFormat.compact().format(sent), icon: Icons.campaign_rounded, color: _colors['notification_sent']!,

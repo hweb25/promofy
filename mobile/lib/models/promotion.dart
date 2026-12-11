@@ -109,9 +109,9 @@ class Promotion {
   }
 
   String get discountLabel {
-    if (discountType == 'percentage') return '-${discountValue?.round()}%';
+    if (discountType == 'percentage') return discountValue == null ? '% OFF' : '-${discountValue!.round()}%';
     if (discountType == 'bogo') return '2x1';
-    if (discountType == 'fixed') return '-\$${discountValue?.round()}';
+    if (discountType == 'fixed') return discountValue == null ? '\$ OFF' : '-\$${discountValue!.round()}';
     if (discountType == 'free_item') return 'GRATIS';
     return title;
   }

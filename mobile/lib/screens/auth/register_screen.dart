@@ -84,7 +84,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF4A1DB8), AppTheme.primaryColor, AppTheme.primaryLight],
+                  colors: [Color(0xFF2B2D33), AppTheme.primaryColor, Color(0xFF0B0C0E)],
                 ),
                 borderRadius: BorderRadius.only(
                   bottomLeft: Radius.circular(48),
