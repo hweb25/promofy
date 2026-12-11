@@ -138,6 +138,8 @@ export const es: Record<string, string> = {
   "Manage billing": "Administrar pagos",
   "Manage billing, invoices and your payment method": "Administra pagos, facturas y tu método de pago",
   "Max reach": "Alcance máx.",
+  "Customer walking past a shop": "Clienta pasando frente a un negocio",
+  "120 m from your door": "A 120 m de tu puerta",
   "Mo": "Lu",
   "Mon": "Lun",
   "Month": "Mes",
