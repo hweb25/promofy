@@ -23,4 +23,12 @@ class AppConfig {
     'premium': 3,
     'gold': 999, // unlimited
   };
+
+  /// Plan name shown to the business ("Básico", "Premium", "Gold").
+  static String tierName(String tier) => switch (tier) {
+        'free' => 'Básico',
+        'premium' => 'Premium',
+        'gold' => 'Gold',
+        _ => tier,
+      };
 }

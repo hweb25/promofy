@@ -58,7 +58,7 @@ class DealCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = promo;
-    final photo = Photo(p.imageUrl, radius: BorderRadius.circular(14));
+    final photo = Photo(p.imageUrl, radius: BorderRadius.circular(14), fallbackIcon: AppTheme.categoryIcon(p.businessCategory ?? 'other'));
     return SizedBox(
       width: width,
       child: Material(
@@ -148,7 +148,7 @@ class DealRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: Row(
           children: [
-            Photo(p.imageUrl, width: 72, height: 72, radius: BorderRadius.circular(12)),
+            Photo(p.imageUrl, width: 72, height: 72, radius: BorderRadius.circular(12), fallbackIcon: AppTheme.categoryIcon(p.businessCategory ?? 'other')),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
