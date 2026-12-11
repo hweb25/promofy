@@ -20,9 +20,9 @@ class CouponExport {
   static const _h = 1720.0;
   static const _ink = Color(0xFF111215);
   static const _grey = Color(0xFF6B7080);
-  static const _blue = Color(0xFF1E2025);
-  static const _blueDark = Color(0xFF111215);
-  static const _blueLight = Color(0xFF3A3D44);
+  static const _blue = Color(0xFF111215);
+  static const _blueDark = Color(0xFF0B0C0E);
+  static const _blueLight = Color(0xFF2B2D33);
 
   /// PNG bytes of the coupon, 1080 × 1720.
   static Future<Uint8List> renderPng(SavedCoupon c) async {

@@ -458,7 +458,7 @@ class _StatsGrid extends StatelessWidget {
         label: 'Alcanzados',
         value: NumberFormat.compact().format(sent),
         icon: Icons.campaign_rounded,
-        color: const Color(0xFF8FB5FF),
+        color: const Color(0xFF8FE3BC),
         series: series.series['notification_sent'],
         trend: series.trend('notification_sent'),
       ),
@@ -492,7 +492,7 @@ class _StatsGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: 12,
       crossAxisSpacing: 12,
-      childAspectRatio: 1.35,
+      childAspectRatio: 1.15,
       padding: EdgeInsets.zero,
       children: cards,
     );

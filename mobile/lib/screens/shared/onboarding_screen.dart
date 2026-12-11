@@ -20,7 +20,7 @@ class OnboardingScreen extends StatefulWidget {
 
 const _ink = AppTheme.textPrimary;
 const _grey = AppTheme.textSecondary;
-const _blue = AppTheme.brandBlue;
+const _blue = AppTheme.primaryColor;
 
 String _photo(String id, [int w = 600]) =>
     'https://images.unsplash.com/photo-$id?auto=format&fit=crop&q=80&w=$w';
@@ -288,8 +288,8 @@ class _Photo extends StatelessWidget {
       child: CachedNetworkImage(
         imageUrl: _photo(id),
         fit: BoxFit.cover,
-        placeholder: (_, __) => Container(color: const Color(0xFFDCE8FF)),
-        errorWidget: (_, __, ___) => Container(color: const Color(0xFFDCE8FF)),
+        placeholder: (_, __) => Container(color: const Color(0xFFD6F5E6)),
+        errorWidget: (_, __, ___) => Container(color: const Color(0xFFD6F5E6)),
       ),
     );
   }
@@ -393,7 +393,7 @@ class _MapHero extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFEEF4FF),
+        color: const Color(0xFFEEF9F3),
         borderRadius: BorderRadius.circular(32),
       ),
       clipBehavior: Clip.antiAlias,

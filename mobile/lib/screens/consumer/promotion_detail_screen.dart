@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -12,6 +11,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/promotion_provider.dart';
 import '../../services/coupon_wallet.dart';
 import '../../services/supabase_service.dart';
+import '../../widgets/deal_tiles.dart';
 import '../../widgets/soft_ui.dart';
 
 /// Deal screen: swipe left/right between the nearby businesses, tap the
@@ -157,13 +157,6 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
     ));
   }
 
-  void _showDetails() {
-    final ctx = _detailsKey.currentContext;
-    if (ctx != null) {
-      Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 500), curve: Curves.easeOutCubic);
-    }
-  }
-
   void _openPhoto(Promotion p) {
     HapticFeedback.selectionClick();
     Navigator.of(context).push(PageRouteBuilder(
@@ -190,312 +183,217 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
-      child: Scaffold(
-        backgroundColor: Soft.brandDeep,
-        body: DecoratedBox(
-          decoration: const BoxDecoration(gradient: Soft.brandBackdrop),
-          child: async.when(
-            loading: () => const Center(child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.4)),
-            error: (_, __) => _ErrorState(
-              onRetry: () => ref.invalidate(promotionDetailProvider(widget.promotionId)),
-              onBack: () => context.pop(),
-            ),
-            data: (opened) {
-              final deals = _deals(opened, nearby);
-              var index = deals.indexWhere((d) => d.id == _currentId);
-              if (index < 0) index = 0;
-              _pages ??= PageController(initialPage: index, viewportFraction: 0.86);
-              final current = deals[index];
-              // Full record (hours, limits…) for the deal on screen; the
-              // swipe list only carries the summary.
-              final full = ref.watch(promotionDetailProvider(current.id)).valueOrNull;
-              final shown = full ?? current;
-              final distance = current.distanceMeters != null
-                  ? Es.distance(current.distanceMeters)
-                  : Es.distance(shown.distanceMeters);
-              return _body(deals, index, shown, distance);
-            },
+      child: async.when(
+        loading: () => const Scaffold(
+          backgroundColor: Colors.white,
+          body: Center(child: CircularProgressIndicator(color: AppTheme.primaryColor, strokeWidth: 2.4)),
+        ),
+        error: (_, __) => Scaffold(
+          backgroundColor: Colors.white,
+          body: _ErrorState(
+            onRetry: () => ref.invalidate(promotionDetailProvider(widget.promotionId)),
+            onBack: () => context.canPop() ? context.pop() : context.go('/consumer'),
           ),
         ),
+        data: (opened) {
+          final deals = _deals(opened, nearby);
+          var index = deals.indexWhere((d) => d.id == _currentId);
+          if (index < 0) index = 0;
+          _pages ??= PageController(initialPage: index);
+          final current = deals[index];
+          // Full record (hours, limits…) for the deal on screen; the
+          // swipe list only carries the summary.
+          final full = ref.watch(promotionDetailProvider(current.id)).valueOrNull;
+          final shown = full ?? current;
+          final distance = current.distanceMeters != null
+              ? Es.distance(current.distanceMeters)
+              : Es.distance(shown.distanceMeters);
+          final active = shown.isCurrentlyActive;
+          return Scaffold(
+            backgroundColor: Colors.white,
+            body: _body(deals, index, shown, distance),
+            bottomNavigationBar: DecoratedBox(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                border: Border(top: BorderSide(color: Soft.line)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                  child: Row(
+                    children: [
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(shown.discountedPriceLabel ?? shown.discountLabel,
+                              style: const TextStyle(
+                                  fontFamily: 'Jakarta',
+                                  fontSize: 20,
+                                  height: 1.2,
+                                  fontWeight: FontWeight.w700,
+                                  color: Soft.ink)),
+                          Text(
+                            shown.originalPriceLabel != null && shown.discountedPriceLabel != null
+                                ? 'antes ${shown.originalPriceLabel}'
+                                : active
+                                    ? 'Cupón gratis'
+                                    : 'No disponible ahora',
+                            style: TextStyle(
+                              fontFamily: 'Jakarta',
+                              fontSize: 12,
+                              color: AppTheme.textSecondary,
+                              decoration: shown.originalPriceLabel != null && shown.discountedPriceLabel != null
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: SizedBox(
+                          height: 52,
+                          child: ElevatedButton(
+                            onPressed: active && !_isClaiming ? () => _claim(shown.id) : null,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.primaryColor,
+                              foregroundColor: Colors.white,
+                              disabledBackgroundColor: Soft.greyTile,
+                              disabledForegroundColor: AppTheme.textSecondary,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            ),
+                            child: _isClaiming
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
+                                : Text(active ? 'Obtener cupón' : 'No disponible',
+                                    style: const TextStyle(
+                                        fontFamily: 'Jakarta', fontSize: 15.5, fontWeight: FontWeight.w600)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
 
   Widget _body(List<Promotion> deals, int index, Promotion shown, String distance) {
-    final size = MediaQuery.of(context).size;
-    final cardH = (size.height * 0.6).clamp(420.0, 640.0);
+    final size = MediaQuery.sizeOf(context);
+    final photoH = (size.width * 0.82).clamp(280.0, 420.0);
+    final top = MediaQuery.paddingOf(context).top;
+
+    Widget roundButton(IconData icon, String tip, VoidCallback onTap) => Material(
+          color: Colors.white,
+          shape: const CircleBorder(),
+          elevation: 0,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: Tooltip(
+              message: tip,
+              child: SizedBox(width: 40, height: 40, child: Icon(icon, size: 22, color: Soft.ink)),
+            ),
+          ),
+        );
 
     return SingleChildScrollView(
       controller: _scroll,
       physics: const BouncingScrollPhysics(),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-              child: Row(
-                children: [
-                  SoftIconButton(
-                    icon: Icons.chevron_left_rounded,
-                    background: Colors.white.withOpacity(0.16),
-                    color: Colors.white,
-                    onTap: () => context.canPop() ? context.pop() : context.go('/consumer'),
-                  ),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        const Text('Ofertas',
-                            style: TextStyle(
-                                fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
-                        if (deals.length > 1)
-                          Text('${index + 1} de ${deals.length}',
-                              style: TextStyle(
-                                  fontFamily: 'Jakarta', fontSize: 12, color: Colors.white.withOpacity(0.7))),
-                      ],
+          // ── Photo carousel: swipe to the next deal nearby ─────────────
+          SizedBox(
+            height: photoH + top,
+            child: Stack(
+              children: [
+                PageView.builder(
+                  controller: _pages,
+                  itemCount: deals.length,
+                  onPageChanged: (i) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _currentId = deals[i].id);
+                  },
+                  itemBuilder: (_, i) => GestureDetector(
+                    onTap: () => _openPhoto(deals[i]),
+                    child: Hero(
+                      tag: 'promo-${deals[i].id}',
+                      child: Photo(deals[i].imageUrl, width: size.width, height: photoH + top),
                     ),
                   ),
-                  SoftIconButton(
-                    icon: Icons.ios_share_rounded,
-                    background: Colors.white.withOpacity(0.16),
-                    color: Colors.white,
-                    onTap: () => Share.share(
-                        '${shown.discountLabel} en ${shown.businessName ?? 'Promofy'}: ${shown.title} — encontrado en Promofy'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          SizedBox(
-            height: cardH,
-            child: PageView.builder(
-              controller: _pages,
-              itemCount: deals.length,
-              physics: const BouncingScrollPhysics(),
-              onPageChanged: (i) {
-                HapticFeedback.selectionClick();
-                setState(() => _currentId = deals[i].id);
-              },
-              itemBuilder: (_, i) => AnimatedBuilder(
-                animation: _pages!,
-                builder: (_, child) {
-                  var page = i.toDouble();
-                  if (_pages!.hasClients && _pages!.position.haveDimensions) page = _pages!.page ?? page;
-                  final t = (1 - (page - i).abs() * 0.08).clamp(0.9, 1.0);
-                  return Transform.scale(scale: t, child: child);
-                },
-                child: _DealCard(
-                  promo: deals[i],
-                  claiming: _isClaiming && i == index,
-                  onPhoto: () => _openPhoto(deals[i]),
-                  onClaim: deals[i].isCurrentlyActive ? () => _claim(deals[i].id) : null,
                 ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          if (deals.length > 1) _Dots(count: deals.length, index: index),
-          if (deals.length > 1)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text('Desliza para ver más negocios',
-                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: Colors.white.withOpacity(0.7))),
-            ),
-          GestureDetector(
-            onTap: _showDetails,
-            behavior: HitTestBehavior.opaque,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(0, 12, 0, 14),
-              child: Column(
-                children: [
-                  const Icon(Icons.keyboard_arrow_up_rounded, color: Colors.white, size: 22)
-                      .animate(onPlay: (c) => c.repeat(reverse: true))
-                      .moveY(begin: 0, end: -4, duration: 900.ms),
-                  const Text('Ver detalles',
-                      style: TextStyle(
-                          fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w500, color: Colors.white)),
-                ],
-              ),
+                // Soft top fade so the buttons read on bright photos.
+                IgnorePointer(
+                  child: Container(
+                    height: top + 70,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x40000000), Color(0x00000000)],
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: top + 8,
+                  left: 16,
+                  right: 16,
+                  child: Row(
+                    children: [
+                      roundButton(Icons.arrow_back_rounded, 'Atrás',
+                          () => context.canPop() ? context.pop() : context.go('/consumer')),
+                      const Spacer(),
+                      roundButton(
+                        Icons.ios_share_rounded,
+                        'Compartir',
+                        () => Share.share(
+                            '${shown.discountLabel} en ${shown.businessName ?? 'Promofy'}: ${shown.title} — encontrado en Promofy'),
+                      ),
+                    ],
+                  ),
+                ),
+                Positioned(left: 16, bottom: 14, child: DiscountTag(shown.discountLabel)),
+                if (deals.length > 1)
+                  Positioned(
+                    right: 16,
+                    bottom: 14,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0x99000000),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text('${index + 1} / ${deals.length}',
+                          style: const TextStyle(
+                              fontFamily: 'Jakarta',
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white)),
+                    ),
+                  ),
+              ],
             ),
           ),
           _DetailsSheet(
             key: _detailsKey,
             promo: shown,
             distance: distance,
-            claiming: _isClaiming,
-            onClaim: () => _claim(shown.id),
+            hasMore: deals.length > 1,
             onMap: () => context.go('/consumer/map'),
-            onPhoto: () => _openPhoto(shown),
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Big photo card for one deal: discount, business and a Claim button on top
-/// of the photo. Tapping the photo opens it full screen.
-class _DealCard extends StatelessWidget {
-  final Promotion promo;
-  final bool claiming;
-  final VoidCallback onPhoto;
-  final VoidCallback? onClaim;
-  const _DealCard({required this.promo, required this.claiming, required this.onPhoto, required this.onClaim});
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(36);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.35), blurRadius: 36, offset: const Offset(0, 18)),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              GestureDetector(
-                onTap: onPhoto,
-                child: Hero(tag: 'promo-${promo.id}', child: Photo(promo.imageUrl)),
-              ),
-              // Fade so the white text stays readable on any photo.
-              IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: const [0, 0.35, 0.55, 1],
-                      colors: [
-                        Colors.black.withOpacity(0.25),
-                        Colors.transparent,
-                        Colors.transparent,
-                        Colors.black.withOpacity(0.82),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 16,
-                left: 16,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
-                  child: Text(promo.discountLabel,
-                      style: const TextStyle(
-                          fontFamily: 'Jakarta',
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.5,
-                          color: Soft.ink)),
-                ),
-              ),
-              Positioned(
-                top: 16,
-                right: 16,
-                child: GestureDetector(
-                  onTap: onPhoto,
-                  child: Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(color: Colors.black.withOpacity(0.35), shape: BoxShape.circle),
-                    child: const Icon(Icons.zoom_out_map_rounded, color: Colors.white, size: 20),
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 18,
-                right: 18,
-                bottom: 18,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        LogoAvatar(promo.businessLogo, size: 44, radius: 14),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(promo.businessName ?? '',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      fontFamily: 'Jakarta',
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white)),
-                              Text(
-                                [
-                                  Es.category(promo.businessCategory),
-                                  if (promo.distanceMeters != null) 'a ${Es.distance(promo.distanceMeters)}',
-                                ].where((s) => s.isNotEmpty).join('  ·  '),
-                                style: TextStyle(
-                                    fontFamily: 'Jakarta', fontSize: 12, color: Colors.white.withOpacity(0.8)),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(promo.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontFamily: 'Jakarta',
-                            fontSize: 22,
-                            height: 1.15,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.4,
-                            color: Colors.white)),
-                    const SizedBox(height: 14),
-                    WhitePillButton(
-                      label: onClaim != null ? 'Canjear' : 'No disponible',
-                      loading: claiming,
-                      onTap: onClaim,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Dots extends StatelessWidget {
-  final int count;
-  final int index;
-  const _Dots({required this.count, required this.index});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        for (var i = 0; i < count; i++)
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            width: i == index ? 22 : 7,
-            height: 7,
-            decoration: BoxDecoration(
-              color: i == index ? Colors.white : Colors.white.withOpacity(0.35),
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-      ],
     );
   }
 }
@@ -604,18 +502,14 @@ class _PhotoViewerState extends State<_PhotoViewer> {
 class _DetailsSheet extends StatelessWidget {
   final Promotion promo;
   final String distance;
-  final bool claiming;
-  final VoidCallback onClaim;
+  final bool hasMore;
   final VoidCallback onMap;
-  final VoidCallback onPhoto;
   const _DetailsSheet({
     super.key,
     required this.promo,
     required this.distance,
-    required this.claiming,
-    required this.onClaim,
+    required this.hasMore,
     required this.onMap,
-    required this.onPhoto,
   });
 
   String _hours() {
@@ -632,174 +526,149 @@ class _DetailsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final active = promo.isCurrentlyActive;
     final left = promo.remainingRedemptions;
+    final meta = [
+      Es.category(promo.businessCategory),
+      if (distance.isNotEmpty) 'a $distance',
+    ].where((s) => s.isNotEmpty).join(' · ');
 
-    return Container(
-      width: double.infinity,
-      constraints: BoxConstraints(minHeight: MediaQuery.of(context).size.height * 0.5),
-      padding: EdgeInsets.fromLTRB(24, 28, 24, 24 + MediaQuery.of(context).padding.bottom),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
-      ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              LogoAvatar(promo.businessLogo, size: 46, radius: 15),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(promo.businessName ?? '',
-                        style: const TextStyle(
-                            fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w600, color: Soft.ink)),
-                    Text(
-                      [
-                        Es.category(promo.businessCategory),
-                        if (distance.isNotEmpty) 'a $distance',
-                      ].where((s) => s.isNotEmpty).join('  ·  '),
-                      style: Soft.label,
-                    ),
-                  ],
-                ),
-              ),
-              SoftIconButton(icon: Icons.map_outlined, size: 44, onTap: onMap),
-            ],
-          ),
-          const SizedBox(height: 22),
           Text(promo.title,
               style: const TextStyle(
                   fontFamily: 'Jakarta',
-                  fontSize: 24,
-                  height: 1.2,
+                  fontSize: 22,
+                  height: 1.25,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: -0.4,
+                  letterSpacing: -0.3,
                   color: Soft.ink)),
-          if (promo.description.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(promo.description,
-                style: const TextStyle(
-                    fontFamily: 'Jakarta', fontSize: 14, height: 1.6, color: AppTheme.textSecondary)),
-          ],
-          const SizedBox(height: 16),
-          GestureDetector(
-            onTap: onPhoto,
-            child: Photo(promo.imageUrl, height: 180, width: double.infinity, radius: BorderRadius.circular(24)),
-          ),
-          if (promo.originalPriceLabel != null && promo.discountedPriceLabel != null) ...[
-            const SizedBox(height: 16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(promo.discountedPriceLabel!,
-                    style: const TextStyle(
-                        fontFamily: 'Jakarta', fontSize: 28, fontWeight: FontWeight.w700, color: Soft.ink)),
-                const SizedBox(width: 10),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 5),
-                  child: Text(promo.originalPriceLabel!,
-                      style: const TextStyle(
+          const SizedBox(height: 14),
+          // Business row
+          InkWell(
+            onTap: onMap,
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  LogoAvatar(promo.businessLogo, size: 40, radius: 10),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(promo.businessName ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontFamily: 'Jakarta', fontSize: 14.5, fontWeight: FontWeight.w600, color: Soft.ink)),
+                        if (meta.isNotEmpty)
+                          Text(meta,
+                              style: const TextStyle(
+                                  fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary)),
+                      ],
+                    ),
+                  ),
+                  const Text('Ver en mapa',
+                      style: TextStyle(
                           fontFamily: 'Jakarta',
-                          fontSize: 16,
-                          color: Soft.muted,
-                          decoration: TextDecoration.lineThrough)),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.primaryColor)),
+                ],
+              ),
+            ),
+          ),
+          if (promo.description.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Text(promo.description,
+                style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, height: 1.6, color: Color(0xFF4A4F5C))),
+          ],
+          const SizedBox(height: 20),
+          // Facts: one bordered card, three rows
+          Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: Soft.line),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              children: [
+                _InfoRow(icon: Icons.schedule_rounded, label: 'Horario', value: _hours(), caption: _days()),
+                const Divider(height: 1, color: Soft.line, indent: 50),
+                _InfoRow(
+                  icon: Icons.event_outlined,
+                  label: 'Válida hasta',
+                  value: DateFormat("d 'de' MMMM", 'es').format(promo.endsAt),
+                ),
+                const Divider(height: 1, color: Soft.line, indent: 50),
+                _InfoRow(
+                  icon: Icons.confirmation_number_outlined,
+                  label: left != null ? 'Disponibles' : 'Canjeadas',
+                  value: left != null ? '$left cupones' : '${promo.currentRedemptions}',
+                  warn: promo.isLowStock,
                 ),
               ],
             ),
-          ],
-          const SizedBox(height: 22),
-          Row(
-            children: [
-              Expanded(
-                child: _InfoTile(
-                    icon: Icons.schedule_rounded, value: _hours(), caption: _days(), color: Soft.blueTile),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _InfoTile(
-                  icon: Icons.event_available_rounded,
-                  value: DateFormat('d MMM', 'es').format(promo.endsAt),
-                  caption: 'termina',
-                  color: Soft.skyTile,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _InfoTile(
-                  icon: Icons.groups_rounded,
-                  value: left != null ? '$left' : '${promo.currentRedemptions}',
-                  caption: left != null ? 'disponibles' : 'canjeadas',
-                  color: Soft.greyTile,
-                ),
-              ),
-            ],
           ),
-          const SizedBox(height: 22),
-          const Text('Bueno saber', style: Soft.section),
-          const SizedBox(height: 10),
-          const _Term('Muestra el código en caja antes de pagar.'),
-          const _Term('Tu cupón se guarda en la app (Cupones) y funciona sin internet.'),
-          _Term('${promo.maxPerUser} por persona. No acumulable con otras promociones.'),
           const SizedBox(height: 24),
-          SizedBox(
-            width: double.infinity,
-            height: 60,
-            child: ElevatedButton(
-              onPressed: active && !claiming ? onClaim : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Soft.brand,
-                foregroundColor: Colors.white,
-                disabledBackgroundColor: Soft.greyTile,
-                elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-              ),
-              child: claiming
-                  ? const SizedBox(
-                      width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                  : Text(active ? 'Canjear ${promo.discountLabel}' : 'No disponible ahora',
-                      style: const TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w600)),
+          const Text('Cómo funciona', style: Soft.section),
+          const SizedBox(height: 10),
+          const _Term('Obtén el cupón y muestra el código en caja antes de pagar.'),
+          const _Term('Se guarda en Cupones y funciona sin internet.'),
+          _Term('${promo.maxPerUser} por persona. No acumulable con otras promociones.'),
+          if (hasMore) ...[
+            const SizedBox(height: 8),
+            const Row(
+              children: [
+                Icon(Icons.swipe_rounded, size: 16, color: AppTheme.textSecondary),
+                SizedBox(width: 6),
+                Text('Desliza la foto para ver más ofertas cerca',
+                    style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary)),
+              ],
             ),
-          ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _InfoTile extends StatelessWidget {
+class _InfoRow extends StatelessWidget {
   final IconData icon;
+  final String label;
   final String value;
-  final String caption;
-  final Color color;
-  const _InfoTile({required this.icon, required this.value, required this.caption, required this.color});
+  final String? caption;
+  final bool warn;
+  const _InfoRow({required this.icon, required this.label, required this.value, this.caption, this.warn = false});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(22)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Row(
         children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(11)),
-            child: Icon(icon, size: 17, color: Soft.ink),
+          Icon(icon, size: 20, color: Soft.ink),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),
+                Text(value,
+                    style: TextStyle(
+                        fontFamily: 'Jakarta',
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                        color: warn ? AppTheme.errorColor : Soft.ink)),
+                if (caption != null)
+                  Text(caption!,
+                      style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(value,
-                style: const TextStyle(
-                    fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w700, color: Soft.ink)),
-          ),
-          Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: Soft.label.copyWith(fontSize: 11.5)),
         ],
       ),
     );
@@ -848,15 +717,15 @@ class _ErrorState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.wifi_off_rounded, size: 48, color: Colors.white),
+              const Icon(Icons.wifi_off_rounded, size: 44, color: AppTheme.textSecondary),
               const SizedBox(height: 14),
               const Text('No pudimos cargar esta oferta',
-                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
+                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 17, fontWeight: FontWeight.w700, color: Soft.ink)),
               const SizedBox(height: 20),
-              WhitePillButton(label: 'Reintentar', icon: Icons.refresh_rounded, onTap: onRetry),
+              ElevatedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), label: const Text('Reintentar')),
               TextButton(
                 onPressed: onBack,
-                style: TextButton.styleFrom(foregroundColor: Colors.white),
+                style: TextButton.styleFrom(foregroundColor: Soft.ink),
                 child: const Text('Volver', style: TextStyle(fontFamily: 'Jakarta')),
               ),
             ],

@@ -3,21 +3,19 @@ import 'package:flutter/services.dart';
 
 class AppTheme {
   // ── Brand Colors ──────────────────────────────────────────────────────────
-  static const Color primaryColor = Color(0xFF111215);   // near-black accent
-  static const Color primaryLight = Color(0xFF9EA3AE);
-  static const Color primaryDark  = Color(0xFF000000);
-  static const Color accentColor  = Color(0xFF3A3D44);   // graphite
-  static const Color accentLight  = Color(0xFFE4EEFF);   // pastel blue
-
-  // Logo blue: splash, onboarding and the sign-in header only.
-  static const Color brandBlue     = Color(0xFF2F6BFF);
-  static const Color brandBlueDeep = Color(0xFF1A45B5);
+  static const Color primaryColor = Color(0xFF111215);   // ink: actions, selection
+  static const Color primaryLight = Color(0xFF8FE3BC);
+  static const Color primaryDark  = Color(0xFF0B0C0E);
+  static const Color accentColor  = Color(0xFF3DDC97);   // mint: highlights, tags
+  static const Color mintSoft     = Color(0xFFE3F8EE);   // mint tiles
+  static const Color mintDeep     = Color(0xFF0B5C3E);   // text/icons on mint
+  static const Color accentLight  = Color(0xFFC9F3DF);
 
   static const Color secondaryColor = Color(0xFF111215); // black CTA
   static const Color successColor   = Color(0xFF14B85C);
   static const Color warningColor   = Color(0xFFF59E0B);
   static const Color errorColor     = Color(0xFFEF4444);
-  static const Color infoColor      = Color(0xFF3B82F6);
+  static const Color infoColor      = Color(0xFF0E9F6E);
 
   // ── Neutrals ──────────────────────────────────────────────────────────────
   static const Color backgroundColor = Color(0xFFF2F3F5); // soft grey canvas
@@ -39,19 +37,19 @@ class AppTheme {
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF3A3D44), Color(0xFF1E2025), primaryColor],
+    colors: [Color(0xFF2B2D33), primaryColor, Color(0xFF0B0C0E)],
   );
 
   static const LinearGradient splashGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFF3B78FF), Color(0xFF2F6BFF), Color(0xFF1A45B5)],
+    colors: [Color(0xFF2B2D33), Color(0xFF111215), Color(0xFF0B0C0E)],
   );
 
   static const LinearGradient accentGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [accentColor, primaryColor],
+    colors: [Color(0xFF2B2D33), primaryColor],
   );
 
   // Teal "action/confirm" gradient — Promofy's equivalent of the Rappi-style
@@ -64,7 +62,7 @@ class AppTheme {
 
   // Violet kept as a secondary accent for the promo banner + avatar
   // (per the Stitch design: orange everywhere, violet on the banner/avatar).
-  static const Color violetAccent = Color(0xFF1F55E0);
+  static const Color violetAccent = Color(0xFF1E2026);
   static const LinearGradient bannerGradient = LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
@@ -74,7 +72,7 @@ class AppTheme {
   static const LinearGradient cardHeaderGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [primaryColor, primaryLight],
+    colors: [Color(0xFF2B2D33), primaryColor],
   );
 
   // ── Shadows ───────────────────────────────────────────────────────────────
@@ -121,12 +119,12 @@ class AppTheme {
         brightness: Brightness.light,
         primary: primaryColor,
         onPrimary: Colors.white,
-        primaryContainer: const Color(0xFFDCE8FF),
+        primaryContainer: const Color(0xFFD6F5E6),
         onPrimaryContainer: primaryDark,
         secondary: accentColor,
         onSecondary: Colors.white,
-        secondaryContainer: const Color(0xFFEEF4FF),
-        onSecondaryContainer: const Color(0xFF173A8F),
+        secondaryContainer: const Color(0xFFEEF9F3),
+        onSecondaryContainer: const Color(0xFF0B5C3E),
         tertiary: secondaryColor,
         onTertiary: Colors.white,
         tertiaryContainer: const Color(0xFFE6F7EE),
@@ -338,21 +336,21 @@ class AppTheme {
 
       // Text Theme
       textTheme: const TextTheme(
-        displayLarge: TextStyle(fontFamily: 'Jakarta', fontSize: 54, fontWeight: FontWeight.w700, letterSpacing: -2.0, color: textPrimary),
-        displayMedium: TextStyle(fontFamily: 'Jakarta', fontSize: 42, fontWeight: FontWeight.w700, letterSpacing: -1.5, color: textPrimary),
-        displaySmall: TextStyle(fontFamily: 'Jakarta', fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: -1.1, color: textPrimary),
-        headlineLarge: TextStyle(fontFamily: 'Jakarta', fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -0.9, color: textPrimary),
-        headlineMedium: TextStyle(fontFamily: 'Jakarta', fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: -0.7, color: textPrimary),
-        headlineSmall: TextStyle(fontFamily: 'Jakarta', fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.5, color: textPrimary),
-        titleLarge: TextStyle(fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: textPrimary),
-        titleMedium: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: -0.2, color: textPrimary),
-        titleSmall: TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: -0.1, color: textPrimary),
-        bodyLarge: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w400, height: 1.5, color: textPrimary),
-        bodyMedium: TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w400, height: 1.5, color: textSecondary),
-        bodySmall: TextStyle(fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w500, color: textLight),
+        displayLarge: TextStyle(fontFamily: 'Jakarta', fontSize: 57, fontWeight: FontWeight.w700, color: textPrimary),
+        displayMedium: TextStyle(fontFamily: 'Jakarta', fontSize: 45, fontWeight: FontWeight.w700, color: textPrimary),
+        displaySmall: TextStyle(fontFamily: 'Jakarta', fontSize: 36, fontWeight: FontWeight.w700, color: textPrimary),
+        headlineLarge: TextStyle(fontFamily: 'Jakarta', fontSize: 32, fontWeight: FontWeight.w700, color: textPrimary),
+        headlineMedium: TextStyle(fontFamily: 'Jakarta', fontSize: 28, fontWeight: FontWeight.w700, color: textPrimary),
+        headlineSmall: TextStyle(fontFamily: 'Jakarta', fontSize: 24, fontWeight: FontWeight.w700, color: textPrimary),
+        titleLarge: TextStyle(fontFamily: 'Jakarta', fontSize: 22, fontWeight: FontWeight.w700, color: textPrimary),
+        titleMedium: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w600, color: textPrimary),
+        titleSmall: TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600, color: textPrimary),
+        bodyLarge: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w400, color: textPrimary),
+        bodyMedium: TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w400, color: textSecondary),
+        bodySmall: TextStyle(fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w400, color: textLight),
         labelLarge: TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600, color: textPrimary),
         labelMedium: TextStyle(fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w500, color: textSecondary),
-        labelSmall: TextStyle(fontFamily: 'Jakarta', fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.2, color: textLight),
+        labelSmall: TextStyle(fontFamily: 'Jakarta', fontSize: 11, fontWeight: FontWeight.w500, color: textLight),
       ),
 
       // FAB
@@ -472,11 +470,11 @@ class AppTheme {
   static Color categoryColor(String category) {
     switch (category.toLowerCase()) {
       case 'restaurant':  return const Color(0xFF111215);
-      case 'bar':         return const Color(0xFF2C2F36);
-      case 'cafe':        return const Color(0xFF3A3D44);
+      case 'bar':         return const Color(0xFF2B2D33);
+      case 'cafe':        return const Color(0xFF1E2026);
       case 'food_truck':
-      case 'food truck':  return const Color(0xFF1E2025);
-      case 'bakery':      return const Color(0xFF4A4E57);
+      case 'food truck':  return const Color(0xFF2B2D33);
+      case 'bakery':      return const Color(0xFF3DDC97);
       default:            return primaryColor;
     }
   }

@@ -45,51 +45,37 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
     final past = all.where((c) => !c.isActive).toList();
     final list = _showUsed ? past : active;
 
-    return Container(
+    return ColoredBox(
       color: Colors.white,
       child: RefreshIndicator(
         color: Soft.brand,
         onRefresh: () => ref.read(couponWalletProvider.notifier).sync(),
         child: ListView(
           physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-          padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 14, 20, 40),
+          padding: EdgeInsets.fromLTRB(0, MediaQuery.of(context).padding.top + 12, 0, 32),
           children: [
-            Row(
-              children: [
-                SoftIconButton(icon: Icons.home_outlined, onTap: () => context.go('/consumer')),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: AppTheme.successColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.offline_pin_rounded, size: 16, color: AppTheme.successColor),
-                      SizedBox(width: 6),
-                      Text('Funciona sin internet',
-                          style: TextStyle(
-                              fontFamily: 'Jakarta',
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.successColor)),
-                    ],
-                  ),
-                ),
-              ],
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: Text('Mis cupones', style: Soft.display),
             ),
-            const SizedBox(height: 26),
-            const Text('Tus', style: Soft.hello),
-            const Text('cupones', style: Soft.display),
-            const SizedBox(height: 8),
-            Text(
-              'Muestra el código QR en caja y el negocio lo escanea. También puedes guardarlo como imagen o PDF.',
-              style: Soft.label.copyWith(fontSize: 13.5, height: 1.5),
+            const SizedBox(height: 4),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                children: [
+                  Icon(Icons.offline_pin_rounded, size: 15, color: AppTheme.successColor),
+                  SizedBox(width: 5),
+                  Expanded(
+                    child: Text('Guardados en tu teléfono · funcionan sin internet',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary)),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 20),
-            _Segmented(
+            const SizedBox(height: 14),
+            _Tabs(
               left: 'Activos (${active.length})',
               right: 'Usados y vencidos (${past.length})',
               rightSelected: _showUsed,
@@ -98,37 +84,41 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
                 setState(() => _showUsed = v);
               },
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             if (list.isEmpty)
               _Empty(used: _showUsed)
             else
               ...list.asMap().entries.map((e) {
                 final c = e.value;
                 final ticket = Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                   child: _CouponTicket(
                     coupon: c,
                     onTap: () => context.push('/consumer/redemption/${c.id}'),
                   ),
-                ).animate().fadeIn(delay: (60 * e.key).ms, duration: 300.ms).slideY(begin: 0.08, end: 0);
+                ).animate().fadeIn(delay: (40 * e.key).ms, duration: 250.ms);
                 if (c.isActive) return ticket;
                 return Dismissible(
                   key: ValueKey(c.id),
                   direction: DismissDirection.endToStart,
                   background: Container(
                     alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.only(right: 24),
-                    margin: const EdgeInsets.only(bottom: 14),
-                    decoration: BoxDecoration(
-                      color: AppTheme.errorColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
+                    padding: const EdgeInsets.only(right: 32),
                     child: const Icon(Icons.delete_outline_rounded, color: AppTheme.errorColor),
                   ),
                   onDismissed: (_) => ref.read(couponWalletProvider.notifier).remove(c.id),
                   child: ticket,
                 );
               }),
+            if (list.isNotEmpty && !_showUsed)
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
+                child: Text(
+                  'Muestra el código QR en caja; el negocio lo escanea y aplica tu descuento.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, height: 1.5, color: AppTheme.textSecondary),
+                ),
+              ),
           ],
         ),
       ),
@@ -136,24 +126,28 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
   }
 }
 
-class _Segmented extends StatelessWidget {
+/// Two underlined tabs, full width.
+class _Tabs extends StatelessWidget {
   final String left, right;
   final bool rightSelected;
   final ValueChanged<bool> onChanged;
-  const _Segmented({required this.left, required this.right, required this.rightSelected, required this.onChanged});
+  const _Tabs({required this.left, required this.right, required this.rightSelected, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
-    Widget seg(String text, bool selected, bool value) => Expanded(
-          child: GestureDetector(
+    Widget tab(String text, bool selected, bool value) => Expanded(
+          child: InkWell(
             onTap: () => onChanged(value),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
+            child: Container(
               height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: selected ? Soft.brand : Colors.transparent,
-                borderRadius: BorderRadius.circular(16),
+                border: Border(
+                  bottom: BorderSide(
+                    color: selected ? AppTheme.primaryColor : Colors.transparent,
+                    width: 2.5,
+                  ),
+                ),
               ),
               child: Text(
                 text,
@@ -161,18 +155,20 @@ class _Segmented extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: 'Jakarta',
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: selected ? Colors.white : AppTheme.textSecondary,
+                  fontSize: 13.5,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  color: selected ? Soft.ink : AppTheme.textSecondary,
                 ),
               ),
             ),
           ),
         );
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: Soft.grey, borderRadius: BorderRadius.circular(20)),
-      child: Row(children: [seg(left, !rightSelected, false), seg(right, rightSelected, true)]),
+    return DecoratedBox(
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Soft.line))),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Row(children: [tab(left, !rightSelected, false), tab(right, rightSelected, true)]),
+      ),
     );
   }
 }
@@ -200,26 +196,23 @@ class _CouponTicket extends StatelessWidget {
       },
       child: Opacity(
         opacity: active ? 1 : 0.6,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: Soft.float,
-          ),
+        child: CustomPaint(
+          foregroundPainter: _TicketBorder(),
           child: ClipPath(
             clipper: _TicketClipper(cutX: 0.76),
             child: Container(
               color: Colors.white,
-              height: 118,
+              height: 104,
               child: Row(
                 children: [
                   // Photo with the discount on it.
                   Padding(
                     padding: const EdgeInsets.all(12),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(12),
                       child: SizedBox(
-                        width: 90,
-                        height: 94,
+                        width: 80,
+                        height: 80,
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
@@ -250,7 +243,7 @@ class _CouponTicket extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontFamily: 'Jakarta',
-                                  fontSize: 17,
+                                  fontSize: 16,
                                   fontWeight: FontWeight.w700,
                                   color: Colors.white,
                                 ),
@@ -289,10 +282,10 @@ class _CouponTicket extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
-                              color: chipColor.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(10),
+                              color: chipColor.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               expiryLabel(c),
@@ -311,7 +304,7 @@ class _CouponTicket extends StatelessWidget {
                   // Stub with the QR icon / status.
                   CustomPaint(
                     painter: _DashPainter(),
-                    child: const SizedBox(width: 2, height: 118),
+                    child: const SizedBox(width: 2, height: 104),
                   ),
                   SizedBox(
                     width: 70,
@@ -324,7 +317,7 @@ class _CouponTicket extends StatelessWidget {
                               : active
                                   ? Icons.qr_code_2_rounded
                                   : Icons.timer_off_outlined,
-                          size: 34,
+                          size: 30,
                           color: c.isRedeemed
                               ? AppTheme.successColor
                               : active
@@ -369,7 +362,7 @@ class _TicketClipper extends CustomClipper<Path> {
     final x = size.width - 72;
     return Path.combine(
       PathOperation.difference,
-      Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(24))),
+      Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(16))),
       Path()
         ..addOval(Rect.fromCircle(center: Offset(x, 0), radius: 10))
         ..addOval(Rect.fromCircle(center: Offset(x, size.height), radius: 10)),
@@ -378,6 +371,23 @@ class _TicketClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(covariant _TicketClipper old) => old.cutX != cutX;
+}
+
+/// Hairline around the ticket shape (notches included).
+class _TicketBorder extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawPath(
+      _TicketClipper(cutX: 0.76).getClip(size),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = Soft.line,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _DashPainter extends CustomPainter {
@@ -403,20 +413,20 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 28),
+      padding: const EdgeInsets.fromLTRB(32, 40, 32, 0),
       child: Column(
         children: [
           Container(
-            width: 96,
-            height: 96,
-            decoration: BoxDecoration(color: Soft.blueTile, borderRadius: BorderRadius.circular(32)),
-            child: Icon(used ? Icons.history_rounded : Icons.confirmation_number_rounded,
-                size: 44, color: AppTheme.primaryColor),
+            width: 64,
+            height: 64,
+            decoration: const BoxDecoration(color: Soft.blueTile, shape: BoxShape.circle),
+            child: Icon(used ? Icons.history_rounded : Icons.confirmation_number_outlined,
+                size: 28, color: AppTheme.primaryColor),
           ),
           const SizedBox(height: 18),
           Text(
             used ? 'Nada por aquí todavía' : 'Aún no tienes cupones',
-            style: const TextStyle(fontFamily: 'Jakarta', fontSize: 18, fontWeight: FontWeight.w700, color: Soft.ink),
+            style: const TextStyle(fontFamily: 'Jakarta', fontSize: 17, fontWeight: FontWeight.w700, color: Soft.ink),
           ),
           const SizedBox(height: 6),
           Text(
@@ -429,7 +439,7 @@ class _Empty extends StatelessWidget {
           if (!used) ...[
             const SizedBox(height: 20),
             SizedBox(
-              height: 52,
+              height: 46,
               child: ElevatedButton.icon(
                 onPressed: () => context.go('/consumer'),
                 icon: const Icon(Icons.local_offer_rounded, size: 18),

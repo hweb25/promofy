@@ -163,7 +163,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 height: 220,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFF5C8FFF).withOpacity(0.18),
+                  color: AppTheme.accentColor.withOpacity(0.18),
                 ),
               ),
             ),
@@ -273,7 +273,7 @@ class _LogoWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(30),
         boxShadow: [
           BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 40, offset: const Offset(0, 16)),
-          BoxShadow(color: AppTheme.brandBlue.withOpacity(0.45), blurRadius: 32, offset: const Offset(0, 8)),
+          BoxShadow(color: AppTheme.primaryColor.withOpacity(0.45), blurRadius: 32, offset: const Offset(0, 8)),
         ],
       ),
       child: const PromofyLogo(size: 116),

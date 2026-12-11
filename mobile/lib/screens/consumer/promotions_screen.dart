@@ -6,12 +6,18 @@ import 'package:go_router/go_router.dart';
 import '../../config/theme.dart';
 import '../../models/promotion.dart';
 import '../../providers/promotion_provider.dart';
+import '../../widgets/deal_tiles.dart';
 import '../../widgets/soft_ui.dart';
 
 enum _Sort { nearby, best, popular, ending }
 
 class PromotionsScreen extends ConsumerStatefulWidget {
-  const PromotionsScreen({super.key});
+  /// Category to start on (from home's shortcuts), e.g. 'bar'.
+  final String? initialCategory;
+
+  /// Focus the search box on open (from home's search bar).
+  final bool focusSearch;
+  const PromotionsScreen({super.key, this.initialCategory, this.focusSearch = false});
 
   @override
   ConsumerState<PromotionsScreen> createState() => _PromotionsScreenState();
@@ -19,9 +25,34 @@ class PromotionsScreen extends ConsumerStatefulWidget {
 
 class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
   final _search = TextEditingController();
+  final _searchFocus = FocusNode();
   String _query = '';
   String _category = 'all';
   _Sort _sort = _Sort.nearby;
+
+  @override
+  void initState() {
+    super.initState();
+    _applyRoute();
+  }
+
+  @override
+  void didUpdateWidget(PromotionsScreen old) {
+    super.didUpdateWidget(old);
+    if (old.initialCategory != widget.initialCategory || old.focusSearch != widget.focusSearch) {
+      _applyRoute();
+    }
+  }
+
+  void _applyRoute() {
+    final cat = widget.initialCategory;
+    if (cat != null && _categories.any((c) => c.$1 == cat)) _category = cat;
+    if (widget.focusSearch) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _searchFocus.requestFocus();
+      });
+    }
+  }
 
   static const _categories = [
     ('all', 'Todas', Icons.apps_rounded),
@@ -35,6 +66,7 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
   @override
   void dispose() {
     _search.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -80,10 +112,10 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(nearbyPromotionsProvider);
 
-    return Container(
+    return ColoredBox(
       color: Colors.white,
       child: RefreshIndicator(
-        color: Soft.ink,
+        color: Soft.brand,
         onRefresh: () async => ref.invalidate(nearbyPromotionsProvider),
         child: CustomScrollView(
           physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
@@ -92,73 +124,53 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
               child: SafeArea(
                 bottom: false,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 14, 24, 0),
+                  padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
                   child: Row(
                     children: [
-                      SoftIconButton(
-                        icon: Icons.map_outlined,
-                        onTap: () => context.go('/consumer/map'),
-                      ),
-                      const Spacer(),
-                      PopupMenuButton<_Sort>(
-                        initialValue: _sort,
-                        onSelected: (s) => setState(() => _sort = s),
-                        color: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                        itemBuilder: (_) => const [
-                          PopupMenuItem(value: _Sort.nearby, child: Text('Más cerca primero')),
-                          PopupMenuItem(value: _Sort.best, child: Text('Mayor descuento')),
-                          PopupMenuItem(value: _Sort.popular, child: Text('Más canjeadas')),
-                          PopupMenuItem(value: _Sort.ending, child: Text('Terminan pronto')),
-                        ],
-                        child: const IgnorePointer(child: SoftIconButton(icon: Icons.tune_rounded)),
+                      const Expanded(child: Text('Ofertas', style: Soft.display)),
+                      IconButton(
+                        tooltip: 'Ver en el mapa',
+                        icon: const Icon(Icons.map_outlined, color: Soft.ink),
+                        onPressed: () => context.go('/consumer/map'),
                       ),
                     ],
                   ),
                 ),
               ),
             ),
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(24, 26, 24, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Encuentra tu', style: Soft.hello),
-                    Text('próxima oferta', style: Soft.display),
-                  ],
-                ),
-              ),
-            ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 22, 24, 0),
-                child: Container(
-                  height: 56,
-                  decoration: BoxDecoration(color: Soft.grey, borderRadius: BorderRadius.circular(20)),
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                child: SizedBox(
+                  height: 48,
                   child: TextField(
                     controller: _search,
+                    focusNode: _searchFocus,
                     onChanged: (v) => setState(() => _query = v),
                     textInputAction: TextInputAction.search,
-                    style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14.5, color: Soft.ink),
+                    style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, color: Soft.ink),
                     decoration: InputDecoration(
-                      hintText: 'Tacos, café, sushi…',
-                      hintStyle: const TextStyle(fontFamily: 'Jakarta', fontSize: 14.5, color: Soft.muted),
-                      prefixIcon: const Icon(Icons.search_rounded, color: Soft.ink, size: 22),
+                      hintText: 'Busca tacos, café, bares…',
+                      hintStyle: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, color: AppTheme.textSecondary),
+                      prefixIcon: const Icon(Icons.search_rounded, color: AppTheme.textSecondary, size: 22),
                       suffixIcon: _query.isEmpty
                           ? null
                           : IconButton(
-                              icon: const Icon(Icons.close_rounded, size: 20, color: Soft.muted),
+                              icon: const Icon(Icons.cancel_rounded, size: 18, color: Soft.muted),
                               onPressed: () {
                                 _search.clear();
                                 setState(() => _query = '');
                               },
                             ),
-                      filled: false,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 18),
+                      filled: true,
+                      fillColor: Soft.grey,
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                      enabledBorder:
+                          OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                      focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: AppTheme.primaryColor, width: 1.5)),
+                      contentPadding: EdgeInsets.zero,
                     ),
                   ),
                 ),
@@ -166,40 +178,40 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
             ),
             SliverToBoxAdapter(
               child: SizedBox(
-                height: 76,
+                height: 56,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                   itemCount: _categories.length,
                   separatorBuilder: (_, __) => const SizedBox(width: 8),
                   itemBuilder: (_, i) {
                     final (key, label, icon) = _categories[i];
                     final on = key == _category;
-                    return GestureDetector(
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        setState(() => _category = key);
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        decoration: BoxDecoration(
-                          color: on ? Soft.brand : Soft.grey,
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(icon, size: 17, color: on ? Colors.white : Soft.ink),
-                            const SizedBox(width: 7),
-                            Text(label,
-                                style: TextStyle(
-                                  fontFamily: 'Jakarta',
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: on ? Colors.white : Soft.ink,
-                                )),
-                          ],
+                    return Material(
+                      color: on ? Soft.ink : Colors.white,
+                      shape: StadiumBorder(side: BorderSide(color: on ? Soft.ink : const Color(0xFFDDE0E5))),
+                      child: InkWell(
+                        customBorder: const StadiumBorder(),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _category = key);
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          child: Row(
+                            children: [
+                              Icon(icon, size: 16, color: on ? Colors.white : Soft.ink),
+                              const SizedBox(width: 6),
+                              Text(label,
+                                  style: TextStyle(
+                                    fontFamily: 'Jakarta',
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                    color: on ? Colors.white : Soft.ink,
+                                  )),
+                            ],
+                          ),
                         ),
                       ),
                     );
@@ -210,20 +222,17 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
             ...async.when(
               loading: () => [
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
                   sliver: SliverList.separated(
                     itemCount: 3,
-                    separatorBuilder: (_, __) => const SizedBox(height: 16),
-                    itemBuilder: (_, __) => Container(
-                      height: 250,
-                      decoration: BoxDecoration(color: Soft.greyTile, borderRadius: BorderRadius.circular(30)),
-                    ).animate(onPlay: (c) => c.repeat(reverse: true)).fade(begin: 0.5, end: 1, duration: 800.ms),
+                    separatorBuilder: (_, __) => const SizedBox(height: 24),
+                    itemBuilder: (_, __) => const SkeletonBox(height: 230, radius: 14).animate(onPlay: (c) => c.repeat(reverse: true)).fade(begin: 0.5, end: 1, duration: 800.ms),
                   ),
                 ),
               ],
               error: (_, __) => [
                 SliverToBoxAdapter(
-                  child: _Empty(
+                  child: EmptyState(
                     icon: Icons.wifi_off_rounded,
                     title: 'No se pudieron cargar las ofertas',
                     body: 'Revisa tu conexión e inténtalo de nuevo.',
@@ -238,7 +247,7 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
                   final filtered = promos.isNotEmpty;
                   return [
                     SliverToBoxAdapter(
-                      child: _Empty(
+                      child: EmptyState(
                         icon: filtered ? Icons.search_off_rounded : Icons.near_me_rounded,
                         title: filtered ? 'Nada coincide' : 'Aún no hay ofertas cerca',
                         body: filtered
@@ -261,22 +270,58 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
                 return [
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 4, 24, 14),
-                      child: Text(
-                        '${list.length} ${list.length == 1 ? 'oferta' : 'ofertas'} · ${_sortLabel()}',
-                        style: Soft.label,
+                      padding: const EdgeInsets.fromLTRB(20, 4, 8, 4),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${list.length} ${list.length == 1 ? 'oferta' : 'ofertas'}',
+                              style: const TextStyle(
+                                  fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary),
+                            ),
+                          ),
+                          PopupMenuButton<_Sort>(
+                            initialValue: _sort,
+                            onSelected: (s) => setState(() => _sort = s),
+                            color: Colors.white,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            itemBuilder: (_) => const [
+                              PopupMenuItem(value: _Sort.nearby, child: Text('Más cerca')),
+                              PopupMenuItem(value: _Sort.best, child: Text('Mayor descuento')),
+                              PopupMenuItem(value: _Sort.popular, child: Text('Más canjeadas')),
+                              PopupMenuItem(value: _Sort.ending, child: Text('Terminan pronto')),
+                            ],
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.swap_vert_rounded, size: 18, color: Soft.ink),
+                                  const SizedBox(width: 4),
+                                  Text(_sortLabel(),
+                                      style: const TextStyle(
+                                          fontFamily: 'Jakarta',
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                          color: Soft.ink)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                   SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
                     sliver: SliverList.separated(
                       itemCount: list.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 16),
-                      itemBuilder: (_, i) => _DealCard(
+                      separatorBuilder: (_, __) => const SizedBox(height: 22),
+                      itemBuilder: (_, i) => DealCard(
                         promo: list[i],
+                        imageHeight: 180,
                         onTap: () => context.push('/consumer/promotion/${list[i].id}'),
-                      ).animate().fadeIn(delay: (40 * i).ms, duration: 350.ms).slideY(begin: 0.08, end: 0),
+                      ).animate().fadeIn(delay: (30 * i.clamp(0, 6)).ms, duration: 300.ms),
                     ),
                   ),
                 ];
@@ -292,162 +337,13 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
   String _sortLabel() {
     switch (_sort) {
       case _Sort.nearby:
-        return 'más cerca primero';
+        return 'Más cerca';
       case _Sort.best:
-        return 'mayor descuento';
+        return 'Mayor descuento';
       case _Sort.popular:
-        return 'más canjeadas';
+        return 'Más canjeadas';
       case _Sort.ending:
-        return 'terminan pronto';
+        return 'Terminan pronto';
     }
-  }
-}
-
-class _DealCard extends StatelessWidget {
-  final Promotion promo;
-  final VoidCallback onTap;
-  const _DealCard({required this.promo, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final low = promo.isLowStock;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Soft.grey,
-          borderRadius: BorderRadius.circular(30),
-        ),
-        padding: const EdgeInsets.all(8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              height: 176,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Hero(
-                    tag: 'promo-${promo.id}',
-                    child: Photo(promo.imageUrl, radius: BorderRadius.circular(24)),
-                  ),
-                  Positioned(
-                    top: 12,
-                    left: 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-                      child: Text(promo.discountLabel,
-                          style: const TextStyle(
-                              fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: Soft.ink)),
-                    ),
-                  ),
-                  if (low)
-                    Positioned(
-                      top: 12,
-                      right: 12,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                        decoration: BoxDecoration(color: Soft.brand, borderRadius: BorderRadius.circular(14)),
-                        child: Text('Quedan ${promo.remainingRedemptions}',
-                            style: const TextStyle(
-                                fontFamily: 'Jakarta',
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white)),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 14, 8, 8),
-              child: Row(
-                children: [
-                  LogoAvatar(promo.businessLogo, size: 44, radius: 15),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(promo.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontFamily: 'Jakarta',
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w700,
-                                color: Soft.ink)),
-                        Text(
-                          [
-                            promo.businessName ?? '',
-                            if (promo.formattedDistance.isNotEmpty) promo.formattedDistance,
-                          ].join('  ·  '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Soft.label,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(color: Soft.brand, borderRadius: BorderRadius.circular(15)),
-                    child: const Icon(Icons.arrow_outward_rounded, color: Colors.white, size: 20),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Empty extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String body;
-  final String action;
-  final VoidCallback onAction;
-  const _Empty({
-    required this.icon,
-    required this.title,
-    required this.body,
-    required this.action,
-    required this.onAction,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-      child: Container(
-        padding: const EdgeInsets.all(26),
-        decoration: BoxDecoration(color: Soft.blueTile, borderRadius: BorderRadius.circular(30)),
-        child: Column(
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
-              child: Icon(icon, color: AppTheme.primaryColor),
-            ),
-            const SizedBox(height: 16),
-            Text(title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                    fontFamily: 'Jakarta', fontSize: 18, fontWeight: FontWeight.w700, color: Soft.ink)),
-            const SizedBox(height: 6),
-            Text(body, textAlign: TextAlign.center, style: Soft.label.copyWith(fontSize: 13.5, height: 1.5)),
-            const SizedBox(height: 18),
-            WhitePillButton(label: action, icon: Icons.arrow_forward_rounded, onTap: onAction),
-          ],
-        ),
-      ),
-    );
   }
 }

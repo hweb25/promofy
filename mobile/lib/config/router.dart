@@ -87,7 +87,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/consumer/promotions',
-            builder: (_, __) => const PromotionsScreen(),
+            builder: (_, state) => PromotionsScreen(
+              initialCategory: state.uri.queryParameters['cat'],
+              focusSearch: state.uri.queryParameters['search'] == '1',
+            ),
           ),
           GoRoute(
             path: '/consumer/coupons',

@@ -22,7 +22,7 @@ const _labels = {
   'offer_redeemed': 'Usadas',
 };
 const _colors = {
-  'notification_sent': Color(0xFF8FB5FF),
+  'notification_sent': Color(0xFF8FE3BC),
   'notification_opened': AppTheme.infoColor,
   'promotion_viewed': AppTheme.accentColor,
   'offer_claimed': AppTheme.primaryColor,
@@ -173,7 +173,7 @@ class _Content extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
-        childAspectRatio: 1.35,
+        childAspectRatio: 1.15,
         padding: EdgeInsets.zero,
         children: [
           TrendStatCard(label: 'Alcance', value: NumberFormat.compact().format(sent), icon: Icons.campaign_rounded, color: _colors['notification_sent']!,

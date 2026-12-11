@@ -31,7 +31,7 @@ class SubscriptionScreen extends ConsumerWidget {
               tier: 'free',
               name: 'Básico',
               price: 'Gratis',
-              priceSubtitle: 'forever',
+              priceSubtitle: 'para siempre',
               radius: '50 - 100m',
               features: [
                 '1 promoción activa',
@@ -60,7 +60,7 @@ class SubscriptionScreen extends ConsumerWidget {
               tier: 'premium',
               name: 'Premium',
               price: '\$49 - \$79',
-              priceSubtitle: '/month',
+              priceSubtitle: '/mes',
               radius: '500m - 1km',
               features: [
                 'Hasta 3 promociones activas',
@@ -81,7 +81,7 @@ class SubscriptionScreen extends ConsumerWidget {
               tier: 'gold',
               name: 'Gold',
               price: '\$129 - \$199',
-              priceSubtitle: '/month',
+              priceSubtitle: '/mes',
               radius: '2km - 5km',
               features: [
                 'Promociones ilimitadas',
