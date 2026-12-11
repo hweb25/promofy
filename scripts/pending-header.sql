@@ -1,0 +1,13 @@
+-- =====================================================================
+-- Promofy: everything the live database still needs, in one file.
+-- Paste it all into Supabase → SQL Editor → Run. Safe to run more than once.
+--
+--   006  coupons that work offline, safer sign-up roles
+--   007  security: private profiles, safer functions, account deletion
+--   008  customer name on each coupon + live "applied" updates
+--   009  Validar código: customer's name and login photo for the business
+--   010  fixes "Upload failed: new row violates row-level security policy"
+--
+-- Generated from supabase/migrations/ by scripts/build-pending-sql.sh;
+-- edit the migrations, not this file.
+-- =====================================================================

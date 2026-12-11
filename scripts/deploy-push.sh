@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Turns on server push for Promofy in one go.
 #   SUPABASE_ACCESS_TOKEN=sbp_... ./scripts/deploy-push.sh [firebase-service-account.json]
-# - applies migrations 004_push.sql, 005_packages.sql, 006_coupons.sql, 007_security.sql and 008_redemption_names_realtime.sql
+# - applies migrations 004_push.sql, 005_packages.sql, 006_coupons.sql, 007_security.sql, 008_redemption_names_realtime.sql, 009_redemption_customer.sql and 010_storage_upload_fix.sql
 # - deploys send-notification and notify-deal
 # - sets PUSH_HOOK_SECRET (+ FIREBASE_SERVICE_ACCOUNT if a JSON file is given)
 # - points the database trigger at notify-deal
@@ -17,12 +17,14 @@ sql() {
     curl -fsS -X POST "$API/database/query" -H "$AUTH" -H "Content-Type: application/json" -d @- >/dev/null
 }
 
-echo "→ Database: migrations 004_push.sql, 005_packages.sql, 006_coupons.sql, 007_security.sql, 008_redemption_names_realtime.sql"
+echo "→ Database: migrations 004_push.sql, 005_packages.sql, 006_coupons.sql, 007_security.sql, 008_redemption_names_realtime.sql, 009_redemption_customer.sql, 010_storage_upload_fix.sql"
 sql < supabase/migrations/004_push.sql
 sql < supabase/migrations/005_packages.sql
 sql < supabase/migrations/006_coupons.sql
 sql < supabase/migrations/007_security.sql
 sql < supabase/migrations/008_redemption_names_realtime.sql
+sql < supabase/migrations/009_redemption_customer.sql
+sql < supabase/migrations/010_storage_upload_fix.sql
 
 SECRET=$(openssl rand -hex 24)
 echo "→ Function secrets"
