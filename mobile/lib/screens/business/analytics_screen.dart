@@ -73,7 +73,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
           backgroundColor: AppTheme.backgroundColor,
           surfaceTintColor: Colors.transparent,
           centerTitle: false,
-          title: const Text('Estadísticas', style: TextStyle(fontFamily: 'Poppins', fontSize: 22, fontWeight: FontWeight.w800)),
+          title: const Text('Estadísticas', style: TextStyle(fontFamily: 'Jakarta', fontSize: 22, fontWeight: FontWeight.w700)),
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(52),
             child: Padding(
@@ -94,7 +94,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                           decoration: BoxDecoration(color: on ? kInk : Colors.transparent, borderRadius: BorderRadius.circular(10)),
                           child: Text('$d días',
                               style: TextStyle(
-                                fontFamily: 'Poppins',
+                                fontFamily: 'Jakarta',
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                                 color: on ? Colors.white : AppTheme.textSecondary,
@@ -190,14 +190,14 @@ class _Content extends StatelessWidget {
 
       // Chart
       card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Rendimiento en el tiempo', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
-        const Text('Toca o desliza en la gráfica para ver cada día', style: TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textLight)),
+        const Text('Rendimiento en el tiempo', style: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+        const Text('Toca o desliza en la gráfica para ver cada día', style: TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textLight)),
         const SizedBox(height: 14),
         if (events.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 28),
             child: Center(
-              child: Text('Aún no hay actividad en este periodo', style: TextStyle(fontFamily: 'Poppins', color: AppTheme.textLight)),
+              child: Text('Aún no hay actividad en este periodo', style: TextStyle(fontFamily: 'Jakarta', color: AppTheme.textLight)),
             ),
           )
         else
@@ -212,7 +212,7 @@ class _Content extends StatelessWidget {
 
       // Funnel
       card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Embudo de conversión', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+        const Text('Embudo de conversión', style: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
         const SizedBox(height: 14),
         for (var i = 0; i < kFunnelEvents.length; i++)
           Builder(builder: (_) {
@@ -233,12 +233,12 @@ class _Content extends StatelessWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Text(_labels[k]!, style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary)),
+                      Text(_labels[k]!, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
                       const Spacer(),
-                      Text('$v', style: const TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+                      Text('$v', style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
                       if (prev != null) ...[
                         const SizedBox(width: 6),
-                        Text(pctLabel(v, prev), style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, color: AppTheme.textLight)),
+                        Text(pctLabel(v, prev), style: const TextStyle(fontFamily: 'Jakarta', fontSize: 11, color: AppTheme.textLight)),
                       ],
                     ]),
                     const SizedBox(height: 5),
@@ -263,17 +263,17 @@ class _Content extends StatelessWidget {
       card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           const Expanded(
-            child: Text('Horas con más movimiento', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+            child: Text('Horas con más movimiento', style: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
           ),
           if (peakVal > 0)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
               decoration: BoxDecoration(color: AppTheme.primaryColor.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
               child: Text('Pico ${peak.toString().padLeft(2, '0')}:00',
-                  style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.primaryColor)),
+                  style: const TextStyle(fontFamily: 'Jakarta', fontSize: 11, fontWeight: FontWeight.w700, color: AppTheme.primaryColor)),
             ),
         ]),
-        const Text('Cuándo canjean y usan tus clientes', style: TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textLight)),
+        const Text('Cuándo canjean y usan tus clientes', style: TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textLight)),
         const SizedBox(height: 14),
         HourBars(hours: hours),
       ])),
@@ -284,12 +284,12 @@ class _Content extends StatelessWidget {
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Padding(
             padding: EdgeInsets.fromLTRB(18, 18, 18, 6),
-            child: Text('Mejores promociones', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+            child: Text('Mejores promociones', style: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
           ),
           if (ranking.isEmpty)
             const Padding(
               padding: EdgeInsets.fromLTRB(18, 6, 18, 18),
-              child: Text('Crea una promoción para ver cómo funciona.', style: TextStyle(fontFamily: 'Poppins', color: AppTheme.textLight)),
+              child: Text('Crea una promoción para ver cómo funciona.', style: TextStyle(fontFamily: 'Jakarta', color: AppTheme.textLight)),
             )
           else
             ...ranking.take(8).toList().asMap().entries.map((e) {
@@ -312,7 +312,7 @@ class _Content extends StatelessWidget {
                         height: 18,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(color: i == 0 ? AppTheme.accentColor : kInk, shape: BoxShape.circle),
-                        child: Text('${i + 1}', style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white)),
+                        child: Text('${i + 1}', style: const TextStyle(fontFamily: 'Jakarta', fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white)),
                       ),
                     ),
                   ]),
@@ -320,12 +320,12 @@ class _Content extends StatelessWidget {
                 title: Text(p.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+                    style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
                 subtitle: Text('${p.discountLabel} · $cl canjeadas',
-                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textLight)),
+                    style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textLight)),
                 trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text('$red', style: const TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.secondaryColor)),
-                  const Text('redeemed', style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppTheme.textLight)),
+                  Text('$red', style: const TextStyle(fontFamily: 'Jakarta', fontSize: 18, fontWeight: FontWeight.w700, color: AppTheme.secondaryColor)),
+                  const Text('redeemed', style: TextStyle(fontFamily: 'Jakarta', fontSize: 10, color: AppTheme.textLight)),
                 ]),
               );
             }),
@@ -350,7 +350,7 @@ class _Content extends StatelessWidget {
               child: Text(
                 '$redeemed cliente${redeemed == 1 ? '' : 's'} llegaron por Promofy en los últimos $days días. '
                 '${ranking.isNotEmpty && (ranking.first.c['offer_redeemed'] ?? 0) > 0 ? '"${ranking.first.p.title}" es tu mejor promoción.' : ''}',
-                style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary, height: 1.5),
+                style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary, height: 1.5),
               ),
             ),
           ]),
@@ -410,7 +410,7 @@ class _NoBusiness extends StatelessWidget {
           const Text(
             'Configura tu negocio y publica una promoción para empezar a ver resultados.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary, height: 1.5),
+            style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary, height: 1.5),
           ),
           const SizedBox(height: 20),
           ElevatedButton(onPressed: () => context.go('/business/profile'), child: const Text('Configurar negocio')),

@@ -3,11 +3,15 @@ import 'package:flutter/services.dart';
 
 class AppTheme {
   // ── Brand Colors ──────────────────────────────────────────────────────────
-  static const Color primaryColor = Color(0xFF2F6BFF);   // Promofy blue
-  static const Color primaryLight = Color(0xFF8FB5FF);
-  static const Color primaryDark  = Color(0xFF1A45B5);
-  static const Color accentColor  = Color(0xFF5C8FFF);   // light blue
-  static const Color accentLight  = Color(0xFFBCD3FF);
+  static const Color primaryColor = Color(0xFF111215);   // near-black accent
+  static const Color primaryLight = Color(0xFF9EA3AE);
+  static const Color primaryDark  = Color(0xFF000000);
+  static const Color accentColor  = Color(0xFF3A3D44);   // graphite
+  static const Color accentLight  = Color(0xFFE4EEFF);   // pastel blue
+
+  // Logo blue: splash, onboarding and the sign-in header only.
+  static const Color brandBlue     = Color(0xFF2F6BFF);
+  static const Color brandBlueDeep = Color(0xFF1A45B5);
 
   static const Color secondaryColor = Color(0xFF111215); // black CTA
   static const Color successColor   = Color(0xFF14B85C);
@@ -35,7 +39,7 @@ class AppTheme {
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF5C8FFF), primaryColor, Color(0xFF1F55E0)],
+    colors: [Color(0xFF3A3D44), Color(0xFF1E2025), primaryColor],
   );
 
   static const LinearGradient splashGradient = LinearGradient(
@@ -112,7 +116,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      fontFamily: 'Poppins',
+      fontFamily: 'Jakarta',
       colorScheme: ColorScheme(
         brightness: Brightness.light,
         primary: primaryColor,
@@ -157,7 +161,7 @@ class AppTheme {
           statusBarIconBrightness: Brightness.dark,
         ),
         titleTextStyle: TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: 'Jakarta',
           color: textPrimary,
           fontSize: 17,
           fontWeight: FontWeight.w700,
@@ -180,7 +184,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(18),
           ),
           textStyle: const TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'Jakarta',
             fontSize: 16,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.3,
@@ -198,7 +202,7 @@ class AppTheme {
           ),
           side: const BorderSide(color: primaryColor, width: 1.5),
           textStyle: const TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'Jakarta',
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
@@ -210,7 +214,7 @@ class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: primaryColor,
           textStyle: const TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'Jakarta',
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -243,20 +247,20 @@ class AppTheme {
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         hintStyle: const TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: 'Jakarta',
           color: textLight,
           fontSize: 14,
           fontWeight: FontWeight.w400,
         ),
         labelStyle: const TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: 'Jakarta',
           color: textSecondary,
           fontSize: 14,
         ),
         prefixIconColor: textLight,
         suffixIconColor: textLight,
         floatingLabelStyle: const TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: 'Jakarta',
           color: primaryColor,
           fontWeight: FontWeight.w600,
         ),
@@ -278,13 +282,13 @@ class AppTheme {
         backgroundColor: inputFill,
         selectedColor: primaryColor.withOpacity(0.15),
         labelStyle: const TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: 'Jakarta',
           fontSize: 13,
           fontWeight: FontWeight.w500,
           color: textSecondary,
         ),
         secondaryLabelStyle: const TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: 'Jakarta',
           fontSize: 13,
           fontWeight: FontWeight.w600,
           color: primaryColor,
@@ -317,7 +321,7 @@ class AppTheme {
         backgroundColor: surfaceColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         titleTextStyle: const TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: 'Jakarta',
           fontSize: 18,
           fontWeight: FontWeight.w700,
           color: textPrimary,
@@ -334,21 +338,21 @@ class AppTheme {
 
       // Text Theme
       textTheme: const TextTheme(
-        displayLarge: TextStyle(fontFamily: 'Poppins', fontSize: 57, fontWeight: FontWeight.w800, color: textPrimary),
-        displayMedium: TextStyle(fontFamily: 'Poppins', fontSize: 45, fontWeight: FontWeight.w700, color: textPrimary),
-        displaySmall: TextStyle(fontFamily: 'Poppins', fontSize: 36, fontWeight: FontWeight.w700, color: textPrimary),
-        headlineLarge: TextStyle(fontFamily: 'Poppins', fontSize: 32, fontWeight: FontWeight.w700, color: textPrimary),
-        headlineMedium: TextStyle(fontFamily: 'Poppins', fontSize: 28, fontWeight: FontWeight.w700, color: textPrimary),
-        headlineSmall: TextStyle(fontFamily: 'Poppins', fontSize: 24, fontWeight: FontWeight.w700, color: textPrimary),
-        titleLarge: TextStyle(fontFamily: 'Poppins', fontSize: 22, fontWeight: FontWeight.w700, color: textPrimary),
-        titleMedium: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: textPrimary),
-        titleSmall: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: textPrimary),
-        bodyLarge: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w400, color: textPrimary),
-        bodyMedium: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w400, color: textSecondary),
-        bodySmall: TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w400, color: textLight),
-        labelLarge: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: textPrimary),
-        labelMedium: TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w500, color: textSecondary),
-        labelSmall: TextStyle(fontFamily: 'Poppins', fontSize: 11, fontWeight: FontWeight.w500, color: textLight),
+        displayLarge: TextStyle(fontFamily: 'Jakarta', fontSize: 54, fontWeight: FontWeight.w700, letterSpacing: -2.0, color: textPrimary),
+        displayMedium: TextStyle(fontFamily: 'Jakarta', fontSize: 42, fontWeight: FontWeight.w700, letterSpacing: -1.5, color: textPrimary),
+        displaySmall: TextStyle(fontFamily: 'Jakarta', fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: -1.1, color: textPrimary),
+        headlineLarge: TextStyle(fontFamily: 'Jakarta', fontSize: 30, fontWeight: FontWeight.w700, letterSpacing: -0.9, color: textPrimary),
+        headlineMedium: TextStyle(fontFamily: 'Jakarta', fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: -0.7, color: textPrimary),
+        headlineSmall: TextStyle(fontFamily: 'Jakarta', fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.5, color: textPrimary),
+        titleLarge: TextStyle(fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.4, color: textPrimary),
+        titleMedium: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w600, letterSpacing: -0.2, color: textPrimary),
+        titleSmall: TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: -0.1, color: textPrimary),
+        bodyLarge: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w400, height: 1.5, color: textPrimary),
+        bodyMedium: TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w400, height: 1.5, color: textSecondary),
+        bodySmall: TextStyle(fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w500, color: textLight),
+        labelLarge: TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600, color: textPrimary),
+        labelMedium: TextStyle(fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w500, color: textSecondary),
+        labelSmall: TextStyle(fontFamily: 'Jakarta', fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.2, color: textLight),
       ),
 
       // FAB
@@ -378,7 +382,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      fontFamily: 'Poppins',
+      fontFamily: 'Jakarta',
       colorScheme: ColorScheme(
         brightness: Brightness.dark,
         primary: primaryLight,
@@ -420,7 +424,7 @@ class AppTheme {
           statusBarIconBrightness: Brightness.light,
         ),
         titleTextStyle: TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: 'Jakarta',
           color: Colors.white,
           fontSize: 17,
           fontWeight: FontWeight.w700,
@@ -449,7 +453,7 @@ class AppTheme {
           borderSide: const BorderSide(color: primaryLight, width: 2),
         ),
         hintStyle: TextStyle(
-          fontFamily: 'Poppins',
+          fontFamily: 'Jakarta',
           color: Colors.white.withOpacity(0.4),
           fontSize: 14,
         ),
@@ -467,12 +471,12 @@ class AppTheme {
   // Category accents stay in the Promofy blue family (no black/navy).
   static Color categoryColor(String category) {
     switch (category.toLowerCase()) {
-      case 'restaurant':  return const Color(0xFF2F6BFF);
-      case 'bar':         return const Color(0xFF4C63E6);
-      case 'cafe':        return const Color(0xFF1F55E0);
+      case 'restaurant':  return const Color(0xFF111215);
+      case 'bar':         return const Color(0xFF2C2F36);
+      case 'cafe':        return const Color(0xFF3A3D44);
       case 'food_truck':
-      case 'food truck':  return const Color(0xFF3B78FF);
-      case 'bakery':      return const Color(0xFF5C8FFF);
+      case 'food truck':  return const Color(0xFF1E2025);
+      case 'bakery':      return const Color(0xFF4A4E57);
       default:            return primaryColor;
     }
   }

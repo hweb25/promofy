@@ -55,7 +55,10 @@ class City {
   final String state;
   final double lat;
   final double lng;
-  const City(this.name, this.state, this.lat, this.lng);
+  final String country; // MX, ES, FR
+  const City(this.name, this.state, this.lat, this.lng, [this.country = 'MX']);
+
+  String get countryName => switch (country) { 'ES' => 'España', 'FR' => 'Francia', _ => 'México' };
 }
 
 const mexicanCities = <City>[
@@ -73,8 +76,21 @@ const mexicanCities = <City>[
   City('Oaxaca', 'Oaxaca', 17.0732, -96.7266),
 ];
 
+/// Spain and the south of France (Valencia → Barcelona → Perpignan).
+const europeanCities = <City>[
+  City('Valencia', 'Comunitat Valenciana', 39.4699, -0.3763, 'ES'),
+  City('Castellón de la Plana', 'Comunitat Valenciana', 39.9864, -0.0513, 'ES'),
+  City('Tarragona', 'Cataluña', 41.1189, 1.2445, 'ES'),
+  City('Barcelona', 'Cataluña', 41.3874, 2.1686, 'ES'),
+  City('Girona', 'Cataluña', 41.9794, 2.8214, 'ES'),
+  City('Madrid', 'Comunidad de Madrid', 40.4168, -3.7038, 'ES'),
+  City('Perpiñán', 'Occitania', 42.6887, 2.8948, 'FR'),
+];
+
+const allCities = <City>[...mexicanCities, ...europeanCities];
+
 City? cityByName(String? name) {
-  for (final c in mexicanCities) {
+  for (final c in allCities) {
     if (c.name == name) return c;
   }
   return null;

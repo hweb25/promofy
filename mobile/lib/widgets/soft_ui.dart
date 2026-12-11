@@ -2,75 +2,81 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../config/theme.dart';
 
-/// Soft, airy UI kit in the Promofy brand: white sheets, dark text and
-/// brand blue (the splash colours) for every action and highlight.
+/// Soft, airy UI kit: white sheets, pastel stat tiles (blue, mint, grey)
+/// and near-black for every action and highlight.
 class Soft {
   static const ink = Color(0xFF111215);
   static const grey = Color(0xFFF2F3F5);
   static const muted = Color(0xFF9EA3AE);
   static const blueTile = Color(0xFFE4EEFF);
+  static const mintTile = Color(0xFFEAF6E4);
   static const skyTile = Color(0xFFE3F4FF);
   static const greyTile = Color(0xFFF0F1F3);
 
-  /// Brand blue — buttons, selected states, highlights.
+  /// Accent — buttons, selected states, highlights (near-black).
   static const brand = AppTheme.primaryColor;
-  static const brandDeep = Color(0xFF1A45B5);
+  static const brandDeep = Color(0xFF0B0C0E);
 
-  /// The splash gradient (diagonal), for cards and buttons.
+  /// Graphite → black (diagonal), for cards and buttons.
   static const brandGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF3B78FF), Color(0xFF2F6BFF), Color(0xFF1A45B5)],
+    colors: [Color(0xFF3A3D44), Color(0xFF1E2025), Color(0xFF111215)],
   );
 
-  /// The splash gradient (vertical), behind full-screen pages.
+  /// Graphite → black (vertical), behind full-screen pages.
   static const brandBackdrop = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFF3B78FF), Color(0xFF2F6BFF), Color(0xFF1A45B5)],
+    colors: [Color(0xFF2C2F36), Color(0xFF17181C), Color(0xFF0B0C0E)],
     stops: [0.0, 0.5, 1.0],
   );
 
-  /// Soft blue glow under brand-coloured elements.
+  /// Soft shadow under dark elements.
   static List<BoxShadow> get brandGlow => [
-        BoxShadow(color: brand.withOpacity(0.32), blurRadius: 22, offset: const Offset(0, 10)),
+        BoxShadow(color: const Color(0xFF111215).withOpacity(0.20), blurRadius: 22, offset: const Offset(0, 10)),
       ];
 
+  // Type system: Instrument Serif italic for the greeting line, Plus Jakarta
+  // Sans for everything else (tight tracking on large sizes).
   static const TextStyle hello = TextStyle(
-    fontFamily: 'Poppins',
-    fontSize: 30,
-    height: 1.1,
-    fontWeight: FontWeight.w800,
-    color: Color(0xFFC4C7CE),
-    letterSpacing: -0.6,
+    fontFamily: 'InstrumentSerif',
+    fontStyle: FontStyle.italic,
+    fontSize: 34,
+    height: 1.05,
+    fontWeight: FontWeight.w400,
+    color: Color(0xFF9AA1AE),
+    letterSpacing: -0.3,
   );
 
   static const TextStyle display = TextStyle(
-    fontFamily: 'Poppins',
-    fontSize: 30,
-    height: 1.1,
-    fontWeight: FontWeight.w800,
+    fontFamily: 'Jakarta',
+    fontSize: 31,
+    height: 1.12,
+    fontWeight: FontWeight.w700,
     color: ink,
-    letterSpacing: -0.6,
+    letterSpacing: -1.1,
   );
 
   static const TextStyle section = TextStyle(
-    fontFamily: 'Poppins',
-    fontSize: 16,
-    fontWeight: FontWeight.w600,
+    fontFamily: 'Jakarta',
+    fontSize: 16.5,
+    fontWeight: FontWeight.w700,
     color: ink,
+    letterSpacing: -0.35,
   );
 
   static const TextStyle label = TextStyle(
-    fontFamily: 'Poppins',
+    fontFamily: 'Jakarta',
     fontSize: 12.5,
-    fontWeight: FontWeight.w400,
+    fontWeight: FontWeight.w500,
     color: muted,
+    letterSpacing: -0.05,
   );
 
   static List<BoxShadow> get float => [
         BoxShadow(
-          color: const Color(0xFF1A45B5).withOpacity(0.08),
+          color: const Color(0xFF111215).withOpacity(0.07),
           blurRadius: 30,
           offset: const Offset(0, 12),
         ),
@@ -207,7 +213,7 @@ class StatTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: 'Jakarta',
               fontSize: vertical ? 24 : 17,
               fontWeight: FontWeight.w700,
               color: Soft.ink,
@@ -264,7 +270,7 @@ class DarkCta extends StatelessWidget {
           Text(title,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontFamily: 'Poppins',
+                fontFamily: 'Jakarta',
                 fontSize: 19,
                 height: 1.35,
                 fontWeight: FontWeight.w600,
@@ -309,7 +315,7 @@ class _Pill extends StatelessWidget {
           child: Center(
             child: Text(label,
                 style: TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'Jakarta',
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: dark ? Colors.white : Soft.brand,
@@ -356,7 +362,7 @@ class WhitePillButton extends StatelessWidget {
               else ...[
                 Text(label,
                     style: const TextStyle(
-                        fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w500, color: Soft.ink)),
+                        fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w500, color: Soft.ink)),
                 const SizedBox(width: 10),
                 Icon(icon, size: 22, color: Soft.ink),
               ],
@@ -401,7 +407,7 @@ class DayBars extends StatelessWidget {
               const SizedBox(height: 5),
               Text(_days[i],
                   style: TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: 'Jakarta',
                     fontSize: 9.5,
                     fontWeight: on ? FontWeight.w600 : FontWeight.w400,
                     color: on ? Soft.brand : Soft.muted,

@@ -436,7 +436,7 @@ export default function DashboardPage() {
                   >
                     <div className="text-[13px] font-bold truncate">{r.promotions?.title ?? tr("Promotion")}</div>
                     <div className="flex items-center justify-between gap-2 text-[11px] text-ink-900/60 mt-0.5">
-                      <span className="truncate">{r.profiles?.full_name || tr("Customer")}</span>
+                      <span className="truncate">{r.customer_name || r.profiles?.full_name || tr("Customer")}</span>
                       <span className="font-mono">{r.redemption_code}</span>
                     </div>
                   </div>

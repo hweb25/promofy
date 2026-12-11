@@ -105,9 +105,9 @@ class _FullCard extends StatelessWidget {
                       child: Text(
                         promotion.discountLabel,
                         style: const TextStyle(
-                          fontFamily: 'Poppins',
+                          fontFamily: 'Jakarta',
                           color: Colors.white,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           fontSize: 15,
                         ),
                       ),
@@ -134,7 +134,7 @@ class _FullCard extends StatelessWidget {
                             Text(
                               promotion.formattedDistance,
                               style: const TextStyle(
-                                fontFamily: 'Poppins',
+                                fontFamily: 'Jakarta',
                                 color: Colors.white,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 11,
@@ -185,7 +185,7 @@ class _FullCard extends StatelessWidget {
                         Text(
                           promotion.title,
                           style: const TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'Jakarta',
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                             color: AppTheme.textPrimary,
@@ -199,7 +199,7 @@ class _FullCard extends StatelessWidget {
                             Text(
                               promotion.businessName ?? 'Negocio local',
                               style: const TextStyle(
-                                fontFamily: 'Poppins',
+                                fontFamily: 'Jakarta',
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                                 color: AppTheme.textSecondary,
@@ -219,7 +219,7 @@ class _FullCard extends StatelessWidget {
                               Text(
                                 Es.category(promotion.businessCategory),
                                 style: TextStyle(
-                                  fontFamily: 'Poppins',
+                                  fontFamily: 'Jakarta',
                                   fontSize: 11,
                                   color: color,
                                   fontWeight: FontWeight.w600,
@@ -252,9 +252,9 @@ class _FullCard extends StatelessWidget {
                     child: const Text(
                       'Canjear',
                       style: TextStyle(
-                        fontFamily: 'Poppins',
+                        fontFamily: 'Jakarta',
                         fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: Colors.white,
                       ),
                     ),
@@ -335,9 +335,9 @@ class _CompactCard extends StatelessWidget {
                       child: Text(
                         promotion.discountLabel,
                         style: const TextStyle(
-                          fontFamily: 'Poppins',
+                          fontFamily: 'Jakarta',
                           color: Colors.white,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           fontSize: 12,
                         ),
                       ),
@@ -354,7 +354,7 @@ class _CompactCard extends StatelessWidget {
                           content: const Text(
                               'Guardado en favoritos ✨ (muy pronto)',
                               style: TextStyle(
-                                  fontFamily: 'Poppins',
+                                  fontFamily: 'Jakarta',
                                   fontWeight: FontWeight.w500)),
                           behavior: SnackBarBehavior.floating,
                           duration: const Duration(seconds: 2),
@@ -395,7 +395,7 @@ class _CompactCard extends StatelessWidget {
                   Text(
                     promotion.title,
                     style: const TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'Jakarta',
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AppTheme.textPrimary,
@@ -415,9 +415,9 @@ class _CompactCard extends StatelessWidget {
                                   Text(
                                     promotion.discountedPriceLabel!,
                                     style: const TextStyle(
-                                      fontFamily: 'Poppins',
+                                      fontFamily: 'Jakarta',
                                       fontSize: 16,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w700,
                                       color: AppTheme.textPrimary,
                                     ),
                                   ),
@@ -426,7 +426,7 @@ class _CompactCard extends StatelessWidget {
                                     Text(
                                       promotion.originalPriceLabel!,
                                       style: const TextStyle(
-                                        fontFamily: 'Poppins',
+                                        fontFamily: 'Jakarta',
                                         fontSize: 12,
                                         color: AppTheme.textLight,
                                         decoration: TextDecoration.lineThrough,
@@ -440,7 +440,7 @@ class _CompactCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontFamily: 'Poppins',
+                                  fontFamily: 'Jakarta',
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w500,
                                   color: AppTheme.textSecondary,
@@ -455,7 +455,7 @@ class _CompactCard extends StatelessWidget {
                             Text(
                               promotion.formattedDistance,
                               style: const TextStyle(
-                                fontFamily: 'Poppins',
+                                fontFamily: 'Jakarta',
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                                 color: AppTheme.textSecondary,
@@ -576,7 +576,7 @@ class _TimerBadgeState extends State<_TimerBadge> {
           Text(
             _label,
             style: const TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: 'Jakarta',
               fontSize: 10,
               fontWeight: FontWeight.w600,
               color: Colors.white,
@@ -613,9 +613,9 @@ class _MetaRow extends StatelessWidget {
             Text(
               promotion.discountedPriceLabel!,
               style: const TextStyle(
-                fontFamily: 'Poppins',
+                fontFamily: 'Jakarta',
                 fontSize: 14,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: AppTheme.textPrimary,
               ),
             ),
@@ -623,7 +623,7 @@ class _MetaRow extends StatelessWidget {
             Text(
               promotion.originalPriceLabel!,
               style: const TextStyle(
-                fontFamily: 'Poppins',
+                fontFamily: 'Jakarta',
                 fontSize: 12,
                 color: AppTheme.textLight,
                 decoration: TextDecoration.lineThrough,
@@ -665,7 +665,7 @@ class _MetaChip extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontFamily: 'Poppins',
+            fontFamily: 'Jakarta',
             fontSize: 11,
             fontWeight: FontWeight.w600,
             color: color,

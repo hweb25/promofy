@@ -58,7 +58,7 @@ class _FloatingNavBar extends StatelessWidget {
             border: Border.all(color: const Color(0xFFEDEFF2)),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF1A45B5).withOpacity(0.10),
+                color: const Color(0xFF111215).withOpacity(0.08),
                 blurRadius: 30,
                 offset: const Offset(0, 12),
               ),
@@ -137,7 +137,7 @@ class _NavItemWidget extends StatelessWidget {
                       child: Text(
                         item.label,
                         style: const TextStyle(
-                          fontFamily: 'Poppins',
+                          fontFamily: 'Jakarta',
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,

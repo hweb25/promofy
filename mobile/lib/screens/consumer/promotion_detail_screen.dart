@@ -120,12 +120,12 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
               ),
               const SizedBox(height: 16),
               const Text('Inicia sesión para canjear',
-                  style: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w800, color: Soft.ink)),
+                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: Soft.ink)),
               const SizedBox(height: 8),
               const Text(
                 'Tus cupones se guardan en tu cuenta y en este teléfono, para mostrarlos en el negocio cuando quieras.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontFamily: 'Poppins', fontSize: 14, height: 1.5, color: AppTheme.textSecondary),
+                style: TextStyle(fontFamily: 'Jakarta', fontSize: 14, height: 1.5, color: AppTheme.textSecondary),
               ),
               const SizedBox(height: 22),
               SizedBox(
@@ -149,7 +149,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
 
   void _snack(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(msg, style: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w500)),
+      content: Text(msg, style: const TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w500)),
       backgroundColor: Soft.ink,
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -247,11 +247,11 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                       children: [
                         const Text('Ofertas',
                             style: TextStyle(
-                                fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
+                                fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
                         if (deals.length > 1)
                           Text('${index + 1} de ${deals.length}',
                               style: TextStyle(
-                                  fontFamily: 'Poppins', fontSize: 12, color: Colors.white.withOpacity(0.7))),
+                                  fontFamily: 'Jakarta', fontSize: 12, color: Colors.white.withOpacity(0.7))),
                       ],
                     ),
                   ),
@@ -300,7 +300,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text('Desliza para ver más negocios',
-                  style: TextStyle(fontFamily: 'Poppins', fontSize: 12, color: Colors.white.withOpacity(0.7))),
+                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: Colors.white.withOpacity(0.7))),
             ),
           GestureDetector(
             onTap: _showDetails,
@@ -314,7 +314,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                       .moveY(begin: 0, end: -4, duration: 900.ms),
                   const Text('Ver detalles',
                       style: TextStyle(
-                          fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w500, color: Colors.white)),
+                          fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w500, color: Colors.white)),
                 ],
               ),
             ),
@@ -352,7 +352,7 @@ class _DealCard extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: radius,
           boxShadow: [
-            BoxShadow(color: const Color(0xFF1A45B5).withOpacity(0.25), blurRadius: 36, offset: const Offset(0, 18)),
+            BoxShadow(color: Colors.black.withOpacity(0.35), blurRadius: 36, offset: const Offset(0, 18)),
           ],
         ),
         child: ClipRRect(
@@ -390,9 +390,9 @@ class _DealCard extends StatelessWidget {
                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
                   child: Text(promo.discountLabel,
                       style: const TextStyle(
-                          fontFamily: 'Poppins',
+                          fontFamily: 'Jakarta',
                           fontSize: 22,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.5,
                           color: Soft.ink)),
                 ),
@@ -429,7 +429,7 @@ class _DealCard extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                      fontFamily: 'Poppins',
+                                      fontFamily: 'Jakarta',
                                       fontSize: 15,
                                       fontWeight: FontWeight.w700,
                                       color: Colors.white)),
@@ -439,7 +439,7 @@ class _DealCard extends StatelessWidget {
                                   if (promo.distanceMeters != null) 'a ${Es.distance(promo.distanceMeters)}',
                                 ].where((s) => s.isNotEmpty).join('  ·  '),
                                 style: TextStyle(
-                                    fontFamily: 'Poppins', fontSize: 12, color: Colors.white.withOpacity(0.8)),
+                                    fontFamily: 'Jakarta', fontSize: 12, color: Colors.white.withOpacity(0.8)),
                               ),
                             ],
                           ),
@@ -451,10 +451,10 @@ class _DealCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'Jakarta',
                             fontSize: 22,
                             height: 1.15,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: -0.4,
                             color: Colors.white)),
                     const SizedBox(height: 14),
@@ -578,7 +578,7 @@ class _PhotoViewerState extends State<_PhotoViewer> {
                         children: [
                           Text(p.businessName ?? '',
                               style: const TextStyle(
-                                  fontFamily: 'Poppins',
+                                  fontFamily: 'Jakarta',
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
                                   color: Colors.white)),
@@ -586,7 +586,7 @@ class _PhotoViewerState extends State<_PhotoViewer> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                  fontFamily: 'Poppins', fontSize: 13, color: Colors.white.withOpacity(0.75))),
+                                  fontFamily: 'Jakarta', fontSize: 13, color: Colors.white.withOpacity(0.75))),
                         ],
                       ),
                     ),
@@ -656,7 +656,7 @@ class _DetailsSheet extends StatelessWidget {
                   children: [
                     Text(promo.businessName ?? '',
                         style: const TextStyle(
-                            fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: Soft.ink)),
+                            fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w600, color: Soft.ink)),
                     Text(
                       [
                         Es.category(promo.businessCategory),
@@ -673,17 +673,17 @@ class _DetailsSheet extends StatelessWidget {
           const SizedBox(height: 22),
           Text(promo.title,
               style: const TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'Jakarta',
                   fontSize: 24,
                   height: 1.2,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: -0.4,
                   color: Soft.ink)),
           if (promo.description.isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(promo.description,
                 style: const TextStyle(
-                    fontFamily: 'Poppins', fontSize: 14, height: 1.6, color: AppTheme.textSecondary)),
+                    fontFamily: 'Jakarta', fontSize: 14, height: 1.6, color: AppTheme.textSecondary)),
           ],
           const SizedBox(height: 16),
           GestureDetector(
@@ -697,13 +697,13 @@ class _DetailsSheet extends StatelessWidget {
               children: [
                 Text(promo.discountedPriceLabel!,
                     style: const TextStyle(
-                        fontFamily: 'Poppins', fontSize: 28, fontWeight: FontWeight.w800, color: Soft.ink)),
+                        fontFamily: 'Jakarta', fontSize: 28, fontWeight: FontWeight.w700, color: Soft.ink)),
                 const SizedBox(width: 10),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 5),
                   child: Text(promo.originalPriceLabel!,
                       style: const TextStyle(
-                          fontFamily: 'Poppins',
+                          fontFamily: 'Jakarta',
                           fontSize: 16,
                           color: Soft.muted,
                           decoration: TextDecoration.lineThrough)),
@@ -761,7 +761,7 @@ class _DetailsSheet extends StatelessWidget {
                   ? const SizedBox(
                       width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
                   : Text(active ? 'Canjear ${promo.discountLabel}' : 'No disponible ahora',
-                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600)),
+                      style: const TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w600)),
             ),
           ),
         ],
@@ -797,7 +797,7 @@ class _InfoTile extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: Text(value,
                 style: const TextStyle(
-                    fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w700, color: Soft.ink)),
+                    fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w700, color: Soft.ink)),
           ),
           Text(caption, maxLines: 1, overflow: TextOverflow.ellipsis, style: Soft.label.copyWith(fontSize: 11.5)),
         ],
@@ -826,7 +826,7 @@ class _Term extends StatelessWidget {
           Expanded(
             child: Text(text,
                 style: const TextStyle(
-                    fontFamily: 'Poppins', fontSize: 13.5, height: 1.5, color: AppTheme.textSecondary)),
+                    fontFamily: 'Jakarta', fontSize: 13.5, height: 1.5, color: AppTheme.textSecondary)),
           ),
         ],
       ),
@@ -851,13 +851,13 @@ class _ErrorState extends StatelessWidget {
               const Icon(Icons.wifi_off_rounded, size: 48, color: Colors.white),
               const SizedBox(height: 14),
               const Text('No pudimos cargar esta oferta',
-                  style: TextStyle(fontFamily: 'Poppins', fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
+                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
               const SizedBox(height: 20),
               WhitePillButton(label: 'Reintentar', icon: Icons.refresh_rounded, onTap: onRetry),
               TextButton(
                 onPressed: onBack,
                 style: TextButton.styleFrom(foregroundColor: Colors.white),
-                child: const Text('Volver', style: TextStyle(fontFamily: 'Poppins')),
+                child: const Text('Volver', style: TextStyle(fontFamily: 'Jakarta')),
               ),
             ],
           ),

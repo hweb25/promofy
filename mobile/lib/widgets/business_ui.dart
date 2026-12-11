@@ -50,7 +50,7 @@ class StatusPill extends StatelessWidget {
         const SizedBox(width: 5),
         Text(
           status[0].toUpperCase() + status.substring(1),
-          style: TextStyle(fontFamily: 'Poppins', fontSize: 11, fontWeight: FontWeight.w700, color: onDark ? kInk : c),
+          style: TextStyle(fontFamily: 'Jakarta', fontSize: 11, fontWeight: FontWeight.w700, color: onDark ? kInk : c),
         ),
       ]),
     );
@@ -103,7 +103,7 @@ class PromoBanner extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
               child: Text(offer,
-                  style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w800, color: AppTheme.primaryColor)),
+                  style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.primaryColor)),
             ),
           ),
           if (topRight != null) Positioned(top: 10, right: 10, child: topRight!),
@@ -115,7 +115,7 @@ class PromoBanner extends StatelessWidget {
               child: Text(title!,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2)),
+                  style: const TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white, height: 1.2)),
             ),
         ]),
       ),
@@ -167,7 +167,7 @@ class TrendStatCard extends StatelessWidget {
               child: Text(
                 '${trend! > 0 ? '▲' : trend! < 0 ? '▼' : '•'} ${trend!.abs()}%',
                 style: TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'Jakarta',
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
                   color: trend! > 0 ? const Color(0xFF00824A) : trend! < 0 ? AppTheme.errorColor : AppTheme.textSecondary,
@@ -183,15 +183,15 @@ class TrendStatCard extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text(value,
-                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 22, fontWeight: FontWeight.w800, color: AppTheme.textPrimary, height: 1.1)),
+                    style: const TextStyle(fontFamily: 'Jakarta', fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.textPrimary, height: 1.1)),
               ),
               const SizedBox(height: 2),
               Text(label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w500, color: AppTheme.textSecondary)),
+                  style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w500, color: AppTheme.textSecondary)),
               if (hint != null)
-                Text(hint!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppTheme.textLight)),
+                Text(hint!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 10, color: AppTheme.textLight)),
             ]),
           ),
           if (series != null && series!.length > 1) Sparkline(values: series!, color: kInk, width: 54, height: 26),
@@ -210,12 +210,12 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(children: [
-      Expanded(child: Text(title, style: const TextStyle(fontFamily: 'Poppins', fontSize: 17, fontWeight: FontWeight.w700, color: kInk))),
+      Expanded(child: Text(title, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 17, fontWeight: FontWeight.w700, color: kInk))),
       if (action != null)
         TextButton(
           onPressed: onAction,
           style: TextButton.styleFrom(foregroundColor: kInk),
-          child: Text(action!, style: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600)),
+          child: Text(action!, style: const TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600)),
         ),
     ]);
   }
@@ -225,7 +225,7 @@ String pctLabel(int part, int whole) => whole == 0 ? '0%' : '${((part / whole) *
 
 void showPromofySnack(BuildContext context, String msg, {bool error = false}) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-    content: Text(msg, style: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600)),
+    content: Text(msg, style: const TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600)),
     backgroundColor: error ? AppTheme.errorColor : kInk,
     behavior: SnackBarBehavior.floating,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

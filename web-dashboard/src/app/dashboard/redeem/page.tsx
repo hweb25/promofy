@@ -82,7 +82,7 @@ export default function RedeemPage() {
       setResult(null);
       const { data } = await supabase
         .from("redemptions")
-        .select("*, promotions(title), profiles:consumer_id(full_name)")
+        .select("*, promotions(title)")
         .eq("business_id", business.id)
         .eq("redemption_code", c)
         .maybeSingle();
@@ -279,7 +279,7 @@ export default function RedeemPage() {
                     </div>
                     <div className="font-bold text-xl truncate">{result.r.promotions?.title ?? tr("Promotion")}</div>
                     <div className="text-sm text-ink-500 mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                      <span>{tr("Customer: {name}", { name: result.r.profiles?.full_name || tr("Promofy user") })}</span>
+                      <span>{tr("Customer: {name}", { name: result.r.customer_name || result.r.profiles?.full_name || tr("Promofy user") })}</span>
                       <span className="font-mono">{result.r.redemption_code}</span>
                       {result.kind === "found" && (
                         <span className="flex items-center gap-1">
@@ -345,7 +345,7 @@ export default function RedeemPage() {
                         <div className="min-w-0 flex-1">
                           <div className="text-sm font-semibold truncate">{h.promotions?.title ?? tr("Promotion")}</div>
                           <div className="text-xs text-ink-400">
-                            {h.profiles?.full_name || tr("Customer")} · {fmt(new Date(h.redeemed_at || h.claimed_at), "MMM d, HH:mm")}
+                            {h.customer_name || h.profiles?.full_name || tr("Customer")} · {fmt(new Date(h.redeemed_at || h.claimed_at), "MMM d, HH:mm")}
                           </div>
                         </div>
                         <div className="text-right">

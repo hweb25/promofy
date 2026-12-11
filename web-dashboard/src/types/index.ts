@@ -65,6 +65,7 @@ export interface Redemption {
   redeemed_at?: string | null;
   expires_at: string;
   promotions?: { title: string } | null;
+  customer_name?: string | null;
   profiles?: { full_name: string | null } | null;
 }
 

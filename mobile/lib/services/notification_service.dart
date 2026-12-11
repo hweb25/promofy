@@ -96,7 +96,7 @@ class NotificationService {
             enableVibration: true,
             vibrationPattern: _vibration,
             enableLights: true,
-            ledColor: const Color(0xFF2F6BFF),
+            ledColor: const Color(0xFF111215),
           ));
       _ready = true;
     } catch (e) {
@@ -205,7 +205,7 @@ class NotificationService {
           importance: Importance.max,
           priority: Priority.high,
           icon: '@drawable/ic_notification',
-          color: const Color(0xFF2F6BFF),
+          color: const Color(0xFF111215),
           largeIcon: roundLogo != null ? ByteArrayAndroidBitmap(roundLogo) : null,
           styleInformation: style,
           playSound: true,
@@ -264,7 +264,7 @@ class NotificationService {
 
     // Discount pill (top-left).
     if (discount != null && discount.isNotEmpty) {
-      final p = _text(discount, 40, FontWeight.w800, const Color(0xFF111215), 600);
+      final p = _text(discount, 40, FontWeight.w700, const Color(0xFF111215), 600);
       final pill = RRect.fromRectAndRadius(
           Rect.fromLTWH(36, 36, p.maxIntrinsicWidth + 56, 76), const Radius.circular(28));
       c.drawRRect(pill, Paint()..color = Colors.white);
@@ -290,7 +290,7 @@ class NotificationService {
     // Business name + caption.
     if (name != null && name.isNotEmpty) {
       final maxW = w - textLeft - 40;
-      final title = _text(name, 52, FontWeight.w800, Colors.white, maxW);
+      final title = _text(name, 52, FontWeight.w700, Colors.white, maxW);
       final sub = _text('Oferta cerca · Toca para canjear', 28, FontWeight.w500, const Color(0xCCFFFFFF), maxW);
       final bottom = h - 48;
       c.drawParagraph(sub, Offset(textLeft, bottom - sub.height));
@@ -317,7 +317,7 @@ class NotificationService {
 
   ui.Paragraph _text(String text, double size, FontWeight weight, Color color, double maxWidth) {
     final b = ui.ParagraphBuilder(ui.ParagraphStyle(
-      fontFamily: 'Poppins',
+      fontFamily: 'Jakarta',
       fontSize: size,
       fontWeight: weight,
       maxLines: 1,

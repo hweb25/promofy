@@ -12,6 +12,15 @@ import '../../models/promotion.dart';
 import '../../widgets/effects.dart';
 import '../../widgets/soft_ui.dart';
 
+
+/// Desaturates the OSM tiles (about 20 % colour left) and lifts them a
+/// little toward white, for a calm grey basemap.
+const _mapTone = ColorFilter.matrix(<double>[
+  0.3405, 0.5264, 0.0531, 0, 20,
+  0.1565, 0.7104, 0.0531, 0, 20,
+  0.1565, 0.5264, 0.2371, 0, 24,
+  0, 0, 0, 1, 0,
+]);
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
 
@@ -167,6 +176,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
                         'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                     userAgentPackageName: 'com.promofy.app',
                     maxZoom: 19,
+                    // Muted, near-monochrome street map so the black pins
+                    // and the deals stand out.
+                    tileBuilder: (context, tile, _) =>
+                        ColorFiltered(colorFilter: _mapTone, child: tile),
                   ),
                   CircleLayer(circles: circles),
                   if (_myLocation != null)
@@ -214,7 +227,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     const Text(
                       'No se pudieron cargar las ofertas cercanas',
                       style: TextStyle(
-                        fontFamily: 'Poppins',
+                        fontFamily: 'Jakarta',
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.textPrimary,
@@ -260,7 +273,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                               Text(
                                 'Buscar en el mapa...',
                                 style: TextStyle(
-                                  fontFamily: 'Poppins',
+                                  fontFamily: 'Jakarta',
                                   fontSize: 13,
                                   color: AppTheme.textLight,
                                 ),
@@ -369,7 +382,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                               child: Text(
                                 '${_filter(all).length} ${_filter(all).length == 1 ? 'oferta' : 'ofertas'}',
                                 style: const TextStyle(
-                                  fontFamily: 'Poppins',
+                                  fontFamily: 'Jakarta',
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: AppTheme.primaryColor,
@@ -413,7 +426,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                           ? 'No hay ofertas cerca'
                                           : 'No hay ofertas de ${(Es.categories[_selectedCategory] ?? _selectedCategory).toLowerCase()} cerca',
                                       style: TextStyle(
-                                        fontFamily: 'Poppins',
+                                        fontFamily: 'Jakarta',
                                         fontSize: 15,
                                         fontWeight: FontWeight.w700,
                                         color: AppTheme.textPrimary,
@@ -430,7 +443,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                       'Mueve el mapa o cambia tus intereses.',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                        fontFamily: 'Poppins',
+                                        fontFamily: 'Jakarta',
                                         fontSize: 12,
                                         color: AppTheme.textSecondary,
                                         height: 1.5,
@@ -488,7 +501,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                 const Text(
                                   'No se pudieron cargar las ofertas',
                                   style: TextStyle(
-                                    fontFamily: 'Poppins',
+                                    fontFamily: 'Jakarta',
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                     color: AppTheme.textPrimary,
@@ -564,9 +577,9 @@ class _PromotionMapCard extends StatelessWidget {
                 child: Text(
                   promotion.discountLabel,
                   style: const TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: 'Jakarta',
                     color: Colors.white,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     fontSize: 12,
                   ),
                   textAlign: TextAlign.center,
@@ -584,7 +597,7 @@ class _PromotionMapCard extends StatelessWidget {
                   Text(
                     promotion.title,
                     style: const TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'Jakarta',
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
                       color: AppTheme.textPrimary,
@@ -596,7 +609,7 @@ class _PromotionMapCard extends StatelessWidget {
                   Text(
                     promotion.businessName ?? '',
                     style: const TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'Jakarta',
                       color: AppTheme.textSecondary,
                       fontSize: 12,
                     ),
@@ -611,7 +624,7 @@ class _PromotionMapCard extends StatelessWidget {
                         Text(
                           promotion.formattedDistance,
                           style: const TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'Jakarta',
                             color: AppTheme.primaryColor,
                             fontWeight: FontWeight.w600,
                             fontSize: 12,
@@ -688,7 +701,7 @@ class _BottomSheetPromoTile extends StatelessWidget {
                   Text(
                     promotion.title,
                     style: const TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'Jakarta',
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AppTheme.textPrimary,
@@ -700,7 +713,7 @@ class _BottomSheetPromoTile extends StatelessWidget {
                   Text(
                     promotion.businessName ?? 'Negocio local',
                     style: const TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'Jakarta',
                       fontSize: 11,
                       color: AppTheme.textSecondary,
                     ),
@@ -722,7 +735,7 @@ class _BottomSheetPromoTile extends StatelessWidget {
                   child: Text(
                     promotion.discountLabel,
                     style: const TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'Jakarta',
                       fontSize: 10.5,
                       fontWeight: FontWeight.w700,
                       color: Soft.brand,
@@ -734,7 +747,7 @@ class _BottomSheetPromoTile extends StatelessWidget {
                   Text(
                     promotion.formattedDistance,
                     style: const TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'Jakarta',
                       fontSize: 10.5,
                       fontWeight: FontWeight.w500,
                       color: Soft.muted,
@@ -943,7 +956,7 @@ class _Chip extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 label,
-                style: TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w600, color: fg),
+                style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w600, color: fg),
               ),
               if (count != null && count! > 0) ...[
                 const SizedBox(width: 8),
@@ -960,7 +973,7 @@ class _Chip extends StatelessWidget {
                   child: Text(
                     '$count',
                     style: TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'Jakarta',
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                       color: selected ? Soft.brand : Soft.muted,

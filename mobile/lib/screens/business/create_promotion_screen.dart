@@ -244,7 +244,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                                       ),
                                       child: Text(t.title,
                                           style: const TextStyle(
-                                              fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
+                                              fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
                                     ),
                                   ),
                                 ))
@@ -290,14 +290,14 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                           const SizedBox(width: 8),
                           Text(
                             _uploading ? 'Subiendo…' : _imageUrl == null ? 'Agregar foto' : 'Cambiar foto',
-                            style: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+                            style: const TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
                           ),
                           if (_imageUrl != null && !_uploading) ...[
                             const SizedBox(width: 12),
                             GestureDetector(
                               onTap: () => setState(() => _imageUrl = null),
                               child: const Text('Quitar',
-                                  style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, color: AppTheme.errorColor)),
+                                  style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600, color: AppTheme.errorColor)),
                             ),
                           ],
                         ]),
@@ -325,7 +325,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                                 ),
                                 child: Text(o.$2,
                                     style: TextStyle(
-                                      fontFamily: 'Poppins',
+                                      fontFamily: 'Jakarta',
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,
                                       color: _type == o.$1 ? Colors.white : AppTheme.textSecondary,
@@ -399,7 +399,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                       GestureDetector(
                         onTap: () => setState(() => _days = _kWeek.toSet()),
                         child: const Text('Todos los días',
-                            style: TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
+                            style: TextStyle(fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
                       ),
                     ]),
                     Row(
@@ -421,7 +421,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                                 ),
                                 child: Text(d.substring(0, 1).toUpperCase() + d.substring(1, 2),
                                     style: TextStyle(
-                                        fontFamily: 'Poppins',
+                                        fontFamily: 'Jakarta',
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
                                         color: on ? Colors.white : AppTheme.textLight)),
@@ -441,7 +441,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                             _to = null;
                           }),
                           child: const Text('Todo el día',
-                              style: TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
+                              style: TextStyle(fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
                         ),
                     ]),
                     Row(children: [
@@ -546,7 +546,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                               : const Icon(Icons.rocket_launch_rounded, color: Colors.white, size: 20),
                           label: Text(
                             widget.initial?.status == 'active' ? 'Guardar' : 'Publicar',
-                            style: const TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+                            style: const TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
                           ),
                         ),
                       ),
@@ -592,7 +592,7 @@ class _Preview extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Text('VISTA PREVIA',
-              style: TextStyle(fontFamily: 'Poppins', fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w700, color: Colors.white.withOpacity(0.5))),
+              style: TextStyle(fontFamily: 'Jakarta', fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w700, color: Colors.white.withOpacity(0.5))),
           const Spacer(),
           Icon(Icons.phone_iphone_rounded, size: 14, color: Colors.white.withOpacity(0.5)),
         ]),
@@ -614,14 +614,14 @@ class _Preview extends StatelessWidget {
                 Text('🔥 ${title.isEmpty ? 'Título de tu promoción' : title}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                    style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
                 Text('${biz.name} · cerca',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, color: AppTheme.textSecondary)),
+                    style: const TextStyle(fontFamily: 'Jakarta', fontSize: 11, color: AppTheme.textSecondary)),
               ]),
             ),
-            const Text('now', style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppTheme.textLight)),
+            const Text('now', style: TextStyle(fontFamily: 'Jakarta', fontSize: 10, color: AppTheme.textLight)),
           ]),
         ),
         const SizedBox(height: 10),
@@ -635,21 +635,21 @@ class _Preview extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(title.isEmpty ? 'Título de tu promoción' : title,
-                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                    style: const TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
                 const SizedBox(height: 2),
                 Text(desc.isEmpty ? 'Describe tu oferta para que tus clientes sepan qué reciben.' : desc,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textSecondary)),
+                    style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),
                 if (offer.discountedPriceLabel != null && offer.originalPriceLabel != null) ...[
                   const SizedBox(height: 6),
                   Row(children: [
                     Text(offer.originalPriceLabel!,
                         style: const TextStyle(
-                            fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textLight, decoration: TextDecoration.lineThrough)),
+                            fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textLight, decoration: TextDecoration.lineThrough)),
                     const SizedBox(width: 8),
                     Text(offer.discountedPriceLabel!,
-                        style: const TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.secondaryColor)),
+                        style: const TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.secondaryColor)),
                   ]),
                 ],
               ]),
@@ -684,7 +684,7 @@ class _Label extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(text.toUpperCase(),
-          style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: AppTheme.textLight)),
+          style: const TextStyle(fontFamily: 'Jakarta', fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: AppTheme.textLight)),
     );
   }
 }
@@ -704,7 +704,7 @@ class _PickerTile extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(color: AppTheme.inputFill, borderRadius: BorderRadius.circular(14)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, color: AppTheme.textSecondary)),
+          Text(label, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 11, color: AppTheme.textSecondary)),
           const SizedBox(height: 4),
           Row(children: [
             Icon(icon, size: 14, color: AppTheme.primaryColor),
@@ -713,7 +713,7 @@ class _PickerTile extends StatelessWidget {
               child: Text(value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+                  style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
             ),
           ]),
         ]),

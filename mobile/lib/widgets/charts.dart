@@ -72,7 +72,7 @@ class _LineChartState extends State<LineChart> {
                   const SizedBox(width: 6),
                   Text(s.label,
                       style: TextStyle(
-                          fontFamily: 'Poppins',
+                          fontFamily: 'Jakarta',
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: off ? AppTheme.textLight : AppTheme.textPrimary)),
@@ -117,7 +117,7 @@ class _LineChartState extends State<LineChart> {
                     children: [0, n ~/ 2, n - 1]
                         .where((i) => i >= 0 && i < n)
                         .map((i) => Text(DateFormat('d MMM').format(widget.days[i]),
-                            style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppTheme.textLight)))
+                            style: const TextStyle(fontFamily: 'Jakarta', fontSize: 10, color: AppTheme.textLight)))
                         .toList(),
                   ),
                 ),
@@ -134,13 +134,13 @@ class _LineChartState extends State<LineChart> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(DateFormat('EEE d MMM').format(widget.days[_hover!]),
-                              style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
+                              style: const TextStyle(fontFamily: 'Jakarta', fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
                           const SizedBox(height: 4),
                           ...visible.map((s) => Row(mainAxisSize: MainAxisSize.min, children: [
                                 Container(width: 6, height: 6, decoration: BoxDecoration(color: s.color, shape: BoxShape.circle)),
                                 const SizedBox(width: 6),
                                 Text('${s.label}: ${s.values[_hover!]}',
-                                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, color: Colors.white70)),
+                                    style: const TextStyle(fontFamily: 'Jakarta', fontSize: 11, color: Colors.white70)),
                               ])),
                         ],
                       ),
@@ -179,7 +179,7 @@ class _GridPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
             text: '${(maxV * i / 3).round()}',
-            style: const TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppTheme.textLight)),
+            style: const TextStyle(fontFamily: 'Jakarta', fontSize: 10, color: AppTheme.textLight)),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, Offset(0, y - tp.height / 2));
@@ -309,11 +309,11 @@ class HourBars extends StatelessWidget {
       const Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text('00', style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppTheme.textLight)),
-          Text('06', style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppTheme.textLight)),
-          Text('12', style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppTheme.textLight)),
-          Text('18', style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppTheme.textLight)),
-          Text('23', style: TextStyle(fontFamily: 'Poppins', fontSize: 10, color: AppTheme.textLight)),
+          Text('00', style: TextStyle(fontFamily: 'Jakarta', fontSize: 10, color: AppTheme.textLight)),
+          Text('06', style: TextStyle(fontFamily: 'Jakarta', fontSize: 10, color: AppTheme.textLight)),
+          Text('12', style: TextStyle(fontFamily: 'Jakarta', fontSize: 10, color: AppTheme.textLight)),
+          Text('18', style: TextStyle(fontFamily: 'Jakarta', fontSize: 10, color: AppTheme.textLight)),
+          Text('23', style: TextStyle(fontFamily: 'Jakarta', fontSize: 10, color: AppTheme.textLight)),
         ],
       ),
     ]);

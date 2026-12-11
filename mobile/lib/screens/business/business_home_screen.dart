@@ -82,7 +82,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('ÚLTIMOS 14 DÍAS',
-                    style: TextStyle(fontFamily: 'Poppins', fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1, color: AppTheme.textLight)),
+                    style: TextStyle(fontFamily: 'Jakarta', fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1, color: AppTheme.textLight)),
                 const SizedBox(height: 10),
                 events.when(
                   data: (ev) => _StatsGrid(series: DailySeries.fromEvents(ev, _kDays)),
@@ -144,7 +144,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
                         child: Text(
                           '${f == 'active' ? 'Activa' : f[0].toUpperCase() + f.substring(1)}  $count',
                           style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'Jakarta',
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: on ? Colors.white : AppTheme.textSecondary,
@@ -170,7 +170,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
                   child: Padding(
                     padding: EdgeInsets.all(32),
                     child: Center(
-                      child: Text('Aún no hay nada aquí', style: TextStyle(fontFamily: 'Poppins', color: AppTheme.textLight)),
+                      child: Text('Aún no hay nada aquí', style: TextStyle(fontFamily: 'Jakarta', color: AppTheme.textLight)),
                     ),
                   ),
                 );
@@ -232,13 +232,13 @@ class _DashboardState extends ConsumerState<_Dashboard> {
                 child: Text(p.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 17, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                    style: const TextStyle(fontFamily: 'Jakarta', fontSize: 17, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
               ),
               StatusPill(status: status),
             ]),
             const SizedBox(height: 4),
             Text('${p.currentRedemptions}${p.maxTotalRedemptions != null ? ' / ${p.maxTotalRedemptions}' : ''} usadas · termina ${DateFormat('d MMM').format(p.endsAt)}',
-                style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textSecondary)),
+                style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),
             const SizedBox(height: 12),
             _ActionTile(
               icon: Icons.edit_rounded,
@@ -319,7 +319,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('¿Eliminar promoción?'),
-        content: Text('"${p.title}" se eliminará para siempre.', style: const TextStyle(fontFamily: 'Poppins')),
+        content: Text('"${p.title}" se eliminará para siempre.', style: const TextStyle(fontFamily: 'Jakarta')),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
           TextButton(
@@ -436,7 +436,7 @@ class _HeroChip extends StatelessWidget {
         Icon(icon, size: icon == Icons.circle ? 8 : 15, color: dot ? const Color(0xFF22B573) : kInk),
         const SizedBox(width: 6),
         Text(label,
-            style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w600, color: kInk)),
+            style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w600, color: kInk)),
       ]),
     );
   }
@@ -516,7 +516,7 @@ class _RedemptionsCard extends StatelessWidget {
                 SizedBox(width: 12),
                 Expanded(
                   child: Text('Aquí aparecerán los códigos que canjeen tus clientes.',
-                      style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary)),
+                      style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
                 ),
               ]),
             )
@@ -535,15 +535,15 @@ class _RedemptionsCard extends StatelessWidget {
                   title: Text(r.promotionTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+                      style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
                   subtitle: Text('${r.customerName} · ${DateFormat('d MMM, HH:mm').format(r.redeemedAt ?? r.claimedAt)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textLight)),
+                      style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textLight)),
                   trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                     Text(r.code, style: const TextStyle(fontFamily: 'monospace', fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textSecondary)),
                     Text(s == 'claimed' ? 'Toca para validar' : s,
-                        style: TextStyle(fontFamily: 'Poppins', fontSize: 10, fontWeight: FontWeight.w700, color: c)),
+                        style: TextStyle(fontFamily: 'Jakarta', fontSize: 10, fontWeight: FontWeight.w700, color: c)),
                   ]),
                 );
               }).toList(),
@@ -585,19 +585,19 @@ class _PromoCard extends StatelessWidget {
                     const Icon(Icons.calendar_today_rounded, size: 12, color: AppTheme.textLight),
                     const SizedBox(width: 4),
                     Text('${DateFormat('d MMM').format(promo.startsAt)} – ${DateFormat('d MMM').format(promo.endsAt)}',
-                        style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textSecondary)),
+                        style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),
                     if (promo.activeTimeStart != null) ...[
                       const SizedBox(width: 10),
                       const Icon(Icons.access_time_rounded, size: 12, color: AppTheme.textLight),
                       const SizedBox(width: 4),
                       Text('${promo.activeTimeStart!.substring(0, 5)}–${(promo.activeTimeEnd ?? '').padRight(5).substring(0, 5)}',
-                          style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, color: AppTheme.textSecondary)),
+                          style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),
                     ],
                   ]),
                   const SizedBox(height: 8),
                   Row(children: [
                     Text('${promo.currentRedemptions}${cap != null ? ' / $cap' : ''} usadas',
-                        style: const TextStyle(fontFamily: 'Poppins', fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+                        style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
                     if (fill != null) ...[
                       const SizedBox(width: 10),
                       Expanded(
@@ -642,7 +642,7 @@ class _ActionTile extends StatelessWidget {
         decoration: BoxDecoration(color: (color ?? AppTheme.textSecondary).withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
         child: Icon(icon, color: c, size: 20),
       ),
-      title: Text(label, style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, color: c)),
+      title: Text(label, style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600, color: c)),
       onTap: onTap,
     );
   }
@@ -704,7 +704,7 @@ class _EmptyPromotions extends StatelessWidget {
         const Text(
           'Crea tu primera promoción para atraer clientes cercanos.',
           textAlign: TextAlign.center,
-          style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary, height: 1.5),
+          style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary, height: 1.5),
         ),
         const SizedBox(height: 20),
         SizedBox(
@@ -739,10 +739,10 @@ class _BusinessSetupPrompt extends StatelessWidget {
             ).animate().scale(begin: const Offset(0.6, 0.6), duration: 500.ms, curve: Curves.easeOutBack),
             const SizedBox(height: 28),
             const Text('Configura tu negocio',
-                style: TextStyle(fontFamily: 'Poppins', fontSize: 30, fontWeight: FontWeight.w800, color: Colors.white, height: 1.15)),
+                style: TextStyle(fontFamily: 'Jakarta', fontSize: 30, fontWeight: FontWeight.w700, color: Colors.white, height: 1.15)),
             const SizedBox(height: 10),
             Text('Agrega nombre, categoría y dirección, y empieza a enviar ofertas a quien pase cerca.',
-                style: TextStyle(fontFamily: 'Poppins', fontSize: 15, color: Colors.white.withOpacity(0.65), height: 1.5)),
+                style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, color: Colors.white.withOpacity(0.65), height: 1.5)),
             const SizedBox(height: 28),
             for (final s in const [
               (Icons.storefront_rounded, 'Agrega tu negocio'),
@@ -759,7 +759,7 @@ class _BusinessSetupPrompt extends StatelessWidget {
                     child: Icon(s.$1, color: AppTheme.accentLight, size: 18),
                   ),
                   const SizedBox(width: 12),
-                  Text(s.$2, style: const TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
+                  Text(s.$2, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
                 ]),
               ),
             const Spacer(),
@@ -810,7 +810,7 @@ class _InlineError extends StatelessWidget {
         const Icon(Icons.error_outline_rounded, color: AppTheme.errorColor, size: 20),
         const SizedBox(width: 10),
         const Expanded(
-          child: Text('No se pudo cargar. Toca para reintentar.', style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary)),
+          child: Text('No se pudo cargar. Toca para reintentar.', style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
         ),
         TextButton(onPressed: onRetry, child: const Text('Reintentar')),
       ]),

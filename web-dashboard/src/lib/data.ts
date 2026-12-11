@@ -26,7 +26,7 @@ export async function fetchEvents(businessId: string, days: number): Promise<Ana
 export async function fetchRedemptions(businessId: string, limit = 20): Promise<Redemption[]> {
   const { data } = await supabase
     .from("redemptions")
-    .select("*, promotions(title), profiles:consumer_id(full_name)")
+    .select("*, promotions(title)")
     .eq("business_id", businessId)
     .order("claimed_at", { ascending: false })
     .limit(limit);

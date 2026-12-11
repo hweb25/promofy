@@ -83,7 +83,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
           SnackBar(
             content: const Text('✅ Negocio guardado',
                 style: TextStyle(
-                    fontFamily: 'Poppins', fontWeight: FontWeight.w600)),
+                    fontFamily: 'Jakarta', fontWeight: FontWeight.w600)),
             backgroundColor: AppTheme.successColor,
             behavior: SnackBarBehavior.floating,
             shape:
@@ -99,7 +99,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
           SnackBar(
             content: const Text('No se pudo guardar. Inténtalo de nuevo.',
                 style: TextStyle(
-                    fontFamily: 'Poppins', fontWeight: FontWeight.w500)),
+                    fontFamily: 'Jakarta', fontWeight: FontWeight.w500)),
             backgroundColor: AppTheme.errorColor,
             behavior: SnackBarBehavior.floating,
             shape:
@@ -139,6 +139,8 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
                 } else if (v == 'logout') {
                   await ref.read(authServiceProvider).signOut();
                   if (mounted) context.go('/auth/login');
+                } else if (v == 'account') {
+                  context.push('/account');
                 } else if (v == 'privacy') {
                   await openLegal(context, 'privacidad');
                 } else if (v == 'terms') {
@@ -148,6 +150,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
                 }
               },
               itemBuilder: (_) => [
+                const PopupMenuItem(value: 'account', child: Text('Mi cuenta')),
                 const PopupMenuItem(value: 'switch', child: Text('Cambiar a cliente')),
                 const PopupMenuItem(value: 'logout', child: Text('Cerrar sesión')),
                 const PopupMenuItem(value: 'privacy', child: Text('Privacidad')),
@@ -322,7 +325,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
                     : Text(
                         _isExisting ? 'Guardar cambios' : 'Crear negocio',
                         style: const TextStyle(
-                          fontFamily: 'Poppins',
+                          fontFamily: 'Jakarta',
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,

@@ -136,9 +136,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const Text(
                       '¡Bienvenido de nuevo!',
                       style: TextStyle(
-                        fontFamily: 'Poppins',
+                        fontFamily: 'Jakarta',
                         fontSize: 26,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: Colors.white,
                       ),
                     ).animate().fadeIn(delay: 200.ms, duration: 400.ms),
@@ -148,7 +148,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Text(
                       'Inicia sesión para continuar',
                       style: TextStyle(
-                        fontFamily: 'Poppins',
+                        fontFamily: 'Jakarta',
                         fontSize: 14,
                         color: Colors.white.withOpacity(0.78),
                       ),
@@ -190,7 +190,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               Text(
                                 _error!,
                                 style: const TextStyle(
-                                  fontFamily: 'Poppins',
+                                  fontFamily: 'Jakarta',
                                   color: AppTheme.errorColor,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w500,
@@ -204,7 +204,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     padding: EdgeInsets.only(top: 6),
                                     child: Text('Reenviar correo de confirmación',
                                         style: TextStyle(
-                                          fontFamily: 'Poppins',
+                                          fontFamily: 'Jakarta',
                                           color: AppTheme.primaryColor,
                                           fontSize: 13,
                                           fontWeight: FontWeight.w700,
@@ -283,7 +283,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: const Text(
                           '¿Olvidaste tu contraseña?',
                           style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'Jakarta',
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: AppTheme.primaryColor,
@@ -327,7 +327,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               : const Text(
                                   'Iniciar sesión',
                                   style: TextStyle(
-                                    fontFamily: 'Poppins',
+                                    fontFamily: 'Jakarta',
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
                                     color: Colors.white,
@@ -354,7 +354,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           child: Text(
                             'o continúa con',
                             style: TextStyle(
-                              fontFamily: 'Poppins',
+                              fontFamily: 'Jakarta',
                               color: AppTheme.textLight,
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
@@ -407,7 +407,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         Text(
                           '¿No tienes cuenta? ',
                           style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'Jakarta',
                             color: AppTheme.textSecondary,
                             fontSize: 14,
                           ),
@@ -417,7 +417,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           child: const Text(
                             'Regístrate',
                             style: TextStyle(
-                              fontFamily: 'Poppins',
+                              fontFamily: 'Jakarta',
                               color: AppTheme.primaryColor,
                               fontWeight: FontWeight.w700,
                               fontSize: 14,
@@ -472,7 +472,7 @@ class _SocialButton extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontFamily: 'Poppins',
+                fontFamily: 'Jakarta',
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textPrimary,

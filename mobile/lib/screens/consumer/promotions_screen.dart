@@ -140,10 +140,10 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
                     controller: _search,
                     onChanged: (v) => setState(() => _query = v),
                     textInputAction: TextInputAction.search,
-                    style: const TextStyle(fontFamily: 'Poppins', fontSize: 14.5, color: Soft.ink),
+                    style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14.5, color: Soft.ink),
                     decoration: InputDecoration(
                       hintText: 'Tacos, café, sushi…',
-                      hintStyle: const TextStyle(fontFamily: 'Poppins', fontSize: 14.5, color: Soft.muted),
+                      hintStyle: const TextStyle(fontFamily: 'Jakarta', fontSize: 14.5, color: Soft.muted),
                       prefixIcon: const Icon(Icons.search_rounded, color: Soft.ink, size: 22),
                       suffixIcon: _query.isEmpty
                           ? null
@@ -194,7 +194,7 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
                             const SizedBox(width: 7),
                             Text(label,
                                 style: TextStyle(
-                                  fontFamily: 'Poppins',
+                                  fontFamily: 'Jakarta',
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                   color: on ? Colors.white : Soft.ink,
@@ -339,7 +339,7 @@ class _DealCard extends StatelessWidget {
                       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
                       child: Text(promo.discountLabel,
                           style: const TextStyle(
-                              fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w800, color: Soft.ink)),
+                              fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: Soft.ink)),
                     ),
                   ),
                   if (low)
@@ -351,7 +351,7 @@ class _DealCard extends StatelessWidget {
                         decoration: BoxDecoration(color: Soft.brand, borderRadius: BorderRadius.circular(14)),
                         child: Text('Quedan ${promo.remainingRedemptions}',
                             style: const TextStyle(
-                                fontFamily: 'Poppins',
+                                fontFamily: 'Jakarta',
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
                                 color: Colors.white)),
@@ -374,7 +374,7 @@ class _DealCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                fontFamily: 'Poppins',
+                                fontFamily: 'Jakarta',
                                 fontSize: 15.5,
                                 fontWeight: FontWeight.w700,
                                 color: Soft.ink)),
@@ -440,7 +440,7 @@ class _Empty extends StatelessWidget {
             Text(title,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                    fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700, color: Soft.ink)),
+                    fontFamily: 'Jakarta', fontSize: 18, fontWeight: FontWeight.w700, color: Soft.ink)),
             const SizedBox(height: 6),
             Text(body, textAlign: TextAlign.center, style: Soft.label.copyWith(fontSize: 13.5, height: 1.5)),
             const SizedBox(height: 18),

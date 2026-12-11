@@ -71,7 +71,7 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
                       SizedBox(width: 6),
                       Text('Funciona sin internet',
                           style: TextStyle(
-                              fontFamily: 'Poppins',
+                              fontFamily: 'Jakarta',
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: AppTheme.successColor)),
@@ -160,7 +160,7 @@ class _Segmented extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'Jakarta',
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: selected ? Colors.white : AppTheme.textSecondary,
@@ -249,9 +249,9 @@ class _CouponTicket extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontFamily: 'Poppins',
+                                  fontFamily: 'Jakarta',
                                   fontSize: 17,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w700,
                                   color: Colors.white,
                                 ),
                               ),
@@ -274,7 +274,7 @@ class _CouponTicket extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontFamily: 'Poppins',
+                              fontFamily: 'Jakarta',
                               fontSize: 14.5,
                               fontWeight: FontWeight.w700,
                               color: Soft.ink,
@@ -297,7 +297,7 @@ class _CouponTicket extends StatelessWidget {
                             child: Text(
                               expiryLabel(c),
                               style: TextStyle(
-                                fontFamily: 'Poppins',
+                                fontFamily: 'Jakarta',
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
                                 color: chipColor,
@@ -339,7 +339,7 @@ class _CouponTicket extends StatelessWidget {
                                   ? 'Mostrar'
                                   : 'VENCIDO',
                           style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'Jakarta',
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
                             letterSpacing: active ? 0 : 0.8,
@@ -416,7 +416,7 @@ class _Empty extends StatelessWidget {
           const SizedBox(height: 18),
           Text(
             used ? 'Nada por aquí todavía' : 'Aún no tienes cupones',
-            style: const TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700, color: Soft.ink),
+            style: const TextStyle(fontFamily: 'Jakarta', fontSize: 18, fontWeight: FontWeight.w700, color: Soft.ink),
           ),
           const SizedBox(height: 6),
           Text(

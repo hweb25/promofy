@@ -45,7 +45,7 @@ class SubscriptionScreen extends ConsumerWidget {
                 SnackBar(
                   content: const Text('Para cambiar a Básico, contacta a soporte.',
                       style: TextStyle(
-                          fontFamily: 'Poppins', fontWeight: FontWeight.w500)),
+                          fontFamily: 'Jakarta', fontWeight: FontWeight.w500)),
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14)),

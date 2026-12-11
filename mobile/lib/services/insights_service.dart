@@ -44,7 +44,7 @@ class BusinessRedemption {
 
   factory BusinessRedemption.fromJson(Map<String, dynamic> j) {
     final promo = j['promotions'] as Map<String, dynamic>?;
-    final profile = j['profiles'] as Map<String, dynamic>?;
+    final profile = j['profiles'] as Map<String, dynamic>?; // older rows / API shape
     return BusinessRedemption(
       id: j['id'],
       code: j['redemption_code'] ?? '',
@@ -53,9 +53,10 @@ class BusinessRedemption {
       redeemedAt: j['redeemed_at'] == null ? null : DateTime.parse(j['redeemed_at']).toLocal(),
       expiresAt: DateTime.parse(j['expires_at']).toLocal(),
       promotionTitle: promo?['title'] ?? 'Promoción',
-      customerName: (profile?['full_name'] as String?)?.trim().isNotEmpty == true
-          ? profile!['full_name']
-          : 'Cliente Promofy',
+      customerName: [j['customer_name'], profile?['full_name']]
+              .whereType<String>()
+              .map((s) => s.trim())
+              .firstWhere((s) => s.isNotEmpty, orElse: () => 'Cliente Promofy'),
     );
   }
 }
@@ -122,7 +123,7 @@ class InsightsService {
     return out;
   }
 
-  static const _redemptionSelect = '*, promotions(title), profiles:consumer_id(full_name)';
+  static const _redemptionSelect = '*, promotions(title)';
 
   Future<List<BusinessRedemption>> fetchRedemptions(String businessId, {int limit = 20}) async {
     final rows = await _client

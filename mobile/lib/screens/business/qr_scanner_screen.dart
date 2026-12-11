@@ -102,7 +102,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
         setState(() => _stage = _Stage.success);
         ref.invalidate(businessRedemptionsProvider(biz.id));
       } else {
-        _fail(res['error']?.toString() ?? 'This code could not be redeemed.');
+        _fail(res['error']?.toString() ?? 'No se pudo aplicar este código.');
       }
     } catch (_) {
       _fail('No se pudo validar el código. Inténtalo de nuevo.');
@@ -166,9 +166,9 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                   margin: const EdgeInsets.symmetric(horizontal: 20),
                   height: 3,
                   decoration: BoxDecoration(
-                    color: AppTheme.primaryColor,
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(2),
-                    boxShadow: [BoxShadow(color: AppTheme.primaryColor.withOpacity(0.8), blurRadius: 12)],
+                    boxShadow: [BoxShadow(color: Colors.white.withOpacity(0.7), blurRadius: 12)],
                   ),
                 )
                     .animate(onPlay: (c) => c.repeat(reverse: true))
@@ -184,8 +184,8 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
           child: Row(children: [
             const Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Validar un código', style: TextStyle(fontFamily: 'Poppins', fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white)),
-                Text('Escanea el código QR del cliente', style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: Colors.white70)),
+                Text('Validar un código', style: TextStyle(fontFamily: 'Jakarta', fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white)),
+                Text('Escanea el código QR del cliente', style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: Colors.white70)),
               ]),
             ),
             _RoundButton(
@@ -215,7 +215,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
                   const SizedBox(width: 10),
-                  Text('Revisando $_code…', style: const TextStyle(fontFamily: 'Poppins', color: Colors.white, fontWeight: FontWeight.w600)),
+                  Text('Revisando $_code…', style: const TextStyle(fontFamily: 'Jakarta', color: Colors.white, fontWeight: FontWeight.w600)),
                 ]),
               ),
             _TodayStrip(),
@@ -228,7 +228,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                 child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Icon(Icons.keyboard_rounded, color: kInk),
                   SizedBox(width: 8),
-                  Text('Escribir el código', style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w700, color: kInk)),
+                  Text('Escribir el código', style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w700, color: kInk)),
                 ]),
               ),
             ),
@@ -257,9 +257,9 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
     final err = _stage == _Stage.error;
     final review = _stage == _Stage.found || _stage == _Stage.redeeming;
 
-    final Color tone = ok ? AppTheme.secondaryColor : err ? AppTheme.errorColor : AppTheme.primaryColor;
+    final Color tone = ok ? AppTheme.successColor : err ? AppTheme.errorColor : AppTheme.primaryColor;
     final IconData icon = ok ? Icons.check_rounded : err ? Icons.close_rounded : Icons.confirmation_number_rounded;
-    final String heading = ok ? '¡Validado!' : err ? 'No se puede validar' : 'Código válido';
+    final String heading = ok ? '¡Promoción aplicada!' : err ? 'No se puede validar' : 'Código válido';
 
     return Container(
       color: AppTheme.backgroundColor,
@@ -283,10 +283,18 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
               child: Icon(icon, size: 60, color: Colors.white),
             ).animate(key: ValueKey(_stage)).scale(begin: const Offset(0.4, 0.4), duration: 550.ms, curve: Curves.elasticOut).fadeIn(duration: 200.ms),
             const SizedBox(height: 24),
-            Text(heading, style: TextStyle(fontFamily: 'Poppins', fontSize: 28, fontWeight: FontWeight.w800, color: err ? AppTheme.errorColor : AppTheme.textPrimary)),
+            Text(heading, style: TextStyle(fontFamily: 'Jakarta', fontSize: 28, fontWeight: FontWeight.w700, color: err ? AppTheme.errorColor : AppTheme.textPrimary)),
             const SizedBox(height: 8),
+            if (ok)
+              const Text('Aplica la oferta en la cuenta del cliente.\nSu cupón ya aparece como usado.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, color: AppTheme.textSecondary, height: 1.4)),
+            if (review)
+              const Text('Revisa la oferta y confirma para aplicarla.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, color: AppTheme.textSecondary, height: 1.4)),
             if (err)
-              Text(_error, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Poppins', fontSize: 15, color: AppTheme.textSecondary, height: 1.4)),
+              Text(_error, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 15, color: AppTheme.textSecondary, height: 1.4)),
             if (r != null && !err) ...[
               const SizedBox(height: 12),
               Container(
@@ -294,7 +302,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(color: AppTheme.surfaceColor, borderRadius: BorderRadius.circular(22), boxShadow: AppTheme.softShadow),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(r.promotionTitle, style: const TextStyle(fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+                  Text(r.promotionTitle, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 18, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
                   const SizedBox(height: 12),
                   _InfoRow(icon: Icons.person_rounded, label: 'Cliente', value: r.customerName),
                   _InfoRow(icon: Icons.tag_rounded, label: 'Código', value: r.code, mono: true),
@@ -304,7 +312,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                       label: 'Vence',
                       value: _expiresText(r.expiresAt),
                     ),
-                  if (ok) _InfoRow(icon: Icons.check_circle_rounded, label: 'Usado', value: DateFormat('d MMM, HH:mm').format(DateTime.now())),
+                  if (ok) _InfoRow(icon: Icons.check_circle_rounded, label: 'Aplicada', value: DateFormat('d MMM, HH:mm', 'es').format(DateTime.now())),
                 ]),
               ).animate().fadeIn(delay: 150.ms, duration: 300.ms).slideY(begin: 0.1, end: 0),
             ],
@@ -321,8 +329,8 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                     icon: _stage == _Stage.redeeming
                         ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
                         : const Icon(Icons.check_circle_rounded, color: Colors.white),
-                    label: const Text('Confirmar',
-                        style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+                    label: const Text('Aplicar promoción',
+                        style: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
                   ),
                 ),
               )
@@ -352,10 +360,10 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(24, 20, 24, MediaQuery.of(ctx).viewInsets.bottom + 24),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Escribe el código', style: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w800, color: AppTheme.textPrimary)),
+          const Text('Escribe el código', style: TextStyle(fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
           const SizedBox(height: 4),
           const Text('8 caracteres, aparece bajo el QR en la app del cliente.',
-              style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary)),
+              style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
           const SizedBox(height: 16),
           TextField(
             controller: ctrl,
@@ -363,7 +371,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
             textCapitalization: TextCapitalization.characters,
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]')), LengthLimitingTextInputFormatter(12)],
             decoration: const InputDecoration(hintText: 'A1B2C3D4'),
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 26, letterSpacing: 6, fontWeight: FontWeight.w800),
+            style: const TextStyle(fontFamily: 'monospace', fontSize: 26, letterSpacing: 6, fontWeight: FontWeight.w700),
             textAlign: TextAlign.center,
             onSubmitted: (v) {
               Navigator.pop(ctx);
@@ -402,8 +410,8 @@ class _TodayStrip extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(color: Colors.white.withOpacity(0.1), borderRadius: BorderRadius.circular(16)),
             child: Column(children: [
-              Text(v, style: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w800, color: c)),
-              Text(l, style: const TextStyle(fontFamily: 'Poppins', fontSize: 11, color: Colors.white70)),
+              Text(v, style: TextStyle(fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: c)),
+              Text(l, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 11, color: Colors.white70)),
             ]),
           ),
         );
@@ -429,14 +437,14 @@ class _InfoRow extends StatelessWidget {
       child: Row(children: [
         Icon(icon, size: 16, color: AppTheme.textLight),
         const SizedBox(width: 8),
-        Text(label, style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary)),
+        Text(label, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
         const Spacer(),
         Flexible(
           child: Text(value,
               textAlign: TextAlign.right,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontFamily: mono ? 'monospace' : 'Poppins',
+                fontFamily: mono ? 'monospace' : 'Jakarta',
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.textPrimary,

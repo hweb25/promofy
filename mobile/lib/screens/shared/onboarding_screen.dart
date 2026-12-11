@@ -20,7 +20,7 @@ class OnboardingScreen extends StatefulWidget {
 
 const _ink = AppTheme.textPrimary;
 const _grey = AppTheme.textSecondary;
-const _blue = AppTheme.primaryColor;
+const _blue = AppTheme.brandBlue;
 
 String _photo(String id, [int w = 600]) =>
     'https://images.unsplash.com/photo-$id?auto=format&fit=crop&q=80&w=$w';
@@ -92,7 +92,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     ),
                     child: const Text('Omitir',
-                        style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, fontSize: 13)),
+                        style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600, fontSize: 13)),
                   ),
                 ],
               ),
@@ -166,7 +166,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           children: [
                             Text(labels[_page],
                                 style: const TextStyle(
-                                    fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w700)),
+                                    fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700)),
                             const SizedBox(width: 10),
                             Icon(icons[_page], size: 20),
                           ],
@@ -184,7 +184,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             child: Text(
                               _page == 0 ? 'Ya tengo cuenta · Iniciar sesión' : 'Ahora no',
                               style: const TextStyle(
-                                  fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w600, color: _grey),
+                                  fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w600, color: _grey),
                             ),
                           ),
                   ),
@@ -215,7 +215,7 @@ class PromofyWordmark extends StatelessWidget {
             const TextSpan(text: 'Promo', style: TextStyle(color: _blue)),
             const TextSpan(text: 'fy', style: TextStyle(color: _ink)),
           ]),
-          style: TextStyle(fontFamily: 'Poppins', fontSize: size, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+          style: TextStyle(fontFamily: 'Jakarta', fontSize: size, fontWeight: FontWeight.w700, letterSpacing: -0.5),
         ),
       ],
     );
@@ -251,10 +251,10 @@ class _Slide extends StatelessWidget {
                     TextSpan(text: highlight, style: const TextStyle(color: _blue)),
                   ]),
                   style: const TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: 'Jakarta',
                     fontSize: 30,
                     height: 1.12,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -0.8,
                     color: _ink,
                   ),
@@ -262,7 +262,7 @@ class _Slide extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text(
                   text,
-                  style: const TextStyle(fontFamily: 'Poppins', fontSize: 15, height: 1.5, color: _grey),
+                  style: const TextStyle(fontFamily: 'Jakarta', fontSize: 15, height: 1.5, color: _grey),
                 ).animate().fadeIn(delay: 120.ms, duration: 350.ms),
                 const SizedBox(height: 8),
               ],
@@ -314,7 +314,7 @@ class _Sticker extends StatelessWidget {
           boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.18), blurRadius: 14, offset: const Offset(0, 6))],
         ),
         child: Text(label,
-            style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w800, color: fg)),
+            style: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: fg)),
       ),
     );
   }
@@ -374,7 +374,7 @@ class _PhotoCollage extends StatelessWidget {
                   const PromofyLogo(size: 30),
                   const SizedBox(width: 10),
                   const Text('+120 negocios en tu ciudad',
-                      style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 13, color: _ink)),
+                      style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w700, fontSize: 13, color: _ink)),
                 ],
               ),
             ),
@@ -455,9 +455,9 @@ class _MapHero extends StatelessWidget {
                         Text('-30% en Pizzería Roma',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w700, fontSize: 14, color: _ink)),
+                            style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w700, fontSize: 14, color: _ink)),
                         Text('Nueva oferta a 120 m de ti',
-                            style: TextStyle(fontFamily: 'Poppins', fontSize: 12, color: _grey)),
+                            style: TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: _grey)),
                       ],
                     ),
                   ),
@@ -545,8 +545,8 @@ class _TicketHero extends StatelessWidget {
                       bottom: 12,
                       child: Text('Café Aurora',
                           style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontWeight: FontWeight.w800,
+                            fontFamily: 'Jakarta',
+                            fontWeight: FontWeight.w700,
                             fontSize: 18,
                             color: Colors.white,
                             shadows: [Shadow(color: Colors.black.withOpacity(0.5), blurRadius: 12)],
@@ -567,10 +567,10 @@ class _TicketHero extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             const Text('Tu código',
-                                style: TextStyle(fontFamily: 'Poppins', fontSize: 12, color: _grey)),
+                                style: TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: _grey)),
                             const Text('PRM-4821',
                                 style: TextStyle(
-                                    fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w800, color: _ink)),
+                                    fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: _ink)),
                             const SizedBox(height: 10),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -580,7 +580,7 @@ class _TicketHero extends StatelessWidget {
                               ),
                               child: const Text('Válido hoy',
                                   style: TextStyle(
-                                      fontFamily: 'Poppins',
+                                      fontFamily: 'Jakarta',
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                       color: AppTheme.successColor)),

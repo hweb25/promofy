@@ -26,6 +26,7 @@ import '../screens/business/business_profile_screen.dart';
 import '../screens/business/subscription_screen.dart';
 import '../screens/shared/splash_screen.dart';
 import '../screens/shared/onboarding_screen.dart';
+import '../screens/consumer/account_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authStateProvider);
@@ -65,8 +66,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/auth/role-select', builder: (_, __) => const RoleSelectionScreen()),
       GoRoute(
         path: '/setup',
-        builder: (_, state) => SetupScreen(editing: state.uri.queryParameters['edit'] == '1'),
+        builder: (_, state) => SetupScreen(
+          editing: state.uri.queryParameters['edit'] == '1',
+          initialStep: state.uri.queryParameters['step'] == '1' ? 1 : 0,
+        ),
       ),
+      GoRoute(path: '/account', builder: (_, __) => const AccountScreen()),
 
       // Consumer App
       ShellRoute(

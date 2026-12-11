@@ -79,9 +79,31 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
 
   void _startTicker() {
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return;
+      setState(() {});
+      // Realtime normally flips the pass the moment the business scans it;
+      // a light check every 4 s covers networks or projects without it.
+      if (t.tick % 4 == 0) _checkRedeemed();
     });
+  }
+
+  bool _checking = false;
+  Future<void> _checkRedeemed() async {
+    if (_checking) return;
+    _checking = true;
+    try {
+      final row = await SupabaseService.client
+          .from('redemptions')
+          .select('status')
+          .eq('id', widget.redemptionId)
+          .maybeSingle()
+          .timeout(const Duration(seconds: 6));
+      if (row != null && row['status'] == 'redeemed' && mounted) _onRedeemed();
+    } catch (_) {
+    } finally {
+      _checking = false;
+    }
   }
 
   void _listenForRedemption() {
@@ -139,7 +161,7 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
                   const Text(
                     'Revisa tu conexión e inténtalo de nuevo. Los cupones que ya abriste se guardan en "Mis cupones" y funcionan sin internet.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontFamily: 'Poppins', fontSize: 13, color: AppTheme.textSecondary, height: 1.5),
+                    style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary, height: 1.5),
                   ),
                   const SizedBox(height: 22),
                   SizedBox(
@@ -224,7 +246,7 @@ class _ActiveViewState extends State<_ActiveView> {
       content: Row(children: [
         Icon(ok ? Icons.check_circle_rounded : Icons.info_outline_rounded, color: Colors.white, size: 20),
         const SizedBox(width: 10),
-        Expanded(child: Text(msg, style: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w500))),
+        Expanded(child: Text(msg, style: const TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w500))),
       ]),
       behavior: SnackBarBehavior.floating,
       backgroundColor: ok ? AppTheme.successColor : _ink,
@@ -273,7 +295,7 @@ class _ActiveViewState extends State<_ActiveView> {
     final urgent = !isExpired && remaining.inMinutes < 5;
     final total = c.expiresAt.difference(c.claimedAt).inSeconds;
     final progress = isExpired ? 0.0 : (remaining.inSeconds / (total <= 0 ? 1800 : total)).clamp(0.0, 1.0);
-    final timeText = isExpired ? 'Venció' : (short ? 'Vence en $mm:$ss' : 'Vence ${expiryLabel(c)}');
+    final timeText = isExpired ? 'Venció' : (short ? 'Vence en $mm:$ss' : expiryLabel(c));
     final timeColor = urgent || isExpired ? AppTheme.errorColor : AppTheme.textSecondary;
     final code = c.code.length == 8 ? '${c.code.substring(0, 4)} ${c.code.substring(4)}' : c.code;
 
@@ -294,7 +316,7 @@ class _ActiveViewState extends State<_ActiveView> {
                   child: Text(
                     'Tu cupón',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: _ink),
+                    style: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w600, color: _ink),
                   ),
                 ),
                 _SquareButton(
@@ -361,7 +383,7 @@ class _ActiveViewState extends State<_ActiveView> {
                                       Text(
                                         code,
                                         style: const TextStyle(
-                                          fontFamily: 'Poppins',
+                                          fontFamily: 'Jakarta',
                                           fontSize: 17,
                                           letterSpacing: 2.5,
                                           fontWeight: FontWeight.w600,
@@ -381,17 +403,21 @@ class _ActiveViewState extends State<_ActiveView> {
                                 children: [
                                   Icon(isExpired ? Icons.timer_off_outlined : Icons.schedule_rounded, size: 16, color: timeColor),
                                   const SizedBox(width: 6),
-                                  Text(
-                                    timeText,
-                                    style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                      color: urgent || isExpired ? AppTheme.errorColor : _ink,
-                                      fontFeatures: const [FontFeature.tabularFigures()],
+                                  Expanded(
+                                    child: Text(
+                                      timeText,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontFamily: 'Jakarta',
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: urgent || isExpired ? AppTheme.errorColor : _ink,
+                                        fontFeatures: const [FontFeature.tabularFigures()],
+                                      ),
                                     ),
                                   ),
-                                  const Spacer(),
+                                  const SizedBox(width: 8),
                                   _SavedStatus(offline: widget.offline),
                                 ],
                               ),
@@ -424,7 +450,7 @@ class _ActiveViewState extends State<_ActiveView> {
                           isExpired
                               ? 'Este cupón venció. Busca la oferta de nuevo para obtener otro.'
                               : 'Muestra este código en caja antes de pagar. El negocio lo escanea y aplica tu descuento.',
-                          style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, height: 1.5, color: AppTheme.textSecondary),
+                          style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, height: 1.5, color: AppTheme.textSecondary),
                         ),
                       ),
                     ],
@@ -444,7 +470,7 @@ class _ActiveViewState extends State<_ActiveView> {
                           disabledForegroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                          textStyle: const TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600),
+                          textStyle: const TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w600),
                         ),
                         icon: _busy == _Busy.image
                             ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
@@ -486,14 +512,14 @@ class _ActiveViewState extends State<_ActiveView> {
                           elevation: 0,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
-                        child: const Text('Ver ofertas', style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600)),
+                        child: const Text('Ver ofertas', style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600)),
                       ),
                     ),
                   const SizedBox(height: 6),
                   TextButton(
                     onPressed: () => context.go('/consumer/coupons'),
                     child: const Text('Ver mis cupones',
-                        style: TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
+                        style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
                   ),
                 ],
               ),
@@ -550,7 +576,7 @@ class _PassHeader extends StatelessWidget {
                   c.businessName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white),
+                  style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white),
                 ),
               ),
               Container(
@@ -559,9 +585,9 @@ class _PassHeader extends StatelessWidget {
                 child: Text(
                   c.discountLabel,
                   style: TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: 'Jakarta',
                     fontSize: 13,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: expired ? AppTheme.textSecondary : AppTheme.primaryDark,
                   ),
                 ),
@@ -574,7 +600,7 @@ class _PassHeader extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontFamily: 'Poppins',
+              fontFamily: 'Jakarta',
               fontSize: 22,
               height: 1.2,
               letterSpacing: -0.3,
@@ -654,8 +680,8 @@ class _SavedStatus extends StatelessWidget {
         Icon(offline ? Icons.cloud_off_rounded : Icons.offline_pin_rounded, size: 14, color: color),
         const SizedBox(width: 4),
         Text(
-          offline ? 'Sin conexión · guardado' : 'Funciona sin internet',
-          style: TextStyle(fontFamily: 'Poppins', fontSize: 11.5, fontWeight: FontWeight.w600, color: color),
+          offline ? 'Sin conexión' : 'Guardado',
+          style: TextStyle(fontFamily: 'Jakarta', fontSize: 11.5, fontWeight: FontWeight.w600, color: color),
         ),
       ],
     );
@@ -699,7 +725,7 @@ class _ActionButton extends StatelessWidget {
                 child: Text(label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600, color: fg)),
+                    style: TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600, color: fg)),
               ),
             ],
           ),
@@ -790,11 +816,13 @@ class _SuccessView extends StatelessWidget {
                     .fadeIn(duration: 250.ms),
                 const SizedBox(height: 28),
                 const Text(
-                  '¡Canjeado!',
+                  '¡Promoción aplicada!',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'Poppins',
-                    fontSize: 32,
-                    fontWeight: FontWeight.w800,
+                    fontFamily: 'Jakarta',
+                    fontSize: 28,
+                    letterSpacing: -0.8,
+                    fontWeight: FontWeight.w700,
                     color: AppTheme.textPrimary,
                   ),
                 )
@@ -806,7 +834,7 @@ class _SuccessView extends StatelessWidget {
                   'Disfruta tu oferta en $businessName 🎉',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontFamily: 'Poppins',
+                    fontFamily: 'Jakarta',
                     fontSize: 15,
                     color: AppTheme.textSecondary,
                     height: 1.4,
@@ -817,7 +845,7 @@ class _SuccessView extends StatelessWidget {
                   const Text(
                     'Ahorraste',
                     style: TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'Jakarta',
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.textSecondary,
@@ -826,9 +854,9 @@ class _SuccessView extends StatelessWidget {
                   Text(
                     savedLabel!,
                     style: const TextStyle(
-                      fontFamily: 'Poppins',
+                      fontFamily: 'Jakarta',
                       fontSize: 46,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       color: AppTheme.successColor,
                     ),
                   )
@@ -864,9 +892,9 @@ class _SuccessView extends StatelessWidget {
                         child: Text(
                           discountLabel,
                           style: const TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'Jakarta',
                             fontSize: 16,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: Colors.white,
                           ),
                         ),
@@ -876,7 +904,7 @@ class _SuccessView extends StatelessWidget {
                         child: Text(
                           'desbloqueado en\n$promoTitle',
                           style: const TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'Jakarta',
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: AppTheme.textPrimary,
@@ -903,7 +931,7 @@ class _SuccessView extends StatelessWidget {
                     child: const Text(
                       'Listo',
                       style: TextStyle(
-                        fontFamily: 'Poppins',
+                        fontFamily: 'Jakarta',
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),

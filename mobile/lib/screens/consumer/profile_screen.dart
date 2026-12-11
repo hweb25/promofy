@@ -17,7 +17,7 @@ const _buildNumber = String.fromEnvironment('BUILD_NUMBER', defaultValue: 'dev')
 Future<void> _testServerPush(BuildContext context) async {
   final messenger = ScaffoldMessenger.of(context);
   void say(String t) => messenger.showSnackBar(SnackBar(
-        content: Text(t, style: const TextStyle(fontFamily: 'Poppins')),
+        content: Text(t, style: const TextStyle(fontFamily: 'Jakarta')),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 3),
       ));
@@ -41,7 +41,7 @@ Future<void> _testServerPush(BuildContext context) async {
 Future<void> _testAlert(BuildContext context, WidgetRef ref) async {
   final messenger = ScaffoldMessenger.of(context);
   messenger.showSnackBar(const SnackBar(
-    content: Text('Enviando una alerta de prueba…', style: TextStyle(fontFamily: 'Poppins')),
+    content: Text('Enviando una alerta de prueba…', style: TextStyle(fontFamily: 'Jakarta')),
     behavior: SnackBarBehavior.floating,
     duration: Duration(seconds: 2),
   ));
@@ -110,7 +110,7 @@ class ProfileScreen extends ConsumerWidget {
                   decoration: BoxDecoration(gradient: Soft.brandGradient, borderRadius: BorderRadius.circular(17)),
                   child: Text(name[0].toUpperCase(),
                       style: const TextStyle(
-                          fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
+                          fontFamily: 'Jakarta', fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
                 ),
               ],
             ),
@@ -148,7 +148,7 @@ class ProfileScreen extends ConsumerWidget {
                       icon: Icons.verified_rounded,
                       value: n(redeemed),
                       caption: 'usadas',
-                      color: Soft.skyTile,
+                      color: Soft.mintTile,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -174,7 +174,7 @@ class ProfileScreen extends ConsumerWidget {
                     onTap: () => context.go('/consumer/coupons'),
                     child: const Text('Ver todos',
                         style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'Jakarta',
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: AppTheme.primaryColor)),
@@ -211,13 +211,13 @@ class ProfileScreen extends ConsumerWidget {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
-                                          fontFamily: 'Poppins',
+                                          fontFamily: 'Jakarta',
                                           fontSize: 15,
                                           fontWeight: FontWeight.w700,
                                           color: Colors.white)),
                                   Text('${c.code} · ${expiryLabel(c)}',
                                       style: TextStyle(
-                                          fontFamily: 'Poppins',
+                                          fontFamily: 'Jakarta',
                                           fontSize: 12.5,
                                           color: Colors.white.withOpacity(0.65))),
                                 ],
@@ -236,10 +236,10 @@ class ProfileScreen extends ConsumerWidget {
             const Text('Ajustes', style: Soft.section),
             const SizedBox(height: 12),
             _Row(
-              icon: Icons.person_outline_rounded,
-              label: 'Tu nombre',
-              caption: fullName.isEmpty ? 'Dinos cómo llamarte' : fullName,
-              onTap: () => showEditNameSheet(context, ref, fullName),
+              icon: Icons.manage_accounts_outlined,
+              label: 'Tu cuenta',
+              caption: 'Nombre, teléfono, correo y contraseña',
+              onTap: () => context.push('/account'),
             ),
             _Row(
               icon: Icons.tune_rounded,
@@ -286,7 +286,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 icon: const Icon(Icons.logout_rounded, size: 19),
                 label: const Text('Cerrar sesión',
-                    style: TextStyle(fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600)),
+                    style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w600)),
               ),
             ),
             const SizedBox(height: 8),
@@ -296,7 +296,7 @@ class ProfileScreen extends ConsumerWidget {
                 style: TextButton.styleFrom(foregroundColor: const Color(0xFFE5484D)),
                 icon: const Icon(Icons.delete_outline_rounded, size: 18),
                 label: const Text('Eliminar cuenta',
-                    style: TextStyle(fontFamily: 'Poppins', fontSize: 14, fontWeight: FontWeight.w600)),
+                    style: TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600)),
               ),
             ),
             const LegalLinks(),
@@ -342,7 +342,7 @@ class _Row extends StatelessWidget {
                     children: [
                       Text(label,
                           style: const TextStyle(
-                              fontFamily: 'Poppins', fontSize: 15, fontWeight: FontWeight.w600, color: Soft.ink)),
+                              fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w600, color: Soft.ink)),
                       Text(caption, style: Soft.label),
                     ],
                   ),

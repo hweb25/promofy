@@ -14,7 +14,7 @@ Future<void> openLegal(BuildContext context, String page) async {
   final ok = await launchUrl(Uri.parse('$legalSite/$page/'), mode: LaunchMode.externalApplication);
   if (!ok && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('Abre $legalSite/$page en tu navegador', style: const TextStyle(fontFamily: 'Poppins')),
+      content: Text('Abre $legalSite/$page en tu navegador', style: const TextStyle(fontFamily: 'Jakarta')),
       behavior: SnackBarBehavior.floating,
     ));
   }
@@ -30,7 +30,7 @@ class LegalLinks extends StatelessWidget {
     TextButton link(String label, String page) => TextButton(
           onPressed: () => openLegal(context, page),
           style: TextButton.styleFrom(foregroundColor: color, padding: const EdgeInsets.symmetric(horizontal: 8)),
-          child: Text(label, style: const TextStyle(fontFamily: 'Poppins', fontSize: 12.5, fontWeight: FontWeight.w500)),
+          child: Text(label, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, fontWeight: FontWeight.w500)),
         );
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -65,7 +65,7 @@ Future<void> showEditNameSheet(BuildContext context, WidgetRef ref, String curre
             setState(() => busy = false);
             if (ctx.mounted) {
               ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(
-                content: Text('No se pudo guardar. Inténtalo de nuevo.', style: TextStyle(fontFamily: 'Poppins')),
+                content: Text('No se pudo guardar. Inténtalo de nuevo.', style: TextStyle(fontFamily: 'Jakarta')),
               ));
             }
           }
@@ -87,7 +87,7 @@ Future<void> showEditNameSheet(BuildContext context, WidgetRef ref, String curre
                 textCapitalization: TextCapitalization.words,
                 maxLength: 40,
                 onSubmitted: (_) => save(),
-                style: const TextStyle(fontFamily: 'Poppins', fontSize: 16),
+                style: const TextStyle(fontFamily: 'Jakarta', fontSize: 16),
                 decoration: InputDecoration(
                   hintText: 'Ej. Youssef',
                   filled: true,
@@ -109,7 +109,7 @@ Future<void> showEditNameSheet(BuildContext context, WidgetRef ref, String curre
                   ),
                   child: busy
                       ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                      : const Text('Guardar', style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600)),
+                      : const Text('Guardar', style: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w600)),
                 ),
               ),
             ],
@@ -159,12 +159,12 @@ Future<void> confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               ),
               child: const Text('Eliminar para siempre',
-                  style: TextStyle(fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600)),
+                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w600)),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar', style: TextStyle(fontFamily: 'Poppins', color: Soft.ink)),
+            child: const Text('Cancelar', style: TextStyle(fontFamily: 'Jakarta', color: Soft.ink)),
           ),
         ],
       ),
@@ -187,14 +187,14 @@ Future<void> confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
       await ref.read(authServiceProvider).signOut();
     } catch (_) {}
     messenger.showSnackBar(const SnackBar(
-      content: Text('Tu cuenta se eliminó.', style: TextStyle(fontFamily: 'Poppins')),
+      content: Text('Tu cuenta se eliminó.', style: TextStyle(fontFamily: 'Jakarta')),
       behavior: SnackBarBehavior.floating,
     ));
     if (context.mounted) context.go('/auth/login');
   } catch (_) {
     messenger.showSnackBar(const SnackBar(
       content: Text('No se pudo eliminar la cuenta. Revisa tu conexión e inténtalo de nuevo.',
-          style: TextStyle(fontFamily: 'Poppins')),
+          style: TextStyle(fontFamily: 'Jakarta')),
       behavior: SnackBarBehavior.floating,
     ));
   }

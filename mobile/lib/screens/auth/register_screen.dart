@@ -84,7 +84,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF4A1DB8), AppTheme.primaryColor, AppTheme.primaryLight],
+                  colors: [Color(0xFF3B78FF), AppTheme.brandBlue, AppTheme.brandBlueDeep],
                 ),
                 borderRadius: BorderRadius.only(
                   bottomLeft: Radius.circular(48),
@@ -122,9 +122,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           const Text(
                             'Crear cuenta',
                             style: TextStyle(
-                              fontFamily: 'Poppins',
+                              fontFamily: 'Jakarta',
                               fontSize: 28,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                               color: Colors.white,
                             ),
                           ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.2, end: 0, duration: 400.ms),
@@ -134,7 +134,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           Text(
                             'Únete a Promofy y no te pierdas ninguna oferta',
                             style: TextStyle(
-                              fontFamily: 'Poppins',
+                              fontFamily: 'Jakarta',
                               fontSize: 13,
                               color: Colors.white.withOpacity(0.78),
                             ),
@@ -204,7 +204,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               child: Text(
                                 _error!,
                                 style: const TextStyle(
-                                  fontFamily: 'Poppins',
+                                  fontFamily: 'Jakarta',
                                   color: AppTheme.errorColor,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w500,
@@ -352,7 +352,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                               : const Text(
                                   'Crear cuenta',
                                   style: TextStyle(
-                                    fontFamily: 'Poppins',
+                                    fontFamily: 'Jakarta',
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
                                     color: Colors.white,
@@ -374,7 +374,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           'Al crear una cuenta aceptas nuestros Términos y el Aviso de privacidad:',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'Jakarta',
                             fontSize: 11,
                             color: AppTheme.textLight,
                             height: 1.5,
@@ -393,7 +393,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         Text(
                           '¿Ya tienes cuenta? ',
                           style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'Jakarta',
                             color: AppTheme.textSecondary,
                             fontSize: 14,
                           ),
@@ -403,7 +403,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           child: const Text(
                             'Iniciar sesión',
                             style: TextStyle(
-                              fontFamily: 'Poppins',
+                              fontFamily: 'Jakarta',
                               color: AppTheme.primaryColor,
                               fontWeight: FontWeight.w700,
                               fontSize: 14,
@@ -469,7 +469,7 @@ class _RoleTab extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  fontFamily: 'Poppins',
+                  fontFamily: 'Jakarta',
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: isSelected ? Colors.white : AppTheme.textSecondary,

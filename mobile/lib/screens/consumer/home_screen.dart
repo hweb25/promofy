@@ -163,7 +163,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           icon: Icons.percent_rounded,
                           value: maxPercent != null ? '$maxPercent%' : top.discountLabel,
                           caption: 'mejor descuento',
-                          color: Soft.skyTile,
+                          color: Soft.mintTile,
                           onTap: () => _open(top),
                         ),
                       ),
@@ -204,7 +204,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       const Text('Más ofertas', style: Soft.label),
                       Text(_dayNames[busiest],
                           style: const TextStyle(
-                              fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600, color: Soft.ink)),
+                              fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w600, color: Soft.ink)),
                     ],
                   ),
                 ),
@@ -300,7 +300,7 @@ class _Avatar extends StatelessWidget {
           : Text(
               name.isNotEmpty ? name[0].toUpperCase() : 'P',
               style: const TextStyle(
-                  fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white),
+                  fontFamily: 'Jakarta', fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white),
             ),
     );
   }
@@ -327,7 +327,7 @@ class _Header extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(action!,
-                      style: const TextStyle(fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w500)),
+                      style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w500)),
                   const SizedBox(width: 4),
                   const Icon(Icons.arrow_forward_rounded, size: 16),
                 ],
@@ -375,7 +375,7 @@ class _FeatureCard extends StatelessWidget {
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
                 child: Text(promo.discountLabel,
                     style: const TextStyle(
-                        fontFamily: 'Poppins', fontSize: 12.5, fontWeight: FontWeight.w800, color: Soft.ink)),
+                        fontFamily: 'Jakarta', fontSize: 12.5, fontWeight: FontWeight.w700, color: Soft.ink)),
               ),
             ),
             if (promo.formattedDistance.isNotEmpty)
@@ -392,7 +392,7 @@ class _FeatureCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(promo.formattedDistance,
                           style: const TextStyle(
-                              fontFamily: 'Poppins', fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white)),
+                              fontFamily: 'Jakarta', fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white)),
                     ],
                   ),
                 ),
@@ -408,10 +408,10 @@ class _FeatureCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontFamily: 'Poppins',
+                          fontFamily: 'Jakarta',
                           fontSize: 19,
                           height: 1.15,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.3,
                           color: Colors.white)),
                   const SizedBox(height: 10),
@@ -424,7 +424,7 @@ class _FeatureCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                                fontFamily: 'Poppins',
+                                fontFamily: 'Jakarta',
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w500,
                                 color: Colors.white.withOpacity(0.9))),
@@ -477,7 +477,7 @@ class _DealRow extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'Jakarta',
                             fontSize: 15,
                             height: 1.25,
                             fontWeight: FontWeight.w700,
@@ -491,7 +491,7 @@ class _DealRow extends StatelessWidget {
                 decoration: BoxDecoration(color: Soft.brand, borderRadius: BorderRadius.circular(14)),
                 child: Text(promo.discountLabel,
                     style: const TextStyle(
-                        fontFamily: 'Poppins', fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white)),
+                        fontFamily: 'Jakarta', fontSize: 11.5, fontWeight: FontWeight.w700, color: Colors.white)),
               ),
               const SizedBox(width: 4),
             ],
@@ -570,7 +570,7 @@ class _Message extends StatelessWidget {
             Text(title,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                    fontFamily: 'Poppins', fontSize: 18, fontWeight: FontWeight.w700, color: Soft.ink)),
+                    fontFamily: 'Jakarta', fontSize: 18, fontWeight: FontWeight.w700, color: Soft.ink)),
             const SizedBox(height: 6),
             Text(body, textAlign: TextAlign.center, style: Soft.label.copyWith(fontSize: 13.5, height: 1.5)),
             const SizedBox(height: 18),

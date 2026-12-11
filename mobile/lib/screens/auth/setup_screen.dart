@@ -13,7 +13,8 @@ import '../../widgets/soft_ui.dart';
 /// The home, map and alerts then only show deals that match.
 class SetupScreen extends ConsumerStatefulWidget {
   final bool editing;
-  const SetupScreen({super.key, this.editing = false});
+  final int initialStep;
+  const SetupScreen({super.key, this.editing = false, this.initialStep = 0});
 
   @override
   ConsumerState<SetupScreen> createState() => _SetupScreenState();
@@ -32,6 +33,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     final prefs = UserPrefs.current;
     _city = prefs.city;
     _interests.addAll(prefs.interests);
+    // Jump straight to interests when editing them (needs a city first).
+    if (widget.initialStep == 1 && _city != null) _step = 1;
   }
 
   Future<void> _finish() async {
@@ -40,7 +43,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       await saveUserPrefs(city: _city!, interests: _interests.toList());
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Guardado. Inicia sesión para ver tus ofertas.', style: TextStyle(fontFamily: 'Poppins')),
+        content: Text('Guardado. Inicia sesión para ver tus ofertas.', style: TextStyle(fontFamily: 'Jakarta')),
         behavior: SnackBarBehavior.floating,
       ));
       context.go('/auth/login');
@@ -73,7 +76,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('No se pudo guardar. Inténtalo de nuevo.', style: TextStyle(fontFamily: 'Poppins')),
+        content: Text('No se pudo guardar. Inténtalo de nuevo.', style: TextStyle(fontFamily: 'Jakarta')),
         behavior: SnackBarBehavior.floating,
       ));
     } finally {
@@ -141,10 +144,10 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       children: [
                         Text(_step == 0 ? '¿En qué ciudad\nestás?' : '¿Qué se te\nantoja?',
                             style: const TextStyle(
-                                fontFamily: 'Poppins',
+                                fontFamily: 'Jakarta',
                                 fontSize: 32,
                                 height: 1.1,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 letterSpacing: -0.8,
                                 color: Colors.white)),
                         const SizedBox(height: 8),
@@ -153,7 +156,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                                 ? 'Te mostraremos las ofertas de tu ciudad.'
                                 : 'Elige uno o más. Solo verás y recibirás alertas de lo que elijas.',
                             style: TextStyle(
-                                fontFamily: 'Poppins', fontSize: 14, color: Colors.white.withOpacity(0.78))),
+                                fontFamily: 'Jakarta', fontSize: 14, color: Colors.white.withOpacity(0.78))),
                       ],
                     ),
                   ).animate(key: ValueKey(_step)).fadeIn(duration: 300.ms).slideX(begin: 0.06, end: 0),
@@ -210,7 +213,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                                               ? 'Continuar'
                                               : (widget.editing ? 'Guardar' : 'Ver mis ofertas'),
                                           style: const TextStyle(
-                                              fontFamily: 'Poppins', fontSize: 16, fontWeight: FontWeight.w600)),
+                                              fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w600)),
                                 ),
                               ),
                             ),
@@ -230,8 +233,12 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   Widget _cities() {
     final q = _query.toLowerCase();
-    final list = mexicanCities
-        .where((c) => q.isEmpty || c.name.toLowerCase().contains(q) || c.state.toLowerCase().contains(q))
+    final list = allCities
+        .where((c) =>
+            q.isEmpty ||
+            c.name.toLowerCase().contains(q) ||
+            c.state.toLowerCase().contains(q) ||
+            c.countryName.toLowerCase().contains(q))
         .toList();
     return Column(
       key: const ValueKey('cities'),
@@ -240,7 +247,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: TextField(
             onChanged: (v) => setState(() => _query = v),
-            style: const TextStyle(fontFamily: 'Poppins', fontSize: 15),
+            style: const TextStyle(fontFamily: 'Jakarta', fontSize: 15),
             decoration: InputDecoration(
               hintText: 'Buscar ciudad',
               prefixIcon: const Icon(Icons.search_rounded, color: Soft.brand),
@@ -294,13 +301,13 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                               children: [
                                 Text(c.name,
                                     style: TextStyle(
-                                        fontFamily: 'Poppins',
+                                        fontFamily: 'Jakarta',
                                         fontSize: 15,
                                         fontWeight: FontWeight.w600,
                                         color: selected ? Colors.white : Soft.ink)),
-                                Text(c.state,
+                                Text('${c.state} · ${c.countryName}',
                                     style: TextStyle(
-                                        fontFamily: 'Poppins',
+                                        fontFamily: 'Jakarta',
                                         fontSize: 12,
                                         color: selected ? Colors.white70 : Soft.muted)),
                               ],
@@ -371,7 +378,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     const Spacer(),
                     Text(Es.categories[k]!,
                         style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'Jakarta',
                             fontSize: 15,
                             height: 1.2,
                             fontWeight: FontWeight.w700,

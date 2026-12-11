@@ -66,7 +66,7 @@ class _ConfirmEmailSheetState extends State<_ConfirmEmailSheet> {
             const SizedBox(height: 18),
             const Text(
               'Confirma tu correo',
-              style: TextStyle(fontFamily: 'Poppins', fontSize: 22, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+              style: TextStyle(fontFamily: 'Jakarta', fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
             ),
             const SizedBox(height: 8),
             Text.rich(
@@ -79,19 +79,19 @@ class _ConfirmEmailSheetState extends State<_ConfirmEmailSheet> {
                 const TextSpan(text: '. Ábrelo para activar tu cuenta y luego inicia sesión aquí.'),
               ]),
               textAlign: TextAlign.center,
-              style: const TextStyle(fontFamily: 'Poppins', fontSize: 14, height: 1.5, color: AppTheme.textSecondary),
+              style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, height: 1.5, color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 6),
             const Text(
               '¿No llega? Revisa la carpeta de spam.',
-              style: TextStyle(fontFamily: 'Poppins', fontSize: 12.5, color: AppTheme.textLight),
+              style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textLight),
             ),
             if (_note != null) ...[
               const SizedBox(height: 10),
               Text(_note!,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                      fontFamily: 'Poppins', fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
+                      fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
             ],
             const SizedBox(height: 22),
             SizedBox(
@@ -106,7 +106,7 @@ class _ConfirmEmailSheetState extends State<_ConfirmEmailSheet> {
             TextButton(
               onPressed: _sending ? null : _resend,
               child: Text(_sending ? 'Enviando…' : 'Reenviar correo',
-                  style: const TextStyle(fontFamily: 'Poppins', fontWeight: FontWeight.w600)),
+                  style: const TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600)),
             ),
           ],
         ),

@@ -20,9 +20,9 @@ class CouponExport {
   static const _h = 1720.0;
   static const _ink = Color(0xFF111215);
   static const _grey = Color(0xFF6B7080);
-  static const _blue = Color(0xFF2F6BFF);
-  static const _blueDark = Color(0xFF1A45B5);
-  static const _blueLight = Color(0xFF3B78FF);
+  static const _blue = Color(0xFF1E2025);
+  static const _blueDark = Color(0xFF111215);
+  static const _blueLight = Color(0xFF3A3D44);
 
   /// PNG bytes of the coupon, 1080 × 1720.
   static Future<Uint8List> renderPng(SavedCoupon c) async {
@@ -54,7 +54,7 @@ class CouponExport {
     canvas.drawCircle(const Offset(40, _h * 0.82), 300, Paint()..color = Colors.white.withOpacity(0.05));
 
     // Header: symbol + "Promofy".
-    final word = _para('Promofy', size: 54, weight: FontWeight.w800, color: Colors.white, width: 600);
+    final word = _para('Promofy', size: 54, weight: FontWeight.w700, color: Colors.white, width: 600);
     const symSize = 66.0;
     final headerW = symSize + 18 + word.maxIntrinsicWidth;
     final hx = (_w - headerW) / 2;
@@ -115,7 +115,7 @@ class CouponExport {
     canvas.restore();
 
     // Discount badge on the photo.
-    final badgeText = _para(c.discountLabel, size: 64, weight: FontWeight.w800, color: Colors.white, width: 700);
+    final badgeText = _para(c.discountLabel, size: 64, weight: FontWeight.w700, color: Colors.white, width: 700);
     final badgeW = badgeText.maxIntrinsicWidth + 64;
     final badge = RRect.fromRectAndRadius(
       Rect.fromLTWH(photoRect.left + 28, photoRect.bottom - 28 - 104, badgeW, 104),
@@ -138,7 +138,7 @@ class CouponExport {
       final r = RRect.fromRectAndRadius(Rect.fromLTWH(bx, by, logoSize, logoSize), const Radius.circular(22));
       canvas.drawRRect(r, Paint()..color = const Color(0xFFE6EEFF));
       final ini = _para(c.businessName.isEmpty ? 'P' : c.businessName[0].toUpperCase(),
-          size: 38, weight: FontWeight.w800, color: _blue, width: logoSize, align: TextAlign.center);
+          size: 38, weight: FontWeight.w700, color: _blue, width: logoSize, align: TextAlign.center);
       canvas.drawParagraph(ini, Offset(bx, by + (logoSize - ini.height) / 2));
       bx += logoSize + 22;
     }
@@ -173,7 +173,7 @@ class CouponExport {
     canvas.restore();
 
     // Code, validity and how-to.
-    final code = _para(_spaced(c.code), size: 60, weight: FontWeight.w800, color: _ink, width: card.width, align: TextAlign.center, letterSpacing: 8);
+    final code = _para(_spaced(c.code), size: 60, weight: FontWeight.w700, color: _ink, width: card.width, align: TextAlign.center, letterSpacing: 8);
     canvas.drawParagraph(code, Offset(card.left, qrTop + qrSize + 22));
     final valid = _para(validUntilLabel(c.expiresAt), size: 30, weight: FontWeight.w600, color: _blue, width: card.width, align: TextAlign.center);
     canvas.drawParagraph(valid, Offset(card.left, qrTop + qrSize + 108));
@@ -287,13 +287,13 @@ class CouponExport {
       textAlign: align,
       maxLines: maxLines,
       ellipsis: maxLines != null ? '…' : null,
-      fontFamily: 'Poppins',
+      fontFamily: 'Jakarta',
     ))
       ..pushStyle(ui.TextStyle(
         color: color,
         fontSize: size,
         fontWeight: weight,
-        fontFamily: 'Poppins',
+        fontFamily: 'Jakarta',
         letterSpacing: letterSpacing,
         height: height,
       ))

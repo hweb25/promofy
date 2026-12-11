@@ -163,7 +163,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 height: 220,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppTheme.accentColor.withOpacity(0.18),
+                  color: const Color(0xFF5C8FFF).withOpacity(0.18),
                 ),
               ),
             ),
@@ -193,9 +193,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                         child: const Text(
                           'Promofy',
                           style: TextStyle(
-                            fontFamily: 'Poppins',
+                            fontFamily: 'Jakarta',
                             fontSize: 42,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: Colors.white,
                             letterSpacing: 1.5,
                           ),
@@ -221,7 +221,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                             child: Text(
                               'Ofertas cerca de ti',
                               style: TextStyle(
-                                fontFamily: 'Poppins',
+                                fontFamily: 'Jakarta',
                                 fontSize: 15,
                                 fontWeight: FontWeight.w500,
                                 color: Colors.white.withOpacity(0.92),
@@ -273,7 +273,7 @@ class _LogoWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(30),
         boxShadow: [
           BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 40, offset: const Offset(0, 16)),
-          BoxShadow(color: AppTheme.primaryColor.withOpacity(0.45), blurRadius: 32, offset: const Offset(0, 8)),
+          BoxShadow(color: AppTheme.brandBlue.withOpacity(0.45), blurRadius: 32, offset: const Offset(0, 8)),
         ],
       ),
       child: const PromofyLogo(size: 116),
