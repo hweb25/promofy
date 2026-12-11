@@ -622,5 +622,305 @@
   "category": "bakery",
   "city": "Ciudad de México",
   "slug": "reposteria-parques"
+ },
+ {
+  "name": "Comal de Homero",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "comal-de-homero"
+ },
+ {
+  "name": "Brasa Anatole",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "brasa-anatole"
+ },
+ {
+  "name": "Trattoria Virgilio",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "trattoria-virgilio"
+ },
+ {
+  "name": "Omakase Lamartine",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "omakase-lamartine"
+ },
+ {
+  "name": "Mariscos Tennyson",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "mariscos-tennyson"
+ },
+ {
+  "name": "Taquería El Trompo de Moliere",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "taqueria-el-trompo-de-moliere"
+ },
+ {
+  "name": "Casa Cedro Libanés",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "casa-cedro-libanes"
+ },
+ {
+  "name": "Tapas Eugenio Sue",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "tapas-eugenio-sue"
+ },
+ {
+  "name": "Bistró Musset",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "bistro-musset"
+ },
+ {
+  "name": "Parrilla Dickens",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "parrilla-dickens"
+ },
+ {
+  "name": "Bap Coreano Spencer",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "bap-coreano-spencer"
+ },
+ {
+  "name": "Huerta Verde",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "huerta-verde"
+ },
+ {
+  "name": "Pizzería Napoletana Séneca",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "pizzeria-napoletana-seneca"
+ },
+ {
+  "name": "Burger Bar Galileo",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "burger-bar-galileo"
+ },
+ {
+  "name": "Mesa de Domingo",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "mesa-de-domingo"
+ },
+ {
+  "name": "Dim Sum Platón",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "dim-sum-platon"
+ },
+ {
+  "name": "Cevichería Ejército",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "cevicheria-ejercito"
+ },
+ {
+  "name": "Fonda Lago Zurich",
+  "category": "restaurant",
+  "city": "Ciudad de México",
+  "slug": "fonda-lago-zurich"
+ },
+ {
+  "name": "Café Tostador Newton",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "cafe-tostador-newton"
+ },
+ {
+  "name": "Té & Matcha Goldsmith",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "te-matcha-goldsmith"
+ },
+ {
+  "name": "Café Dumas",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "cafe-dumas"
+ },
+ {
+  "name": "Heladería Campos Elíseos",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "heladeria-campos-eliseos"
+ },
+ {
+  "name": "Jugos Hegel",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "jugos-hegel"
+ },
+ {
+  "name": "Café de Olla Aristóteles",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "cafe-de-olla-aristoteles"
+ },
+ {
+  "name": "Espresso Bar Oscar Wilde",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "espresso-bar-oscar-wilde"
+ },
+ {
+  "name": "Chocolatería Moliere",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "chocolateria-moliere"
+ },
+ {
+  "name": "Tostadero Cervantes",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "tostadero-cervantes"
+ },
+ {
+  "name": "Crepería Edgar Allan Poe",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "creperia-edgar-allan-poe"
+ },
+ {
+  "name": "Bowl & Smoothie Neuchatel",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "bowl-smoothie-neuchatel"
+ },
+ {
+  "name": "Café Rubén Darío",
+  "category": "cafe",
+  "city": "Ciudad de México",
+  "slug": "cafe-ruben-dario"
+ },
+ {
+  "name": "Mezcalería Calderón",
+  "category": "bar",
+  "city": "Ciudad de México",
+  "slug": "mezcaleria-calderon"
+ },
+ {
+  "name": "Coctelería Petrarca",
+  "category": "bar",
+  "city": "Ciudad de México",
+  "slug": "cocteleria-petrarca"
+ },
+ {
+  "name": "Vinoteca Schiller",
+  "category": "bar",
+  "city": "Ciudad de México",
+  "slug": "vinoteca-schiller"
+ },
+ {
+  "name": "Cervecería Lope de Vega",
+  "category": "bar",
+  "city": "Ciudad de México",
+  "slug": "cerveceria-lope-de-vega"
+ },
+ {
+  "name": "Azotea Masaryk",
+  "category": "bar",
+  "city": "Ciudad de México",
+  "slug": "azotea-masaryk"
+ },
+ {
+  "name": "Sake Bar Torcuato Tasso",
+  "category": "bar",
+  "city": "Ciudad de México",
+  "slug": "sake-bar-torcuato-tasso"
+ },
+ {
+  "name": "Speakeasy Ibsen",
+  "category": "bar",
+  "city": "Ciudad de México",
+  "slug": "speakeasy-ibsen"
+ },
+ {
+  "name": "Cantina Andrés Bello",
+  "category": "bar",
+  "city": "Ciudad de México",
+  "slug": "cantina-andres-bello"
+ },
+ {
+  "name": "Bar de Vinos Platón",
+  "category": "bar",
+  "city": "Ciudad de México",
+  "slug": "bar-de-vinos-platon"
+ },
+ {
+  "name": "Boulangerie Julio Verne",
+  "category": "bakery",
+  "city": "Ciudad de México",
+  "slug": "boulangerie-julio-verne"
+ },
+ {
+  "name": "Masa Madre Polanco",
+  "category": "bakery",
+  "city": "Ciudad de México",
+  "slug": "masa-madre-polanco"
+ },
+ {
+  "name": "Pastelería Merengue Azul",
+  "category": "bakery",
+  "city": "Ciudad de México",
+  "slug": "pasteleria-merengue-azul"
+ },
+ {
+  "name": "Donas de la Esquina",
+  "category": "bakery",
+  "city": "Ciudad de México",
+  "slug": "donas-de-la-esquina"
+ },
+ {
+  "name": "Galletas Avena & Sal",
+  "category": "bakery",
+  "city": "Ciudad de México",
+  "slug": "galletas-avena-sal"
+ },
+ {
+  "name": "Pain & Beurre",
+  "category": "bakery",
+  "city": "Ciudad de México",
+  "slug": "pain-beurre"
+ },
+ {
+  "name": "Pan Dulce La Granada",
+  "category": "bakery",
+  "city": "Ciudad de México",
+  "slug": "pan-dulce-la-granada"
+ },
+ {
+  "name": "Esquites Rodantes",
+  "category": "food_truck",
+  "city": "Ciudad de México",
+  "slug": "esquites-rodantes"
+ },
+ {
+  "name": "Crepas sobre Ruedas",
+  "category": "food_truck",
+  "city": "Ciudad de México",
+  "slug": "crepas-sobre-ruedas"
+ },
+ {
+  "name": "Dogos Nuevo Polanco",
+  "category": "food_truck",
+  "city": "Ciudad de México",
+  "slug": "dogos-nuevo-polanco"
+ },
+ {
+  "name": "Paletas del Parque",
+  "category": "food_truck",
+  "city": "Ciudad de México",
+  "slug": "paletas-del-parque"
  }
 ]

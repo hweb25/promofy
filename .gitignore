@@ -47,3 +47,4 @@ node_modules/
 # Keep the web dashboard manifest tracked
 !web-dashboard/package.json
 landing-out/
+__pycache__/
