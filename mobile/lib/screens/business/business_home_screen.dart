@@ -285,7 +285,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
     final goingLive = p.status != 'active';
     final limit = AppConfig.tierPromotionLimits[biz.subscriptionTier] ?? 1;
     if (goingLive && liveCount >= limit) {
-      showPromofySnack(context, 'Tu plan ${biz.subscriptionTier} permite $limit promocion${limit == 1 ? '' : 'es'} activa${limit == 1 ? '' : 's'}. Pausa una o mejora tu plan.', error: true);
+      showPromofySnack(context, 'Tu plan ${AppConfig.tierName(biz.subscriptionTier)} permite $limit promocion${limit == 1 ? '' : 'es'} activa${limit == 1 ? '' : 's'}. Pausa una o mejora tu plan.', error: true);
       return;
     }
     try {
@@ -399,7 +399,7 @@ class _Hero extends StatelessWidget {
             Wrap(spacing: 8, runSpacing: 8, children: [
               _HeroChip(
                 icon: Icons.workspace_premium_outlined,
-                label: 'Plan ${biz.subscriptionTier[0].toUpperCase()}${biz.subscriptionTier.substring(1)}',
+                label: 'Plan ${AppConfig.tierName(biz.subscriptionTier)}',
               ),
               _HeroChip(icon: Icons.radar_rounded, label: 'Radio $radius'),
               _HeroChip(icon: Icons.circle, label: '$liveCount activas', dot: liveCount > 0),

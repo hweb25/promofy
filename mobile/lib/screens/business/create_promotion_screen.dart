@@ -145,7 +145,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
       final live = promos.where((p) => effectivePromoStatus(p) == 'active').length;
       final limit = AppConfig.tierPromotionLimits[biz.subscriptionTier] ?? 1;
       if (live >= limit) {
-        return showPromofySnack(context, 'Tu plan ${biz.subscriptionTier} permite $limit promocion${limit == 1 ? '' : 'es'} activa${limit == 1 ? '' : 's'}. Guárdala como borrador o mejora tu plan.',
+        return showPromofySnack(context, 'Tu plan ${AppConfig.tierName(biz.subscriptionTier)} permite $limit promocion${limit == 1 ? '' : 'es'} activa${limit == 1 ? '' : 's'}. Guárdala como borrador o mejora tu plan.',
             error: true);
       }
     }
@@ -621,7 +621,7 @@ class _Preview extends StatelessWidget {
                     style: const TextStyle(fontFamily: 'Jakarta', fontSize: 11, color: AppTheme.textSecondary)),
               ]),
             ),
-            const Text('now', style: TextStyle(fontFamily: 'Jakarta', fontSize: 10, color: AppTheme.textLight)),
+            const Text('ahora', style: TextStyle(fontFamily: 'Jakarta', fontSize: 10, color: AppTheme.textLight)),
           ]),
         ),
         const SizedBox(height: 10),

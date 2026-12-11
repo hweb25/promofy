@@ -13,6 +13,11 @@ import '../../services/coupon_wallet.dart';
 
 const _buildNumber = String.fromEnvironment('BUILD_NUMBER', defaultValue: 'dev');
 
+/// Test tools (alert preview, server push) stay hidden from customers.
+/// Tapping the version line 7 times shows them, like Android's developer options.
+final _devToolsProvider = StateProvider<bool>((ref) => false);
+int _versionTaps = 0;
+
 /// Asks the server to send a real push to this phone (Firebase end to end).
 Future<void> _testServerPush(BuildContext context) async {
   final messenger = ScaffoldMessenger.of(context);
@@ -216,8 +221,9 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ],
             ),
+            if (ref.watch(_devToolsProvider)) ...[
             const SizedBox(height: 22),
-            const Text('Notificaciones', style: Soft.section),
+            const Text('Herramientas de prueba', style: Soft.section),
             const SizedBox(height: 10),
             _Group(
               children: [
@@ -235,6 +241,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ],
             ),
+            ],
             const SizedBox(height: 22),
             _Group(
               children: [
@@ -262,8 +269,23 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             const LegalLinks(),
             Center(
-              child: Text('Promofy · build $_buildNumber',
-                  style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: Soft.muted)),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  if (++_versionTaps >= 7 && !ref.read(_devToolsProvider)) {
+                    ref.read(_devToolsProvider.notifier).state = true;
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text('Herramientas de prueba activadas'),
+                      behavior: SnackBarBehavior.floating,
+                    ));
+                  }
+                },
+                child: const Padding(
+                  padding: EdgeInsets.all(8),
+                  child: Text('Promofy · versión $_buildNumber',
+                      style: TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: Soft.muted)),
+                ),
+              ),
             ),
           ],
         ),
