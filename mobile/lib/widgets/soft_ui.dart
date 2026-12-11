@@ -2,19 +2,19 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../config/theme.dart';
 
-/// Soft, airy UI kit: white sheets, ink-black actions, mint highlights.
+/// Soft, airy UI kit: white sheets, ink-black actions, Promofy-blue highlights.
 /// Type: Plus Jakarta Sans, with Instrument Serif italic for greetings.
 class Soft {
   static const ink = Color(0xFF111215);
   static const grey = Color(0xFFF2F3F5);
   static const muted = Color(0xFF9EA3AE);
-  /// Mint tiles behind icons (historic name).
-  static const blueTile = Color(0xFFE3F8EE);
-  static const skyTile = Color(0xFFEEF9F3);
+  /// Pale blue tiles behind icons.
+  static const blueTile = Color(0xFFE4EEFF);
+  static const skyTile = Color(0xFFF2F6FF);
 
-  /// Mint accent for tags and highlights, with dark text on top.
-  static const mint = Color(0xFF3DDC97);
-  static const mintDeep = Color(0xFF0B5C3E);
+  /// Promofy blue (the logo colour) for tags and highlights, white text on top.
+  static const accent = Color(0xFF2F6BFF);
+  static const accentDeep = Color(0xFF1A45B5);
   static const greyTile = Color(0xFFF0F1F3);
 
   /// Ink — buttons and selected states.

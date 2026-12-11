@@ -393,7 +393,7 @@ class _MapHero extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFEEF9F3),
+        color: const Color(0xFFEEF4FF),
         borderRadius: BorderRadius.circular(32),
       ),
       clipBehavior: Clip.antiAlias,

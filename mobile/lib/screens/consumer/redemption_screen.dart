@@ -428,7 +428,7 @@ class _ActiveViewState extends State<_ActiveView> {
                                   value: progress,
                                   minHeight: 5,
                                   backgroundColor: const Color(0xFFECEEF2),
-                                  valueColor: AlwaysStoppedAnimation(urgent ? AppTheme.errorColor : Soft.mint),
+                                  valueColor: AlwaysStoppedAnimation(urgent ? AppTheme.errorColor : Soft.accent),
                                 ),
                               ),
                             ],
@@ -581,14 +581,14 @@ class _PassHeader extends StatelessWidget {
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(color: expired ? Colors.white : Soft.mint, borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(color: expired ? Colors.white : Soft.accent, borderRadius: BorderRadius.circular(10)),
                 child: Text(
                   c.discountLabel,
                   style: TextStyle(
                     fontFamily: 'Jakarta',
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: expired ? AppTheme.textSecondary : Soft.ink,
+                    color: expired ? AppTheme.textSecondary : Colors.white,
                   ),
                 ),
               ),

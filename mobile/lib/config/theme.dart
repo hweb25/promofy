@@ -4,18 +4,18 @@ import 'package:flutter/services.dart';
 class AppTheme {
   // ── Brand Colors ──────────────────────────────────────────────────────────
   static const Color primaryColor = Color(0xFF111215);   // ink: actions, selection
-  static const Color primaryLight = Color(0xFF8FE3BC);
+  static const Color primaryLight = Color(0xFF8FB5FF);
   static const Color primaryDark  = Color(0xFF0B0C0E);
-  static const Color accentColor  = Color(0xFF3DDC97);   // mint: highlights, tags
-  static const Color mintSoft     = Color(0xFFE3F8EE);   // mint tiles
-  static const Color mintDeep     = Color(0xFF0B5C3E);   // text/icons on mint
-  static const Color accentLight  = Color(0xFFC9F3DF);
+  static const Color accentColor  = Color(0xFF2F6BFF);   // Promofy blue (logo): highlights, tags
+  static const Color accentSoft   = Color(0xFFE4EEFF);   // pale blue tiles
+  static const Color accentDeep   = Color(0xFF1A45B5);   // text/icons on pale blue
+  static const Color accentLight  = Color(0xFFBCD3FF);
 
   static const Color secondaryColor = Color(0xFF111215); // black CTA
   static const Color successColor   = Color(0xFF14B85C);
   static const Color warningColor   = Color(0xFFF59E0B);
   static const Color errorColor     = Color(0xFFEF4444);
-  static const Color infoColor      = Color(0xFF0E9F6E);
+  static const Color infoColor      = Color(0xFF2F6BFF);
 
   // ── Neutrals ──────────────────────────────────────────────────────────────
   static const Color backgroundColor = Color(0xFFF2F3F5); // soft grey canvas
@@ -123,12 +123,12 @@ class AppTheme {
         onPrimaryContainer: primaryDark,
         secondary: accentColor,
         onSecondary: Colors.white,
-        secondaryContainer: const Color(0xFFEEF9F3),
-        onSecondaryContainer: const Color(0xFF0B5C3E),
+        secondaryContainer: const Color(0xFFEEF4FF),
+        onSecondaryContainer: const Color(0xFF1A45B5),
         tertiary: secondaryColor,
         onTertiary: Colors.white,
-        tertiaryContainer: const Color(0xFFE6F7EE),
-        onTertiaryContainer: const Color(0xFF004D3A),
+        tertiaryContainer: const Color(0xFFEEF4FF),
+        onTertiaryContainer: const Color(0xFF1A45B5),
         error: errorColor,
         onError: Colors.white,
         errorContainer: const Color(0xFFFFEEEE),
@@ -474,7 +474,7 @@ class AppTheme {
       case 'cafe':        return const Color(0xFF1E2026);
       case 'food_truck':
       case 'food truck':  return const Color(0xFF2B2D33);
-      case 'bakery':      return const Color(0xFF3DDC97);
+      case 'bakery':      return const Color(0xFF2F6BFF);
       default:            return primaryColor;
     }
   }
