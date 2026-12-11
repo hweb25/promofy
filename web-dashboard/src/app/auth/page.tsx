@@ -49,7 +49,10 @@ export default function AuthPage() {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { full_name: name, role: "business_owner" } },
+          options: {
+            data: { full_name: name, role: "business_owner" },
+            emailRedirectTo: `${window.location.origin}/auth/confirmado`,
+          },
         });
         if (error) throw error;
         toast.success(tr("Account created! Please check your email to verify."));

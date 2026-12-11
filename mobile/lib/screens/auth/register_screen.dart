@@ -55,10 +55,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       if (res.session != null) {
         context.go('/auth/role-select');
       } else {
-        // The project asks new accounts to confirm their email first:
-        // there is no session yet, so send them to sign in afterwards.
-        await showConfirmEmailSheet(context, email: email);
-        if (mounted) context.go('/auth/login?email=${Uri.encodeQueryComponent(email)}');
+        // The project asks new accounts to confirm their email first. With the
+        // code from the email they are signed in right away (the router then
+        // takes them on); otherwise they sign in once they have used the link.
+        final confirmed = await showConfirmEmailSheet(context, email: email);
+        if (mounted && !confirmed) context.go('/auth/login?email=${Uri.encodeQueryComponent(email)}');
       }
     } catch (e) {
       setState(() => _error = authErrorEs(e));

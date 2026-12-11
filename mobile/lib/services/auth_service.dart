@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../config/app_config.dart';
 import 'supabase_service.dart';
 
 class AuthService {
@@ -23,7 +24,13 @@ class AuthService {
 
   /// Resend the "confirm your email" message.
   Future<void> resendConfirmation(String email) async {
-    await _auth.resend(type: OtpType.signup, email: email);
+    await _auth.resend(type: OtpType.signup, email: email, emailRedirectTo: AppConfig.emailConfirmedUrl);
+  }
+
+  /// Confirm a new account with the code from the email. Signs in on success.
+  Future<void> verifySignupCode({required String email, required String code}) async {
+    await _auth.verifyOTP(type: OtpType.email, email: email.trim(), token: code.trim());
+    await ensureProfile();
   }
 
   // Email/Password Sign Up
@@ -36,6 +43,7 @@ class AuthService {
     final response = await _auth.signUp(
       email: email,
       password: password,
+      emailRedirectTo: AppConfig.emailConfirmedUrl,
       data: {
         'full_name': fullName,
         'role': role,
@@ -125,7 +133,10 @@ class AuthService {
 String authErrorEs(Object e) {
   final m = (e is AuthException ? e.message : e.toString()).toLowerCase();
   if (m.contains('email not confirmed')) {
-    return 'Confirma tu correo antes de entrar: abre el enlace que te enviamos (revisa también spam).';
+    return 'Confirma tu correo antes de entrar: escribe el código o abre el enlace que te enviamos (revisa también spam).';
+  }
+  if (m.contains('token has expired') || m.contains('otp_expired') || (m.contains('token') && m.contains('invalid'))) {
+    return 'Ese código no es correcto o ya caducó. Revisa el último correo o pide otro.';
   }
   if (m.contains('invalid login credentials')) return 'Correo o contraseña incorrectos. Inténtalo de nuevo.';
   if (m.contains('already registered') || m.contains('already been registered') || m.contains('user already exists')) {

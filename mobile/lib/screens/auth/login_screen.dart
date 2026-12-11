@@ -198,8 +198,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                               if (_needsConfirm)
                                 GestureDetector(
-                                  onTap: () => showConfirmEmailSheet(context,
-                                      email: _emailController.text.trim()),
+                                  onTap: () async {
+                                    final email = _emailController.text.trim();
+                                    try {
+                                      await ref.read(authServiceProvider).resendConfirmation(email);
+                                    } catch (_) {}
+                                    if (!context.mounted) return;
+                                    await showConfirmEmailSheet(context, email: email);
+                                  },
                                   child: const Padding(
                                     padding: EdgeInsets.only(top: 6),
                                     child: Text('Reenviar correo de confirmación',
