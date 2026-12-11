@@ -26,7 +26,6 @@ import {
   Pencil,
   Plus,
   QrCode,
-  Sparkles,
   Store,
   Target,
   Ticket,
@@ -105,7 +104,6 @@ export default function DashboardPage() {
         <p className="text-ink-400 text-sm mt-1.5">{tr("Let's get your business on the map.")}</p>
         <div className="grid md:grid-cols-3 gap-4 mt-7">
           <div className="card-tint bg-tint-peach p-7 md:col-span-2 min-h-[240px] flex flex-col">
-            <span className="w-12 h-12 rounded-2xl bg-ink-900 text-white flex items-center justify-center relative"><Sparkles className="w-5 h-5" strokeWidth={2} /></span>
             <h2 className="relative text-[28px] font-semibold tracking-[-0.03em] mt-auto max-w-md leading-[1.1]">
               {tr("Send offers to people walking past your door.")}
             </h2>
