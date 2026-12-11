@@ -195,7 +195,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="relative w-20 h-20 rounded-2xl overflow-hidden bg-gradient-to-br from-accent-400 to-primary-500 flex items-center justify-center text-white text-2xl font-bold group"
+                className="relative w-20 h-20 rounded-2xl overflow-hidden bg-gradient-to-br from-accent-400 to-primary-500 flex items-center justify-center text-white text-2xl font-semibold group"
               >
                 {logoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -321,7 +321,7 @@ export default function SettingsPage() {
               <span className="absolute inset-0 m-auto w-4 h-4 rounded-full bg-primary-500 shadow-glow" />
             </div>
             <div className="text-center">
-              <div className="text-3xl font-bold">{tr(planFor(business?.subscription_tier).reach)}</div>
+              <div className="text-3xl font-semibold">{tr(planFor(business?.subscription_tier).reach)}</div>
               <div className="text-sm text-ink-500">{tr("{tier} plan", { tier: tr(planFor(business?.subscription_tier).name) })}</div>
               {business?.subscription_tier !== "state" && (
                 <Link href="/dashboard/subscription" className="inline-block mt-3 text-sm font-semibold text-primary-600 hover:underline">

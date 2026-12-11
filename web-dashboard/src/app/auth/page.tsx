@@ -102,29 +102,27 @@ export default function AuthPage() {
         </div>
 
         <div className="relative">
-          <h1 className="text-[44px] xl:text-5xl font-extrabold leading-[1.06] tracking-[-0.03em] max-w-[620px]">
+          <h1 className="text-[44px] xl:text-[52px] font-semibold leading-[1.06] tracking-[-0.028em] [text-wrap:balance]">
             {tr("Turn people walking by")} {tr("into")} <span className="font-serif italic font-normal text-primary-300">{tr("customers.")}</span>
           </h1>
-          <p className="text-white/60 text-base xl:text-lg mt-5 max-w-md [@media(max-height:820px)]:hidden">
+          <p className="text-white/55 text-base xl:text-[17px] leading-relaxed mt-5 max-w-xl [@media(max-height:820px)]:hidden">
             {tr("Send hyper-local offers to phones near your door, redeem them with a QR code and watch the results live.")}
           </p>
 
           {/* Real scene: someone walking by gets your deal on their phone */}
-          <div className="mt-9 [@media(max-height:820px)]:mt-6 max-w-[440px]">
-            <div className="relative">
-              <div className="relative h-56 xl:h-64 [@media(max-height:820px)]:h-44 rounded-[28px] overflow-hidden ring-1 ring-white/10">
-                <img
-                  src={photo("1517365830460-955ce3ccd263", 900)}
-                  alt={tr("Customer walking past a shop")}
-                  className="absolute inset-0 w-full h-full object-cover object-[50%_28%]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink-950/85 via-ink-950/10 to-transparent" />
-                <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur px-3 py-1 text-xs font-semibold text-ink-900">
-                  <MapPin className="w-3.5 h-3.5" /> {tr("120 m from your door")}
-                </span>
-              </div>
+          <div className="mt-9 [@media(max-height:820px)]:mt-6 grid grid-cols-[1.45fr_1fr] gap-3 h-72 [@media(min-height:1000px)]:h-80 [@media(max-height:820px)]:h-60">
+            <div className="relative rounded-[28px] overflow-hidden ring-1 ring-white/10">
+              <img
+                src={photo("1517365830460-955ce3ccd263", 1000)}
+                alt={tr("Customer walking past a shop")}
+                className="absolute inset-0 w-full h-full object-cover object-[50%_25%]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-ink-950/5 to-transparent" />
+              <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur px-3 py-1 text-xs font-semibold text-ink-900">
+                <MapPin className="w-3.5 h-3.5" /> {tr("120 m from your door")}
+              </span>
               {/* The notification she just got */}
-              <div className="absolute -bottom-9 left-4 right-4 flex items-center gap-3 p-3 rounded-2xl bg-white text-ink-900 shadow-lift animate-fade-up">
+              <div className="absolute bottom-3 left-3 right-3 flex items-center gap-3 p-3 rounded-2xl bg-white text-ink-900 shadow-lift animate-fade-up">
                 <LogoMark className="w-9 h-9 flex-shrink-0" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between text-[11px] text-ink-400">
@@ -138,21 +136,23 @@ export default function AuthPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 mt-14">
+            <div className="flex flex-col gap-3">
               {[
                 { icon: MapPin, v: "5 km", l: tr("Max reach"), img: "1559339352-11d035aa65de" },
                 { icon: Bell, v: "5 s", l: tr("Delivery"), img: "1510557880182-3d4d3cba35a5" },
                 { icon: QrCode, v: tr("1 tap"), l: tr("Redemption"), img: "1556742111-a301076d9d18" },
               ].map((s) => (
-                <div key={s.l} className="relative h-28 rounded-2xl overflow-hidden ring-1 ring-white/10">
-                  <img src={photo(s.img, 400)} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/45 to-ink-950/10" />
-                  <span className="absolute top-2.5 left-2.5 w-7 h-7 rounded-full bg-white/15 backdrop-blur flex items-center justify-center">
-                    <s.icon className="w-3.5 h-3.5 text-primary-300" />
-                  </span>
-                  <div className="absolute bottom-2.5 left-3 right-2">
-                    <div className="text-lg font-bold leading-none">{s.v}</div>
-                    <div className="text-[11px] text-white/70 mt-1">{s.l}</div>
+                <div key={s.l} className="relative flex-1 rounded-2xl overflow-hidden ring-1 ring-white/10">
+                  <img src={photo(s.img, 500)} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-ink-950/90 via-ink-950/60 to-ink-950/15" />
+                  <div className="relative h-full flex items-center gap-3 px-4">
+                    <span className="w-9 h-9 rounded-full bg-white/15 backdrop-blur flex items-center justify-center flex-shrink-0">
+                      <s.icon className="w-4 h-4 text-primary-300" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-xl font-semibold leading-none">{s.v}</div>
+                      <div className="text-xs text-white/70 mt-1 truncate">{s.l}</div>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -173,7 +173,7 @@ export default function AuthPage() {
             <LangSwitch className="ml-auto" />
           </div>
 
-          <h2 className="text-3xl font-bold tracking-tight">{heading}</h2>
+          <h2 className="text-[32px] font-semibold tracking-[-0.024em]">{heading}</h2>
           <p className="text-ink-500 mt-2 mb-8">{sub}</p>
 
           {!resetMode && (
@@ -271,7 +271,7 @@ export default function AuthPage() {
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-ink-100" />
                 </div>
-                <div className="relative flex justify-center text-xs uppercase tracking-wider">
+                <div className="relative flex justify-center text-xs uppercase tracking-[0.12em]">
                   <span className="bg-white px-3 text-ink-300">{tr("or")}</span>
                 </div>
               </div>

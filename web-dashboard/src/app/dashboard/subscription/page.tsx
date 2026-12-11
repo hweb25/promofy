@@ -109,9 +109,9 @@ export default function SubscriptionPage() {
                     <span className="chip bg-primary-400 text-ink-900">{tr("Most popular")}</span>
                   ) : null}
                 </div>
-                <h3 className="text-xl font-bold mt-5">{tr(plan.name)}</h3>
+                <h3 className="text-xl font-semibold mt-5">{tr(plan.name)}</h3>
                 <div className="mt-2 flex items-baseline gap-1">
-                  <span className="text-4xl font-extrabold">{tr(plan.price)}</span>
+                  <span className="text-4xl font-semibold">{tr(plan.price)}</span>
                   <span className={dark ? "text-white/50" : "text-ink-400"}>{tr(plan.period)}</span>
                 </div>
                 <p className={cn("text-sm font-semibold mt-2", dark ? "text-accent-400" : "text-primary-600")}>{tr("Reach: {r}", { r: tr(plan.reach) })}</p>

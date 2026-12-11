@@ -128,8 +128,8 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
             <span className="absolute right-3 top-3 w-9 h-9 rounded-xl bg-ink-900/10 flex items-center justify-center" aria-hidden>
               <Zap className="w-[18px] h-[18px]" strokeWidth={2} />
             </span>
-            <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-ink-900/60">{tr("{tier} plan", { tier: tr(planFor(tier).name) })}</div>
-            <div className="font-extrabold text-[15px] mt-1 leading-tight tracking-[-0.02em] pr-10">{tr("Reach your whole city or state")}</div>
+            <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-900/60">{tr("{tier} plan", { tier: tr(planFor(tier).name) })}</div>
+            <div className="font-semibold text-[15px] mt-1 leading-tight tracking-[-0.02em] pr-10">{tr("Reach your whole city or state")}</div>
             <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold bg-ink-900 text-white rounded-full px-3 py-1.5">
               {tr("Upgrade")} <ArrowUpRight className="w-3.5 h-3.5" />
             </span>

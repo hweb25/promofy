@@ -96,7 +96,7 @@ export default function Landing() {
               <Sparkles className="w-3.5 h-3.5" />
               {t("Marketing por proximidad para negocios locales", "Proximity marketing for local businesses")}
             </span>
-            <h1 className="mt-6 text-5xl md:text-6xl lg:text-[68px] leading-[1.02] font-extrabold tracking-[-0.035em]">
+            <h1 className="mt-6 text-5xl md:text-6xl lg:text-[68px] leading-[1.04] font-semibold tracking-[-0.032em] [text-wrap:balance]">
               {t("Convierte a quien pasa por tu puerta en ", "Turn people walking by into ")}
               <span className="font-serif italic font-normal tracking-[-0.01em] text-primary-300">{t("clientes", "customers")}</span>.
             </h1>
@@ -123,7 +123,7 @@ export default function Landing() {
                 ["1 toque", t("para canjear", "to redeem")],
               ].map(([a, b]) => (
                 <div key={b}>
-                  <p className="text-2xl font-extrabold">{lang === "en" && a === "1 toque" ? "1 tap" : a}</p>
+                  <p className="text-2xl font-semibold">{lang === "en" && a === "1 toque" ? "1 tap" : a}</p>
                   <p className="text-xs text-white/50 mt-0.5">{b}</p>
                 </div>
               ))}
@@ -137,7 +137,7 @@ export default function Landing() {
       {/* ---------- Categories strip ---------- */}
       <section className="border-b border-ink-100">
         <div className="mx-auto max-w-6xl px-6 py-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-ink-400">
-          <span className="text-xs font-bold uppercase tracking-widest text-ink-300">{t("Hecho para", "Built for")}</span>
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-300">{t("Hecho para", "Built for")}</span>
           {[
             t("Restaurantes", "Restaurants"), t("Cafeterías", "Cafés"), t("Bares", "Bars"), t("Tiendas", "Shops"),
             t("Belleza", "Beauty"), t("Gimnasios", "Gyms"), t("Entretenimiento", "Entertainment"),
@@ -162,7 +162,7 @@ export default function Landing() {
               { icon: QrCode, n: "03", title: t("Canjea y mide", "Redeem and measure"), text: t("El cliente muestra su QR, tú lo escaneas y ves visitas, canjes y retorno en tu panel.", "The customer shows a QR, you scan it, and see visits, redemptions and ROI in your dashboard.") },
             ].map((s) => (
               <div key={s.n} className="relative rounded-[28px] bg-ink-50 p-8 hover:bg-primary-50 transition group">
-                <span className="absolute top-7 right-8 text-5xl font-extrabold text-ink-100 group-hover:text-primary-100 transition">{s.n}</span>
+                <span className="absolute top-7 right-8 text-5xl font-semibold text-ink-100 group-hover:text-primary-100 transition">{s.n}</span>
                 <div className="w-12 h-12 rounded-2xl bg-ink-900 text-white flex items-center justify-center">
                   <s.icon className="w-5 h-5" />
                 </div>
@@ -190,7 +190,7 @@ export default function Landing() {
               <div className="relative mt-8 max-w-sm rounded-3xl bg-white/10 backdrop-blur border border-white/15 p-3 flex gap-3 items-center">
                 <img src={img("1565299624946-b28f40a0ae38", 200)} alt="" className="w-14 h-14 rounded-2xl object-cover" />
                 <div className="min-w-0">
-                  <p className="text-[11px] uppercase tracking-wide text-white/50">Promofy · {t("ahora", "now")}</p>
+                  <p className="text-[11px] uppercase tracking-[0.1em] text-white/50">Promofy · {t("ahora", "now")}</p>
                   <p className="font-bold text-sm truncate">{t("-30% en Pizzería Roma — a 120 m", "30% off at Pizzeria Roma — 120 m away")}</p>
                   <p className="text-xs text-white/60 truncate">{t("Toca para ver la oferta", "Tap to see the offer")}</p>
                 </div>
@@ -279,7 +279,7 @@ export default function Landing() {
                 <h3 className="mt-4 text-lg">{tr(p.name)}</h3>
                 <p className={"mt-1 text-sm " + (p.popular ? "text-white/60" : "text-ink-500")}>{tr(p.blurb)}</p>
                 <div className="mt-6 flex items-end gap-1">
-                  <span className="text-5xl font-extrabold tracking-tight">{p.price === 0 ? t("Gratis", "Free") : `$${p.price}`}</span>
+                  <span className="text-5xl font-semibold tracking-tight">{p.price === 0 ? t("Gratis", "Free") : `$${p.price}`}</span>
                   {p.price > 0 && <span className={"pb-1.5 text-sm " + (p.popular ? "text-white/60" : "text-ink-400")}>USD {t("/mes", "/month")}</span>}
                 </div>
                 <Link
@@ -406,12 +406,12 @@ function HeroPhone({ t }: { t: (es: string, en: string) => string }) {
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/10 to-black/60" />
         <div className="relative pt-16 text-center text-white">
           <p className="text-sm font-semibold opacity-80 first-letter:uppercase">{new Date().toLocaleDateString(t("es-MX", "en-US"), { weekday: "long", day: "numeric", month: "long" })}</p>
-          <p className="text-6xl font-bold tracking-tight">12:42</p>
+          <p className="text-6xl font-semibold tracking-tight">12:42</p>
         </div>
         <div className="absolute left-3 right-3 top-48 rounded-[22px] bg-white/85 backdrop-blur-xl p-3 shadow-xl animate-pop-in">
           <div className="flex items-center gap-2">
             <LogoMark className="w-5 h-5 rounded-md" />
-            <span className="text-[11px] font-bold text-ink-500 uppercase tracking-wide">Promofy</span>
+            <span className="text-[11px] font-semibold text-ink-500 uppercase tracking-[0.1em]">Promofy</span>
             <span className="ml-auto text-[11px] text-ink-400">{t("ahora", "now")}</span>
           </div>
           <div className="mt-2 flex gap-2.5">
@@ -428,7 +428,7 @@ function HeroPhone({ t }: { t: (es: string, en: string) => string }) {
         <span className="w-10 h-10 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center"><QrCode className="w-5 h-5" /></span>
         <div>
           <p className="text-xs text-ink-400">{t("Canjes hoy", "Redeemed today")}</p>
-          <p className="font-extrabold text-lg leading-none">+38</p>
+          <p className="font-semibold text-lg leading-none">+38</p>
         </div>
       </div>
     </div>
@@ -444,7 +444,7 @@ function DealsPhone({ t }: { t: (es: string, en: string) => string }) {
     <Phone>
       <div className="pt-12 px-4">
         <p className="text-xs text-ink-400">{t("Hola 👋", "Hi 👋")}</p>
-        <p className="text-xl font-extrabold">{t("Ofertas cerca de ti", "Deals near you")}</p>
+        <p className="text-xl font-semibold">{t("Ofertas cerca de ti", "Deals near you")}</p>
         <div className="mt-3 flex gap-2 text-[11px] font-semibold">
           {[t("Todo", "All"), t("Cafés", "Cafés"), t("Bares", "Bars"), t("Comida", "Food")].map((c, i) => (
             <span key={c} className={"rounded-full px-3 py-1.5 " + (i === 0 ? "bg-ink-900 text-white" : "bg-white text-ink-500")}>{c}</span>

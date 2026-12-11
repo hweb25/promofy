@@ -274,10 +274,10 @@ export default function RedeemPage() {
                     {result.kind === "success" ? <CheckCircle2 className="w-9 h-9" /> : <Ticket className="w-8 h-8" />}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-semibold uppercase tracking-wide text-ink-400">
+                    <div className="text-xs font-semibold uppercase tracking-[0.1em] text-ink-400">
                       {tr(result.kind === "success" ? "Redeemed successfully" : "Valid code")}
                     </div>
-                    <div className="font-bold text-xl truncate">{result.r.promotions?.title ?? tr("Promotion")}</div>
+                    <div className="font-semibold text-xl truncate">{result.r.promotions?.title ?? tr("Promotion")}</div>
                     <div className="text-sm text-ink-500 mt-1 flex flex-wrap gap-x-4 gap-y-1">
                       <span>{tr("Customer: {name}", { name: result.r.customer_name || result.r.profiles?.full_name || tr("Promofy user") })}</span>
                       <span className="font-mono">{result.r.redemption_code}</span>
@@ -307,11 +307,11 @@ export default function RedeemPage() {
         <aside className="xl:col-span-2 space-y-6">
           <div className="grid grid-cols-2 gap-4">
             <div className="card p-5">
-              <div className="text-3xl font-bold text-secondary-600">{today.length}</div>
+              <div className="text-3xl font-semibold text-secondary-600">{today.length}</div>
               <div className="text-sm text-ink-500 mt-1">{tr("Redeemed today")}</div>
             </div>
             <div className="card p-5">
-              <div className="text-3xl font-bold text-primary-600">{pending.length}</div>
+              <div className="text-3xl font-semibold text-primary-600">{pending.length}</div>
               <div className="text-sm text-ink-500 mt-1">{tr("Waiting to redeem")}</div>
             </div>
           </div>

@@ -14,7 +14,7 @@ export function BrandLogo({ dark = false, size = "md", className }: { dark?: boo
   const sym = { sm: "w-7 h-7", md: "w-9 h-9", lg: "w-11 h-11" }[size];
   const txt = { sm: "text-xl", md: "text-2xl", lg: "text-[28px]" }[size];
   return (
-    <span className={cn("inline-flex items-center gap-2 font-extrabold tracking-[-0.03em] leading-none", txt, className)}>
+    <span className={cn("inline-flex items-center gap-2 font-bold tracking-[-0.035em] leading-none", txt, className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={dark ? "/brand/promofy-symbol-white.png" : "/brand/promofy-symbol-blue.png"} alt="" className={cn(sym, "object-contain shrink-0")} />
       <span>

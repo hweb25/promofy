@@ -36,7 +36,7 @@ export function LegalPage({
         <Link href="/" className="inline-flex items-center gap-2 text-sm text-ink-400 hover:text-ink-900">
           <ArrowLeft className="w-4 h-4" /> {lang === "es" ? "Inicio" : "Home"}
         </Link>
-        <h1 className="mt-6 text-4xl font-bold">{t(title)}</h1>
+        <h1 className="mt-6 text-4xl font-semibold">{t(title)}</h1>
         <p className="mt-2 text-sm text-ink-400">
           {lang === "es" ? "Última actualización: " : "Last updated: "}{t(LEGAL_UPDATED)}
         </p>

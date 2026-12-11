@@ -333,7 +333,7 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={imageUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
                         )}
-                        <span className="absolute top-3 left-3 bg-primary-400 text-ink-900 text-xs font-extrabold px-2.5 py-1 rounded-lg shadow">
+                        <span className="absolute top-3 left-3 bg-primary-400 text-ink-900 text-xs font-semibold px-2.5 py-1 rounded-lg shadow">
                           {offerLabel(preview)}
                         </span>
                       </div>

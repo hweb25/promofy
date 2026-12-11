@@ -235,7 +235,7 @@ export default function AnalyticsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-ink-400 border-y border-ink-100 bg-ink-50/60">
+                <tr className="text-left text-xs uppercase tracking-[0.1em] text-ink-400 border-y border-ink-100 bg-ink-50/60">
                   <th className="px-6 py-3 font-semibold">{tr("Promotion")}</th>
                   <th className="px-4 py-3 font-semibold text-right">{tr("Sent")}</th>
                   <th className="px-4 py-3 font-semibold text-right">{tr("Opened")}</th>

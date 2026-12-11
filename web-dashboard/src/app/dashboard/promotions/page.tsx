@@ -273,7 +273,7 @@ function PromotionsInner() {
                     <img src={p.image_url} alt="" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                  <span className="absolute top-3 left-3 bg-white text-primary-600 font-extrabold text-sm px-2.5 py-1 rounded-lg shadow">{offerLabel(p)}</span>
+                  <span className="absolute top-3 left-3 bg-white text-primary-600 font-semibold text-sm px-2.5 py-1 rounded-lg shadow">{offerLabel(p)}</span>
                   <span className="absolute top-3 right-3">
                     <StatusBadge promo={p} />
                   </span>
@@ -326,7 +326,7 @@ function PromotionsInner() {
         <div className="card overflow-visible">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-ink-400 border-b border-ink-100">
+              <tr className="text-left text-xs uppercase tracking-[0.1em] text-ink-400 border-b border-ink-100">
                 <th className="px-6 py-3 font-semibold">{tr("Promotion")}</th>
                 <th className="px-4 py-3 font-semibold">{tr("Status")}</th>
                 <th className="px-4 py-3 font-semibold">{tr("Redeemed")}</th>

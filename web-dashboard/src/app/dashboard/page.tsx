@@ -106,7 +106,7 @@ export default function DashboardPage() {
         <div className="grid md:grid-cols-3 gap-4 mt-7">
           <div className="card-tint bg-tint-peach p-7 md:col-span-2 min-h-[240px] flex flex-col">
             <span className="w-12 h-12 rounded-2xl bg-ink-900 text-white flex items-center justify-center relative"><Sparkles className="w-5 h-5" strokeWidth={2} /></span>
-            <h2 className="relative text-[28px] font-extrabold tracking-[-0.03em] mt-auto max-w-md leading-[1.1]">
+            <h2 className="relative text-[28px] font-semibold tracking-[-0.03em] mt-auto max-w-md leading-[1.1]">
               {tr("Send offers to people walking past your door.")}
             </h2>
             <Link href="/dashboard/settings" className="btn-primary relative mt-5 w-fit">
@@ -319,11 +319,11 @@ export default function DashboardPage() {
             ) : (
               <div className="relative mt-4 space-y-4">
                 <div className="flex items-start gap-3">
-                  <div className="w-14 h-14 rounded-2xl bg-ink-900 text-white flex items-center justify-center font-extrabold text-sm text-center leading-tight px-1 flex-shrink-0">
+                  <div className="w-14 h-14 rounded-2xl bg-ink-900 text-white flex items-center justify-center font-semibold text-sm text-center leading-tight px-1 flex-shrink-0">
                     {offerLabel(promo)}
                   </div>
                   <div className="min-w-0">
-                    <div className="font-extrabold text-lg leading-snug">{promo.title}</div>
+                    <div className="font-semibold text-lg leading-snug">{promo.title}</div>
                     <div className="flex flex-wrap gap-1.5 mt-1.5">
                       <StatusBadge promo={promo} />
                       <span className="chip bg-white text-ink-700">
@@ -453,7 +453,7 @@ export default function DashboardPage() {
 function MiniStat({ value, label }: { value: React.ReactNode; label: string }) {
   return (
     <div>
-      <div className="text-[26px] font-extrabold leading-none tracking-[-0.03em]">{value}</div>
+      <div className="text-[26px] font-semibold leading-none tracking-[-0.03em]">{value}</div>
       <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-900/50 mt-1.5">{tr(label)}</div>
     </div>
   );
@@ -463,7 +463,7 @@ function Detail({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="rounded-2xl bg-white/70 px-3 py-2">
       <dt className="text-[10px] text-ink-400 font-semibold">{tr(label)}</dt>
-      <dd className="font-extrabold text-lg leading-tight">{value}</dd>
+      <dd className="font-semibold text-lg leading-tight">{value}</dd>
     </div>
   );
 }

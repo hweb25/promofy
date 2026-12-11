@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -7,13 +7,17 @@
 @layer base {
   body {
     @apply bg-ink-100 text-ink-900 font-sans antialiased;
+    font-feature-settings: "kern", "liga", "calt";
+    letter-spacing: -0.003em;
+    text-rendering: optimizeLegibility;
 
   }
   ::selection {
     @apply bg-tint-peach text-ink-900;
   }
+  /* Headlines: semibold with tight tracking reads calmer and more premium than extra-bold */
   h1, h2, h3 {
-    @apply font-extrabold tracking-[-0.025em];
+    @apply font-semibold tracking-[-0.025em];
   }
 }
 
@@ -96,17 +100,17 @@
 
   /* Modern, bold titles */
   .page-title {
-    @apply text-[32px] md:text-[42px] font-extrabold leading-[1.05] tracking-[-0.04em] text-ink-900;
+    @apply text-[32px] md:text-[42px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink-900;
   }
   .card-title {
-    @apply text-[17px] font-extrabold tracking-[-0.025em] text-ink-900 leading-tight;
+    @apply text-[17px] font-semibold tracking-[-0.025em] text-ink-900 leading-tight;
   }
   .eyebrow {
-    @apply text-[11px] font-bold uppercase tracking-[0.08em] text-ink-400;
+    @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-400;
   }
 
   .big-num {
-    @apply text-[32px] leading-none font-extrabold tracking-[-0.04em];
+    @apply text-[32px] leading-none font-semibold tracking-[-0.03em];
   }
 }
 
