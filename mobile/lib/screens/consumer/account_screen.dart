@@ -167,68 +167,55 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       backgroundColor: Colors.white,
       body: ListView(
         physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(24, MediaQuery.of(context).padding.top + 14, 24, 40),
+        padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 8, 20, 36),
         children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SoftIconButton(
+              icon: Icons.arrow_back_rounded,
+              onTap: () => context.canPop() ? context.pop() : context.go('/consumer/profile'),
+            ),
+          ),
+          const SizedBox(height: 18),
+          const Text('Ajustes de', style: Soft.hello),
+          const Text('Tu cuenta', style: Soft.display),
+          const SizedBox(height: 18),
+
+          // ── Identity ─────────────────────────────────────────────────
           Row(
             children: [
-              SoftIconButton(
-                icon: Icons.arrow_back_rounded,
-                onTap: () => context.canPop() ? context.pop() : context.go('/consumer/profile'),
+              Container(
+                width: 56,
+                height: 56,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(color: Soft.ink, shape: BoxShape.circle),
+                child: Text(initial,
+                    style: const TextStyle(fontFamily: 'Jakarta', fontSize: 22, fontWeight: FontWeight.w600, color: Colors.white)),
               ),
-              const Spacer(),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(_savedName.isEmpty ? 'Sin nombre' : _savedName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontFamily: 'Jakarta', fontSize: 18, fontWeight: FontWeight.w700, color: Soft.ink, letterSpacing: -0.3)),
+                    if (email.isNotEmpty)
+                      Text(email, maxLines: 1, overflow: TextOverflow.ellipsis, style: Soft.label),
+                  ],
+                ),
+              ),
             ],
           ),
+
           const SizedBox(height: 26),
-          const Text('Ajustes de', style: Soft.hello),
-          const Text('tu cuenta', style: Soft.display),
-          const SizedBox(height: 24),
-
-          // Identity card
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              gradient: Soft.brandGradient,
-              borderRadius: BorderRadius.circular(26),
-              boxShadow: Soft.brandGlow,
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 54,
-                  height: 54,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: Colors.white.withOpacity(0.18), borderRadius: BorderRadius.circular(18)),
-                  child: Text(initial,
-                      style: const TextStyle(fontFamily: 'Jakarta', fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white)),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(_savedName.isEmpty ? 'Sin nombre' : _savedName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              fontFamily: 'Jakarta', fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: -0.3)),
-                      const SizedBox(height: 2),
-                      Text(email,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: Colors.white.withOpacity(0.8))),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 30),
           const Text('Información personal', style: Soft.section),
           const SizedBox(height: 12),
           _Label('Nombre'),
           _Field(controller: _name, hint: 'Tu nombre', onChanged: (_) => setState(() {}), caps: true),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           _Label('Teléfono (opcional)'),
           _Field(
             controller: _phone,
@@ -241,73 +228,76 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             curve: Curves.easeOutCubic,
             child: _dirty
                 ? Padding(
-                    padding: const EdgeInsets.only(top: 16),
+                    padding: const EdgeInsets.only(top: 14),
                     child: _PrimaryButton(label: 'Guardar cambios', busy: _saving, onTap: _save),
                   )
                 : const SizedBox(width: double.infinity),
           ),
           const SizedBox(height: 14),
-          _Row(icon: Icons.alternate_email_rounded, label: 'Correo', value: email, onTap: () => _changeEmail(email)),
-          _Row(icon: Icons.lock_outline_rounded, label: 'Contraseña', value: 'Cambiar contraseña', onTap: _changePassword),
+          _Group(children: [
+            _Row(icon: Icons.alternate_email_rounded, label: 'Correo', caption: email, onTap: () => _changeEmail(email)),
+            _Row(icon: Icons.lock_outline_rounded, label: 'Contraseña', caption: 'Cambiar contraseña', onTap: _changePassword),
+          ]),
 
           const SizedBox(height: 26),
           const Text('Tus ofertas', style: Soft.section),
-          const SizedBox(height: 12),
-          _Row(
-            icon: Icons.location_on_outlined,
-            label: 'Ciudad',
-            value: city == null ? 'Elige tu ciudad' : '${city.name} · ${city.countryName}',
-            onTap: () => context.push('/setup?edit=1'),
-          ),
-          _Row(
-            icon: Icons.favorite_border_rounded,
-            label: 'Intereses',
-            value: interests.isEmpty ? 'Todas las ofertas' : interests.join(', '),
-            onTap: () => context.push('/setup?edit=1&step=1'),
-          ),
-          _Row(
-            icon: Icons.notifications_none_rounded,
-            label: 'Notificaciones y ubicación',
-            value: 'Gestionar en los ajustes del teléfono',
-            onTap: () => openAppSettings(),
-          ),
+          const SizedBox(height: 10),
+          _Group(children: [
+            _Row(
+              icon: Icons.location_on_outlined,
+              label: 'Ciudad',
+              caption: city == null ? 'Elige tu ciudad' : '${city.name} · ${city.countryName}',
+              onTap: () => context.push('/setup?edit=1'),
+            ),
+            _Row(
+              icon: Icons.favorite_border_rounded,
+              label: 'Intereses',
+              caption: interests.isEmpty ? 'Todas las ofertas' : interests.join(', '),
+              onTap: () => context.push('/setup?edit=1&step=1'),
+            ),
+            _Row(
+              icon: Icons.notifications_none_rounded,
+              label: 'Notificaciones y ubicación',
+              caption: 'Gestionar en los ajustes del teléfono',
+              onTap: () => openAppSettings(),
+            ),
+          ]),
 
           const SizedBox(height: 26),
           const Text('Legal', style: Soft.section),
-          const SizedBox(height: 12),
-          _Row(icon: Icons.privacy_tip_outlined, label: 'Aviso de privacidad', value: 'Cómo cuidamos tus datos',
-              onTap: () => openLegal(context, 'privacidad')),
-          _Row(icon: Icons.description_outlined, label: 'Términos y condiciones', value: 'Reglas del servicio',
-              onTap: () => openLegal(context, 'terminos')),
+          const SizedBox(height: 10),
+          _Group(children: [
+            _Row(
+                icon: Icons.privacy_tip_outlined,
+                label: 'Aviso de privacidad',
+                caption: 'Cómo cuidamos tus datos',
+                onTap: () => openLegal(context, 'privacidad')),
+            _Row(
+                icon: Icons.description_outlined,
+                label: 'Términos y condiciones',
+                caption: 'Reglas del servicio',
+                onTap: () => openLegal(context, 'terminos')),
+          ]),
 
           const SizedBox(height: 26),
-          SizedBox(
-            height: 56,
-            child: OutlinedButton.icon(
-              onPressed: () async {
+          _Group(children: [
+            _Row(
+              icon: Icons.logout_rounded,
+              label: 'Cerrar sesión',
+              chevron: false,
+              onTap: () async {
                 await ref.read(authServiceProvider).signOut();
                 if (context.mounted) context.go('/auth/login');
               },
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Soft.ink,
-                side: const BorderSide(color: Color(0xFFE1E4EA), width: 1.5),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              ),
-              icon: const Icon(Icons.logout_rounded, size: 19),
-              label: const Text('Cerrar sesión',
-                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w600)),
             ),
-          ),
-          const SizedBox(height: 8),
-          Center(
-            child: TextButton.icon(
-              onPressed: () => confirmDeleteAccount(context, ref),
-              style: TextButton.styleFrom(foregroundColor: const Color(0xFFE5484D)),
-              icon: const Icon(Icons.delete_outline_rounded, size: 18),
-              label: const Text('Eliminar cuenta',
-                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600)),
+            _Row(
+              icon: Icons.delete_outline_rounded,
+              label: 'Eliminar cuenta',
+              color: const Color(0xFFE5484D),
+              chevron: false,
+              onTap: () => confirmDeleteAccount(context, ref),
             ),
-          ),
+          ]),
         ],
       ),
     );
@@ -348,7 +338,7 @@ class _Field extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final border = OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none);
+    final border = OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none);
     return TextField(
       controller: controller,
       keyboardType: keyboard,
@@ -366,8 +356,8 @@ class _Field extends StatelessWidget {
         border: border,
         enabledBorder: border,
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(color: Soft.brand.withOpacity(0.5), width: 1.4),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: Soft.ink, width: 1.2),
         ),
       ),
     );
@@ -384,26 +374,43 @@ class _PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 56,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: Soft.brandGradient,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: Soft.brandGlow,
+      height: 52,
+      child: ElevatedButton(
+        onPressed: busy ? null : onTap,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Soft.ink,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: Soft.ink.withOpacity(0.6),
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
-        child: ElevatedButton(
-          onPressed: busy ? null : onTap,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.transparent,
-            shadowColor: Colors.transparent,
-            foregroundColor: Colors.white,
-            disabledBackgroundColor: Colors.transparent,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          ),
-          child: busy
-              ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-              : Text(label,
-                  style: const TextStyle(fontFamily: 'Jakarta', fontSize: 15.5, fontWeight: FontWeight.w600, color: Colors.white)),
+        child: busy
+            ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
+            : Text(label, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white)),
+      ),
+    );
+  }
+}
+
+/// White list with a hairline border, rows split by thin dividers (same as Perfil).
+class _Group extends StatelessWidget {
+  final List<Widget> children;
+  const _Group({required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(border: Border.all(color: Soft.line), borderRadius: BorderRadius.circular(14)),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.white,
+        child: Column(
+          children: [
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0) const Divider(height: 1, thickness: 1, indent: 52, color: Soft.line),
+              children[i],
+            ],
+          ],
         ),
       ),
     );
@@ -413,47 +420,37 @@ class _PrimaryButton extends StatelessWidget {
 class _Row extends StatelessWidget {
   final IconData icon;
   final String label;
-  final String value;
+  final String? caption;
   final VoidCallback onTap;
-  const _Row({required this.icon, required this.label, required this.value, required this.onTap});
+  final Color? color;
+  final bool chevron;
+  const _Row({required this.icon, required this.label, this.caption, required this.onTap, this.color, this.chevron = true});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: Soft.grey,
-        borderRadius: BorderRadius.circular(22),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(22),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
-                  child: Icon(icon, color: Soft.brand, size: 20),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(label,
-                          style: const TextStyle(
-                              fontFamily: 'Jakarta', fontSize: 14.5, fontWeight: FontWeight.w600, color: Soft.ink, letterSpacing: -0.1)),
-                      const SizedBox(height: 1),
-                      Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: Soft.label),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right_rounded, color: Soft.muted),
-              ],
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 13, 10, 13),
+        child: Row(
+          children: [
+            Icon(icon, color: color ?? Soft.ink, size: 22),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontFamily: 'Jakarta', fontSize: 14.5, fontWeight: FontWeight.w500, color: color ?? Soft.ink)),
+                  if (caption != null && caption!.isNotEmpty)
+                    Text(caption!, maxLines: 1, overflow: TextOverflow.ellipsis, style: Soft.label),
+                ],
+              ),
             ),
-          ),
+            if (chevron) const Icon(Icons.chevron_right_rounded, color: Soft.muted),
+          ],
         ),
       ),
     );
