@@ -308,7 +308,7 @@ export default function SettingsPage() {
         <aside className="space-y-6 lg:sticky lg:top-6 h-fit">
           <section className="card p-6">
             <div className="flex items-center gap-2 font-bold">
-              <Radar className="w-5 h-5 text-primary-500" /> {tr("Notification radius")}
+              <Radar className="w-5 h-5 text-primary-600" /> {tr("Notification radius")}
             </div>
             <div className="relative w-40 h-40 mx-auto my-6">
               {[1, 0.66, 0.33].map((s) => (

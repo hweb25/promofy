@@ -347,7 +347,7 @@ function PromotionsInner() {
                       </span>
                       <span className="min-w-0">
                         <span className="block font-semibold truncate max-w-[260px]">{p.title}</span>
-                        <span className="text-xs font-bold text-primary-500">{offerLabel(p)}</span>
+                        <span className="text-xs font-bold text-primary-600">{offerLabel(p)}</span>
                       </span>
                     </button>
                   </td>

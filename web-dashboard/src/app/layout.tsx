@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2f6bff",
+  themeColor: "#111215",
   width: "device-width",
   initialScale: 1,
 };
@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               background: "#111215",
               color: "#fff",
             },
-            success: { iconTheme: { primary: "#5c8fff", secondary: "#fff" } },
+            success: { iconTheme: { primary: "#3ddc97", secondary: "#111215" } },
             error: { iconTheme: { primary: "#ff5a5a", secondary: "#fff" } },
           }}
         />

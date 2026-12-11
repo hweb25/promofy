@@ -1,22 +1,21 @@
 import type { Config } from "tailwindcss";
 
-// "Intelly"-style look with ONE colour family (blue):
-//  - ink: warm black → warm greys (text, sidebar, charts, primary buttons)
-//  - primary: Promofy blue, used as the single accent
-//  - tint: pastel steps of that same blue for the big cards
-// Every other accent palette used in the code (secondary/green, blue, violet,
-// amber, accent) is remapped into that family so nothing clashes.
+// Same look as the app: ink black for actions and text, mint as the single
+// accent. Fills use primary-400 (#3DDC97) with dark text on top; text on white
+// uses primary-600 or darker so it stays readable (WCAG AA).
+// Every other accent palette used in the code (secondary, accent, blue,
+// violet, amber, tint) is remapped into ink/mint so nothing clashes.
 const brand = {
-  50: "#eef4ff",
-  100: "#dce8ff",
-  200: "#bcd3ff",
-  300: "#8fb5ff",
-  400: "#5c8fff",
-  500: "#2f6bff",
-  600: "#1f55e0",
-  700: "#1a45b5",
-  800: "#173a8f",
-  900: "#142f6e",
+  50: "#effcf6",
+  100: "#d7f7e8",
+  200: "#aeefd0",
+  300: "#74e2b3",
+  400: "#3ddc97",
+  500: "#1fbf7e",
+  600: "#0b7d57",
+  700: "#0b6347",
+  800: "#0b5c3e",
+  900: "#083a28",
 };
 
 const config: Config = {
@@ -34,16 +33,16 @@ const config: Config = {
           600: "#000000",
           700: "#111215",
         },
-        accent: { 400: "#8fb5ff", 500: "#5c8fff" },
-        blue: { 50: "#eef4ff", 500: "#5c8fff", 600: "#1f55e0" },
+        accent: { 400: "#74e2b3", 500: "#0b7d57" },
+        blue: { 50: "#effcf6", 500: "#1fbf7e", 600: "#0b7d57" },
         violet: { 50: "#eef1f6", 500: "#5d6b82", 600: "#3a4558" },
-        amber: { 50: "#e6efff", 500: "#4f7fe8", 600: "#2f5fc7", 700: "#244a9e" },
+        amber: { 50: "#fff7e6", 500: "#d98a00", 600: "#b26a00", 700: "#8a5200" },
         tint: {
-          peach: "#cfe0ff",
-          blush: "#e4eeff",
-          cream: "#f2f7ff",
-          coral: "#a9c7ff",
-          sand: "#e3e8f0",
+          peach: "#d7f7e8",
+          blush: "#e9faf2",
+          cream: "#f5fcf8",
+          coral: "#aeefd0",
+          sand: "#eceef2",
         },
         ink: {
           50: "#f5f6f8",
@@ -61,6 +60,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["Plus Jakarta Sans", "system-ui", "sans-serif"],
+        serif: ["Instrument Serif", "Georgia", "serif"],
       },
       borderRadius: {
         "4xl": "2rem",

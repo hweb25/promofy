@@ -50,7 +50,7 @@ export default function Landing() {
             <div className="ml-auto md:ml-0 flex items-center gap-2">
               <LangSwitch dark className="hidden sm:inline-flex" />
               {signedIn ? (
-                <Link href="/dashboard" className="rounded-full bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold px-4 py-2 transition">
+                <Link href="/dashboard" className="rounded-full bg-primary-400 hover:bg-primary-300 text-ink-900 text-sm font-semibold px-4 py-2 transition">
                   {t("Ir al panel", "Open dashboard")}
                 </Link>
               ) : (
@@ -58,7 +58,7 @@ export default function Landing() {
                   <Link href="/auth" className="hidden sm:block rounded-full text-white/80 hover:text-white text-sm font-semibold px-3 py-2">
                     {t("Iniciar sesión", "Sign in")}
                   </Link>
-                  <Link href="/auth?mode=signup" className="rounded-full bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold px-4 py-2 transition">
+                  <Link href="/auth?mode=signup" className="rounded-full bg-primary-400 hover:bg-primary-300 text-ink-900 text-sm font-semibold px-4 py-2 transition">
                     {t("Empieza gratis", "Start free")}
                   </Link>
                 </>
@@ -86,8 +86,8 @@ export default function Landing() {
 
       {/* ---------- Hero ---------- */}
       <section className="relative bg-ink-900 text-white pt-36 pb-24 md:pb-32 overflow-hidden">
-        <div className="absolute -top-40 -left-40 w-[640px] h-[640px] rounded-full bg-primary-500/40 blur-[140px]" />
-        <div className="absolute top-40 right-[-200px] w-[520px] h-[520px] rounded-full bg-primary-700/40 blur-[140px]" />
+        <div className="absolute -top-40 -left-40 w-[640px] h-[640px] rounded-full bg-primary-400/[0.16] blur-[140px]" />
+        <div className="absolute top-40 right-[-200px] w-[520px] h-[520px] rounded-full bg-primary-800/40 blur-[140px]" />
         <div className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:22px_22px]" />
 
         <div className="relative mx-auto max-w-6xl px-6 grid lg:grid-cols-[1.1fr_0.9fr] gap-14 items-center">
@@ -98,7 +98,7 @@ export default function Landing() {
             </span>
             <h1 className="mt-6 text-5xl md:text-6xl lg:text-[68px] leading-[1.02] font-extrabold tracking-[-0.035em]">
               {t("Convierte a quien pasa por tu puerta en ", "Turn people walking by into ")}
-              <span className="bg-gradient-to-r from-primary-300 to-primary-500 bg-clip-text text-transparent">{t("clientes", "customers")}</span>.
+              <span className="font-serif italic font-normal tracking-[-0.01em] text-primary-300">{t("clientes", "customers")}</span>.
             </h1>
             <p className="mt-6 text-lg text-white/65 max-w-xl leading-relaxed">
               {t(
@@ -107,7 +107,7 @@ export default function Landing() {
               )}
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href={signedIn ? "/dashboard" : "/auth?mode=signup"} className="group inline-flex items-center gap-2 rounded-full bg-primary-500 hover:bg-primary-600 px-6 py-3.5 font-semibold transition shadow-lg shadow-primary-500/30">
+              <Link href={signedIn ? "/dashboard" : "/auth?mode=signup"} className="group inline-flex items-center gap-2 rounded-full bg-primary-400 hover:bg-primary-300 text-ink-900 px-6 py-3.5 font-semibold transition shadow-lg shadow-primary-400/20">
                 {signedIn ? t("Ir al panel", "Open dashboard") : t("Crea tu primera oferta gratis", "Create your first offer free")}
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition" />
               </Link>
@@ -183,7 +183,7 @@ export default function Landing() {
           />
           <div className="mt-14 grid md:grid-cols-6 gap-5">
             <div className="md:col-span-4 rounded-[28px] bg-ink-900 text-white p-8 md:p-10 relative overflow-hidden min-h-[320px]">
-              <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-primary-500/40 blur-3xl" />
+              <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-primary-400/[0.16] blur-3xl" />
               <MapPin className="w-7 h-7 text-primary-300" />
               <h3 className="mt-5 text-2xl md:text-3xl max-w-md">{t("Notificaciones por cercanía, con foto", "Proximity notifications, with a photo")}</h3>
               <p className="mt-3 text-white/60 max-w-md">{t("Tus clientes ven la foto de la oferta y tu logo directamente en su pantalla. Respetamos límites para no ser molestos.", "Customers see the offer photo and your logo right on their lock screen. Built-in limits keep it friendly, never spammy.")}</p>
@@ -226,7 +226,7 @@ export default function Landing() {
                 t("Canje con un toque, sin imprimir cupones", "One-tap redemption, no printed coupons"),
               ].map((x) => (
                 <li key={x} className="flex items-center gap-3 font-medium">
-                  <span className="w-6 h-6 rounded-full bg-primary-500 text-white flex items-center justify-center"><Check className="w-3.5 h-3.5" /></span>
+                  <span className="w-6 h-6 rounded-full bg-primary-400 text-ink-900 flex items-center justify-center"><Check className="w-3.5 h-3.5" /></span>
                   {x}
                 </li>
               ))}
@@ -269,7 +269,7 @@ export default function Landing() {
                 }
               >
                 {p.popular && (
-                  <span className="absolute -top-3 left-8 rounded-full bg-primary-500 px-3 py-1 text-xs font-bold text-white">
+                  <span className="absolute -top-3 left-8 rounded-full bg-primary-400 px-3 py-1 text-xs font-bold text-ink-900">
                     {t("Más popular", "Most popular")}
                   </span>
                 )}
@@ -286,7 +286,7 @@ export default function Landing() {
                   href={signedIn ? "/dashboard/subscription" : "/auth?mode=signup"}
                   className={
                     "mt-7 rounded-full py-3 text-center font-semibold transition " +
-                    (p.popular ? "bg-primary-500 hover:bg-primary-600 text-white" : "bg-ink-900 hover:bg-ink-700 text-white")
+                    (p.popular ? "bg-primary-400 hover:bg-primary-300 text-ink-900" : "bg-ink-900 hover:bg-ink-700 text-white")
                   }
                 >
                   {p.price === 0 ? t("Empieza gratis", "Start free") : t("Elegir {plan}", "Choose {plan}").replace("{plan}", tr(p.name))}
@@ -336,10 +336,10 @@ export default function Landing() {
       {/* ---------- Final CTA ---------- */}
       <section className="px-4 pb-6">
         <div className="mx-auto max-w-6xl rounded-[36px] bg-ink-900 text-white px-8 py-16 md:py-20 text-center relative overflow-hidden">
-          <div className="absolute left-1/2 -translate-x-1/2 -top-40 w-[600px] h-[400px] rounded-full bg-primary-500/40 blur-[120px]" />
-          <h2 className="relative text-4xl md:text-5xl max-w-2xl mx-auto">{t("Tu próxima venta está a 100 metros", "Your next sale is 100 metres away")}</h2>
+          <div className="absolute left-1/2 -translate-x-1/2 -top-40 w-[600px] h-[400px] rounded-full bg-primary-400/[0.16] blur-[120px]" />
+          <h2 className="relative text-4xl md:text-5xl max-w-2xl mx-auto">{t("Tu próxima venta está a ", "Your next sale is ")}<span className="font-serif italic font-normal text-primary-300">{t("100 metros", "100 metres away")}</span></h2>
           <p className="relative mt-4 text-white/60 max-w-lg mx-auto">{t("Crea tu cuenta gratis y publica tu primera oferta hoy.", "Create a free account and publish your first offer today.")}</p>
-          <Link href={signedIn ? "/dashboard" : "/auth?mode=signup"} className="relative mt-8 inline-flex items-center gap-2 rounded-full bg-primary-500 hover:bg-primary-600 px-7 py-4 font-semibold transition">
+          <Link href={signedIn ? "/dashboard" : "/auth?mode=signup"} className="relative mt-8 inline-flex items-center gap-2 rounded-full bg-primary-400 hover:bg-primary-300 text-ink-900 px-7 py-4 font-semibold transition">
             {signedIn ? t("Ir al panel", "Open dashboard") : t("Empieza gratis", "Start free")}
             <ArrowRight className="w-4 h-4" />
           </Link>
@@ -455,7 +455,7 @@ function DealsPhone({ t }: { t: (es: string, en: string) => string }) {
             <div key={d.name} className="rounded-[22px] bg-white overflow-hidden shadow-sm">
               <div className="relative h-32">
                 <img src={img(d.photo, 600)} alt="" className="w-full h-full object-cover" />
-                <span className="absolute top-2.5 left-2.5 rounded-full bg-primary-500 text-white text-[11px] font-bold px-2.5 py-1">{d.tag}</span>
+                <span className="absolute top-2.5 left-2.5 rounded-full bg-primary-400 text-ink-900 text-[11px] font-bold px-2.5 py-1">{d.tag}</span>
               </div>
               <div className="p-3 flex items-center gap-2">
                 <div className="min-w-0 flex-1">

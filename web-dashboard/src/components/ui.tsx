@@ -18,7 +18,7 @@ export function BrandLogo({ dark = false, size = "md", className }: { dark?: boo
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={dark ? "/brand/promofy-symbol-white.png" : "/brand/promofy-symbol-blue.png"} alt="" className={cn(sym, "object-contain shrink-0")} />
       <span>
-        <span className={dark ? "text-primary-400" : "text-primary-500"}>Promo</span>
+        <span className={dark ? "text-primary-400" : "text-primary-600"}>Promo</span>
         <span className={dark ? "text-white" : "text-ink-900"}>fy</span>
       </span>
     </span>

@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -27,8 +27,8 @@
   }
 
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 bg-primary-500 text-white px-5 py-2.5 rounded-full font-semibold text-sm
-           hover:bg-primary-600 active:scale-[0.98] transition-all duration-200 disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 bg-primary-400 text-ink-900 px-5 py-2.5 rounded-full font-semibold text-sm
+           hover:bg-primary-300 active:scale-[0.98] transition-all duration-200 disabled:opacity-40;
   }
 
   .btn-success {

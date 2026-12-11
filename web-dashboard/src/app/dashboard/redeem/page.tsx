@@ -268,7 +268,7 @@ export default function RedeemPage() {
                   <div
                     className={cn(
                       "w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0",
-                      result.kind === "success" ? "bg-secondary-50 text-secondary-600" : "bg-primary-50 text-primary-500"
+                      result.kind === "success" ? "bg-secondary-50 text-secondary-600" : "bg-primary-50 text-primary-600"
                     )}
                   >
                     {result.kind === "success" ? <CheckCircle2 className="w-9 h-9" /> : <Ticket className="w-8 h-8" />}
@@ -311,7 +311,7 @@ export default function RedeemPage() {
               <div className="text-sm text-ink-500 mt-1">{tr("Redeemed today")}</div>
             </div>
             <div className="card p-5">
-              <div className="text-3xl font-bold text-primary-500">{pending.length}</div>
+              <div className="text-3xl font-bold text-primary-600">{pending.length}</div>
               <div className="text-sm text-ink-500 mt-1">{tr("Waiting to redeem")}</div>
             </div>
           </div>
@@ -353,7 +353,7 @@ export default function RedeemPage() {
                           <div
                             className={cn(
                               "text-[11px] font-semibold capitalize",
-                              st === "redeemed" ? "text-secondary-600" : st === "claimed" ? "text-primary-500" : "text-ink-300"
+                              st === "redeemed" ? "text-secondary-600" : st === "claimed" ? "text-primary-600" : "text-ink-300"
                             )}
                           >
                             {st === "claimed" ? tr("Tap to redeem") : tr(st)}

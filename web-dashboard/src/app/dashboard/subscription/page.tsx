@@ -97,16 +97,16 @@ export default function SubscriptionPage() {
                 isCurrent && "ring-2 ring-secondary-500 ring-offset-2"
               )}
             >
-              {dark && <div className="absolute -top-20 -right-10 w-48 h-48 rounded-full bg-primary-500/30 blur-3xl pointer-events-none" />}
+              {dark && <div className="absolute -top-20 -right-10 w-48 h-48 rounded-full bg-primary-400/[0.14] blur-3xl pointer-events-none" />}
               <div className="relative">
                 <div className="flex items-center justify-between">
                   <div className={cn("w-11 h-11 rounded-xl flex items-center justify-center", dark ? "bg-white/10" : "bg-primary-50")}>
-                    <plan.icon className={cn("w-5 h-5", dark ? "text-accent-400" : "text-primary-500")} />
+                    <plan.icon className={cn("w-5 h-5", dark ? "text-accent-400" : "text-primary-600")} />
                   </div>
                   {isCurrent ? (
                     <span className="chip bg-secondary-500 text-white">{tr("Current plan")}</span>
                   ) : plan.popular ? (
-                    <span className="chip bg-primary-500 text-white">{tr("Most popular")}</span>
+                    <span className="chip bg-primary-400 text-ink-900">{tr("Most popular")}</span>
                   ) : null}
                 </div>
                 <h3 className="text-xl font-bold mt-5">{tr(plan.name)}</h3>
@@ -114,7 +114,7 @@ export default function SubscriptionPage() {
                   <span className="text-4xl font-extrabold">{tr(plan.price)}</span>
                   <span className={dark ? "text-white/50" : "text-ink-400"}>{tr(plan.period)}</span>
                 </div>
-                <p className={cn("text-sm font-semibold mt-2", dark ? "text-accent-400" : "text-primary-500")}>{tr("Reach: {r}", { r: tr(plan.reach) })}</p>
+                <p className={cn("text-sm font-semibold mt-2", dark ? "text-accent-400" : "text-primary-600")}>{tr("Reach: {r}", { r: tr(plan.reach) })}</p>
 
                 <ul className={cn("mt-6 pt-6 space-y-3 border-t", dark ? "border-white/10" : "border-ink-100")}>
                   {plan.features.map((f) => (

@@ -81,7 +81,7 @@ export default function AuthPage() {
     <div className="min-h-screen flex bg-white">
       {/* Brand panel */}
       <div className="hidden lg:flex lg:w-[52%] relative overflow-hidden bg-ink-900 text-white p-12 flex-col justify-between">
-        <div className="absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-primary-500/30 blur-3xl" />
+        <div className="absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-primary-400/[0.14] blur-3xl" />
         <div className="absolute bottom-0 right-0 w-80 h-80 rounded-full bg-secondary-500/20 blur-3xl" />
         <div
           className="absolute inset-0 opacity-[0.06]"
@@ -103,7 +103,7 @@ export default function AuthPage() {
           <h1 className="text-5xl font-extrabold leading-[1.1] tracking-tight">
             {tr("Turn people walking by")}
             <br />
-            {tr("into")} <span className="bg-gradient-to-r from-primary-400 to-accent-400 bg-clip-text text-transparent">{tr("customers.")}</span>
+            {tr("into")} <span className="font-serif italic font-normal text-primary-300">{tr("customers.")}</span>
           </h1>
           <p className="text-white/60 text-lg mt-6 max-w-md">
             {tr("Send hyper-local offers to phones near your door, redeem them with a QR code and watch the results live.")}
@@ -220,7 +220,7 @@ export default function AuthPage() {
 
             {isLogin && !resetMode && (
               <div className="flex justify-end -mt-1">
-                <button type="button" onClick={() => setResetMode(true)} className="text-sm text-primary-500 font-medium hover:underline">
+                <button type="button" onClick={() => setResetMode(true)} className="text-sm text-primary-600 font-medium hover:underline">
                   {tr("Forgot password?")}
                 </button>
               </div>
