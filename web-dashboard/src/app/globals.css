@@ -31,8 +31,8 @@
   }
 
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 bg-primary-400 text-ink-900 px-5 py-2.5 rounded-full font-semibold text-sm
-           hover:bg-primary-300 active:scale-[0.98] transition-all duration-200 disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 bg-primary-500 text-white px-5 py-2.5 rounded-full font-semibold text-sm
+           hover:bg-primary-600 active:scale-[0.98] transition-all duration-200 disabled:opacity-40;
   }
 
   .btn-success {

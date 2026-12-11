@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               background: "#111215",
               color: "#fff",
             },
-            success: { iconTheme: { primary: "#3ddc97", secondary: "#111215" } },
+            success: { iconTheme: { primary: "#2f6bff", secondary: "#ffffff" } },
             error: { iconTheme: { primary: "#ff5a5a", secondary: "#fff" } },
           }}
         />

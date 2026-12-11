@@ -265,7 +265,7 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                           onClick={() => setDays(on ? days.filter((x) => x !== d.key) : [...days, d.key])}
                           className={cn(
                             "w-12 h-10 rounded-xl text-sm font-semibold transition-all",
-                            on ? "bg-primary-400 text-ink-900 shadow-glow" : "bg-white border border-ink-100 text-ink-400 hover:border-ink-300"
+                            on ? "bg-primary-500 text-white shadow-glow" : "bg-white border border-ink-100 text-ink-400 hover:border-ink-300"
                           )}
                         >
                           {tr(d.short)}
@@ -328,12 +328,12 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                   {/* Card */}
                   <div className="p-3 flex-1">
                     <div className="bg-white rounded-2xl overflow-hidden shadow-soft">
-                      <div className="relative h-36 bg-gradient-to-br from-primary-400 to-accent-500">
+                      <div className="relative h-36 bg-gradient-to-br from-primary-400 to-primary-700">
                         {imageUrl && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={imageUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
                         )}
-                        <span className="absolute top-3 left-3 bg-primary-400 text-ink-900 text-xs font-semibold px-2.5 py-1 rounded-lg shadow">
+                        <span className="absolute top-3 left-3 bg-primary-500 text-white text-xs font-semibold px-2.5 py-1 rounded-lg shadow">
                           {offerLabel(preview)}
                         </span>
                       </div>

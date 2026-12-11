@@ -106,7 +106,7 @@ export default function SubscriptionPage() {
                   {isCurrent ? (
                     <span className="chip bg-secondary-500 text-white">{tr("Current plan")}</span>
                   ) : plan.popular ? (
-                    <span className="chip bg-primary-400 text-ink-900">{tr("Most popular")}</span>
+                    <span className="chip bg-primary-500 text-white">{tr("Most popular")}</span>
                   ) : null}
                 </div>
                 <h3 className="text-xl font-semibold mt-5">{tr(plan.name)}</h3>

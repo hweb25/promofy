@@ -1,21 +1,21 @@
 import type { Config } from "tailwindcss";
 
-// Same look as the app: ink black for actions and text, mint as the single
-// accent. Fills use primary-400 (#3DDC97) with dark text on top; text on white
-// uses primary-600 or darker so it stays readable (WCAG AA).
+// Brand board: ink black for actions and text, Promofy blue (#2F6BFF, the
+// logo colour) as the single accent, pale blue tints for big cards.
+// Fills use primary-500 with white text; text on white uses primary-600.
 // Every other accent palette used in the code (secondary, accent, blue,
-// violet, amber, tint) is remapped into ink/mint so nothing clashes.
+// violet, tint) is remapped into ink/blue so nothing clashes.
 const brand = {
-  50: "#effcf6",
-  100: "#d7f7e8",
-  200: "#aeefd0",
-  300: "#74e2b3",
-  400: "#3ddc97",
-  500: "#1fbf7e",
-  600: "#0b7d57",
-  700: "#0b6347",
-  800: "#0b5c3e",
-  900: "#083a28",
+  50: "#eef4ff",
+  100: "#dde8ff",
+  200: "#bcd3ff",
+  300: "#8fb5ff",
+  400: "#5c8fff",
+  500: "#2f6bff",
+  600: "#1f55e0",
+  700: "#1a45b5",
+  800: "#173a8f",
+  900: "#142f6e",
 };
 
 const config: Config = {
@@ -33,15 +33,15 @@ const config: Config = {
           600: "#000000",
           700: "#111215",
         },
-        accent: { 400: "#74e2b3", 500: "#0b7d57" },
-        blue: { 50: "#effcf6", 500: "#1fbf7e", 600: "#0b7d57" },
+        accent: { 400: "#8fb5ff", 500: "#1a45b5" },
+        blue: { 50: "#eef4ff", 500: "#2f6bff", 600: "#1f55e0" },
         violet: { 50: "#eef1f6", 500: "#5d6b82", 600: "#3a4558" },
         amber: { 50: "#fff7e6", 500: "#d98a00", 600: "#b26a00", 700: "#8a5200" },
         tint: {
-          peach: "#d7f7e8",
-          blush: "#e9faf2",
-          cream: "#f5fcf8",
-          coral: "#aeefd0",
+          peach: "#dde8ff",
+          blush: "#eaf1ff",
+          cream: "#f5f8ff",
+          coral: "#b6ceff",
           sand: "#eceef2",
         },
         ink: {

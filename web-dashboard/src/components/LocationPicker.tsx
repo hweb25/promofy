@@ -47,7 +47,7 @@ export default function LocationPicker({ lat, lng, radius, onChange }: Props) {
       });
 
       const mk = L.marker(start, { draggable: true, icon });
-      const ci = L.circle(start, { radius, color: "#1fbf7e", weight: 2, opacity: 0.5, fillOpacity: 0.08 });
+      const ci = L.circle(start, { radius, color: "#2f6bff", weight: 2, opacity: 0.5, fillOpacity: 0.08 });
       if (lat != null && lng != null) {
         mk.addTo(m);
         ci.addTo(m);

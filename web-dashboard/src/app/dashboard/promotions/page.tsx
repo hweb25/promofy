@@ -267,7 +267,7 @@ function PromotionsInner() {
             const cap = p.max_total_redemptions;
             return (
               <div key={p.id} className="card overflow-hidden group hover:shadow-lift transition-shadow animate-fade-up">
-                <button onClick={() => setEditing(p)} className="relative block w-full h-40 bg-gradient-to-br from-primary-400 to-accent-500 text-left">
+                <button onClick={() => setEditing(p)} className="relative block w-full h-40 bg-gradient-to-br from-primary-400 to-primary-700 text-left">
                   {p.image_url && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={p.image_url} alt="" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -339,7 +339,7 @@ function PromotionsInner() {
                 <tr key={p.id} className="hover:bg-ink-50/60">
                   <td className="px-6 py-3">
                     <button onClick={() => setEditing(p)} className="flex items-center gap-3 text-left">
-                      <span className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-400 to-accent-500 overflow-hidden flex-shrink-0 relative">
+                      <span className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-400 to-primary-700 overflow-hidden flex-shrink-0 relative">
                         {p.image_url && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={p.image_url} alt="" className="w-full h-full object-cover" />
