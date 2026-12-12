@@ -189,7 +189,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> with SingleTicker
         await Permission.notification.request();
       } catch (_) {}
     }
-    final to = widget.to ?? (_isBusiness ? '/business' : '/consumer');
+    // Only a page inside the app (the link could come from outside).
+    final asked = widget.to;
+    final safe = asked != null && asked.startsWith('/') && !asked.startsWith('//') && !asked.startsWith('/welcome');
+    final to = safe ? asked : (_isBusiness ? '/business' : '/consumer');
     WelcomeGate.instance.done();
     if (mounted) context.go(to);
   }
