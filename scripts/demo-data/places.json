@@ -922,5 +922,305 @@
   "category": "food_truck",
   "city": "Ciudad de México",
   "slug": "paletas-del-parque"
+ },
+ {
+  "name": "Arrossos de la Reina",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "arrossos-de-la-reina"
+ },
+ {
+  "name": "Taula de Sueca",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "taula-de-sueca"
+ },
+ {
+  "name": "Brasa del Turia",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "brasa-del-turia"
+ },
+ {
+  "name": "Trattoria Quart",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "trattoria-quart"
+ },
+ {
+  "name": "Sushi Cadis",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "sushi-cadis"
+ },
+ {
+  "name": "Ramen Benlliure",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "ramen-benlliure"
+ },
+ {
+  "name": "Tacos La Barraca",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "tacos-la-barraca"
+ },
+ {
+  "name": "Casa Literat",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "casa-literat"
+ },
+ {
+  "name": "Grill Colón",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "grill-colon"
+ },
+ {
+  "name": "Mediterrani Jorge Juan",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "mediterrani-jorge-juan"
+ },
+ {
+  "name": "Pizzeria Benimaclet",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "pizzeria-benimaclet"
+ },
+ {
+  "name": "La Cuina de Campanar",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "la-cuina-de-campanar"
+ },
+ {
+  "name": "Thai Puerto Rico",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "thai-puerto-rico"
+ },
+ {
+  "name": "Marisquería Neptú",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "marisqueria-neptu"
+ },
+ {
+  "name": "Bodegueta de Cavallers",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "bodegueta-de-cavallers"
+ },
+ {
+  "name": "Green Bowl Blasco",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "green-bowl-blasco"
+ },
+ {
+  "name": "Kebab Mestalla",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "kebab-mestalla"
+ },
+ {
+  "name": "Asador Ciutat de les Arts",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "asador-ciutat-de-les-arts"
+ },
+ {
+  "name": "Cafè del Tossal",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "cafe-del-tossal"
+ },
+ {
+  "name": "Horchatería Dénia",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "horchateria-denia"
+ },
+ {
+  "name": "Tostadors de Benimaclet",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "tostadors-de-benimaclet"
+ },
+ {
+  "name": "Brunch Cuba",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "brunch-cuba"
+ },
+ {
+  "name": "Cafè de la Mar",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "cafe-de-la-mar"
+ },
+ {
+  "name": "Lletra i Cafè",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "lletra-i-cafe"
+ },
+ {
+  "name": "Matcha Sorní",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "matcha-sorni"
+ },
+ {
+  "name": "Cafè Mercat Central",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "cafe-mercat-central"
+ },
+ {
+  "name": "Smoothie Campanar",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "smoothie-campanar"
+ },
+ {
+  "name": "Cafè Pintor",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "cafe-pintor"
+ },
+ {
+  "name": "Granja Puerto",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "granja-puerto"
+ },
+ {
+  "name": "Kafè Algirós",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "kafe-algiros"
+ },
+ {
+  "name": "Vermuteria Russafa",
+  "category": "bar",
+  "city": "Valencia",
+  "slug": "vermuteria-russafa"
+ },
+ {
+  "name": "Cocteleria Cavallers",
+  "category": "bar",
+  "city": "Valencia",
+  "slug": "cocteleria-cavallers"
+ },
+ {
+  "name": "Cervecería Cabanyal",
+  "category": "bar",
+  "city": "Valencia",
+  "slug": "cerveceria-cabanyal"
+ },
+ {
+  "name": "Bar de Vins Colón",
+  "category": "bar",
+  "city": "Valencia",
+  "slug": "bar-de-vins-colon"
+ },
+ {
+  "name": "Terraza Malva-rosa",
+  "category": "bar",
+  "city": "Valencia",
+  "slug": "terraza-malva-rosa"
+ },
+ {
+  "name": "Whisky Bar Jorge Juan",
+  "category": "bar",
+  "city": "Valencia",
+  "slug": "whisky-bar-jorge-juan"
+ },
+ {
+  "name": "Bar Benimaclet",
+  "category": "bar",
+  "city": "Valencia",
+  "slug": "bar-benimaclet"
+ },
+ {
+  "name": "Sidrería Mestalla",
+  "category": "bar",
+  "city": "Valencia",
+  "slug": "sidreria-mestalla"
+ },
+ {
+  "name": "Rooftop Ciutat Vella",
+  "category": "bar",
+  "city": "Valencia",
+  "slug": "rooftop-ciutat-vella"
+ },
+ {
+  "name": "Forn de Russafa",
+  "category": "bakery",
+  "city": "Valencia",
+  "slug": "forn-de-russafa"
+ },
+ {
+  "name": "Pastisseria del Carme",
+  "category": "bakery",
+  "city": "Valencia",
+  "slug": "pastisseria-del-carme"
+ },
+ {
+  "name": "Fleca Benimaclet",
+  "category": "bakery",
+  "city": "Valencia",
+  "slug": "fleca-benimaclet"
+ },
+ {
+  "name": "Obrador Cabanyal",
+  "category": "bakery",
+  "city": "Valencia",
+  "slug": "obrador-cabanyal"
+ },
+ {
+  "name": "Croissanteria Eixample",
+  "category": "bakery",
+  "city": "Valencia",
+  "slug": "croissanteria-eixample"
+ },
+ {
+  "name": "Pastelería Campanar",
+  "category": "bakery",
+  "city": "Valencia",
+  "slug": "pasteleria-campanar"
+ },
+ {
+  "name": "Panadería Patraix",
+  "category": "bakery",
+  "city": "Valencia",
+  "slug": "panaderia-patraix"
+ },
+ {
+  "name": "Bocata Truck Marina",
+  "category": "food_truck",
+  "city": "Valencia",
+  "slug": "bocata-truck-marina"
+ },
+ {
+  "name": "Arepa Truck Túria",
+  "category": "food_truck",
+  "city": "Valencia",
+  "slug": "arepa-truck-turia"
+ },
+ {
+  "name": "Gelat Truck Platja",
+  "category": "food_truck",
+  "city": "Valencia",
+  "slug": "gelat-truck-platja"
+ },
+ {
+  "name": "Smash Truck Ciutat de les Arts",
+  "category": "food_truck",
+  "city": "Valencia",
+  "slug": "smash-truck-ciutat-de-les-arts"
  }
 ]
