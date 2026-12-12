@@ -34,6 +34,9 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
         .from("businesses")
         .select("*")
         .eq("owner_id", user.id)
+        // An owner can have more than one row; use the newest instead of failing.
+        .order("created_at", { ascending: false })
+        .limit(1)
         .maybeSingle();
       setBusiness((data as Business) ?? null);
     } else {

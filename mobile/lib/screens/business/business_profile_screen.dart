@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:go_router/go_router.dart';
 import '../../config/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/business_provider.dart';
+import '../../services/location_service.dart';
 import '../../widgets/effects.dart';
 import '../../widgets/account_actions.dart';
 
@@ -51,66 +53,106 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
       return;
     }
 
+    if (_isLoading) return;
     HapticFeedback.mediumImpact();
     setState(() => _isLoading = true);
 
     try {
       final service = ref.read(businessServiceProvider);
-      final data = {
+      final address = _addressController.text.trim();
+      final city = _cityController.text.trim();
+      final data = <String, dynamic>{
         'name': _nameController.text.trim(),
         'description': _descriptionController.text.trim(),
         'category': _category,
-        'address_line1': _addressController.text.trim(),
-        'city': _cityController.text.trim(),
-        'country': 'MX',
+        'address_line1': address,
+        'city': city,
         'phone': _phoneController.text.trim(),
-        'latitude': 4.7110, // TODO: Use actual geocoded location
-        'longitude': -74.0721,
       };
 
-      if (_isExisting) {
-        final business = ref.read(myBusinessProvider).valueOrNull!;
-        await service.updateBusiness(business.id, data);
+      // Never create a second business: if one exists (another device, a
+      // stale screen), update it.
+      final existing = await service.getMyBusiness();
+      final spot = await _locate(address, city);
+
+      if (spot != null) {
+        data['latitude'] = spot.lat;
+        data['longitude'] = spot.lng;
+        if (spot.country != null) data['country'] = spot.country;
+      } else if (existing == null) {
+        _showError('No encontramos esa dirección. Revisa la dirección y la ciudad, o activa la ubicación.');
+        return;
+      }
+
+      if (existing != null) {
+        await service.updateBusiness(existing.id, data);
       } else {
+        data.putIfAbsent('country', () => 'MX');
         await service.createBusiness(data);
       }
 
       ref.invalidate(myBusinessProvider);
+      final created = existing == null;
+      _isExisting = true;
 
       if (mounted) {
         HapticFeedback.heavyImpact();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Negocio guardado',
-                style: TextStyle(
-                    fontFamily: 'Jakarta', fontWeight: FontWeight.w600)),
+            content:
+                const Text('Negocio guardado', style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600)),
             backgroundColor: AppTheme.successColor,
             behavior: SnackBarBehavior.floating,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
           ),
         );
+        // A new business goes straight to its dashboard.
+        if (created) context.go('/business');
       }
     } catch (e) {
-      if (mounted) {
-        HapticFeedback.heavyImpact();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('No se pudo guardar. Inténtalo de nuevo.',
-                style: TextStyle(
-                    fontFamily: 'Jakarta', fontWeight: FontWeight.w500)),
-            backgroundColor: AppTheme.errorColor,
-            behavior: SnackBarBehavior.floating,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          ),
-        );
-      }
+      _showError('No se pudo guardar. Inténtalo de nuevo.');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  /// Where the business is: its address first, else this phone's position.
+  Future<({double lat, double lng, String? country})?> _locate(String address, String city) async {
+    try {
+      final found = await locationFromAddress([address, city].where((s) => s.isNotEmpty).join(', '));
+      if (found.isNotEmpty) {
+        final p = found.first;
+        return (lat: p.latitude, lng: p.longitude, country: await _countryAt(p.latitude, p.longitude));
+      }
+    } catch (_) {}
+    final pos = await LocationService().getCurrentPosition();
+    if (pos == null) return null;
+    return (lat: pos.latitude, lng: pos.longitude, country: await _countryAt(pos.latitude, pos.longitude));
+  }
+
+  Future<String?> _countryAt(double lat, double lng) async {
+    try {
+      final marks = await placemarkFromCoordinates(lat, lng);
+      final code = marks.isEmpty ? null : marks.first.isoCountryCode;
+      return (code == null || code.length != 2) ? null : code.toUpperCase();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _showError(String message) {
+    if (!mounted) return;
+    HapticFeedback.heavyImpact();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message, style: const TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w500)),
+        backgroundColor: AppTheme.errorColor,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      ),
+    );
   }
 
   @override
@@ -219,13 +261,15 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
                   ('cafe', 'Cafetería', Icons.coffee),
                   ('food_truck', 'Food truck', Icons.delivery_dining),
                   ('bakery', 'Panadería', Icons.cake),
-                ].map((c) => ChoiceChip(
-                  avatar: Icon(c.$3, size: 18),
-                  label: Text(c.$2),
-                  selected: _category == c.$1,
-                  onSelected: (_) => setState(() => _category = c.$1),
-                  selectedColor: AppTheme.primaryColor.withOpacity(0.2),
-                )).toList(),
+                ]
+                    .map((c) => ChoiceChip(
+                          avatar: Icon(c.$3, size: 18),
+                          label: Text(c.$2),
+                          selected: _category == c.$1,
+                          onSelected: (_) => setState(() => _category = c.$1),
+                          selectedColor: AppTheme.primaryColor.withOpacity(0.2),
+                        ))
+                    .toList(),
               ),
               const SizedBox(height: 16),
 
@@ -263,15 +307,15 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.workspace_premium_rounded,
-                            color: AppTheme.secondaryColor),
+                        const Icon(Icons.workspace_premium_rounded, color: AppTheme.secondaryColor),
                         const SizedBox(width: 12),
                         const Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text('Plan de suscripción', style: TextStyle(fontWeight: FontWeight.w600)),
-                              Text('Administra tu plan y facturación', style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
+                              Text('Administra tu plan y facturación',
+                                  style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
                             ],
                           ),
                         ),
@@ -303,8 +347,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: _isLoading ? null : AppTheme.primaryGradient,
-                color:
-                    _isLoading ? AppTheme.primaryColor.withOpacity(0.4) : null,
+                color: _isLoading ? AppTheme.primaryColor.withOpacity(0.4) : null,
                 borderRadius: BorderRadius.circular(18),
                 boxShadow: _isLoading ? [] : AppTheme.floatingShadow,
               ),
@@ -313,15 +356,11 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.transparent,
                   shadowColor: Colors.transparent,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                 ),
                 child: _isLoading
                     ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2.5, color: Colors.white))
+                        width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
                     : Text(
                         _isExisting ? 'Guardar cambios' : 'Crear negocio',
                         style: const TextStyle(

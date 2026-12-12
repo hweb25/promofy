@@ -5,22 +5,19 @@ import '../models/business.dart';
 class BusinessService {
   final _client = SupabaseService.client;
 
-  // Get business by owner
+  // The owner's business. An owner can end up with more than one row, so take
+  // the newest instead of failing. Only "no rows" means "no business yet": a
+  // network error is thrown so the screen offers a retry rather than the
+  // set-up form (which would create another business).
   Future<Business?> getMyBusiness() async {
     final userId = SupabaseService.currentUserId;
     if (userId == null) return null;
 
-    try {
-      final response = await _client
-          .from('businesses')
-          .select()
-          .eq('owner_id', userId)
-          .single();
+    final rows =
+        await _client.from('businesses').select().eq('owner_id', userId).order('created_at', ascending: false).limit(1);
 
-      return Business.fromJson(response);
-    } catch (e) {
-      return null;
-    }
+    if (rows.isEmpty) return null;
+    return Business.fromJson(rows.first);
   }
 
   // Create business
@@ -31,11 +28,7 @@ class BusinessService {
     data['location'] = 'POINT($lng $lat)';
     data['owner_id'] = SupabaseService.currentUserId;
 
-    final response = await _client
-        .from('businesses')
-        .insert(data)
-        .select()
-        .single();
+    final response = await _client.from('businesses').insert(data).select().single();
 
     return Business.fromJson(response);
   }
@@ -53,11 +46,7 @@ class BusinessService {
 
   // Get business analytics
   Future<Map<String, dynamic>> getAnalytics(String businessId) async {
-    final response = await _client
-        .from('business_analytics_summary')
-        .select()
-        .eq('business_id', businessId)
-        .single();
+    final response = await _client.from('business_analytics_summary').select().eq('business_id', businessId).single();
 
     return response;
   }

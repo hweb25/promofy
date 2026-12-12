@@ -30,7 +30,7 @@ export async function requireBusinessOwner(
     .select("id, name, stripe_customer_id")
     .eq("owner_id", data.user.id);
   if (businessId) query = query.eq("id", businessId);
-  const { data: business } = await query.limit(1).maybeSingle();
+  const { data: business } = await query.order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (!business) return { error: "Business not found", status: 403 };
 
   return { user: data.user, business: business as OwnedBusiness };
