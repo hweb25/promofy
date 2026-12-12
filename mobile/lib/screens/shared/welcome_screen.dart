@@ -80,6 +80,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> with SingleTicker
   bool _held = false;
   bool _busy = false;
   bool _permsGranted = false;
+  bool _onSegment = true;
+  DateTime _lastSeek = DateTime(2000);
 
   bool get _isBusiness {
     final to = widget.to;
@@ -113,7 +115,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> with SingleTicker
       await c.initialize();
       await c.setVolume(0);
       c.addListener(_keepInSegment);
-      if (_index > 0) await c.seekTo(_segment * _index);
+      if (_index > 0) _seek(_segment * _index);
       if (!_held) await c.play();
       if (mounted) setState(() => _videoReady = true);
     } catch (e) {
@@ -122,13 +124,26 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> with SingleTicker
     }
   }
 
-  /// Each benefit has its own 5 s of video; on the last one, loop it.
+  void _seek(Duration to) {
+    _lastSeek = DateTime.now();
+    _video?.seekTo(to);
+  }
+
+  /// Each benefit has its own 5 s of video; on the last one, loop it. Until
+  /// the video is really on this benefit's clip, its still photo stays on top.
   void _keepInSegment() {
     final c = _video;
     if (c == null || !c.value.isInitialized) return;
+    final pos = c.value.position;
     final start = _segment * _index;
     final end = start + _segment - const Duration(milliseconds: 60);
-    if (c.value.position >= end) c.seekTo(start + const Duration(milliseconds: 350));
+    if (pos >= end) {
+      _seek(start + const Duration(milliseconds: 350));
+      return;
+    }
+    final on = pos >= start - const Duration(milliseconds: 250);
+    if (on != _onSegment && mounted) setState(() => _onSegment = on);
+    if (!on && DateTime.now().difference(_lastSeek) > const Duration(seconds: 1)) _seek(start);
   }
 
   Future<void> _checkPermissions() async {
@@ -143,8 +158,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> with SingleTicker
   void _go(int i) {
     if (i < 0 || i >= _slides.length) return;
     HapticFeedback.selectionClick();
-    setState(() => _index = i);
-    _video?.seekTo(_segment * i);
+    setState(() {
+      _index = i;
+      _onSegment = false; // the still photo covers the jump
+    });
+    _seek(_segment * i);
     _progress
       ..reset()
       ..forward();
@@ -230,6 +248,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> with SingleTicker
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: _VideoCard(
                     video: _videoReady ? _video : null,
+                    showVideo: _onSegment,
                     index: _index,
                     count: slides.length,
                     progress: _progress,
@@ -340,6 +359,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> with SingleTicker
 
 class _VideoCard extends StatelessWidget {
   final VideoPlayerController? video;
+  final bool showVideo;
   final int index;
   final int count;
   final Animation<double> progress;
@@ -350,6 +370,7 @@ class _VideoCard extends StatelessWidget {
 
   const _VideoCard({
     required this.video,
+    required this.showVideo,
     required this.index,
     required this.count,
     required this.progress,
@@ -395,10 +416,14 @@ class _VideoCard extends StatelessWidget {
                 ),
               ),
               if (v != null && v.value.isInitialized)
-                FittedBox(
-                  fit: BoxFit.cover,
-                  clipBehavior: Clip.hardEdge,
-                  child: SizedBox(width: v.value.size.width, height: v.value.size.height, child: VideoPlayer(v)),
+                AnimatedOpacity(
+                  duration: const Duration(milliseconds: 220),
+                  opacity: showVideo ? 1 : 0,
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    clipBehavior: Clip.hardEdge,
+                    child: SizedBox(width: v.value.size.width, height: v.value.size.height, child: VideoPlayer(v)),
+                  ),
                 ),
 
               // Soft shade under the progress bars and the card
