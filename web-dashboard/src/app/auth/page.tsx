@@ -141,7 +141,7 @@ export default function AuthPage() {
 
             <div className="flex flex-col gap-3">
               {[
-                { icon: MapPin, v: "5 km", l: tr("Max reach"), img: "1559339352-11d035aa65de" },
+                { icon: MapPin, v: "2 km", l: tr("Free reach"), img: "1559339352-11d035aa65de" },
                 { icon: Bell, v: "5 s", l: tr("Delivery"), img: "1510557880182-3d4d3cba35a5" },
                 { icon: QrCode, v: tr("1 tap"), l: tr("Redemption"), img: "1556742111-a301076d9d18" },
               ].map((s) => (

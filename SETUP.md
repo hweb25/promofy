@@ -160,13 +160,12 @@ Open http://localhost:3000
 ## Step 4: Stripe Setup (Payments)
 
 1. Create a Stripe account at https://stripe.com
-2. Create Products & Prices:
-   - **Premium**: $49/mo and $79/mo
-   - **Gold**: $129/mo and $199/mo
+2. No products or prices to create: checkout charges the prices in
+   `web-dashboard/src/lib/plans.ts` and stores the package in the
+   subscription's metadata.
 3. Set up a webhook endpoint pointing to your Supabase Edge Function:
    - URL: `https://YOUR_PROJECT.supabase.co/functions/v1/stripe-webhook`
    - Events: `checkout.session.completed`, `customer.subscription.*`, `invoice.payment_failed`
-4. Update the price IDs in `supabase/functions/stripe-webhook/index.ts`
 
 ---
 
@@ -211,8 +210,13 @@ Open http://localhost:3000
 
 ## Subscription Tiers
 
-| Tier | Price | Geofence | Promotions | Features |
+Defined once per place: `web-dashboard/src/lib/plans.ts` (web + checkout),
+`mobile/lib/config/app_config.dart` + `subscription_screen.dart` (app) and
+`tier_radius()` in `supabase/migrations/011_package_reach.sql` (database).
+
+| Package (tier) | Price | Reach | Live promotions | Extras |
 |------|-------|----------|------------|----------|
-| Free/Basic | $0-15/mo | 50-100m | 1 | Basic analytics |
-| Premium | $49-79/mo | 500m-1km | Up to 3 | Advanced analytics |
-| Gold | $129-199/mo | 2-5km | Unlimited | Priority listing |
+| Local (`free`) | Free | 2 km | 1 | Basic analytics |
+| Zona (`premium`) | $19/mo | 5 km | Up to 3 | Advanced analytics, priority support |
+| Ciudad (`gold`) | $49/mo | Whole city | Unlimited | Priority listing |
+| Estado (`state`) | $99/mo | Whole state | Unlimited | Top listing, account manager |

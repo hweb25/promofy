@@ -2,15 +2,187 @@
 -- Promofy: everything the live database still needs, in one file.
 -- Paste it all into Supabase → SQL Editor → Run. Safe to run more than once.
 --
+--   004  push a new deal to phones nearby, even with the app closed
+--   005  packages: Local, Zona, Ciudad, Estado (+ city/state on profiles)
 --   006  coupons that work offline, safer sign-up roles
 --   007  security: private profiles, safer functions, account deletion
 --   008  customer name on each coupon + live "applied" updates
 --   009  Validar código: customer's name and login photo for the business
 --   010  fixes "Upload failed: new row violates row-level security policy"
+--   011  package reach: Local 2 km, Zona 5 km, Ciudad, Estado
 --
 -- Generated from supabase/migrations/ by scripts/build-pending-sql.sh;
 -- edit the migrations, not this file.
 -- =====================================================================
+
+
+-- ─────────────────────────────── 004_push ───────────────────────────────
+
+-- ============================================
+-- 004: Server push for new deals
+-- When a deal goes live, phones last seen near the business get a push
+-- (through the notify-deal Edge Function), even if the app is closed.
+-- ============================================
+
+CREATE EXTENSION IF NOT EXISTS pg_net;
+
+-- Last known position of each phone (sent by the app while it is open).
+ALTER TABLE profiles
+    ADD COLUMN IF NOT EXISTS last_location GEOGRAPHY(POINT, 4326),
+    ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ;
+
+CREATE INDEX IF NOT EXISTS idx_profiles_last_location ON profiles USING GIST (last_location);
+
+CREATE OR REPLACE FUNCTION update_my_location(lat DOUBLE PRECISION, lng DOUBLE PRECISION)
+RETURNS VOID AS $$
+    UPDATE profiles
+       SET last_location = ST_SetSRID(ST_MakePoint(lng, lat), 4326)::geography,
+           last_seen_at  = NOW()
+     WHERE id = auth.uid();
+$$ LANGUAGE sql SECURITY DEFINER SET search_path = public, extensions;
+
+REVOKE ALL ON FUNCTION update_my_location(DOUBLE PRECISION, DOUBLE PRECISION) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION update_my_location(DOUBLE PRECISION, DOUBLE PRECISION) TO authenticated;
+
+-- Who should hear about a deal: seen nearby in the last 7 days, has a push
+-- token, and passes the per-business cooldown and daily cap.
+-- Reach is the business's paid radius, but never less than 1 km.
+CREATE OR REPLACE FUNCTION get_push_audience(p_promotion_id UUID)
+RETURNS TABLE (
+    consumer_id UUID,
+    push_token TEXT,
+    device_platform TEXT,
+    distance_meters DOUBLE PRECISION,
+    latitude DOUBLE PRECISION,
+    longitude DOUBLE PRECISION
+) AS $$
+    SELECT pr.id, pr.push_token, pr.device_platform,
+           ST_Distance(pr.last_location, b.location),
+           ST_Y(pr.last_location::geometry), ST_X(pr.last_location::geometry)
+      FROM promotions p
+      JOIN businesses b ON b.id = p.business_id
+      JOIN profiles pr ON pr.push_token IS NOT NULL
+                      AND pr.is_active
+                      AND pr.last_location IS NOT NULL
+                      AND pr.last_seen_at > NOW() - INTERVAL '7 days'
+                      AND pr.id <> b.owner_id
+                      AND ST_DWithin(pr.last_location, b.location,
+                                     GREATEST(COALESCE(b.geofence_radius_meters, 100), 1000))
+     WHERE p.id = p_promotion_id
+       AND can_send_notification(pr.id, b.id, 24, COALESCE(pr.max_daily_notifications, 2));
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, extensions;
+
+REVOKE ALL ON FUNCTION get_push_audience(UUID) FROM PUBLIC, anon, authenticated;
+
+-- Private settings the trigger needs (function URL + shared secret).
+-- Filled in at deploy time; not readable by app users.
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;
+CREATE TABLE IF NOT EXISTS private.settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+
+CREATE OR REPLACE FUNCTION private.notify_deal_live()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_url TEXT;
+    v_secret TEXT;
+BEGIN
+    IF NEW.status = 'active'
+       AND NEW.starts_at <= NOW() AND NEW.ends_at >= NOW()
+       AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'active') THEN
+        SELECT value INTO v_url FROM private.settings WHERE key = 'notify_deal_url';
+        SELECT value INTO v_secret FROM private.settings WHERE key = 'push_hook_secret';
+        IF v_url IS NOT NULL AND v_secret IS NOT NULL THEN
+            PERFORM net.http_post(
+                url := v_url,
+                body := jsonb_build_object('promotion_id', NEW.id),
+                headers := jsonb_build_object('Content-Type', 'application/json',
+                                              'x-promofy-hook', v_secret)
+            );
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, extensions;
+
+DROP TRIGGER IF EXISTS promotions_notify_live ON promotions;
+CREATE TRIGGER promotions_notify_live
+    AFTER INSERT OR UPDATE OF status ON promotions
+    FOR EACH ROW EXECUTE FUNCTION private.notify_deal_live();
+
+
+-- ─────────────────────────────── 005_packages ───────────────────────────────
+
+-- Packages = how far a business's notifications reach.
+--   free    "Local"  5 km around the business
+--   premium "Zona"   15 km
+--   gold    "Ciudad" everyone in the business's city
+--   state   "Estado" everyone in the business's state
+-- City / state come from the business settings and from the city the
+-- customer chose in the app (saved to profiles.city / profiles.state).
+
+ALTER TYPE subscription_tier ADD VALUE IF NOT EXISTS 'state';
+
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS city TEXT;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS state TEXT;
+
+-- Radius stored on the business follows its package (the app's local
+-- proximity check uses it too).
+ALTER TABLE businesses ALTER COLUMN geofence_radius_meters SET DEFAULT 5000;
+UPDATE businesses
+   SET geofence_radius_meters = CASE subscription_tier::text
+         WHEN 'premium' THEN 15000
+         WHEN 'gold'    THEN 40000
+         WHEN 'state'   THEN 300000
+         ELSE 5000 END;
+
+-- "Mérida" = "merida", "Nuevo León" = "nuevo leon"
+CREATE OR REPLACE FUNCTION place_key(p TEXT) RETURNS TEXT AS $$
+    SELECT NULLIF(lower(translate(btrim(p), 'ÁÉÍÓÚÜÑáéíóúüñ', 'AEIOUUNaeiouun')), '');
+$$ LANGUAGE sql IMMUTABLE;
+
+-- Who should hear about a deal. Everyone must have a push token, have opened
+-- the app in the last 30 days, and pass the per-business cooldown/daily cap.
+DROP FUNCTION IF EXISTS get_push_audience(UUID);
+CREATE FUNCTION get_push_audience(p_promotion_id UUID)
+RETURNS TABLE (
+    consumer_id UUID,
+    push_token TEXT,
+    device_platform TEXT,
+    distance_meters DOUBLE PRECISION,
+    latitude DOUBLE PRECISION,
+    longitude DOUBLE PRECISION
+) AS $$
+    SELECT pr.id, pr.push_token, pr.device_platform,
+           CASE WHEN pr.last_location IS NOT NULL THEN ST_Distance(pr.last_location, b.location) END,
+           ST_Y(pr.last_location::geometry), ST_X(pr.last_location::geometry)
+      FROM promotions p
+      JOIN businesses b ON b.id = p.business_id
+      JOIN profiles pr ON pr.push_token IS NOT NULL
+                      AND pr.is_active
+                      AND pr.id <> b.owner_id
+                      AND COALESCE(pr.last_seen_at, pr.updated_at) > NOW() - INTERVAL '30 days'
+     WHERE p.id = p_promotion_id
+       AND (
+            -- Local / Zona: by distance, with a fresh location (last 7 days)
+            (pr.last_location IS NOT NULL
+             AND pr.last_seen_at > NOW() - INTERVAL '7 days'
+             AND ST_DWithin(pr.last_location, b.location,
+                   CASE b.subscription_tier::text
+                     WHEN 'premium' THEN 15000
+                     WHEN 'gold'    THEN 40000
+                     WHEN 'state'   THEN 300000
+                     ELSE 5000 END))
+            -- Ciudad: same city
+         OR (b.subscription_tier::text IN ('gold', 'state')
+             AND place_key(pr.city) = place_key(b.city))
+            -- Estado: same state
+         OR (b.subscription_tier::text = 'state'
+             AND place_key(pr.state) = place_key(b.state))
+       )
+       AND can_send_notification(pr.id, b.id, 24, COALESCE(pr.max_daily_notifications, 2));
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, extensions;
+
+REVOKE ALL ON FUNCTION get_push_audience(UUID) FROM PUBLIC, anon, authenticated;
 
 
 -- ─────────────────────────────── 006_coupons ───────────────────────────────
@@ -662,3 +834,95 @@ drop policy if exists "Owners delete business assets" on storage.objects;
 create policy "Owners delete business assets" on storage.objects
   for delete to authenticated
   using (bucket_id = 'business-assets' and public.owns_business_folder(objects.name));
+
+
+-- ─────────────────────────────── 011_package_reach ───────────────────────────────
+
+-- ============================================
+-- 011: package reach, one place for the numbers
+--   free    "Local"   2 km around the business              (gratis)
+--   premium "Zona"    5 km                                    ($19/mes)
+--   gold    "Ciudad"  everyone in the business's city (30 km) ($49/mes)
+--   state   "Estado"  everyone in the business's state (250 km) ($99/mes)
+-- Keep in step with web-dashboard/src/lib/plans.ts,
+-- mobile/lib/config/app_config.dart and supabase/functions/stripe-webhook.
+-- Needs 005 (profiles.city/state, place_key) and 007 (is_api_user).
+-- ============================================
+
+CREATE OR REPLACE FUNCTION tier_radius(p_tier TEXT) RETURNS INTEGER AS $$
+    SELECT CASE p_tier
+             WHEN 'premium' THEN 5000
+             WHEN 'gold'    THEN 30000
+             WHEN 'state'   THEN 250000
+             ELSE 2000 END;
+$$ LANGUAGE sql IMMUTABLE;
+
+ALTER TABLE businesses ALTER COLUMN geofence_radius_meters SET DEFAULT 2000;
+UPDATE businesses
+   SET geofence_radius_meters = tier_radius(subscription_tier::text)
+ WHERE geofence_radius_meters IS DISTINCT FROM tier_radius(subscription_tier::text);
+
+-- New businesses start on Local with its reach (007 set 5 km).
+CREATE OR REPLACE FUNCTION protect_business() RETURNS TRIGGER AS $$
+BEGIN
+    IF is_api_user() THEN
+        IF TG_OP = 'INSERT' THEN
+            NEW.subscription_tier       := 'free';
+            NEW.stripe_customer_id      := NULL;
+            NEW.stripe_subscription_id  := NULL;
+            NEW.subscription_expires_at := NULL;
+            NEW.geofence_radius_meters  := tier_radius('free');
+            NEW.is_verified             := false;
+            NEW.verified_at             := NULL;
+        ELSE
+            NEW.subscription_tier       := OLD.subscription_tier;
+            NEW.stripe_customer_id      := OLD.stripe_customer_id;
+            NEW.stripe_subscription_id  := OLD.stripe_subscription_id;
+            NEW.subscription_expires_at := OLD.subscription_expires_at;
+            NEW.geofence_radius_meters  := OLD.geofence_radius_meters;
+            NEW.is_verified             := OLD.is_verified;
+            NEW.verified_at             := OLD.verified_at;
+            NEW.owner_id                := OLD.owner_id;
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SET search_path = public;
+
+-- Who hears about a deal (same rules as 005, radius from tier_radius()).
+DROP FUNCTION IF EXISTS get_push_audience(UUID);
+CREATE FUNCTION get_push_audience(p_promotion_id UUID)
+RETURNS TABLE (
+    consumer_id UUID,
+    push_token TEXT,
+    device_platform TEXT,
+    distance_meters DOUBLE PRECISION,
+    latitude DOUBLE PRECISION,
+    longitude DOUBLE PRECISION
+) AS $$
+    SELECT pr.id, pr.push_token, pr.device_platform,
+           CASE WHEN pr.last_location IS NOT NULL THEN ST_Distance(pr.last_location, b.location) END,
+           ST_Y(pr.last_location::geometry), ST_X(pr.last_location::geometry)
+      FROM promotions p
+      JOIN businesses b ON b.id = p.business_id
+      JOIN profiles pr ON pr.push_token IS NOT NULL
+                      AND pr.is_active
+                      AND pr.id <> b.owner_id
+                      AND COALESCE(pr.last_seen_at, pr.updated_at) > NOW() - INTERVAL '30 days'
+     WHERE p.id = p_promotion_id
+       AND (
+            -- Local / Zona: by distance, with a fresh location (last 7 days)
+            (pr.last_location IS NOT NULL
+             AND pr.last_seen_at > NOW() - INTERVAL '7 days'
+             AND ST_DWithin(pr.last_location, b.location, tier_radius(b.subscription_tier::text)))
+            -- Ciudad: same city
+         OR (b.subscription_tier::text IN ('gold', 'state')
+             AND place_key(pr.city) = place_key(b.city))
+            -- Estado: same state
+         OR (b.subscription_tier::text = 'state'
+             AND place_key(pr.state) = place_key(b.state))
+       )
+       AND can_send_notification(pr.id, b.id, 24, COALESCE(pr.max_daily_notifications, 2));
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, extensions;
+
+REVOKE ALL ON FUNCTION get_push_audience(UUID) FROM PUBLIC, anon, authenticated;

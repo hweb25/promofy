@@ -26,74 +26,85 @@ class SubscriptionScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
 
-            // Free Plan
+            // Same packages, prices and reach as the web (web-dashboard/src/lib/plans.ts).
             _PlanCard(
               tier: 'free',
-              name: 'Básico',
+              name: 'Local',
               price: 'Gratis',
               priceSubtitle: 'para siempre',
-              radius: '50 - 100m',
+              radius: '2 km',
               features: [
+                'Notificaciones a 2 km a la redonda',
                 '1 promoción activa',
                 'Estadísticas básicas',
                 'Validación con código QR',
-                'Radio de alcance de 50-100 m',
               ],
               isCurrentPlan: currentTier == 'free',
               color: AppTheme.textSecondary,
               onSelect: () => ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: const Text('Para cambiar a Básico, contacta a soporte.',
-                      style: TextStyle(
-                          fontFamily: 'Jakarta', fontWeight: FontWeight.w500)),
+                  content: const Text('Para volver a Local, cancela tu plan desde el panel web.',
+                      style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w500)),
                   behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 ),
               ),
             ),
             const SizedBox(height: 16),
-
-            // Premium Plan
             _PlanCard(
               tier: 'premium',
-              name: 'Premium',
-              price: '\$49 - \$79',
-              priceSubtitle: '/mes',
-              radius: '500m - 1km',
+              name: 'Zona',
+              price: '\$19',
+              priceSubtitle: 'USD/mes',
+              radius: '5 km',
               features: [
+                'Notificaciones a 5 km a la redonda',
                 'Hasta 3 promociones activas',
                 'Estadísticas avanzadas y ROI',
                 'Validación con código QR',
-                'Radio de alcance de 500 m - 1 km',
                 'Soporte prioritario',
               ],
               isCurrentPlan: currentTier == 'premium',
               isPopular: true,
               color: AppTheme.primaryColor,
-              onSelect: () => _showUpgradeDialog(context, 'Premium'),
+              onSelect: () => _showUpgradeDialog(context, 'Zona'),
             ),
             const SizedBox(height: 16),
-
-            // Gold Plan
             _PlanCard(
               tier: 'gold',
-              name: 'Gold',
-              price: '\$129 - \$199',
-              priceSubtitle: '/mes',
-              radius: '2km - 5km',
+              name: 'Ciudad',
+              price: '\$49',
+              priceSubtitle: 'USD/mes',
+              radius: 'Toda tu ciudad',
               features: [
+                'Notificaciones a toda tu ciudad',
                 'Promociones ilimitadas',
                 'Estadísticas completas',
-                'Validación con código QR',
-                'Radio de 2 - 5 km (toda la zona)',
                 'Primeros lugares en el listado',
-                'Asesor dedicado',
+                'Validación con código QR',
               ],
               isCurrentPlan: currentTier == 'gold',
-              color: const Color(0xFFFFD700),
-              onSelect: () => _showUpgradeDialog(context, 'Gold'),
+              color: const Color(0xFFE0A100),
+              onSelect: () => _showUpgradeDialog(context, 'Ciudad'),
+            ),
+            const SizedBox(height: 16),
+            _PlanCard(
+              tier: 'state',
+              name: 'Estado',
+              price: '\$99',
+              priceSubtitle: 'USD/mes',
+              radius: 'Todo tu estado',
+              features: [
+                'Notificaciones a todo tu estado',
+                'Promociones ilimitadas',
+                'Estadísticas completas',
+                'Primer lugar en el listado',
+                'Asesor dedicado',
+              ],
+              isCurrentPlan: currentTier == 'state',
+              color: const Color(0xFF1A45B5),
+              onSelect: () => _showUpgradeDialog(context, 'Estado'),
             ),
             const SizedBox(height: 32),
 
@@ -110,7 +121,8 @@ class SubscriptionScreen extends ConsumerWidget {
             ),
             _FaqItem(
               question: '¿Qué es el radio de alcance?',
-              answer: 'Es la distancia desde tu negocio a la que los clientes reciben alertas. Más radio = más alcance.',
+              answer:
+                  'Es la distancia desde tu negocio a la que los clientes reciben alertas. Más radio = más alcance.',
             ),
             const SizedBox(height: 20),
           ],
@@ -175,12 +187,7 @@ class _PlanCard extends StatelessWidget {
           width: isCurrentPlan ? 2 : 1,
         ),
         boxShadow: isPopular
-            ? [
-                BoxShadow(
-                    color: color.withOpacity(0.25),
-                    blurRadius: 24,
-                    offset: const Offset(0, 10))
-              ]
+            ? [BoxShadow(color: color.withOpacity(0.25), blurRadius: 24, offset: const Offset(0, 10))]
             : AppTheme.softShadow,
       ),
       child: Column(
@@ -215,7 +222,8 @@ class _PlanCard extends StatelessWidget {
                           color: color.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Text('ACTUAL', style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 11)),
+                        child:
+                            Text('ACTUAL', style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 11)),
                       ),
                   ],
                 ),
@@ -237,15 +245,15 @@ class _PlanCard extends StatelessWidget {
                 const Divider(),
                 const SizedBox(height: 12),
                 ...features.map((f) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Row(
-                    children: [
-                      Icon(Icons.check_circle, size: 20, color: color),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(f, style: const TextStyle(fontSize: 14))),
-                    ],
-                  ),
-                )),
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        children: [
+                          Icon(Icons.check_circle, size: 20, color: color),
+                          const SizedBox(width: 12),
+                          Expanded(child: Text(f, style: const TextStyle(fontSize: 14))),
+                        ],
+                      ),
+                    )),
                 const SizedBox(height: 16),
                 if (!isCurrentPlan)
                   SizedBox(

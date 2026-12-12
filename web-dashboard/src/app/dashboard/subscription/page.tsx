@@ -70,7 +70,7 @@ export default function SubscriptionPage() {
 
   return (
     <div>
-      <PageHeader title={tr("Subscription")} subtitle={tr("Choose how far your notifications go: 5 km, 15 km, your whole city or your whole state.")} />
+      <PageHeader title={tr("Subscription")} subtitle={tr("Choose how far your notifications go: 2 km, 5 km, your whole city or your whole state.")} />
 
       {business?.stripe_customer_id && (
         <div className="mb-8 p-5 rounded-2xl bg-secondary-50 border border-secondary-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

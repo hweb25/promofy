@@ -5,15 +5,22 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-// Plan by Stripe price; radius matches the packages (Local 5 km, Zona 15 km,
-// Ciudad 40 km, Estado 300 km).
-const TIER_MAP: Record<string, { tier: string; radius: number }> = {
-  "price_1TICCK2cfjexrkBqpbr03cXE": { tier: "premium", radius: 15000 },
-  "price_1TICCL2cfjexrkBqIFUwYHbg": { tier: "gold", radius: 40000 },
+// Reach of each package; must match tier_radius() in
+// supabase/migrations/011_package_reach.sql and web-dashboard/src/lib/plans.ts
+// (Local 2 km, Zona 5 km, Ciudad whole city, Estado whole state).
+const TIER_RADIUS: Record<string, number> = { free: 2000, premium: 5000, gold: 30000, state: 250000 };
+// Subscriptions made before checkout stored the tier in their metadata.
+const LEGACY_PRICES: Record<string, string> = {
+  "price_1TICCK2cfjexrkBqpbr03cXE": "premium",
+  "price_1TICCL2cfjexrkBqIFUwYHbg": "gold",
 };
-const statePrice = Deno.env.get("STRIPE_STATE_PRICE_ID");
-if (statePrice) TIER_MAP[statePrice] = { tier: "state", radius: 300000 };
-const FREE = { tier: "free", radius: 5000 };
+const FREE = { tier: "free", radius: TIER_RADIUS.free };
+
+function tierOf(subscription: any): { tier: string; radius: number } {
+  const meta = subscription.metadata?.tier;
+  const tier = meta && TIER_RADIUS[meta] ? meta : LEGACY_PRICES[subscription.items?.data?.[0]?.price?.id];
+  return tier ? { tier, radius: TIER_RADIUS[tier] } : FREE;
+}
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -82,11 +89,10 @@ Deno.serve(async (req: Request) => {
       case "customer.subscription.updated":
       case "customer.subscription.created": {
         const subscription = event.data.object;
-        const priceId = subscription.items.data[0]?.price?.id;
         const customerId = subscription.customer;
 
         const active = ["active", "trialing"].includes(subscription.status);
-        const tierConfig = (active && TIER_MAP[priceId]) || FREE;
+        const tierConfig = active ? tierOf(subscription) : FREE;
 
         // Find business by Stripe customer ID
         const { data: business } = await supabase
