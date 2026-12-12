@@ -9,6 +9,7 @@ import '../../config/es.dart';
 import '../../config/theme.dart';
 import '../../providers/promotion_provider.dart';
 import '../../models/promotion.dart';
+import '../../widgets/business_ui.dart' show showPromofySnack;
 import '../../widgets/effects.dart';
 import '../../widgets/soft_ui.dart';
 
@@ -52,10 +53,122 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   bool _didFit = false;
 
+  // Deals found with the search bar or "Buscar en esta zona". Null means the
+  // map shows the usual nearby deals (nearbyPromotionsProvider).
+  AsyncValue<List<Promotion>>? _area;
+  LatLng? _areaCenter;
+  int _areaRadius = 5000;
+  bool _showSearchHere = false;
+
+  final _searchCtrl = TextEditingController();
+  final _searchFocus = FocusNode();
+  String _query = '';
+
   @override
   void initState() {
     super.initState();
     _sheetController = DraggableScrollableController();
+    _searchFocus.addListener(() => setState(() {}));
+  }
+
+  AsyncValue<List<Promotion>> get _promosValue => _area ?? ref.read(nearbyPromotionsProvider);
+
+  /// Loads the deals around [center] (the map's centre, a city, or the user).
+  Future<void> _searchArea(LatLng center, int radius) async {
+    setState(() {
+      _area = const AsyncLoading();
+      _areaCenter = center;
+      _areaRadius = radius;
+      _showSearchHere = false;
+      _selectedPromotion = null;
+    });
+    try {
+      final promos = await ref.read(promotionServiceProvider).getNearbyPromotions(
+            latitude: center.latitude,
+            longitude: center.longitude,
+            radiusMeters: radius,
+          );
+      if (!mounted || _areaCenter != center) return;
+      // The search measures from the middle of the area; show the distance
+      // from the user instead, or none when we don't know where they are.
+      const distance = Distance();
+      final me = _myLocation;
+      final fixed = [
+        for (final p in promos)
+          p.withDistance(me != null && p.latitude != null && p.longitude != null
+              ? distance.as(LengthUnit.Meter, me, LatLng(p.latitude!, p.longitude!))
+              : null),
+      ];
+      setState(() => _area = AsyncData(fixed));
+      WidgetsBinding.instance.addPostFrameCallback((_) => _fitToOffers(around: center));
+    } catch (e, st) {
+      if (!mounted || _areaCenter != center) return;
+      setState(() => _area = AsyncError(e, st));
+    }
+  }
+
+  /// Searches the part of the map on screen (radius capped at 50 km).
+  void _searchVisibleArea() {
+    final camera = _mapController.camera;
+    final corner = camera.visibleBounds.northEast;
+    final r = const Distance().as(LengthUnit.Meter, camera.center, corner).round().clamp(1000, 50000);
+    _searchArea(camera.center, r);
+  }
+
+  void _reload() {
+    if (_area != null && _areaCenter != null) {
+      _searchArea(_areaCenter!, _areaRadius);
+    } else {
+      ref.invalidate(nearbyPromotionsProvider);
+    }
+  }
+
+  static String _norm(String s) {
+    const from = 'áàäâéèëêíìïîóòöôúùüûñç';
+    const to = 'aaaaeeeeiiiioooouuuunc';
+    final b = StringBuffer();
+    for (final ch in s.toLowerCase().split('')) {
+      final i = from.indexOf(ch);
+      b.write(i >= 0 ? to[i] : ch);
+    }
+    return b.toString().trim();
+  }
+
+  List<City> _cityMatches() {
+    final q = _norm(_query);
+    if (q.isEmpty) return const [];
+    return allCities.where((c) => _norm(c.name).contains(q) || _norm(c.state).contains(q)).take(5).toList();
+  }
+
+  List<Promotion> _dealMatches() {
+    final q = _norm(_query);
+    if (q.isEmpty) return const [];
+    final promos = _promosValue.valueOrNull ?? const <Promotion>[];
+    return promos
+        .where((p) => _norm(p.title).contains(q) || _norm(p.businessName ?? '').contains(q))
+        .take(5)
+        .toList();
+  }
+
+  void _closeSearch() {
+    _searchFocus.unfocus();
+    _searchCtrl.clear();
+    setState(() => _query = '');
+  }
+
+  void _goToCity(City c) {
+    _closeSearch();
+    final center = LatLng(c.lat, c.lng);
+    if (_mapReady) _mapController.move(center, 12);
+    _searchArea(center, 20000);
+  }
+
+  void _goToDeal(Promotion p) {
+    _closeSearch();
+    if (p.latitude != null && p.longitude != null && _mapReady) {
+      _mapController.move(LatLng(p.latitude!, p.longitude!), 16);
+    }
+    setState(() => _selectedPromotion = p);
   }
 
   List<Promotion> _filter(List<Promotion> promos) => _selectedCategory == 'all'
@@ -64,15 +177,27 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   /// Frames the user and the visible offers in the part of the map that is not
   /// covered by the search bar (top) or the deals sheet (bottom).
-  void _fitToOffers() {
+  void _fitToOffers({LatLng? around}) {
     if (!_mapReady || !mounted) return;
-    final promos = ref.read(nearbyPromotionsProvider).valueOrNull ?? const <Promotion>[];
-    final points = <LatLng>[
+    final promos = _promosValue.valueOrNull ?? const <Promotion>[];
+    final offers = <LatLng>[
       for (final p in _filter(promos))
         if (p.latitude != null && p.longitude != null) LatLng(p.latitude!, p.longitude!),
-      if (_myLocation != null) _myLocation!,
     ];
-    if (points.isEmpty) return;
+    // Keep the user in the frame only when they're close to the deals, so
+    // deals in another city don't zoom the map out to half the world.
+    const distance = Distance();
+    final me = _myLocation;
+    final meIsNear = me != null &&
+        (offers.isEmpty || offers.any((o) => distance.as(LengthUnit.Kilometer, me, o) < 50));
+    final points = <LatLng>[
+      ...offers,
+      if (meIsNear && around == null) me,
+    ];
+    if (points.isEmpty) {
+      if (around != null) _mapController.move(around, 12);
+      return;
+    }
     if (points.length == 1) {
       _mapController.move(points.first, 15);
       return;
@@ -97,6 +222,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   @override
   void dispose() {
+    _searchCtrl.dispose();
+    _searchFocus.dispose();
     _sheetController.dispose();
     _mapController.dispose();
     super.dispose();
@@ -104,9 +231,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   @override
   Widget build(BuildContext context) {
-    final nearbyPromos = ref.watch(nearbyPromotionsProvider);
+    final nearby = ref.watch(nearbyPromotionsProvider);
+    final nearbyPromos = _area ?? nearby;
     ref.listen(nearbyPromotionsProvider, (_, next) {
-      if (next.hasValue && !_didFit) {
+      if (next.hasValue && !_didFit && _area == null) {
         WidgetsBinding.instance.addPostFrameCallback((_) => _fitToOffers());
       }
     });
@@ -166,9 +294,15 @@ class _MapScreenState extends ConsumerState<MapScreen>
                   ),
                   onMapReady: () {
                     _mapReady = true;
-                    _goToCurrentLocation();
+                    _locateMe();
                   },
-                  onTap: (_, __) => setState(() => _selectedPromotion = null),
+                  onPositionChanged: (camera, hasGesture) {
+                    if (hasGesture && !_showSearchHere) setState(() => _showSearchHere = true);
+                  },
+                  onTap: (_, __) {
+                    _searchFocus.unfocus();
+                    setState(() => _selectedPromotion = null);
+                  },
                 ),
                 children: [
                   TileLayer(
@@ -236,7 +370,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     const SizedBox(height: 14),
                     ElevatedButton.icon(
                       onPressed: () =>
-                          ref.invalidate(nearbyPromotionsProvider),
+                          _reload(),
                       icon: const Icon(Icons.refresh_rounded, size: 18),
                       label: const Text('Reintentar'),
                     ),
@@ -264,20 +398,47 @@ class _MapScreenState extends ConsumerState<MapScreen>
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: AppTheme.softShadow,
                           ),
-                          child: const Row(
+                          child: Row(
                             children: [
-                              SizedBox(width: 14),
-                              Icon(Icons.search_rounded,
-                                  color: AppTheme.textLight, size: 20),
-                              SizedBox(width: 8),
-                              Text(
-                                'Buscar en el mapa...',
-                                style: TextStyle(
-                                  fontFamily: 'Jakarta',
-                                  fontSize: 13,
-                                  color: AppTheme.textLight,
+                              const SizedBox(width: 14),
+                              const Icon(Icons.search_rounded, color: AppTheme.textLight, size: 20),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: TextField(
+                                  controller: _searchCtrl,
+                                  focusNode: _searchFocus,
+                                  textInputAction: TextInputAction.search,
+                                  onChanged: (v) => setState(() => _query = v),
+                                  onSubmitted: (_) {
+                                    final cities = _cityMatches();
+                                    final deals = _dealMatches();
+                                    if (cities.isNotEmpty) {
+                                      _goToCity(cities.first);
+                                    } else if (deals.isNotEmpty) {
+                                      _goToDeal(deals.first);
+                                    }
+                                  },
+                                  style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, color: AppTheme.textPrimary),
+                                  decoration: const InputDecoration(
+                                    hintText: 'Busca una ciudad o una oferta',
+                                    hintStyle: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textLight),
+                                    border: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                    filled: false,
+                                    isDense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                  ),
                                 ),
                               ),
+                              if (_query.isNotEmpty)
+                                IconButton(
+                                  onPressed: _closeSearch,
+                                  icon: const Icon(Icons.close_rounded, size: 18, color: AppTheme.textSecondary),
+                                  tooltip: 'Borrar',
+                                )
+                              else
+                                const SizedBox(width: 14),
                             ],
                           ),
                         ),
@@ -286,6 +447,14 @@ class _MapScreenState extends ConsumerState<MapScreen>
                   ),
                 ),
 
+                if (_searchFocus.hasFocus && _query.trim().isNotEmpty)
+                  _SearchResults(
+                    cities: _cityMatches(),
+                    deals: _dealMatches(),
+                    onCity: _goToCity,
+                    onDeal: _goToDeal,
+                  ),
+
                 // Category filter chips
                 _CategoryChips(
                   categories: _categories,
@@ -293,6 +462,35 @@ class _MapScreenState extends ConsumerState<MapScreen>
                   counts: _countsByCategory(nearbyPromos.valueOrNull),
                   onSelect: _selectCategory,
                 ),
+
+                if (_showSearchHere && _mapReady && !_searchFocus.hasFocus)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: PressableScale(
+                      onTap: _searchVisibleArea,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryColor,
+                          borderRadius: BorderRadius.circular(999),
+                          boxShadow: AppTheme.softShadow,
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.refresh_rounded, color: Colors.white, size: 16),
+                            SizedBox(width: 6),
+                            Text('Buscar en esta zona',
+                                style: TextStyle(
+                                    fontFamily: 'Jakarta',
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700)),
+                          ],
+                        ),
+                      ),
+                    ).animate().fadeIn(duration: 200.ms).slideY(begin: -0.3, end: 0, duration: 250.ms),
+                  ),
               ],
             ),
           ),
@@ -367,7 +565,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       child: Row(
                         children: [
                           Text(
-                            'Ofertas cercanas',
+                            _area != null ? 'Ofertas en esta zona' : 'Ofertas cercanas',
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                           const Spacer(),
@@ -423,7 +621,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                     const SizedBox(height: 14),
                                     Text(
                                       all.isEmpty
-                                          ? 'No hay ofertas cerca'
+                                          ? (_area != null ? 'No hay ofertas en esta zona' : 'No hay ofertas cerca')
                                           : 'No hay ofertas de ${(Es.categories[_selectedCategory] ?? _selectedCategory).toLowerCase()} cerca',
                                       style: TextStyle(
                                         fontFamily: 'Jakarta',
@@ -440,7 +638,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                       )
                                     else
                                     const Text(
-                                      'Mueve el mapa o cambia tus intereses.',
+                                      'Busca una ciudad arriba, o mueve el mapa y toca «Buscar en esta zona».',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontFamily: 'Jakarta',
@@ -509,8 +707,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                 ),
                                 const SizedBox(height: 10),
                                 TextButton(
-                                  onPressed: () => ref
-                                      .invalidate(nearbyPromotionsProvider),
+                                  onPressed: _reload,
                                   child: const Text('Reintentar'),
                                 ),
                               ],
@@ -529,13 +726,26 @@ class _MapScreenState extends ConsumerState<MapScreen>
     );
   }
 
-  Future<void> _goToCurrentLocation() async {
-    final locationService = ref.read(locationServiceProvider);
-    final position = await locationService.getCurrentPosition();
+  /// On open: find the user and frame the nearby deals.
+  Future<void> _locateMe() async {
+    final position = await ref.read(locationServiceProvider).getCurrentPosition();
     if (position == null || !mounted) return;
+    setState(() => _myLocation = LatLng(position.latitude, position.longitude));
+    _fitToOffers();
+  }
+
+  /// The "center on me" button: go to the user and show the deals around them.
+  Future<void> _goToCurrentLocation() async {
+    final position = await ref.read(locationServiceProvider).getCurrentPosition();
+    if (!mounted) return;
+    if (position == null) {
+      showPromofySnack(context, 'Activa la ubicación para ver las ofertas que tienes cerca.');
+      return;
+    }
     final here = LatLng(position.latitude, position.longitude);
     setState(() => _myLocation = here);
-    _fitToOffers();
+    if (_mapReady) _mapController.move(here, 14);
+    _searchArea(here, 5000);
   }
 }
 
@@ -977,6 +1187,85 @@ class _Chip extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+// ── Search results under the search bar: cities first, then deals ────────────
+class _SearchResults extends StatelessWidget {
+  const _SearchResults({
+    required this.cities,
+    required this.deals,
+    required this.onCity,
+    required this.onDeal,
+  });
+
+  final List<City> cities;
+  final List<Promotion> deals;
+  final ValueChanged<City> onCity;
+  final ValueChanged<Promotion> onDeal;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget row(IconData icon, String title, String subtitle, VoidCallback onTap) => InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(color: AppTheme.inputFill, borderRadius: BorderRadius.circular(10)),
+                  child: Icon(icon, size: 18, color: AppTheme.textPrimary),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+                      Text(subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      constraints: const BoxConstraints(maxHeight: 320),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: AppTheme.softShadow,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: cities.isEmpty && deals.isEmpty
+          ? const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('No encontramos esa ciudad ni ofertas con ese nombre.',
+                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
+            )
+          : ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              children: [
+                for (final c in cities)
+                  row(Icons.location_city_rounded, c.name, '${c.state} · ${c.countryName}', () => onCity(c)),
+                for (final p in deals)
+                  row(Icons.local_offer_rounded, p.title, p.businessName ?? 'Oferta', () => onDeal(p)),
+              ],
+            ),
     );
   }
 }

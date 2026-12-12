@@ -53,6 +53,35 @@ class Promotion {
     this.geofenceRadius,
   });
 
+  /// Same deal with another distance (e.g. measured from the user rather than
+  /// from the middle of the map area that was searched). Null hides it.
+  Promotion withDistance(double? meters) => Promotion(
+        id: id,
+        businessId: businessId,
+        title: title,
+        description: description,
+        imageUrl: imageUrl,
+        discountType: discountType,
+        discountValue: discountValue,
+        originalPrice: originalPrice,
+        status: status,
+        startsAt: startsAt,
+        endsAt: endsAt,
+        activeDays: activeDays,
+        activeTimeStart: activeTimeStart,
+        activeTimeEnd: activeTimeEnd,
+        maxTotalRedemptions: maxTotalRedemptions,
+        maxPerUser: maxPerUser,
+        currentRedemptions: currentRedemptions,
+        businessName: businessName,
+        businessLogo: businessLogo,
+        businessCategory: businessCategory,
+        latitude: latitude,
+        longitude: longitude,
+        distanceMeters: meters,
+        geofenceRadius: geofenceRadius,
+      );
+
   factory Promotion.fromJson(Map<String, dynamic> json) {
     return Promotion(
       id: json['promotion_id'] ?? json['id'],
@@ -105,7 +134,10 @@ class Promotion {
     if (distanceMeters! < 1000) {
       return '${distanceMeters!.round()} m';
     }
-    return '${(distanceMeters! / 1000).toStringAsFixed(1)} km';
+    if (distanceMeters! < 100000) {
+      return '${(distanceMeters! / 1000).toStringAsFixed(1)} km';
+    }
+    return '${(distanceMeters! / 1000).round()} km';
   }
 
   String get discountLabel {
