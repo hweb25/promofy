@@ -12,7 +12,7 @@ W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 tar -C web-dashboard --exclude=node_modules --exclude=.next --exclude=out -cf - . | tar -xf - -C "$W"
 # Only the landing page: the dashboard, sign-in and API stay on $APP.
-rm -rf "$W/src/app/api" "$W/src/app/auth" "$W/src/app/dashboard"
+rm -rf "$W/src/app/api" "$W/src/app/auth" "$W/src/app/dashboard" "$W/src/app/admin"
 sed -i "s#\"/auth#\"$APP/auth#g; s#\"/dashboard#\"$APP/dashboard#g" "$W/src/app/page.tsx"
 sed -i "s#images: \[\"/brand/#images: [\"https://$DOMAIN/brand/#" "$W/src/app/layout.tsx"
 cat > "$W/next.config.js" <<'CFG'
@@ -36,7 +36,7 @@ export NEXT_TELEMETRY_DISABLED=1
 rm -rf landing-out
 cp -r "$W/out" landing-out
 # /auth and /dashboard live on the dashboard site: send anyone who types them here.
-for path in auth dashboard; do
+for path in auth dashboard admin; do
   mkdir -p "landing-out/$path"
   cat > "landing-out/$path/index.html" <<HTML
 <!doctype html><html lang="es"><head><meta charset="utf-8">

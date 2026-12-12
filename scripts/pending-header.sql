@@ -10,6 +10,8 @@
 --   009  Validar código: customer's name and login photo for the business
 --   010  fixes "Upload failed: new row violates row-level security policy"
 --   011  package reach: Local 2 km, Zona 5 km, Ciudad, Estado
+--   012  more kinds of business: pastry, ice cream, supermarket, spa, dentist, fashion…
+--   013  support messages, reports on promotions, super-admin panel
 --
 -- Generated from supabase/migrations/ by scripts/build-pending-sql.sh;
 -- edit the migrations, not this file.

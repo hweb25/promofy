@@ -5,7 +5,8 @@ import { getLang, tr } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import dynamic from "next/dynamic";
-import { Camera, Coffee, Croissant, Crosshair, Loader2, MapPin, Martini, Radar, Save, Search, Store, Trash2, Truck, UtensilsCrossed } from "lucide-react";
+import { Camera, Crosshair, Loader2, MapPin, Radar, Save, Search, Store, Trash2 } from "lucide-react";
+import { CATEGORY_GROUPS, groupLabel } from "@/lib/categories";
 import { geocodeOSM, parseLocation } from "@/components/LocationPicker";
 import { supabase } from "@/lib/supabase";
 import { useBusiness } from "@/lib/business";
@@ -26,14 +27,6 @@ const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
   loading: () => <div className="h-80 w-full rounded-xl skeleton" />,
 });
 
-const categories = [
-  { value: "restaurant", en: "Restaurant", es: "Restaurante", icon: UtensilsCrossed },
-  { value: "bar", en: "Bar", es: "Bar", icon: Martini },
-  { value: "cafe", en: "Café", es: "Cafetería", icon: Coffee },
-  { value: "food_truck", en: "Food truck", es: "Food truck", icon: Truck },
-  { value: "bakery", en: "Bakery", es: "Panadería", icon: Croissant },
-  { value: "other", en: "Other", es: "Otro", icon: Store },
-];
 
 export default function SettingsPage() {
   const { business, user, loading, refresh } = useBusiness();
@@ -224,24 +217,31 @@ export default function SettingsPage() {
               </div>
               <div>
                 <label className="label">{tr("Category *")}</label>
-                <div className="flex flex-wrap gap-2">
-                  {categories.map((c) => {
-                    const on = category === c.value;
-                    return (
-                      <button
-                        key={c.value}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => setCategory(c.value)}
-                        className={`inline-flex items-center gap-2 h-10 pl-3.5 pr-4 rounded-full text-sm font-medium border transition-colors ${
-                          on ? "bg-ink-900 border-ink-900 text-white" : "bg-white border-ink-200 text-ink-700 hover:border-ink-400"
-                        }`}
-                      >
-                        <c.icon className={`w-[17px] h-[17px] ${on ? "text-primary-300" : "text-ink-400"}`} strokeWidth={1.75} />
-                        {getLang() === "es" ? c.es : c.en}
-                      </button>
-                    );
-                  })}
+                <div className="space-y-3">
+                  {CATEGORY_GROUPS.map((g) => (
+                    <div key={g.en}>
+                      <div className="text-[11px] font-semibold text-ink-400 mb-1.5">{groupLabel(g)}</div>
+                      <div className="flex flex-wrap gap-2">
+                        {g.items.map((c) => {
+                          const on = category === c.value;
+                          return (
+                            <button
+                              key={c.value}
+                              type="button"
+                              aria-pressed={on}
+                              onClick={() => setCategory(c.value)}
+                              className={`inline-flex items-center gap-2 h-10 pl-3.5 pr-4 rounded-full text-sm font-medium border transition-colors ${
+                                on ? "bg-ink-900 border-ink-900 text-white" : "bg-white border-ink-200 text-ink-700 hover:border-ink-400"
+                              }`}
+                            >
+                              <c.icon className={`w-[17px] h-[17px] ${on ? "text-primary-300" : "text-ink-400"}`} strokeWidth={1.75} />
+                              {getLang() === "es" ? c.es : c.en}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
               <div className="grid sm:grid-cols-2 gap-4">

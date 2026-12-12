@@ -2,12 +2,14 @@
 
 import { tr } from "@/lib/i18n";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useBusiness } from "@/lib/business";
 import { BrandLogo } from "@/components/ui";
 import { planFor } from "@/lib/plans";
+import { checkAdmin } from "@/lib/admin";
 import { cn } from "@/lib/utils";
 import {
   LayoutGrid,
@@ -19,6 +21,7 @@ import {
   QrCode,
   X,
   ArrowUpRight,
+  ShieldCheck,
   Zap,
 } from "lucide-react";
 
@@ -49,6 +52,11 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
   const pathname = usePathname();
   const router = useRouter();
   const { business } = useBusiness();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    checkAdmin().then(setIsAdmin);
+  }, []);
 
   async function handleSignOut() {
     await supabase.auth.signOut();
@@ -117,6 +125,18 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
               </div>
             </div>
           ))}
+          {isAdmin && (
+            <Link
+              href="/admin"
+              onClick={onClose}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-full text-[13px] font-semibold text-white/60 hover:text-white hover:bg-white/[0.06]"
+            >
+              <span className="w-7 h-7 rounded-full flex items-center justify-center bg-primary-500 text-white">
+                <ShieldCheck className="w-[15px] h-[15px]" />
+              </span>
+              {tr("Super admin")}
+            </Link>
+          )}
         </nav>
 
         {tier !== "state" && (

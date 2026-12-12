@@ -12,6 +12,12 @@ import { BrandLogo, LogoMark } from "@/components/ui";
 
 const photo = (id: string, w = 800) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=80&w=${w}`;
 
+/** Where to go after signing in: ?next=/admin etc. (only paths on this site). */
+function nextPath(): string {
+  const n = new URLSearchParams(window.location.search).get("next") ?? "";
+  return /^\/(dashboard|admin)(\/|$)/.test(n) ? n : "/dashboard";
+}
+
 export default function AuthPage() {
   const router = useRouter();
   const [isLogin, setIsLogin] = useState(true);
@@ -25,7 +31,7 @@ export default function AuthPage() {
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("mode") === "signup") setIsLogin(false);
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) router.replace("/dashboard");
+      if (session) router.replace(nextPath());
     });
   }, [router]);
 
@@ -44,7 +50,7 @@ export default function AuthPage() {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         toast.success(tr("Welcome back!"));
-        router.push("/dashboard");
+        router.push(nextPath());
       } else {
         const { error } = await supabase.auth.signUp({
           email,
