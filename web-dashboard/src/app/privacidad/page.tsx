@@ -12,24 +12,28 @@ const sections: LegalSection[] = [
     es: {
       h: "2. Qué datos recopilamos",
       p: [
-        "• Cuenta: correo electrónico, nombre, foto de perfil (si entras con Google o subes una) y, si lo das, teléfono. Tu contraseña la guarda cifrada nuestro proveedor de autenticación; nosotros nunca la vemos.",
-        "• Ubicación: tu ubicación aproximada solo mientras usas la app (nunca en segundo plano) y la ciudad que eliges, para mostrarte ofertas cercanas y avisarte de nuevas.",
+        "• Cuenta: correo electrónico, nombre, foto de perfil (si entras con Google o Facebook, o si subes una) y, si lo das, teléfono. Tu contraseña la guarda cifrada nuestro proveedor de autenticación; nosotros nunca la vemos.",
+        "• Ubicación: tu ubicación precisa solo mientras usas la app (nunca en segundo plano) y la ciudad que eliges, para mostrarte ofertas cercanas. Guardamos la última ubicación conocida para avisarte de ofertas nuevas cerca de ti; se sustituye cada vez que abres la app y se borra al eliminar tu cuenta.",
+        "• Cámara: solo para escanear códigos QR y, si quieres, hacer fotos para tu perfil o tu negocio. No grabamos ni guardamos lo que ve la cámara.",
         "• Preferencias: tus intereses (cafeterías, restaurantes, etc.).",
         "• Cupones: las ofertas que canjeas, el código de cada cupón, cuándo lo usaste y en qué negocio.",
         "• Dispositivo: un identificador para enviarte notificaciones y el sistema operativo (Android o iOS).",
         "• Uso: vistas, clics y canjes de ofertas, para estadísticas.",
+        "• Soporte y reportes: los mensajes que nos envías desde Ayuda y soporte (con el correo de respuesta que indiques, la versión de la app y el sistema) y las promociones que reportas, con el motivo.",
         "• Negocios: datos del negocio (nombre, dirección, ubicación, logo, fotos) y del dueño. Los pagos los procesa Stripe; nosotros no guardamos los datos de tu tarjeta.",
       ],
     },
     en: {
       h: "2. What we collect",
       p: [
-        "• Account: email, name, profile photo (if you sign in with Google or upload one) and, if you provide it, phone. Your password is stored encrypted by our authentication provider; we never see it.",
-        "• Location: your approximate location only while you use the app (never in the background) and the city you choose, to show nearby offers and alert you about new ones.",
+        "• Account: email, name, profile photo (if you sign in with Google or Facebook, or upload one) and, if you provide it, phone. Your password is stored encrypted by our authentication provider; we never see it.",
+        "• Location: your precise location only while you use the app (never in the background) and the city you choose, to show nearby offers. We keep your last known location to alert you about new offers near you; it is replaced each time you open the app and deleted when you delete your account.",
+        "• Camera: only to scan QR codes and, if you want, take photos for your profile or business. We don't record or keep what the camera sees.",
         "• Preferences: your interests (cafés, restaurants, etc.).",
         "• Coupons: the offers you claim, each coupon code, when you used it and at which business.",
         "• Device: an identifier to send you notifications and the operating system (Android or iOS).",
         "• Usage: views, clicks and redemptions of offers, for statistics.",
+        "• Support and reports: the messages you send us from Help & support (with the reply email you give, the app version and the operating system) and the promotions you report, with the reason.",
         "• Businesses: business details (name, address, location, logo, photos) and the owner's details. Payments are processed by Stripe; we never store card details.",
       ],
     },
@@ -87,11 +91,11 @@ const sections: LegalSection[] = [
   {
     es: {
       h: "5. Cuánto tiempo los guardamos",
-      p: ["Mientras tengas una cuenta. Si eliminas tu cuenta, borramos tu perfil, tus cupones, tus favoritos y tu historial de notificaciones; las estadísticas de los negocios se conservan sin datos que te identifiquen."],
+      p: ["Mientras tengas una cuenta. Si eliminas tu cuenta, borramos tu perfil, tu última ubicación, tus cupones, tus favoritos, tu historial de notificaciones y tus mensajes de soporte y reportes; las estadísticas de los negocios se conservan sin datos que te identifiquen."],
     },
     en: {
       h: "5. How long we keep it",
-      p: ["For as long as you have an account. If you delete your account we erase your profile, coupons, favorites and notification history; business statistics are kept without anything that identifies you."],
+      p: ["For as long as you have an account. If you delete your account we erase your profile, last location, coupons, favorites, notification history, and support messages and reports; business statistics are kept without anything that identifies you."],
     },
   },
   {

@@ -433,7 +433,7 @@ class _PlanCard extends StatelessWidget {
                 children: [
                   Text('Plan ${plan.$1}',
                       style: const TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
-                  Text('Tus avisos llegan a ${plan.$2}. Cambia de plan aquí.',
+                  Text('Tus avisos llegan a ${plan.$2}.',
                       style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
                 ],
               ),

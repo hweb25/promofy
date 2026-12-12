@@ -53,9 +53,9 @@ class _SupportScreenState extends State<SupportScreen> {
           'El plan Local es gratis y llega a personas a 2 km.'
     ),
     (
-      '¿Cómo cambio o cancelo mi plan?',
-      'Desde el panel del negocio en la web, en Suscripción. Puedes cancelar cuando quieras; '
-          'el plan sigue activo hasta el final del periodo pagado.'
+      '¿Hasta dónde llegan mis ofertas?',
+      'Depende de tu plan: Local llega a 2 km, Zona a 5 km, Ciudad a toda tu ciudad y Estado a todo tu estado. '
+          'Lo ves en Mi negocio → Tu plan.'
     ),
     (
       '¿Cómo elimino mi cuenta y mis datos?',

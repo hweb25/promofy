@@ -28,13 +28,14 @@ class AppConfig {
     'free': 1,
     'premium': 3,
     'gold': 999, // unlimited
+    'state': 999, // unlimited
   };
 
-  /// Plan name shown to the business ("Básico", "Premium", "Gold").
+  /// Plan name shown to the business, same as the web: Local, Zona, Ciudad, Estado.
   static String tierName(String tier) => switch (tier) {
-        'free' => 'Básico',
-        'premium' => 'Premium',
-        'gold' => 'Gold',
-        _ => tier,
+        'premium' => 'Zona',
+        'gold' => 'Ciudad',
+        'state' => 'Estado',
+        _ => 'Local',
       };
 }
