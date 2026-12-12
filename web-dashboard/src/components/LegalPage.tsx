@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { LangSwitch, useLang } from "@/lib/i18n";
 import { BrandLogo } from "@/components/ui";
-import { CONTACT_EMAIL, LEGAL_UPDATED, LegalSection } from "@/lib/legal";
+import { CONTACT_EMAIL, LEGAL_UPDATED, LegalSection, SUPPORT_EMAIL } from "@/lib/legal";
 
 // Shared layout for /privacidad, /terminos and /eliminar-cuenta.
 export function LegalPage({
@@ -18,10 +18,13 @@ export function LegalPage({
 }) {
   const { lang } = useLang();
   const t = (v: { es: string; en: string }) => (lang === "es" ? v.es : v.en);
+  // "{email}" → privacy address, "{support}" → support address (both as links).
   const withEmail = (s: string) =>
-    s.split("{email}").flatMap((part, i) =>
-      i === 0 ? [part] : [<a key={i} href={`mailto:${CONTACT_EMAIL}`} className="text-primary-600 underline">{CONTACT_EMAIL}</a>, part]
-    );
+    s.split(/(\{email\}|\{support\})/).map((part, i) => {
+      if (part !== "{email}" && part !== "{support}") return part;
+      const addr = part === "{email}" ? CONTACT_EMAIL : SUPPORT_EMAIL;
+      return <a key={i} href={`mailto:${addr}`} className="text-primary-600 underline">{addr}</a>;
+    });
 
   return (
     <div className="min-h-screen bg-white text-ink-900">
@@ -62,6 +65,7 @@ export function LegalPage({
           <Link href="/privacidad" className="hover:text-ink-900">{lang === "es" ? "Privacidad" : "Privacy"}</Link>
           <Link href="/terminos" className="hover:text-ink-900">{lang === "es" ? "Términos" : "Terms"}</Link>
           <Link href="/eliminar-cuenta" className="hover:text-ink-900">{lang === "es" ? "Eliminar cuenta" : "Delete account"}</Link>
+          <Link href="/soporte" className="hover:text-ink-900">{lang === "es" ? "Soporte" : "Support"}</Link>
           <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-ink-900">{CONTACT_EMAIL}</a>
         </nav>
       </main>

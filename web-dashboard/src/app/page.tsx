@@ -9,6 +9,7 @@ import { supabase } from "@/lib/supabase";
 import { LangSwitch, tr, useLang } from "@/lib/i18n";
 import { BrandLogo, LogoMark } from "@/components/ui";
 import { PLANS } from "@/lib/plans";
+import { AppShowcase } from "@/components/AppShowcase";
 
 const APK_URL = "https://github.com/hweb25/promofy/releases/latest/download/app-release.apk";
 const img = (id: string, w = 800) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=80&w=${w}`;
@@ -27,6 +28,7 @@ export default function Landing() {
     { href: "#como-funciona", label: t("Cómo funciona", "How it works") },
     { href: "#funciones", label: t("Funciones", "Features") },
     { href: "#app", label: t("La app", "The app") },
+    { href: "#pantallas", label: t("Pantallas", "Screens") },
     { href: "#precios", label: t("Precios", "Pricing") },
     { href: "#faq", label: t("Preguntas", "FAQ") },
   ];
@@ -251,6 +253,9 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* ---------- Real screens of the app ---------- */}
+      <AppShowcase t={t} />
+
       {/* ---------- Pricing ---------- */}
       <section id="precios" className="scroll-mt-24 py-24 md:py-28">
         <div className="mx-auto max-w-6xl px-6">
@@ -357,6 +362,7 @@ export default function Landing() {
           <Link href="/privacidad" className="hover:text-ink-900">{t("Privacidad", "Privacy")}</Link>
           <Link href="/terminos" className="hover:text-ink-900">{t("Términos", "Terms")}</Link>
           <Link href="/eliminar-cuenta" className="hover:text-ink-900">{t("Eliminar cuenta", "Delete account")}</Link>
+          <Link href="/soporte" className="hover:text-ink-900">{t("Soporte", "Support")}</Link>
         </div>
         <p>© {new Date().getFullYear()} Promofy</p>
       </footer>

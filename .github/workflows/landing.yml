@@ -9,7 +9,11 @@ on:
       - web-dashboard/src/app/page.tsx
       - web-dashboard/src/app/layout.tsx
       - web-dashboard/src/app/globals.css
-      - web-dashboard/src/components/ui.tsx
+      - web-dashboard/src/components/**
+      - web-dashboard/src/app/privacidad/**
+      - web-dashboard/src/app/terminos/**
+      - web-dashboard/src/app/eliminar-cuenta/**
+      - web-dashboard/src/app/soporte/**
       - web-dashboard/src/lib/**
       - web-dashboard/public/**
       - web-dashboard/tailwind.config.ts
