@@ -164,7 +164,9 @@ DROP POLICY IF EXISTS "Consumers can claim" ON redemptions;
 -- --------------------------------------------
 -- 5. Functions
 -- --------------------------------------------
--- Fixed search_path on every SECURITY DEFINER function in public.
+-- Fixed search_path on every SECURITY DEFINER function in public that is
+-- ours: functions of extensions (PostGIS lives in public on some projects)
+-- belong to Supabase's admin role and can't be changed from the SQL Editor.
 DO $$
 DECLARE f RECORD;
 BEGIN
@@ -173,6 +175,9 @@ BEGIN
           FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
          WHERE n.nspname = 'public' AND p.prosecdef
            AND NOT EXISTS (SELECT 1 FROM unnest(COALESCE(p.proconfig, '{}')) c WHERE c LIKE 'search_path=%')
+           AND NOT EXISTS (SELECT 1 FROM pg_depend d
+                            WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid AND d.deptype = 'e')
+           AND pg_has_role(current_user, p.proowner, 'MEMBER')
     LOOP
         EXECUTE format('ALTER FUNCTION %s SET search_path = public, extensions', f.sig);
     END LOOP;
