@@ -16,6 +16,7 @@ import {
   Ticket,
   Users,
   X,
+  SearchCheck,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { checkAdmin } from "@/lib/admin";
@@ -29,6 +30,7 @@ const NAV = [
   { href: "/admin/promotions", label: "Promotions", icon: Megaphone },
   { href: "/admin/redemptions", label: "Coupons", icon: Ticket },
   { href: "/admin/support", label: "Support & reports", icon: LifeBuoy },
+  { href: "/admin/finder", label: "Business finder", icon: SearchCheck },
 ];
 
 function AdminSidebar({ open, onClose }: { open: boolean; onClose: () => void }) {

@@ -151,6 +151,49 @@ export type AdminReport = {
   total: number;
 };
 
+export type AdminLead = {
+  id: string;
+  source: "osm" | "google";
+  source_id: string;
+  name: string | null;
+  category: string | null;
+  address: string | null;
+  postal_code: string | null;
+  city: string | null;
+  phone: string | null;
+  website: string | null;
+  email: string | null;
+  opening_hours: string | null;
+  lat: number | null;
+  lng: number | null;
+  search_area: string | null;
+  status: string;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+  total: number;
+};
+
+/** What the business finder sends when saving prospects. */
+export type NewLead = {
+  source: "osm" | "google";
+  source_id: string;
+  name?: string;
+  category?: string;
+  address?: string;
+  postal_code?: string;
+  city?: string;
+  phone?: string;
+  website?: string;
+  email?: string;
+  opening_hours?: string;
+  lat?: number | null;
+  lng?: number | null;
+  search_area?: string;
+};
+
+export const LEAD_STATUSES = ["new", "contacted", "interested", "joined", "not_interested"] as const;
+
 export const PAGE_SIZE = 25;
 
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -193,4 +236,13 @@ export const adminApi = {
     call<void>("admin_set_ticket", { p_id: id, p_status: status, p_note: note ?? null }),
   setReport: (id: string, status: string, pausePromotion = false) =>
     call<void>("admin_set_report", { p_id: id, p_status: status, p_pause_promotion: pausePromotion }),
+
+  // Business finder prospects (migration 014)
+  leads: (search: string, status: string, page: number, pageSize = PAGE_SIZE) =>
+    call<AdminLead[]>("admin_leads", { p_search: search, p_status: status, p_limit: pageSize, p_offset: page * pageSize }),
+  importLeads: (leads: NewLead[]) => call<{ saved: number; skipped: number }>("admin_import_leads", { p_leads: leads }),
+  savedLeadIds: (source: string, ids: string[]) => call<string[]>("admin_saved_lead_ids", { p_source: source, p_ids: ids }),
+  setLead: (id: string, change: { status?: string; notes?: string }) =>
+    call<void>("admin_set_lead", { p_id: id, p_status: change.status ?? null, p_notes: change.notes ?? null }),
+  deleteLeads: (ids: string[]) => call<number>("admin_delete_leads", { p_ids: ids }),
 };
