@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 import 'supabase_service.dart';
 import '../models/business.dart';
 
@@ -18,6 +19,14 @@ class BusinessService {
 
     if (rows.isEmpty) return null;
     return Business.fromJson(rows.first);
+  }
+
+  // All of the owner's businesses (stores), newest first.
+  Future<List<Business>> getMyBusinesses() async {
+    final userId = SupabaseService.currentUserId;
+    if (userId == null) return [];
+    final rows = await _client.from('businesses').select().eq('owner_id', userId).order('created_at', ascending: false);
+    return (rows as List).map((r) => Business.fromJson(Map<String, dynamic>.from(r))).toList();
   }
 
   // Create business
@@ -73,10 +82,14 @@ class BusinessService {
     return (response as List).cast<Map<String, dynamic>>();
   }
 
-  // Upload business logo
-  Future<String> uploadLogo(String businessId, List<int> bytes, String fileName) async {
-    final path = 'businesses/$businessId/logo_$fileName';
-    await _client.storage.from('business-assets').uploadBinary(path, Uint8List.fromList(bytes));
-    return _client.storage.from('business-assets').getPublicUrl(path);
+  // Upload a new logo and save it on the business; returns its public URL.
+  Future<String> uploadLogo(String businessId, Uint8List bytes, String ext, String mime) async {
+    final path = 'businesses/$businessId/logo_${DateTime.now().millisecondsSinceEpoch}.$ext';
+    await _client.storage
+        .from('business-assets')
+        .uploadBinary(path, bytes, fileOptions: FileOptions(contentType: mime, upsert: true));
+    final url = _client.storage.from('business-assets').getPublicUrl(path);
+    await _client.from('businesses').update({'logo_url': url}).eq('id', businessId);
+    return url;
   }
 }

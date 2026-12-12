@@ -82,7 +82,12 @@ class _DashboardState extends ConsumerState<_Dashboard> {
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('ÚLTIMOS 14 DÍAS',
-                    style: TextStyle(fontFamily: 'Jakarta', fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1, color: AppTheme.textLight)),
+                    style: TextStyle(
+                        fontFamily: 'Jakarta',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1,
+                        color: AppTheme.textLight)),
                 const SizedBox(height: 10),
                 events.when(
                   data: (ev) => _StatsGrid(series: DailySeries.fromEvents(ev, _kDays)),
@@ -99,7 +104,8 @@ class _DashboardState extends ConsumerState<_Dashboard> {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 20, 8, 4),
-              child: SectionTitle('Últimos códigos', action: 'Validar', onAction: () => context.go('/business/scanner')),
+              child:
+                  SectionTitle('Últimos códigos', action: 'Validar', onAction: () => context.go('/business/scanner')),
             ),
           ),
           SliverToBoxAdapter(
@@ -117,7 +123,8 @@ class _DashboardState extends ConsumerState<_Dashboard> {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 22, 8, 8),
-              child: SectionTitle('Tus promociones', action: '+ Nueva', onAction: () => context.push('/business/promotions/create')),
+              child: SectionTitle('Tus promociones',
+                  action: '+ Nueva', onAction: () => context.push('/business/promotions/create')),
             ),
           ),
           SliverToBoxAdapter(
@@ -163,14 +170,16 @@ class _DashboardState extends ConsumerState<_Dashboard> {
             data: (all) {
               final list = _filter == 'all' ? all : all.where((p) => effectivePromoStatus(p) == _filter).toList();
               if (all.isEmpty) {
-                return SliverToBoxAdapter(child: _EmptyPromotions(onCreate: () => context.push('/business/promotions/create')));
+                return SliverToBoxAdapter(
+                    child: _EmptyPromotions(onCreate: () => context.push('/business/promotions/create')));
               }
               if (list.isEmpty) {
                 return const SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.all(32),
                     child: Center(
-                      child: Text('Aún no hay nada aquí', style: TextStyle(fontFamily: 'Jakarta', color: AppTheme.textLight)),
+                      child: Text('Aún no hay nada aquí',
+                          style: TextStyle(fontFamily: 'Jakarta', color: AppTheme.textLight)),
                     ),
                   ),
                 );
@@ -185,10 +194,12 @@ class _DashboardState extends ConsumerState<_Dashboard> {
                         promo: list[index],
                         onTap: () => _showActions(list[index], liveCount),
                       ),
-                    )
-                        .animate()
-                        .fadeIn(delay: Duration(milliseconds: 40 * index), duration: 300.ms)
-                        .slideY(begin: 0.08, end: 0, delay: Duration(milliseconds: 40 * index), duration: 300.ms, curve: Curves.easeOut),
+                    ).animate().fadeIn(delay: Duration(milliseconds: 40 * index), duration: 300.ms).slideY(
+                        begin: 0.08,
+                        end: 0,
+                        delay: Duration(milliseconds: 40 * index),
+                        duration: 300.ms,
+                        curve: Curves.easeOut),
                     childCount: list.length,
                   ),
                 ),
@@ -224,7 +235,10 @@ class _DashboardState extends ConsumerState<_Dashboard> {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Center(
-              child: Container(width: 40, height: 4, decoration: BoxDecoration(color: AppTheme.dividerColor, borderRadius: BorderRadius.circular(2))),
+              child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(color: AppTheme.dividerColor, borderRadius: BorderRadius.circular(2))),
             ),
             const SizedBox(height: 16),
             Row(children: [
@@ -232,12 +246,14 @@ class _DashboardState extends ConsumerState<_Dashboard> {
                 child: Text(p.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontFamily: 'Jakarta', fontSize: 17, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                    style: const TextStyle(
+                        fontFamily: 'Jakarta', fontSize: 17, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
               ),
               StatusPill(status: status),
             ]),
             const SizedBox(height: 4),
-            Text('${p.currentRedemptions}${p.maxTotalRedemptions != null ? ' / ${p.maxTotalRedemptions}' : ''} usadas · termina ${DateFormat('d MMM').format(p.endsAt)}',
+            Text(
+                '${p.currentRedemptions}${p.maxTotalRedemptions != null ? ' / ${p.maxTotalRedemptions}' : ''} usadas · termina ${DateFormat('d MMM').format(p.endsAt)}',
                 style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),
             const SizedBox(height: 12),
             _ActionTile(
@@ -285,7 +301,9 @@ class _DashboardState extends ConsumerState<_Dashboard> {
     final goingLive = p.status != 'active';
     final limit = AppConfig.tierPromotionLimits[biz.subscriptionTier] ?? 1;
     if (goingLive && liveCount >= limit) {
-      showPromofySnack(context, 'Tu plan ${AppConfig.tierName(biz.subscriptionTier)} permite $limit promocion${limit == 1 ? '' : 'es'} activa${limit == 1 ? '' : 's'}. Pausa una o mejora tu plan.', error: true);
+      showPromofySnack(context,
+          'Tu plan ${AppConfig.tierName(biz.subscriptionTier)} permite $limit promocion${limit == 1 ? '' : 'es'} activa${limit == 1 ? '' : 's'}. Pausa una o mejora tu plan.',
+          error: true);
       return;
     }
     try {
@@ -304,7 +322,8 @@ class _DashboardState extends ConsumerState<_Dashboard> {
       ..['title'] = '${p.title} (copia)'
       ..['status'] = 'draft'
       ..['starts_at'] = DateTime.now().toUtc().toIso8601String()
-      ..['ends_at'] = DateTime.now().add(length.inHours < 24 ? const Duration(days: 1) : length).toUtc().toIso8601String();
+      ..['ends_at'] =
+          DateTime.now().add(length.inHours < 24 ? const Duration(days: 1) : length).toUtc().toIso8601String();
     try {
       await ref.read(promotionServiceProvider).createPromotion(data);
       if (mounted) showPromofySnack(context, 'Duplicada como borrador');
@@ -507,7 +526,8 @@ class _RedemptionsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(color: AppTheme.surfaceColor, borderRadius: BorderRadius.circular(20), boxShadow: AppTheme.softShadow),
+      decoration: BoxDecoration(
+          color: AppTheme.surfaceColor, borderRadius: BorderRadius.circular(20), boxShadow: AppTheme.softShadow),
       child: list.isEmpty
           ? const Padding(
               padding: EdgeInsets.all(22),
@@ -523,7 +543,11 @@ class _RedemptionsCard extends StatelessWidget {
           : Column(
               children: list.map((r) {
                 final s = r.effectiveStatus;
-                final c = s == 'redeemed' ? AppTheme.secondaryColor : s == 'claimed' ? AppTheme.primaryColor : AppTheme.textLight;
+                final c = s == 'redeemed'
+                    ? AppTheme.secondaryColor
+                    : s == 'claimed'
+                        ? AppTheme.primaryColor
+                        : AppTheme.textLight;
                 return ListTile(
                   onTap: s == 'claimed' ? () => context.go('/business/scanner', extra: r.code) : null,
                   leading: Container(
@@ -535,16 +559,30 @@ class _RedemptionsCard extends StatelessWidget {
                   title: Text(r.promotionTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
-                  subtitle: Text('${r.customerName} · ${DateFormat('d MMM, HH:mm').format(r.redeemedAt ?? r.claimedAt)}',
+                      style: const TextStyle(
+                          fontFamily: 'Jakarta',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.textPrimary)),
+                  subtitle: Text(
+                      '${r.customerName} · ${DateFormat('d MMM, HH:mm').format(r.redeemedAt ?? r.claimedAt)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textLight)),
-                  trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Text(r.code, style: const TextStyle(fontFamily: 'monospace', fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textSecondary)),
-                    Text(s == 'claimed' ? 'Toca para validar' : s,
-                        style: TextStyle(fontFamily: 'Jakarta', fontSize: 10, fontWeight: FontWeight.w700, color: c)),
-                  ]),
+                  trailing: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(r.code,
+                            style: const TextStyle(
+                                fontFamily: 'monospace',
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.textSecondary)),
+                        Text(s == 'claimed' ? 'Toca para validar' : s,
+                            style:
+                                TextStyle(fontFamily: 'Jakarta', fontSize: 10, fontWeight: FontWeight.w700, color: c)),
+                      ]),
                 );
               }).toList(),
             ),
@@ -567,7 +605,8 @@ class _PromoCard extends StatelessWidget {
       onTap: onTap,
       pressedScale: 0.98,
       child: Container(
-        decoration: BoxDecoration(color: AppTheme.surfaceColor, borderRadius: BorderRadius.circular(20), boxShadow: AppTheme.softShadow),
+        decoration: BoxDecoration(
+            color: AppTheme.surfaceColor, borderRadius: BorderRadius.circular(20), boxShadow: AppTheme.softShadow),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           PromoBanner(
             imageUrl: promo.imageUrl,
@@ -590,14 +629,19 @@ class _PromoCard extends StatelessWidget {
                       const SizedBox(width: 10),
                       const Icon(Icons.access_time_rounded, size: 12, color: AppTheme.textLight),
                       const SizedBox(width: 4),
-                      Text('${promo.activeTimeStart!.substring(0, 5)}–${(promo.activeTimeEnd ?? '').padRight(5).substring(0, 5)}',
+                      Text(
+                          '${promo.activeTimeStart!.substring(0, 5)}–${(promo.activeTimeEnd ?? '').padRight(5).substring(0, 5)}',
                           style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),
                     ],
                   ]),
                   const SizedBox(height: 8),
                   Row(children: [
                     Text('${promo.currentRedemptions}${cap != null ? ' / $cap' : ''} usadas',
-                        style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+                        style: const TextStyle(
+                            fontFamily: 'Jakarta',
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.textPrimary)),
                     if (fill != null) ...[
                       const SizedBox(width: 10),
                       Expanded(
@@ -639,7 +683,8 @@ class _ActionTile extends StatelessWidget {
       leading: Container(
         width: 40,
         height: 40,
-        decoration: BoxDecoration(color: (color ?? AppTheme.textSecondary).withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(
+            color: (color ?? AppTheme.textSecondary).withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
         child: Icon(icon, color: c, size: 20),
       ),
       title: Text(label, style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600, color: c)),
@@ -655,7 +700,8 @@ class _GridSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget card() => Expanded(
-          child: Container(height: 112, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20))),
+          child: Container(
+              height: 112, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20))),
         );
     return Shimmer.fromColors(
       baseColor: const Color(0xFFECEEF2),
@@ -678,7 +724,8 @@ class _BoxSkeleton extends StatelessWidget {
     return Shimmer.fromColors(
       baseColor: const Color(0xFFECEEF2),
       highlightColor: Colors.white,
-      child: Container(height: height, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20))),
+      child: Container(
+          height: height, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20))),
     );
   }
 }
@@ -710,7 +757,10 @@ class _EmptyPromotions extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           height: 52,
-          child: ElevatedButton.icon(onPressed: onCreate, icon: const Icon(Icons.add_rounded, size: 20), label: const Text('Crear una promoción')),
+          child: ElevatedButton.icon(
+              onPressed: onCreate,
+              icon: const Icon(Icons.add_rounded, size: 20),
+              label: const Text('Crear una promoción')),
         ),
       ]),
     );
@@ -734,15 +784,24 @@ class _BusinessSetupPrompt extends StatelessWidget {
             Container(
               width: 72,
               height: 72,
-              decoration: BoxDecoration(gradient: AppTheme.primaryGradient, borderRadius: BorderRadius.circular(22), boxShadow: AppTheme.floatingShadow),
+              decoration: BoxDecoration(
+                  gradient: AppTheme.primaryGradient,
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: AppTheme.floatingShadow),
               child: const Icon(Icons.storefront_rounded, size: 36, color: Colors.white),
             ).animate().scale(begin: const Offset(0.6, 0.6), duration: 500.ms, curve: Curves.easeOutBack),
             const SizedBox(height: 28),
             const Text('Configura tu negocio',
-                style: TextStyle(fontFamily: 'Jakarta', fontSize: 30, fontWeight: FontWeight.w700, color: Colors.white, height: 1.15)),
+                style: TextStyle(
+                    fontFamily: 'Jakarta',
+                    fontSize: 30,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                    height: 1.15)),
             const SizedBox(height: 10),
             Text('Agrega nombre, categoría y dirección, y empieza a enviar ofertas a quien pase cerca.',
-                style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, color: Colors.white.withOpacity(0.65), height: 1.5)),
+                style:
+                    TextStyle(fontFamily: 'Jakarta', fontSize: 15, color: Colors.white.withOpacity(0.65), height: 1.5)),
             const SizedBox(height: 28),
             for (final s in const [
               (Icons.storefront_rounded, 'Agrega tu negocio'),
@@ -755,18 +814,22 @@ class _BusinessSetupPrompt extends StatelessWidget {
                   Container(
                     width: 36,
                     height: 36,
-                    decoration: BoxDecoration(color: Colors.white.withOpacity(0.08), borderRadius: BorderRadius.circular(10)),
+                    decoration:
+                        BoxDecoration(color: Colors.white.withOpacity(0.08), borderRadius: BorderRadius.circular(10)),
                     child: Icon(s.$1, color: AppTheme.accentLight, size: 18),
                   ),
                   const SizedBox(width: 12),
-                  Text(s.$2, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
+                  Text(s.$2,
+                      style: const TextStyle(
+                          fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
                 ]),
               ),
             const Spacer(),
             SizedBox(
               width: double.infinity,
               height: 56,
-              child: ElevatedButton(onPressed: () => context.go('/business/profile'), child: const Text('Empezar')),
+              child:
+                  ElevatedButton(onPressed: () => context.push('/business/profile/new'), child: const Text('Empezar')),
             ),
           ]),
         ),
@@ -790,7 +853,8 @@ class _ErrorState extends StatelessWidget {
           const SizedBox(height: 12),
           Text(message, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 14),
-          ElevatedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded, size: 18), label: const Text('Reintentar')),
+          ElevatedButton.icon(
+              onPressed: onRetry, icon: const Icon(Icons.refresh_rounded, size: 18), label: const Text('Reintentar')),
         ]),
       ),
     );
@@ -810,7 +874,8 @@ class _InlineError extends StatelessWidget {
         const Icon(Icons.error_outline_rounded, color: AppTheme.errorColor, size: 20),
         const SizedBox(width: 10),
         const Expanded(
-          child: Text('No se pudo cargar. Toca para reintentar.', style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
+          child: Text('No se pudo cargar. Toca para reintentar.',
+              style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
         ),
         TextButton(onPressed: onRetry, child: const Text('Reintentar')),
       ]),

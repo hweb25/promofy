@@ -22,6 +22,8 @@ import '../screens/business/create_promotion_screen.dart';
 import '../screens/business/analytics_screen.dart';
 import '../screens/business/qr_scanner_screen.dart';
 import '../screens/business/business_profile_screen.dart';
+import '../screens/business/business_form_screen.dart';
+import '../models/business.dart';
 import '../screens/business/subscription_screen.dart';
 import '../screens/shared/splash_screen.dart';
 import '../screens/shared/welcome_screen.dart';
@@ -67,9 +69,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/welcome', builder: (_, s) => WelcomeScreen(to: s.uri.queryParameters['to'])),
 
       // Auth
-      GoRoute(
-          path: '/auth/login',
-          builder: (_, s) => LoginScreen(initialEmail: s.uri.queryParameters['email'])),
+      GoRoute(path: '/auth/login', builder: (_, s) => LoginScreen(initialEmail: s.uri.queryParameters['email'])),
       GoRoute(path: '/auth/register', builder: (_, __) => const RegisterScreen()),
       GoRoute(path: '/auth/role-select', builder: (_, __) => const RoleSelectionScreen()),
       GoRoute(
@@ -147,6 +147,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, __) => const BusinessProfileScreen(),
           ),
         ],
+      ),
+      // Store form: edit the store passed as `extra`, or add a new one.
+      GoRoute(
+        path: '/business/profile/edit',
+        builder: (_, state) => BusinessFormScreen(business: state.extra is Business ? state.extra as Business : null),
+      ),
+      GoRoute(
+        path: '/business/profile/new',
+        builder: (_, __) => const BusinessFormScreen(),
       ),
       GoRoute(
         path: '/business/promotions/create',

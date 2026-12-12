@@ -1,15 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:geocoding/geocoding.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../config/theme.dart';
+import '../../models/business.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/business_provider.dart';
-import '../../services/location_service.dart';
-import '../../widgets/effects.dart';
 import '../../widgets/account_actions.dart';
+import '../../widgets/business_ui.dart';
+import '../../widgets/effects.dart';
 
+const _categoryNames = {
+  'restaurant': 'Restaurante',
+  'bar': 'Bar',
+  'cafe': 'Cafetería',
+  'food_truck': 'Food truck',
+  'bakery': 'Panadería',
+  'other': 'Otro',
+};
+
+const _planNames = {
+  'free': ('Local', '2 km'),
+  'premium': ('Zona', '5 km'),
+  'gold': ('Ciudad', 'toda tu ciudad'),
+  'state': ('Estado', 'todo tu estado'),
+};
+
+/// "Perfil" tab: the active store, its details, the owner's other stores and
+/// the account menu.
 class BusinessProfileScreen extends ConsumerStatefulWidget {
   const BusinessProfileScreen({super.key});
 
@@ -18,362 +37,489 @@ class BusinessProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _descriptionController = TextEditingController();
-  final _addressController = TextEditingController();
-  final _cityController = TextEditingController();
-  final _phoneController = TextEditingController();
-  String _category = 'restaurant';
-  bool _isLoading = false;
-  bool _isExisting = false;
+  bool _uploading = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _loadBusiness();
-  }
-
-  void _loadBusiness() {
-    final business = ref.read(myBusinessProvider).valueOrNull;
-    if (business != null) {
-      _isExisting = true;
-      _nameController.text = business.name;
-      _descriptionController.text = business.description ?? '';
-      _addressController.text = business.addressLine1;
-      _cityController.text = business.city;
-      _phoneController.text = business.phone ?? '';
-      _category = business.category;
-    }
-  }
-
-  Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) {
-      HapticFeedback.selectionClick();
-      return;
-    }
-
-    if (_isLoading) return;
-    HapticFeedback.mediumImpact();
-    setState(() => _isLoading = true);
-
+  Future<void> _changeLogo(Business biz) async {
+    final file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 800, imageQuality: 85);
+    if (file == null) return;
+    setState(() => _uploading = true);
     try {
-      final service = ref.read(businessServiceProvider);
-      final address = _addressController.text.trim();
-      final city = _cityController.text.trim();
-      final data = <String, dynamic>{
-        'name': _nameController.text.trim(),
-        'description': _descriptionController.text.trim(),
-        'category': _category,
-        'address_line1': address,
-        'city': city,
-        'phone': _phoneController.text.trim(),
-      };
-
-      // Never create a second business: if one exists (another device, a
-      // stale screen), update it.
-      final existing = await service.getMyBusiness();
-      final spot = await _locate(address, city);
-
-      if (spot != null) {
-        data['latitude'] = spot.lat;
-        data['longitude'] = spot.lng;
-        if (spot.country != null) data['country'] = spot.country;
-      } else if (existing == null) {
-        _showError('No encontramos esa dirección. Revisa la dirección y la ciudad, o activa la ubicación.');
-        return;
-      }
-
-      if (existing != null) {
-        await service.updateBusiness(existing.id, data);
-      } else {
-        data.putIfAbsent('country', () => 'MX');
-        await service.createBusiness(data);
-      }
-
-      ref.invalidate(myBusinessProvider);
-      final created = existing == null;
-      _isExisting = true;
-
-      if (mounted) {
-        HapticFeedback.heavyImpact();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content:
-                const Text('Negocio guardado', style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600)),
-            backgroundColor: AppTheme.successColor,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          ),
-        );
-        // A new business goes straight to its dashboard.
-        if (created) context.go('/business');
-      }
-    } catch (e) {
-      _showError('No se pudo guardar. Inténtalo de nuevo.');
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
-  }
-
-  /// Where the business is: its address first, else this phone's position.
-  Future<({double lat, double lng, String? country})?> _locate(String address, String city) async {
-    try {
-      final found = await locationFromAddress([address, city].where((s) => s.isNotEmpty).join(', '));
-      if (found.isNotEmpty) {
-        final p = found.first;
-        return (lat: p.latitude, lng: p.longitude, country: await _countryAt(p.latitude, p.longitude));
-      }
-    } catch (_) {}
-    final pos = await LocationService().getCurrentPosition();
-    if (pos == null) return null;
-    return (lat: pos.latitude, lng: pos.longitude, country: await _countryAt(pos.latitude, pos.longitude));
-  }
-
-  Future<String?> _countryAt(double lat, double lng) async {
-    try {
-      final marks = await placemarkFromCoordinates(lat, lng);
-      final code = marks.isEmpty ? null : marks.first.isoCountryCode;
-      return (code == null || code.length != 2) ? null : code.toUpperCase();
+      final Uint8List bytes = await file.readAsBytes();
+      final ext = file.name.contains('.') ? file.name.split('.').last.toLowerCase() : 'jpg';
+      await ref.read(businessServiceProvider).uploadLogo(biz.id, bytes, ext, file.mimeType ?? 'image/jpeg');
+      refreshBusinesses(ref);
+      if (mounted) showPromofySnack(context, 'Logo actualizado');
     } catch (_) {
-      return null;
+      if (mounted) showPromofySnack(context, 'No se pudo subir el logo', error: true);
+    } finally {
+      if (mounted) setState(() => _uploading = false);
     }
   }
 
-  void _showError(String message) {
-    if (!mounted) return;
-    HapticFeedback.heavyImpact();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message, style: const TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w500)),
-        backgroundColor: AppTheme.errorColor,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      ),
-    );
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _descriptionController.dispose();
-    _addressController.dispose();
-    _cityController.dispose();
-    _phoneController.dispose();
-    super.dispose();
+  Future<void> _menu(String v) async {
+    if (v == 'switch') {
+      await ref.read(authServiceProvider).updateProfile({'role': 'consumer'});
+      if (mounted) context.go('/consumer');
+    } else if (v == 'logout') {
+      await ref.read(authServiceProvider).signOut();
+      if (mounted) context.go('/auth/login');
+    } else if (v == 'account') {
+      context.push('/account');
+    } else if (v == 'privacy') {
+      await openLegal(context, 'privacidad');
+    } else if (v == 'terms') {
+      await openLegal(context, 'terminos');
+    } else if (v == 'delete') {
+      await confirmDeleteAccount(context, ref);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final active = ref.watch(myBusinessProvider);
+    final stores = ref.watch(myBusinessesProvider);
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isExisting ? 'Ajustes del negocio' : 'Configurar negocio'),
+        title: const Text('Mi negocio'),
         actions: [
-          if (_isExisting)
-            PopupMenuButton<String>(
-              onSelected: (v) async {
-                if (v == 'switch') {
-                  final auth = ref.read(authServiceProvider);
-                  await auth.updateProfile({'role': 'consumer'});
-                  if (mounted) context.go('/consumer');
-                } else if (v == 'logout') {
-                  await ref.read(authServiceProvider).signOut();
-                  if (mounted) context.go('/auth/login');
-                } else if (v == 'account') {
-                  context.push('/account');
-                } else if (v == 'privacy') {
-                  await openLegal(context, 'privacidad');
-                } else if (v == 'terms') {
-                  await openLegal(context, 'terminos');
-                } else if (v == 'delete') {
-                  await confirmDeleteAccount(context, ref);
-                }
-              },
-              itemBuilder: (_) => [
-                const PopupMenuItem(value: 'account', child: Text('Mi cuenta')),
-                const PopupMenuItem(value: 'switch', child: Text('Cambiar a cliente')),
-                const PopupMenuItem(value: 'logout', child: Text('Cerrar sesión')),
-                const PopupMenuItem(value: 'privacy', child: Text('Privacidad')),
-                const PopupMenuItem(value: 'terms', child: Text('Términos')),
-                const PopupMenuItem(
-                    value: 'delete', child: Text('Eliminar cuenta', style: TextStyle(color: Color(0xFFE5484D)))),
-              ],
-            ),
+          PopupMenuButton<String>(
+            onSelected: _menu,
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'account', child: Text('Mi cuenta')),
+              PopupMenuItem(value: 'switch', child: Text('Cambiar a cliente')),
+              PopupMenuItem(value: 'logout', child: Text('Cerrar sesión')),
+              PopupMenuItem(value: 'privacy', child: Text('Privacidad')),
+              PopupMenuItem(value: 'terms', child: Text('Términos')),
+              PopupMenuItem(
+                  value: 'delete', child: Text('Eliminar cuenta', style: TextStyle(color: Color(0xFFE5484D)))),
+            ],
+          ),
         ],
       ),
-      body: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Logo placeholder
-              Center(
-                child: Stack(
-                  children: [
-                    CircleAvatar(
-                      radius: 50,
-                      backgroundColor: AppTheme.primaryColor.withOpacity(0.1),
-                      child: const Icon(Icons.store, size: 40, color: AppTheme.primaryColor),
-                    ),
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
-                      child: Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: const BoxDecoration(
-                          color: AppTheme.primaryColor,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.camera_alt, size: 18, color: Colors.white),
-                      ),
-                    ),
-                  ],
+      body: active.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, __) => _Retry(onRetry: () => refreshBusinesses(ref)),
+        data: (biz) {
+          if (biz == null) return const _NoStore();
+          final list = stores.valueOrNull ?? [biz];
+          return RefreshIndicator(
+            onRefresh: () async {
+              refreshBusinesses(ref);
+              await ref.read(myBusinessProvider.future);
+            },
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+              children: [
+                _Header(biz: biz, uploading: _uploading, onLogo: () => _changeLogo(biz)),
+                const SizedBox(height: 16),
+                _Details(biz: biz),
+                const SizedBox(height: 16),
+                SizedBox(
+                  height: 52,
+                  child: ElevatedButton.icon(
+                    onPressed: () => context.push('/business/profile/edit', extra: biz),
+                    icon: const Icon(Icons.edit_rounded, size: 20),
+                    label: const Text('Editar perfil'),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 32),
+                const SizedBox(height: 32),
+                _SectionTitle(
+                  'Tus locales',
+                  trailing: '${list.length} ${list.length == 1 ? 'local' : 'locales'}',
+                ),
+                const SizedBox(height: 12),
+                _Stores(stores: list, activeId: biz.id),
+                const SizedBox(height: 32),
+                const _SectionTitle('Plan'),
+                const SizedBox(height: 12),
+                _PlanCard(biz: biz),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
 
-              TextFormField(
-                controller: _nameController,
-                decoration: const InputDecoration(hintText: 'Nombre del negocio', prefixIcon: Icon(Icons.store)),
-                validator: (v) => v == null || v.isEmpty ? 'Obligatorio' : null,
-              ),
-              const SizedBox(height: 16),
+class _Header extends StatelessWidget {
+  const _Header({required this.biz, required this.uploading, required this.onLogo});
 
-              TextFormField(
-                controller: _descriptionController,
-                maxLines: 3,
-                decoration: const InputDecoration(hintText: 'Descripción', prefixIcon: Icon(Icons.description)),
-              ),
-              const SizedBox(height: 16),
+  final Business biz;
+  final bool uploading;
+  final VoidCallback onLogo;
 
-              // Category
-              const Text('Categoría', style: TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: [
-                  ('restaurant', 'Restaurante', Icons.restaurant),
-                  ('bar', 'Bar', Icons.local_bar),
-                  ('cafe', 'Cafetería', Icons.coffee),
-                  ('food_truck', 'Food truck', Icons.delivery_dining),
-                  ('bakery', 'Panadería', Icons.cake),
-                ]
-                    .map((c) => ChoiceChip(
-                          avatar: Icon(c.$3, size: 18),
-                          label: Text(c.$2),
-                          selected: _category == c.$1,
-                          onSelected: (_) => setState(() => _category = c.$1),
-                          selectedColor: AppTheme.primaryColor.withOpacity(0.2),
-                        ))
-                    .toList(),
-              ),
-              const SizedBox(height: 16),
-
-              TextFormField(
-                controller: _addressController,
-                decoration: const InputDecoration(hintText: 'Dirección', prefixIcon: Icon(Icons.location_on)),
-                validator: (v) => v == null || v.isEmpty ? 'Obligatorio' : null,
-              ),
-              const SizedBox(height: 16),
-
-              TextFormField(
-                controller: _cityController,
-                decoration: const InputDecoration(hintText: 'Ciudad', prefixIcon: Icon(Icons.location_city)),
-                validator: (v) => v == null || v.isEmpty ? 'Obligatorio' : null,
-              ),
-              const SizedBox(height: 16),
-
-              TextFormField(
-                controller: _phoneController,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(hintText: 'Teléfono', prefixIcon: Icon(Icons.phone)),
-              ),
-              const SizedBox(height: 32),
-
-              if (_isExisting) ...[
-                // Subscription info
-                PressableScale(
-                  onTap: () => context.push('/business/subscription'),
+  @override
+  Widget build(BuildContext context) {
+    final plan = _planNames[biz.subscriptionTier] ?? _planNames['free']!;
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceColor,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: AppTheme.softShadow,
+      ),
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: uploading ? null : onLogo,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                _Logo(biz: biz, size: 76),
+                Positioned(
+                  right: -2,
+                  bottom: -2,
                   child: Container(
-                    padding: const EdgeInsets.all(16),
+                    width: 28,
+                    height: 28,
                     decoration: BoxDecoration(
-                      color: AppTheme.surfaceColor,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: AppTheme.softShadow,
+                      color: AppTheme.secondaryColor,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
                     ),
-                    child: Row(
+                    child: uploading
+                        ? const Padding(
+                            padding: EdgeInsets.all(6),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          )
+                        : const Icon(Icons.camera_alt_rounded, size: 14, color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  biz.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${_categoryNames[biz.category] ?? 'Negocio'} · ${biz.city}',
+                  style: const TextStyle(color: AppTheme.textSecondary, fontSize: 14),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: AppTheme.accentSoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    'Plan ${plan.$1} · ${plan.$2}',
+                    style: const TextStyle(
+                        color: AppTheme.accentDeep, fontSize: 12, fontWeight: FontWeight.w600, fontFamily: 'Jakarta'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Logo extends StatelessWidget {
+  const _Logo({required this.biz, required this.size});
+
+  final Business biz;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final letter = biz.name.trim().isEmpty ? '?' : biz.name.trim().characters.first.toUpperCase();
+    final fallback = Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: AppTheme.accentSoft, borderRadius: BorderRadius.circular(size * 0.3)),
+      child: Text(letter,
+          style: TextStyle(
+              fontFamily: 'Jakarta', fontSize: size * 0.4, fontWeight: FontWeight.w700, color: AppTheme.accentDeep)),
+    );
+    if (biz.logoUrl == null || biz.logoUrl!.isEmpty) return fallback;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size * 0.3),
+      child: Image.network(biz.logoUrl!,
+          width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, __, ___) => fallback),
+    );
+  }
+}
+
+class _Details extends StatelessWidget {
+  const _Details({required this.biz});
+
+  final Business biz;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <(IconData, String, String)>[
+      (Icons.location_on_rounded, 'Dirección', [biz.addressLine1, biz.city].where((s) => s.isNotEmpty).join(', ')),
+      (Icons.phone_rounded, 'Teléfono', (biz.phone ?? '').isEmpty ? 'Sin teléfono' : biz.phone!),
+      (
+        Icons.notes_rounded,
+        'Descripción',
+        (biz.description ?? '').isEmpty ? 'Añade una descripción para tus clientes' : biz.description!
+      ),
+    ];
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceColor,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: AppTheme.softShadow,
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0) const Divider(height: 1, color: AppTheme.dividerColor),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(rows[i].$1, size: 20, color: AppTheme.accentColor),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.workspace_premium_rounded, color: AppTheme.secondaryColor),
-                        const SizedBox(width: 12),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Plan de suscripción', style: TextStyle(fontWeight: FontWeight.w600)),
-                              Text('Administra tu plan y facturación',
-                                  style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
-                            ],
-                          ),
-                        ),
-                        const Icon(Icons.chevron_right, color: AppTheme.textLight),
+                        Text(rows[i].$2, style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary)),
+                        const SizedBox(height: 2),
+                        Text(rows[i].$3,
+                            style: const TextStyle(
+                                fontSize: 15, fontWeight: FontWeight.w500, color: AppTheme.textPrimary)),
                       ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-              ],
-
-              const SizedBox(height: 8),
-            ],
-          ),
-        ),
-      ),
-      // Primary action pinned in the thumb zone.
-      bottomNavigationBar: Container(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-        decoration: BoxDecoration(
-          color: AppTheme.surfaceColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-          boxShadow: AppTheme.navShadow,
-        ),
-        child: SafeArea(
-          child: SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: _isLoading ? null : AppTheme.primaryGradient,
-                color: _isLoading ? AppTheme.primaryColor.withOpacity(0.4) : null,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: _isLoading ? [] : AppTheme.floatingShadow,
+                ],
               ),
-              child: ElevatedButton(
-                onPressed: _isLoading ? null : _save,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                ),
-                child: _isLoading
-                    ? const SizedBox(
-                        width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                    : Text(
-                        _isExisting ? 'Guardar cambios' : 'Crear negocio',
-                        style: const TextStyle(
-                          fontFamily: 'Jakarta',
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Stores extends ConsumerWidget {
+  const _Stores({required this.stores, required this.activeId});
+
+  final List<Business> stores;
+  final String activeId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceColor,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: AppTheme.softShadow,
+      ),
+      child: Column(
+        children: [
+          for (final s in stores) ...[
+            InkWell(
+              borderRadius: BorderRadius.circular(24),
+              onTap: s.id == activeId
+                  ? null
+                  : () async {
+                      HapticFeedback.selectionClick();
+                      await setActiveBusiness(ref, s.id);
+                      if (context.mounted) showPromofySnack(context, 'Ahora trabajas con ${s.name}');
+                    },
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Row(
+                  children: [
+                    _Logo(biz: s, size: 44),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(s.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w600, fontSize: 15, color: AppTheme.textPrimary)),
+                          Text([s.addressLine1, s.city].where((x) => x.isNotEmpty).join(', '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
+                        ],
                       ),
+                    ),
+                    if (s.id == activeId)
+                      const Icon(Icons.check_circle_rounded, color: AppTheme.accentColor)
+                    else
+                      const Text('Usar',
+                          style: TextStyle(color: AppTheme.accentColor, fontWeight: FontWeight.w600, fontSize: 14)),
+                  ],
+                ),
+              ),
+            ),
+            const Divider(height: 1, indent: 72, color: AppTheme.dividerColor),
+          ],
+          InkWell(
+            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
+            onTap: () => context.push('/business/profile/new'),
+            child: const Padding(
+              padding: EdgeInsets.fromLTRB(16, 14, 16, 16),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: DecoratedBox(
+                      decoration:
+                          BoxDecoration(color: AppTheme.inputFill, borderRadius: BorderRadius.all(Radius.circular(13))),
+                      child: Icon(Icons.add_rounded, color: AppTheme.textPrimary),
+                    ),
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Añadir otro local',
+                            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: AppTheme.textPrimary)),
+                        Text('Otra sucursal con su dirección y sus promociones',
+                            style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right_rounded, color: AppTheme.textLight),
+                ],
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PlanCard extends StatelessWidget {
+  const _PlanCard({required this.biz});
+
+  final Business biz;
+
+  @override
+  Widget build(BuildContext context) {
+    final plan = _planNames[biz.subscriptionTier] ?? _planNames['free']!;
+    return PressableScale(
+      onTap: () => context.push('/business/subscription'),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppTheme.surfaceColor,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: AppTheme.softShadow,
         ),
+        child: Row(
+          children: [
+            const Icon(Icons.workspace_premium_rounded, color: AppTheme.accentColor),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Plan ${plan.$1}',
+                      style: const TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+                  Text('Tus avisos llegan a ${plan.$2}. Cambia de plan aquí.',
+                      style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: AppTheme.textLight),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text, {this.trailing});
+
+  final String text;
+  final String? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Text(text,
+            style: const TextStyle(
+                fontFamily: 'Jakarta', fontSize: 18, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+        const Spacer(),
+        if (trailing != null) Text(trailing!, style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13)),
+      ],
+    );
+  }
+}
+
+class _NoStore extends StatelessWidget {
+  const _NoStore();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.storefront_rounded, size: 56, color: AppTheme.accentColor),
+            const SizedBox(height: 16),
+            const Text('Aún no tienes un negocio',
+                style: TextStyle(
+                    fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+            const SizedBox(height: 8),
+            const Text('Créalo en un minuto para publicar tus promociones.',
+                textAlign: TextAlign.center, style: TextStyle(color: AppTheme.textSecondary)),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: () => context.push('/business/profile/new'),
+              child: const Text('Crear mi negocio'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Retry extends StatelessWidget {
+  const _Retry({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('No se pudo cargar tu negocio.', style: TextStyle(color: AppTheme.textSecondary)),
+          const SizedBox(height: 12),
+          ElevatedButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh_rounded, size: 18),
+            label: const Text('Reintentar'),
+          ),
+        ],
       ),
     );
   }
