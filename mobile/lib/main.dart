@@ -14,6 +14,7 @@ import 'services/supabase_service.dart';
 import 'services/notification_service.dart';
 import 'providers/prefs_provider.dart';
 import 'services/proximity_service.dart';
+import 'services/welcome_gate.dart';
 
 // Background message handler - must be top-level function
 @pragma('vm:entry-point')
@@ -65,6 +66,13 @@ void main() async {
     // could not reach the server last time.
     await PrefsStore.init();
     unawaited(PrefsStore.syncIfNeeded().catchError((_) {}));
+
+    // Shows the welcome intro once after each sign-in.
+    try {
+      await WelcomeGate.instance.init();
+    } catch (e) {
+      debugPrint('Welcome gate init error: $e');
+    }
 
     // Set status bar style
     SystemChrome.setSystemUIOverlayStyle(

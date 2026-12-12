@@ -1,14 +1,17 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../config/theme.dart';
-import '../../widgets/promofy_logo.dart';
+import '../../providers/auth_provider.dart';
 import '../../services/supabase_service.dart';
+import '../../widgets/promofy_logo.dart';
 
+/// Launch screen: white, the Promofy mark, under a second. The same look as
+/// the phone's own launch screen and the web dashboard, so opening the app is
+/// one calm step. The intro with the app's benefits comes after signing in
+/// (see WelcomeScreen), once per sign-in.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
@@ -16,310 +19,65 @@ class SplashScreen extends ConsumerStatefulWidget {
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen>
-    with TickerProviderStateMixin {
-  late AnimationController _logoController;
-  late AnimationController _particleController;
-  late Animation<double> _logoScale;
-  late Animation<double> _logoOpacity;
-  late Animation<double> _taglineOpacity;
-  late Animation<double> _taglineSlide;
-
+class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   void initState() {
     super.initState();
-
-    _logoController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1800),
-    );
-
-    _particleController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 3),
-    )..repeat();
-
-    _logoScale = Tween<double>(begin: 0.4, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _logoController,
-        curve: const Interval(0.0, 0.6, curve: Curves.elasticOut),
-      ),
-    );
-
-    _logoOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _logoController,
-        curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
-      ),
-    );
-
-    _taglineOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _logoController,
-        curve: const Interval(0.55, 0.85, curve: Curves.easeOut),
-      ),
-    );
-
-    _taglineSlide = Tween<double>(begin: 20.0, end: 0.0).animate(
-      CurvedAnimation(
-        parent: _logoController,
-        curve: const Interval(0.55, 0.85, curve: Curves.easeOut),
-      ),
-    );
-
-    _logoController.forward();
     _navigate();
   }
 
   Future<void> _navigate() async {
-    await Future.delayed(const Duration(milliseconds: 2800));
-    if (!mounted) return;
+    final shown = Future.delayed(const Duration(milliseconds: 900));
+    String to = '/auth/login';
     try {
-      // Wait for Supabase to restore session from storage
-      final session = SupabaseService.auth.currentSession;
-      if (session != null) {
-        if (mounted) context.go('/consumer');
-        return;
-      }
-
-      // Session might not be restored yet — listen for auth state
-      final completer = Completer<bool>();
-      final subscription = SupabaseService.auth.onAuthStateChange.listen((data) {
-        if (!completer.isCompleted) {
-          completer.complete(data.session != null);
-        }
-      });
-
-      // Wait up to 2 seconds for session restore
-      final isLoggedIn = await completer.future.timeout(
-        const Duration(seconds: 2),
-        onTimeout: () => false,
-      );
-      subscription.cancel();
-
-      if (!mounted) return;
-      if (isLoggedIn) {
-        context.go('/consumer');
-      } else {
-        // Check shared preferences if user has completed onboarding
-        final prefs = await SharedPreferences.getInstance();
-        final hasOnboarded = prefs.getBool('has_onboarded') ?? false;
-        if (!mounted) return;
-        if (hasOnboarded) {
-          context.go('/auth/login');
-        } else {
-          context.go('/onboarding');
-        }
+      if (SupabaseService.auth.currentSession != null) {
+        to = '/consumer';
+        // Business owners open on their panel.
+        final profile = await ref
+            .read(authServiceProvider)
+            .getProfile()
+            .timeout(const Duration(milliseconds: 1500), onTimeout: () => null);
+        final role = profile?['role'];
+        if (role == 'business_owner' || role == 'admin') to = '/business';
       }
     } catch (e) {
-      debugPrint('Splash navigation error: $e');
-      if (mounted) context.go('/onboarding');
+      debugPrint('Splash: $e');
     }
-  }
-
-  @override
-  void dispose() {
-    _logoController.dispose();
-    _particleController.dispose();
-    super.dispose();
+    await shown;
+    if (mounted) context.go(to);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: AppTheme.splashGradient),
+      backgroundColor: Colors.white,
+      body: SafeArea(
         child: Stack(
           children: [
-            // Animated background circles
-            AnimatedBuilder(
-              animation: _particleController,
-              builder: (context, child) {
-                return CustomPaint(
-                  painter: _ParticlePainter(_particleController.value),
-                  size: MediaQuery.of(context).size,
-                );
-              },
-            ),
-
-            // Glow blobs
-            Positioned(
-              top: -80,
-              right: -60,
-              child: Container(
-                width: 260,
-                height: 260,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppTheme.primaryLight.withOpacity(0.25),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: -60,
-              left: -80,
-              child: Container(
-                width: 220,
-                height: 220,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppTheme.accentColor.withOpacity(0.18),
-                ),
-              ),
-            ),
-
-            // Center content
             Center(
-              child: AnimatedBuilder(
-                animation: _logoController,
-                builder: (context, child) {
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Logo container
-                      Opacity(
-                        opacity: _logoOpacity.value,
-                        child: Transform.scale(
-                          scale: _logoScale.value,
-                          child: _LogoWidget(),
-                        ),
-                      ),
-
-                      const SizedBox(height: 28),
-
-                      // App name
-                      Opacity(
-                        opacity: _logoOpacity.value,
-                        child: const Text(
-                          'Promofy',
-                          style: TextStyle(
-                            fontFamily: 'Jakarta',
-                            fontSize: 42,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                            letterSpacing: 1.5,
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      // Tagline
-                      Opacity(
-                        opacity: _taglineOpacity.value,
-                        child: Transform.translate(
-                          offset: Offset(0, _taglineSlide.value),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(50),
-                            ),
-                            child: Text(
-                              'Ofertas cerca de ti',
-                              style: TextStyle(
-                                fontFamily: 'Jakarta',
-                                fontSize: 15,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white.withOpacity(0.92),
-                                letterSpacing: 1.0,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
+              child: const PromofyWordmark(size: 34)
+                  .animate()
+                  .fadeIn(duration: 420.ms, curve: Curves.easeOut)
+                  .scaleXY(begin: 0.94, end: 1, duration: 520.ms, curve: Curves.easeOutCubic),
             ),
-
-            // Bottom shimmer bar
             Positioned(
-              bottom: 48,
               left: 0,
               right: 0,
-              child: Center(
-                child: SizedBox(
-                  width: 48,
-                  height: 4,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      backgroundColor: Colors.white.withOpacity(0.2),
-                      valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
-                    ),
-                  ),
+              bottom: 28,
+              child: const Text(
+                'Ofertas cerca de ti',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'InstrumentSerif',
+                  fontStyle: FontStyle.italic,
+                  fontSize: 18,
+                  color: AppTheme.textSecondary,
                 ),
-              ),
+              ).animate().fadeIn(delay: 250.ms, duration: 400.ms),
             ),
           ],
         ),
       ),
     );
   }
-}
-
-class _LogoWidget extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 116,
-      height: 116,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(30),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 40, offset: const Offset(0, 16)),
-          BoxShadow(color: AppTheme.primaryColor.withOpacity(0.45), blurRadius: 32, offset: const Offset(0, 8)),
-        ],
-      ),
-      child: const PromofyLogo(size: 116),
-    );
-  }
-}
-
-class _ParticlePainter extends CustomPainter {
-  final double progress;
-
-  _ParticlePainter(this.progress);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.fill;
-
-    final particles = [
-      _Particle(0.15, 0.20, 6, 0.0),
-      _Particle(0.82, 0.14, 4, 0.3),
-      _Particle(0.70, 0.75, 8, 0.6),
-      _Particle(0.10, 0.65, 5, 0.1),
-      _Particle(0.90, 0.50, 3, 0.8),
-      _Particle(0.40, 0.10, 4, 0.45),
-      _Particle(0.55, 0.88, 6, 0.2),
-      _Particle(0.25, 0.45, 3, 0.7),
-    ];
-
-    for (final p in particles) {
-      final phase = (progress + p.phase) % 1.0;
-      final dy = math.sin(phase * math.pi * 2) * 12;
-      final opacity = (0.4 + math.sin(phase * math.pi) * 0.3).clamp(0.0, 1.0);
-
-      paint.color = Colors.white.withOpacity(opacity * 0.5);
-      canvas.drawCircle(
-        Offset(size.width * p.x, size.height * p.y + dy),
-        p.radius,
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ParticlePainter old) => old.progress != progress;
-}
-
-class _Particle {
-  final double x, y, radius, phase;
-  const _Particle(this.x, this.y, this.radius, this.phase);
 }

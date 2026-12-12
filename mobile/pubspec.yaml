@@ -63,6 +63,7 @@ dependencies:
   pdf: ^3.13.1
   path_provider: ^2.1.6
   flutter_cache_manager: ^3.4.1
+  video_player: 2.10.1
 
 dev_dependencies:
   flutter_test:
@@ -79,6 +80,7 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/video/
     - google_fonts/
 
   fonts:
@@ -105,3 +107,5 @@ flutter:
 # image_picker_android 0.8.13+ needs Kotlin 2.3 / minSdk 24; this app uses Kotlin 1.9 / minSdk 23
 dependency_overrides:
   image_picker_android: 0.8.12+25
+  # video_player_android 2.8.16+ is Kotlin 2.2+; 2.8.15 is plain Java
+  video_player_android: 2.8.15

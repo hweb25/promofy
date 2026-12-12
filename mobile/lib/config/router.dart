@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import '../services/supabase_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/promotion.dart';
-import '../providers/auth_provider.dart';
 import '../providers/prefs_provider.dart';
 import '../screens/auth/setup_screen.dart';
 import '../screens/auth/login_screen.dart';
@@ -25,38 +24,47 @@ import '../screens/business/qr_scanner_screen.dart';
 import '../screens/business/business_profile_screen.dart';
 import '../screens/business/subscription_screen.dart';
 import '../screens/shared/splash_screen.dart';
-import '../screens/shared/onboarding_screen.dart';
+import '../screens/shared/welcome_screen.dart';
+import '../services/welcome_gate.dart';
 import '../screens/consumer/account_screen.dart';
 
+/// Built once. Sign-in, sign-out and the welcome intro make it look at its
+/// redirects again (WelcomeGate), instead of rebuilding the router, which used
+/// to send people back through the splash after every login.
 final routerProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authStateProvider);
+  final gate = WelcomeGate.instance;
 
   return GoRouter(
     initialLocation: '/splash',
+    refreshListenable: gate,
     redirect: (context, state) {
+      final loc = state.matchedLocation;
+      if (loc == '/splash') return null;
+
       // A real session, not just "an auth event happened" (after sign-up with
       // email confirmation there is an event but no session).
-      final isLoggedIn = authState.valueOrNull?.session != null || SupabaseService.auth.currentSession != null;
-      final isAuthRoute = state.matchedLocation.startsWith('/auth');
-      final isSplash = state.matchedLocation == '/splash';
-      final isOnboarding = state.matchedLocation == '/onboarding';
+      final isLoggedIn = SupabaseService.auth.currentSession != null;
+      final isAuthRoute = loc.startsWith('/auth');
 
-      if (isSplash || isOnboarding) return null;
+      if (!isLoggedIn) return isAuthRoute ? null : '/auth/login';
+      if (isAuthRoute && loc != '/auth/role-select') return '/consumer';
 
-      if (!isLoggedIn && !isAuthRoute) return '/auth/login';
-      if (isLoggedIn && isAuthRoute && state.matchedLocation != '/auth/role-select') return '/consumer';
+      // Once after each sign-in: the welcome intro, then where they were going.
+      if (gate.pending && loc != '/welcome' && loc != '/auth/role-select') {
+        return '/welcome?to=${Uri.encodeQueryComponent(state.uri.toString())}';
+      }
 
       // New customers pick their city and interests once before browsing.
-      if (isLoggedIn && state.matchedLocation.startsWith('/consumer') && !UserPrefs.current.setupDone) {
+      if (loc.startsWith('/consumer') && !UserPrefs.current.setupDone) {
         return '/setup';
       }
 
       return null;
     },
     routes: [
-      // Splash & Onboarding
+      // Launch + the intro shown once after each sign-in
       GoRoute(path: '/splash', builder: (_, __) => const SplashScreen()),
-      GoRoute(path: '/onboarding', builder: (_, __) => const OnboardingScreen()),
+      GoRoute(path: '/welcome', builder: (_, s) => WelcomeScreen(to: s.uri.queryParameters['to'])),
 
       // Auth
       GoRoute(
