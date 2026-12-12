@@ -4,9 +4,13 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:video_player/video_player.dart';
 import '../config/theme.dart';
 
-/// Sign-in and sign-up layout: real footage of cafés, streets and shops at
-/// the top (the same clips as the welcome intro), with a white sheet holding
-/// the form that slides up over it.
+/// Sign-in and sign-up layout: real footage of cafés, streets and shops
+/// behind, with a white sheet holding the form.
+///
+/// The sheet takes the height its form needs and the video gets the rest, so
+/// every field and button is on screen without scrolling on phones from
+/// 667 pt tall (it only scrolls when the keyboard is open or the text is
+/// enlarged). On tablets the form is a centred card over the video.
 class AuthScaffold extends StatelessWidget {
   final String title;
   final String highlight;
@@ -29,144 +33,39 @@ class AuthScaffold extends StatelessWidget {
     this.clip = 0,
   });
 
+  /// True on phones shorter than about 740 pt (iPhone SE, small Androids):
+  /// the forms use tighter spacing there.
+  static bool compact(BuildContext context) => MediaQuery.sizeOf(context).height < 740;
+
+  /// True on tablets, where the form is a card in the middle of the screen.
+  static bool wide(BuildContext context) => MediaQuery.sizeOf(context).shortestSide >= 600;
+
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final top = MediaQuery.paddingOf(context).top;
-    final heroH = (size.height * 0.42).clamp(300.0, 420.0);
-
+    final isWide = wide(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: isWide ? Colors.black : Colors.white,
         body: Stack(
           children: [
-            // Video
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: heroH + 40,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  LoopingIntroVideo(clip: clip),
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x66000000), Color(0x11000000), Color(0x99000000)],
-                        stops: [0, 0.4, 1],
-                      ),
-                    ),
+            Positioned.fill(child: LoopingIntroVideo(clip: clip)),
+            const Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x66000000), Color(0x14000000), Color(0x8C000000), Color(0xB3000000)],
+                    stops: [0, 0.25, 0.55, 1],
                   ),
-                  // Brand + headline
-                  Positioned(
-                    left: 24,
-                    right: 24,
-                    top: top + 14,
-                    child: Row(
-                      children: [
-                        if (onBack != null) const SizedBox(width: 48),
-                        const _WhiteWordmark(),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    left: 24,
-                    right: 24,
-                    bottom: 40 + 28,
-                    child: Text.rich(
-                      TextSpan(children: [
-                        TextSpan(text: title),
-                        TextSpan(
-                          text: highlight,
-                          style: const TextStyle(
-                            fontFamily: 'InstrumentSerif',
-                            fontStyle: FontStyle.italic,
-                            fontWeight: FontWeight.w400,
-                            fontSize: 36,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                      ]),
-                      style: const TextStyle(
-                        fontFamily: 'Jakarta',
-                        fontSize: 30,
-                        height: 1.12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -1,
-                        color: Colors.white,
-                        shadows: [Shadow(color: Color(0x55000000), blurRadius: 18)],
-                      ),
-                    ).animate().fadeIn(duration: 500.ms).slideY(begin: 0.12, end: 0, curve: Curves.easeOutCubic),
-                  ),
-                ],
-              ),
-            ),
-
-            // Sheet with the form
-            Positioned.fill(
-              child: SingleChildScrollView(
-                physics: const ClampingScrollPhysics(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(height: heroH),
-                    Container(
-                      constraints: BoxConstraints(minHeight: size.height - heroH),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-                        boxShadow: [BoxShadow(color: Color(0x22000000), blurRadius: 30, offset: Offset(0, -6))],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          // Grabber
-                          Center(
-                            child: Container(
-                              margin: const EdgeInsets.only(top: 10),
-                              width: 40,
-                              height: 4,
-                              decoration: BoxDecoration(
-                                color: AppTheme.dividerColor,
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(24, 22, 24, 0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(sheetTitle,
-                                    style: const TextStyle(
-                                        fontFamily: 'Jakarta',
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: -0.6,
-                                        color: AppTheme.textPrimary)),
-                                const SizedBox(height: 4),
-                                Text(sheetSubtitle,
-                                    style: const TextStyle(
-                                        fontFamily: 'Jakarta', fontSize: 14, color: AppTheme.textSecondary)),
-                              ],
-                            ),
-                          ),
-                          child,
-                        ],
-                      ),
-                    ),
-                  ],
                 ),
               ),
             ),
-
+            Positioned.fill(child: isWide ? _wideLayout(context) : _phoneLayout(context)),
             if (onBack != null)
               Positioned(
-                top: top + 6,
+                top: MediaQuery.paddingOf(context).top + 6,
                 left: 12,
                 child: Material(
                   color: Colors.white.withOpacity(0.18),
@@ -183,6 +82,189 @@ class AuthScaffold extends StatelessWidget {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _headline({required double size, TextAlign align = TextAlign.start}) {
+    return Text.rich(
+      TextSpan(children: [
+        TextSpan(text: title),
+        TextSpan(
+          text: highlight,
+          style: TextStyle(
+            fontFamily: 'InstrumentSerif',
+            fontStyle: FontStyle.italic,
+            fontWeight: FontWeight.w400,
+            fontSize: size * 1.2,
+            letterSpacing: -0.2,
+          ),
+        ),
+      ]),
+      textAlign: align,
+      style: TextStyle(
+        fontFamily: 'Jakarta',
+        fontSize: size,
+        height: 1.12,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -1,
+        color: Colors.white,
+        shadows: const [Shadow(color: Color(0x55000000), blurRadius: 18)],
+      ),
+    ).animate().fadeIn(duration: 500.ms).slideY(begin: 0.12, end: 0, curve: Curves.easeOutCubic);
+  }
+
+  Widget _titles(bool tight) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(sheetTitle,
+            style: TextStyle(
+                fontFamily: 'Jakarta',
+                fontSize: tight ? 22 : 24,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.6,
+                color: AppTheme.textPrimary)),
+        if (!tight) ...[
+          const SizedBox(height: 4),
+          Text(sheetSubtitle,
+              style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, color: AppTheme.textSecondary)),
+        ],
+      ],
+    );
+  }
+
+  Widget _phoneLayout(BuildContext context) {
+    final pad = MediaQuery.paddingOf(context);
+    final tight = compact(context);
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: box.maxHeight),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(onBack != null ? 72 : 24, pad.top + 14, 24, 0),
+                child: const Align(alignment: Alignment.centerLeft, child: _WhiteWordmark()),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // A soft dark band behind the headline keeps it readable on
+                  // bright frames of the video.
+                  DecoratedBox(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x00000000), Color(0x80000000)],
+                      ),
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(24, tight ? 28 : 40, 24, tight ? 18 : 24),
+                      child: _headline(size: tight ? 25 : 30),
+                    ),
+                  ),
+                  Container(
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+                      boxShadow: [BoxShadow(color: Color(0x22000000), blurRadius: 30, offset: Offset(0, -6))],
+                    ),
+                    padding: EdgeInsets.only(bottom: pad.bottom),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(
+                          child: Container(
+                            margin: const EdgeInsets.only(top: 10),
+                            width: 40,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: AppTheme.dividerColor,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(24, tight ? 14 : 20, 24, 0),
+                          child: _titles(tight),
+                        ),
+                        child,
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _wideLayout(BuildContext context) {
+    final showHeadline = MediaQuery.sizeOf(context).height >= 760;
+    return SafeArea(
+      child: LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          physics: const ClampingScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: box.maxHeight),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(32, 16, 32, 24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(left: onBack != null ? 48 : 0),
+                    child: const Align(alignment: Alignment.centerLeft, child: _WhiteWordmark()),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (showHeadline) ...[
+                          Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 560),
+                              child: _headline(size: 40, align: TextAlign.center),
+                            ),
+                          ),
+                          const SizedBox(height: 28),
+                        ],
+                        Center(
+                          child: Container(
+                            width: 460,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(32),
+                              boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 40, offset: Offset(0, 16))],
+                            ),
+                            padding: const EdgeInsets.fromLTRB(8, 26, 8, 6),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Padding(padding: const EdgeInsets.symmetric(horizontal: 24), child: _titles(false)),
+                                child,
+                              ],
+                            ),
+                          ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.04, end: 0, curve: Curves.easeOutCubic),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

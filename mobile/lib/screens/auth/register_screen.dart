@@ -26,8 +26,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   String? _error;
-  // Role: 'consumer' | 'business_owner'
-  String _selectedRole = 'consumer';
 
   @override
   void dispose() {
@@ -71,6 +69,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Short phones get tighter spacing so every button stays on screen.
+    final tight = AuthScaffold.compact(context) && !AuthScaffold.wide(context);
+    final fieldPadding = tight ? const EdgeInsets.symmetric(horizontal: 16, vertical: 13) : null;
+    const small = TextStyle(fontFamily: 'Jakarta', fontSize: 11.5, color: AppTheme.textLight, height: 1.4);
     return AuthScaffold(
       title: 'Empieza a ahorrar ',
       highlight: 'hoy mismo',
@@ -82,45 +84,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         children: [
           // ── Form ──────────────────────────────────────────────────────
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 22, 24, 32),
+            padding: EdgeInsets.fromLTRB(24, tight ? 14 : 18, 24, tight ? 12 : 18),
             child: Form(
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // ── Role toggle ───────────────────────────────────────
-                  Container(
-                    height: 54,
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: AppTheme.inputFill,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Row(
-                      children: [
-                        _RoleTab(
-                          label: 'Cliente',
-                          icon: Icons.person_rounded,
-                          isSelected: _selectedRole == 'consumer',
-                          onTap: () => setState(() => _selectedRole = 'consumer'),
-                        ),
-                        _RoleTab(
-                          label: 'Negocio',
-                          icon: Icons.storefront_rounded,
-                          isSelected: _selectedRole == 'business_owner',
-                          onTap: () => setState(() => _selectedRole = 'business_owner'),
-                        ),
-                      ],
-                    ),
-                  ).animate().fadeIn(duration: 400.ms).slideY(begin: 0.15, end: 0, duration: 400.ms),
-
-                  const SizedBox(height: 20),
-
                   // Error banner
                   if (_error != null)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      margin: const EdgeInsets.only(bottom: 16),
+                      margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
                         color: AppTheme.errorColor.withOpacity(0.08),
                         borderRadius: BorderRadius.circular(14),
@@ -151,8 +125,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   TextFormField(
                     controller: _nameController,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'Nombre completo',
+                      contentPadding: fieldPadding,
                       prefixIcon: Icon(Icons.person_outline_rounded, color: AppTheme.textLight, size: 20),
                     ),
                     validator: (v) => v == null || v.isEmpty ? 'El nombre es obligatorio' : null,
@@ -161,14 +136,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       .fadeIn(delay: 80.ms, duration: 400.ms)
                       .slideY(begin: 0.15, end: 0, delay: 80.ms, duration: 400.ms),
 
-                  const SizedBox(height: 14),
+                  SizedBox(height: tight ? 10 : 12),
 
                   // Email
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'Correo electrónico',
+                      contentPadding: fieldPadding,
                       prefixIcon: Icon(Icons.email_outlined, color: AppTheme.textLight, size: 20),
                     ),
                     validator: (v) {
@@ -181,7 +157,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       .fadeIn(delay: 140.ms, duration: 400.ms)
                       .slideY(begin: 0.15, end: 0, delay: 140.ms, duration: 400.ms),
 
-                  const SizedBox(height: 14),
+                  SizedBox(height: tight ? 10 : 12),
 
                   // Password
                   TextFormField(
@@ -189,6 +165,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
                       hintText: 'Contraseña',
+                      contentPadding: fieldPadding,
                       prefixIcon: const Icon(Icons.lock_outline_rounded, color: AppTheme.textLight, size: 20),
                       suffixIcon: IconButton(
                         icon: Icon(
@@ -209,7 +186,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       .fadeIn(delay: 200.ms, duration: 400.ms)
                       .slideY(begin: 0.15, end: 0, delay: 200.ms, duration: 400.ms),
 
-                  const SizedBox(height: 14),
+                  SizedBox(height: tight ? 10 : 12),
 
                   // Confirm Password
                   TextFormField(
@@ -217,6 +194,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     obscureText: _obscureConfirm,
                     decoration: InputDecoration(
                       hintText: 'Confirmar contraseña',
+                      contentPadding: fieldPadding,
                       prefixIcon: const Icon(Icons.lock_outline_rounded, color: AppTheme.textLight, size: 20),
                       suffixIcon: IconButton(
                         icon: Icon(
@@ -238,11 +216,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       .fadeIn(delay: 260.ms, duration: 400.ms)
                       .slideY(begin: 0.15, end: 0, delay: 260.ms, duration: 400.ms),
 
-                  const SizedBox(height: 28),
+                  SizedBox(height: tight ? 14 : 18),
 
                   // Create Account button
                   SizedBox(
-                    height: 58,
+                    height: tight ? 50 : 54,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: _isLoading ? null : AppTheme.primaryGradient,
@@ -284,26 +262,21 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       .fadeIn(delay: 320.ms, duration: 400.ms)
                       .slideY(begin: 0.15, end: 0, delay: 320.ms, duration: 400.ms),
 
-                  const SizedBox(height: 24),
+                  SizedBox(height: tight ? 10 : 12),
 
-                  // Terms note
-                  Column(
+                  // Terms note, on one or two short lines
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Text(
-                        'Al crear una cuenta aceptas nuestros Términos y el Aviso de privacidad:',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: 'Jakarta',
-                          fontSize: 11,
-                          color: AppTheme.textLight,
-                          height: 1.5,
-                        ),
-                      ),
-                      LegalLinks(color: AppTheme.primaryColor),
+                      const Text('Al crear una cuenta aceptas los ', style: small),
+                      _InlineLink(label: 'Términos', onTap: () => openLegal(context, 'terminos')),
+                      const Text(' y el ', style: small),
+                      _InlineLink(label: 'Aviso de privacidad', onTap: () => openLegal(context, 'privacidad')),
                     ],
                   ).animate().fadeIn(delay: 380.ms, duration: 400.ms),
 
-                  const SizedBox(height: 20),
+                  SizedBox(height: tight ? 8 : 10),
 
                   // Sign In link
                   Row(
@@ -341,61 +314,25 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 }
 
-class _RoleTab extends StatelessWidget {
+class _InlineLink extends StatelessWidget {
   final String label;
-  final IconData icon;
-  final bool isSelected;
   final VoidCallback onTap;
-
-  const _RoleTab({
-    required this.label,
-    required this.icon,
-    required this.isSelected,
-    required this.onTap,
-  });
+  const _InlineLink({required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          height: double.infinity,
-          decoration: BoxDecoration(
-            color: isSelected ? AppTheme.primaryColor : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: AppTheme.primaryColor.withOpacity(0.30),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ]
-                : [],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 18,
-                color: isSelected ? Colors.white : AppTheme.textSecondary,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontFamily: 'Jakarta',
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isSelected ? Colors.white : AppTheme.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Text(label,
+            style: const TextStyle(
+                fontFamily: 'Jakarta',
+                fontSize: 11.5,
+                height: 1.4,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.primaryColor)),
       ),
     );
   }

@@ -92,6 +92,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Short phones get tighter spacing so every button stays on screen.
+    final tight = AuthScaffold.compact(context) && !AuthScaffold.wide(context);
+    final fieldPadding = tight ? const EdgeInsets.symmetric(horizontal: 16, vertical: 13) : null;
     return AuthScaffold(
       title: 'Las ofertas de tu barrio, ',
       highlight: 'te esperan',
@@ -101,7 +104,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         children: [
           // ── Form ──────────────────────────────────────────────────────
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
+            padding: EdgeInsets.fromLTRB(24, tight ? 14 : 18, 24, tight ? 12 : 18),
             child: Form(
               key: _formKey,
               child: Column(
@@ -111,7 +114,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   if (_error != null)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      margin: const EdgeInsets.only(bottom: 20),
+                      margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
                         color: AppTheme.errorColor.withOpacity(0.08),
                         borderRadius: BorderRadius.circular(14),
@@ -170,6 +173,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     keyboardType: TextInputType.emailAddress,
                     decoration: InputDecoration(
                       hintText: 'Correo electrónico',
+                      contentPadding: fieldPadding,
                       prefixIcon: Icon(Icons.email_outlined, color: AppTheme.textLight, size: 20),
                     ),
                     validator: (v) {
@@ -182,7 +186,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       .fadeIn(delay: 100.ms, duration: 400.ms)
                       .slideY(begin: 0.2, end: 0, delay: 100.ms, duration: 400.ms),
 
-                  const SizedBox(height: 16),
+                  SizedBox(height: tight ? 10 : 12),
 
                   // Password
                   TextFormField(
@@ -190,6 +194,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
                       hintText: 'Contraseña',
+                      contentPadding: fieldPadding,
                       prefixIcon: Icon(Icons.lock_outline_rounded, color: AppTheme.textLight, size: 20),
                       suffixIcon: IconButton(
                         icon: Icon(
@@ -218,7 +223,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         // TODO: Password reset flow
                       },
                       style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                        minimumSize: const Size(0, 36),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: const Text(
                         '¿Olvidaste tu contraseña?',
@@ -232,11 +239,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
 
                   // Sign In button
                   SizedBox(
-                    height: 58,
+                    height: tight ? 50 : 54,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: _isLoading ? null : AppTheme.primaryGradient,
@@ -278,7 +285,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       .fadeIn(delay: 260.ms, duration: 400.ms)
                       .slideY(begin: 0.2, end: 0, delay: 260.ms, duration: 400.ms),
 
-                  const SizedBox(height: 28),
+                  SizedBox(height: tight ? 14 : 20),
 
                   // Divider
                   Row(
@@ -304,7 +311,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ],
                   ).animate().fadeIn(delay: 320.ms, duration: 400.ms),
 
-                  const SizedBox(height: 20),
+                  SizedBox(height: tight ? 12 : 16),
 
                   // Social buttons
                   Row(
@@ -313,6 +320,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: _SocialButton(
                           icon: Icons.g_mobiledata,
                           label: 'Google',
+                          height: tight ? 46 : 50,
                           color: const Color(0xFFDB4437),
                           onTap: _signInWithGoogle,
                         ),
@@ -322,6 +330,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: _SocialButton(
                           icon: Icons.facebook,
                           label: 'Facebook',
+                          height: tight ? 46 : 50,
                           color: const Color(0xFF1877F2),
                           onTap: _signInWithFacebook,
                         ),
@@ -332,7 +341,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       .fadeIn(delay: 380.ms, duration: 400.ms)
                       .slideY(begin: 0.2, end: 0, delay: 380.ms, duration: 400.ms),
 
-                  const SizedBox(height: 36),
+                  SizedBox(height: tight ? 14 : 20),
 
                   // Register link
                   Row(
@@ -360,8 +369,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ],
                   ).animate().fadeIn(delay: 440.ms, duration: 400.ms),
-
-                  const SizedBox(height: 24),
                 ],
               ),
             ),
@@ -377,12 +384,14 @@ class _SocialButton extends StatelessWidget {
   final String label;
   final Color color;
   final VoidCallback onTap;
+  final double height;
 
   const _SocialButton({
     required this.icon,
     required this.label,
     required this.color,
     required this.onTap,
+    this.height = 50,
   });
 
   @override
@@ -390,7 +399,7 @@ class _SocialButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 52,
+        height: height,
         decoration: BoxDecoration(
           color: AppTheme.surfaceColor,
           borderRadius: BorderRadius.circular(16),

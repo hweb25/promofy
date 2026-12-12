@@ -89,7 +89,7 @@ export default function AuthPage() {
   );
 
   return (
-    <div className="min-h-screen flex bg-white">
+    <div className="min-h-[100dvh] flex bg-white">
       {/* Brand panel */}
       <div className="hidden lg:flex lg:w-[52%] relative overflow-hidden bg-ink-900 text-white p-12 flex-col justify-between">
         <div className="absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-primary-400/[0.14] blur-3xl" />
@@ -172,21 +172,27 @@ export default function AuthPage() {
         <div className="relative text-white/40 text-sm">&copy; {new Date().getFullYear()} Promofy. {tr("All rights reserved.")}</div>
       </div>
 
-      {/* Form */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
-        <div className="w-full max-w-md animate-fade-up">
-          <div className="lg:hidden flex items-center gap-3 mb-10">
+      {/* Form. Phones: plain white, compact enough to show every button
+          without scrolling. Tablets: a white card on the brand background. */}
+      <div className="relative flex-1 flex flex-col items-center justify-center px-5 py-6 sm:px-12 sm:py-10 [@media(max-height:760px)]:py-4 md:max-lg:bg-ink-900 md:max-lg:overflow-hidden">
+        <div className="hidden md:max-lg:block absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-primary-400/[0.16] blur-3xl" />
+        <div className="hidden md:max-lg:block absolute bottom-0 right-0 w-80 h-80 rounded-full bg-secondary-500/20 blur-3xl" />
+        <h1 className="hidden md:max-lg:block [@media(max-height:900px)]:!hidden relative text-white text-[40px] font-semibold leading-[1.08] tracking-[-0.028em] text-center max-w-lg mb-8 [text-wrap:balance]">
+          {tr("Turn people walking by")} {tr("into")} <span className="font-serif italic font-normal text-primary-300">{tr("customers.")}</span>
+        </h1>
+        <div className="relative w-full max-w-md animate-fade-up md:max-lg:bg-white md:max-lg:rounded-[32px] md:max-lg:p-10 md:max-lg:shadow-lift">
+          <div className="lg:hidden flex items-center gap-3 mb-6 [@media(max-height:760px)]:mb-4">
             <Link href="/" aria-label="Promofy">
               <BrandLogo size="lg" />
             </Link>
             <LangSwitch className="ml-auto" />
           </div>
 
-          <h2 className="text-[32px] font-semibold tracking-[-0.024em]">{heading}</h2>
-          <p className="text-ink-500 mt-2 mb-8">{sub}</p>
+          <h2 className="text-[26px] sm:text-[32px] leading-tight font-semibold tracking-[-0.024em]">{heading}</h2>
+          <p className="text-ink-500 text-[15px] sm:text-base mt-1.5 mb-6 [@media(max-height:760px)]:mb-4">{sub}</p>
 
           {!resetMode && (
-            <div className="grid grid-cols-2 bg-ink-50 p-1 rounded-xl mb-6">
+            <div className="grid grid-cols-2 bg-ink-50 p-1 rounded-xl mb-5 [@media(max-height:760px)]:mb-4">
               {["Sign in", "Sign up"].map((t, i) => (
                 <button
                   key={t}
@@ -202,7 +208,7 @@ export default function AuthPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4 [@media(max-height:760px)]:space-y-3">
             {!isLogin && !resetMode && (
               <Field icon={User}>
                 <input
@@ -271,12 +277,12 @@ export default function AuthPage() {
           </form>
 
           {resetMode ? (
-            <button onClick={() => setResetMode(false)} className="w-full text-center mt-6 text-sm text-ink-500 hover:text-ink-900">
+            <button onClick={() => setResetMode(false)} className="w-full text-center mt-6 [@media(max-height:760px)]:mt-4 text-sm text-ink-500 hover:text-ink-900">
               {tr("← Back to sign in")}
             </button>
           ) : (
             <>
-              <div className="relative my-6">
+              <div className="relative my-6 [@media(max-height:760px)]:my-4">
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-ink-100" />
                 </div>
