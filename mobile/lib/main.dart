@@ -15,6 +15,7 @@ import 'services/notification_service.dart';
 import 'providers/prefs_provider.dart';
 import 'services/proximity_service.dart';
 import 'services/welcome_gate.dart';
+import 'services/app_mode.dart';
 
 // Background message handler - must be top-level function
 @pragma('vm:entry-point')
@@ -65,6 +66,7 @@ void main() async {
     // Setup choices kept on the phone (city + interests); upload any that
     // could not reach the server last time.
     await PrefsStore.init();
+    await AppMode.init();
     unawaited(PrefsStore.syncIfNeeded().catchError((_) {}));
 
     // Shows the welcome intro once after each sign-in.

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../../services/app_mode.dart';
 import '../../config/theme.dart';
 import '../../widgets/promofy_logo.dart';
 import '../../providers/auth_provider.dart';
@@ -54,7 +55,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await authService.ensureProfile();
       if (mounted) {
         final role = ref.read(userRoleProvider);
-        if (role == 'business_owner' || role == 'admin') {
+        // Business owners go to their panel, unless they were using the
+        // customer side last time on this phone.
+        if ((role == 'business_owner' || role == 'admin') && AppMode.last != 'consumer') {
           context.go('/business');
         } else {
           context.go('/consumer');

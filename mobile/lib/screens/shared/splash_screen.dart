@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../config/theme.dart';
 import '../../providers/auth_provider.dart';
+import '../../services/app_mode.dart';
 import '../../services/supabase_service.dart';
 import '../../widgets/promofy_logo.dart';
 
@@ -32,7 +33,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     try {
       if (SupabaseService.auth.currentSession != null) {
         to = '/consumer';
-        // Business owners open on their panel.
+        // Open on the side used last time; the business panel only for
+        // accounts that have one.
+        if (AppMode.last != 'business') {
+          await shown;
+          if (mounted) context.go(to);
+          return;
+        }
         final profile = await ref
             .read(authServiceProvider)
             .getProfile()

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../config/theme.dart';
+import '../../services/app_mode.dart';
 import '../../widgets/soft_ui.dart';
 import '../../widgets/effects.dart';
 
@@ -11,6 +12,7 @@ class BusinessShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppMode.remember('business');
     final location = GoRouterState.of(context).matchedLocation;
 
     return Scaffold(
