@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../config/es.dart';
 import '../../config/theme.dart';
 import '../../models/promotion.dart';
 import '../../providers/auth_provider.dart';
@@ -20,12 +21,9 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   void _open(Promotion p) => context.push('/consumer/promotion/${p.id}');
 
-  static const _shortcuts = [
-    ('restaurant', 'Comida', Icons.restaurant_rounded),
-    ('cafe', 'Café', Icons.local_cafe_rounded),
-    ('bar', 'Bares', Icons.local_bar_rounded),
-    ('bakery', 'Postres', Icons.bakery_dining_rounded),
-    ('food_truck', 'Food truck', Icons.local_shipping_rounded),
+  static final _shortcuts = [
+    for (final k in const ['restaurant', 'cafe', 'pastry', 'supermarket', 'spa', 'beauty', 'womens_fashion', 'bar', 'attraction'])
+      (k, Es.categoryShort(k), Es.categoryIcons[k]!),
   ];
 
   @override

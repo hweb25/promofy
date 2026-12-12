@@ -37,7 +37,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
   String _selectedCategory = 'all';
   late DraggableScrollableController _sheetController;
 
-  static const _categories = ['all', 'restaurant', 'cafe', 'bar', 'bakery', 'food_truck', 'other'];
+  static final _categories = ['all', ...Es.categories.keys];
 
   // Deals per category, for the counts on the filter chips.
   Map<String, int> _countsByCategory(List<Promotion>? promos) {
@@ -833,15 +833,7 @@ class _CategoryChips extends StatelessWidget {
     required this.onSelect,
   });
 
-  static const _short = {
-    'all': 'Todas',
-    'restaurant': 'Restaurantes',
-    'cafe': 'Cafeterías',
-    'bar': 'Bares',
-    'bakery': 'Postres',
-    'food_truck': 'Food trucks',
-    'other': 'Otros',
-  };
+  static String _shortLabel(String c) => c == 'all' ? 'Todas' : Es.categoryShort(c);
 
   static IconData _icon(String c) =>
       c == 'all' ? Icons.apps_rounded : (Es.categoryIcons[c] ?? Icons.storefront_rounded);
@@ -871,7 +863,7 @@ class _CategoryChips extends StatelessWidget {
             final cat = visible[i];
             return Builder(builder: (chipContext) {
               return _Chip(
-                label: _short[cat] ?? (Es.categories[cat] ?? cat),
+                label: _shortLabel(cat),
                 icon: _icon(cat),
                 count: counts[cat],
                 selected: cat == selected,

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:go_router/go_router.dart';
+import '../../config/es.dart';
 import '../../config/theme.dart';
 import '../../models/business.dart';
 import '../../providers/business_provider.dart';
@@ -229,25 +230,27 @@ class _BusinessFormScreenState extends ConsumerState<BusinessFormScreen> {
               // Category
               const Text('Categoría', style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: [
-                  ('restaurant', 'Restaurante', Icons.restaurant),
-                  ('bar', 'Bar', Icons.local_bar),
-                  ('cafe', 'Cafetería', Icons.coffee),
-                  ('food_truck', 'Food truck', Icons.delivery_dining),
-                  ('bakery', 'Panadería', Icons.cake),
-                  ('other', 'Otro', Icons.storefront),
-                ]
-                    .map((c) => ChoiceChip(
-                          avatar: Icon(c.$3, size: 18),
-                          label: Text(c.$2),
-                          selected: _category == c.$1,
-                          onSelected: (_) => setState(() => _category = c.$1),
-                          selectedColor: AppTheme.primaryColor.withOpacity(0.2),
-                        ))
-                    .toList(),
-              ),
+              for (final g in Es.categoryGroups) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 6, bottom: 4),
+                  child: Text(g.$1,
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
+                ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    for (final k in g.$2)
+                      ChoiceChip(
+                        avatar: Icon(Es.categoryIcons[k], size: 18),
+                        label: Text(Es.category(k) == 'Negocio' ? 'Otro' : Es.category(k)),
+                        selected: _category == k,
+                        onSelected: (_) => setState(() => _category = k),
+                        selectedColor: AppTheme.primaryColor.withValues(alpha: 0.2),
+                      ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 16),
 
               TextFormField(

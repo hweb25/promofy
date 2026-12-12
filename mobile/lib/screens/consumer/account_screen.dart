@@ -264,6 +264,18 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           ]),
 
           const SizedBox(height: 26),
+          const Text('Ayuda', style: Soft.section),
+          const SizedBox(height: 10),
+          _Group(children: [
+            _Row(
+              icon: Icons.support_agent_rounded,
+              label: 'Ayuda y soporte',
+              caption: 'Preguntas frecuentes y contacto',
+              onTap: () => context.push('/support'),
+            ),
+          ]),
+
+          const SizedBox(height: 26),
           const Text('Legal', style: Soft.section),
           const SizedBox(height: 10),
           _Group(children: [

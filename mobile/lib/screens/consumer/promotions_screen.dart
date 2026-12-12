@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../config/es.dart';
 import '../../config/theme.dart';
 import '../../models/promotion.dart';
 import '../../providers/promotion_provider.dart';
@@ -54,13 +55,9 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
     }
   }
 
-  static const _categories = [
+  static final _categories = [
     ('all', 'Todas', Icons.apps_rounded),
-    ('restaurant', 'Comida', Icons.restaurant_rounded),
-    ('cafe', 'Café', Icons.coffee_rounded),
-    ('bakery', 'Panadería', Icons.bakery_dining_rounded),
-    ('bar', 'Bar', Icons.local_bar_rounded),
-    ('food_truck', 'Food truck', Icons.delivery_dining_rounded),
+    for (final k in Es.categories.keys) (k, Es.categoryShort(k), Es.categoryIcons[k]!),
   ];
 
   @override

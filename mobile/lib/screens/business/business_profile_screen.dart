@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../config/es.dart';
 import '../../config/theme.dart';
 import '../../models/business.dart';
 import '../../providers/auth_provider.dart';
@@ -11,14 +12,6 @@ import '../../widgets/account_actions.dart';
 import '../../widgets/business_ui.dart';
 import '../../widgets/effects.dart';
 
-const _categoryNames = {
-  'restaurant': 'Restaurante',
-  'bar': 'Bar',
-  'cafe': 'Cafetería',
-  'food_truck': 'Food truck',
-  'bakery': 'Panadería',
-  'other': 'Otro',
-};
 
 const _planNames = {
   'free': ('Local', '2 km'),
@@ -65,6 +58,8 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
       if (mounted) context.go('/auth/login');
     } else if (v == 'account') {
       context.push('/account');
+    } else if (v == 'support') {
+      context.push('/support');
     } else if (v == 'privacy') {
       await openLegal(context, 'privacidad');
     } else if (v == 'terms') {
@@ -87,6 +82,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
             onSelected: _menu,
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'account', child: Text('Mi cuenta')),
+              PopupMenuItem(value: 'support', child: Text('Ayuda y soporte')),
               PopupMenuItem(value: 'switch', child: Text('Cambiar a cliente')),
               PopupMenuItem(value: 'logout', child: Text('Cerrar sesión')),
               PopupMenuItem(value: 'privacy', child: Text('Privacidad')),
@@ -204,7 +200,7 @@ class _Header extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${_categoryNames[biz.category] ?? 'Negocio'} · ${biz.city}',
+                  '${Es.category(biz.category)} · ${biz.city}',
                   style: const TextStyle(color: AppTheme.textSecondary, fontSize: 14),
                 ),
                 const SizedBox(height: 10),

@@ -29,6 +29,7 @@ import '../screens/shared/splash_screen.dart';
 import '../screens/shared/welcome_screen.dart';
 import '../services/welcome_gate.dart';
 import '../screens/consumer/account_screen.dart';
+import '../screens/shared/support_screen.dart';
 
 /// Built once. Sign-in, sign-out and the welcome intro make it look at its
 /// redirects again (WelcomeGate), instead of rebuilding the router, which used
@@ -80,6 +81,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(path: '/account', builder: (_, __) => const AccountScreen()),
+      GoRoute(path: '/support', builder: (_, __) => const SupportScreen()),
 
       // Consumer App
       ShellRoute(

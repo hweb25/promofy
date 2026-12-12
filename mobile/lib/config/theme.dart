@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'es.dart';
 import 'package:flutter/services.dart';
 
 class AppTheme {
@@ -480,16 +481,8 @@ class AppTheme {
   }
 
   static IconData categoryIcon(String category) {
-    switch (category.toLowerCase()) {
-      case 'restaurant':  return Icons.restaurant_rounded;
-      case 'bar':         return Icons.local_bar_rounded;
-      case 'cafe':        return Icons.coffee_rounded;
-      case 'food truck':  return Icons.delivery_dining_rounded;
-      case 'bakery':      return Icons.cake_rounded;
-      case 'pizza':       return Icons.local_pizza_rounded;
-      case 'sushi':       return Icons.set_meal_rounded;
-      case 'fast food':   return Icons.fastfood_rounded;
-      default:            return Icons.storefront_rounded;
-    }
+    final c = category.toLowerCase();
+    if (c == 'food truck') return Icons.local_shipping_rounded;
+    return Es.categoryIcons[c] ?? Icons.storefront_rounded;
   }
 }
