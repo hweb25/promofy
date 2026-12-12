@@ -1222,5 +1222,143 @@
   "category": "food_truck",
   "city": "Valencia",
   "slug": "smash-truck-ciutat-de-les-arts"
+ },
+ {
+  "name": "Arrocería Mar de Fons",
+  "category": "restaurant",
+  "city": "Valencia",
+  "slug": "arroceria-mar-de-fons"
+ },
+ {
+  "name": "Vermutería Tres Gats",
+  "category": "bar",
+  "city": "Valencia",
+  "slug": "vermuteria-tres-gats"
+ },
+ {
+  "name": "Café Nube Blanca",
+  "category": "cafe",
+  "city": "Valencia",
+  "slug": "cafe-nube-blanca"
+ },
+ {
+  "name": "Food Truck La Furgo Groga",
+  "category": "food_truck",
+  "city": "Valencia",
+  "slug": "food-truck-la-furgo-groga"
+ },
+ {
+  "name": "Fleca Blat i Sal",
+  "category": "bakery",
+  "city": "Valencia",
+  "slug": "fleca-blat-i-sal"
+ },
+ {
+  "name": "Pastelería Dolç Moment",
+  "category": "pastry",
+  "city": "Valencia",
+  "slug": "pasteleria-dolc-moment"
+ },
+ {
+  "name": "Gelats Mel i Llimona",
+  "category": "ice_cream",
+  "city": "Valencia",
+  "slug": "gelats-mel-i-llimona"
+ },
+ {
+  "name": "Supermercado Verdalia",
+  "category": "supermarket",
+  "city": "Valencia",
+  "slug": "supermercado-verdalia"
+ },
+ {
+  "name": "Ultramarinos La Taronja Fina",
+  "category": "grocery",
+  "city": "Valencia",
+  "slug": "ultramarinos-la-taronja-fina"
+ },
+ {
+  "name": "Farmacia Font Clara",
+  "category": "pharmacy",
+  "city": "Valencia",
+  "slug": "farmacia-font-clara"
+ },
+ {
+  "name": "Spa Aigua Clara",
+  "category": "spa",
+  "city": "Valencia",
+  "slug": "spa-aigua-clara"
+ },
+ {
+  "name": "Masajes Mans de Seda",
+  "category": "massage",
+  "city": "Valencia",
+  "slug": "masajes-mans-de-seda"
+ },
+ {
+  "name": "Salón Pinta i Pentina",
+  "category": "beauty",
+  "city": "Valencia",
+  "slug": "salon-pinta-i-pentina"
+ },
+ {
+  "name": "Quiropráctica Columna Viva",
+  "category": "chiropractor",
+  "city": "Valencia",
+  "slug": "quiropractica-columna-viva"
+ },
+ {
+  "name": "Clínica Dental Somriure",
+  "category": "dentist",
+  "city": "Valencia",
+  "slug": "clinica-dental-somriure"
+ },
+ {
+  "name": "Gimnàs Força Túria",
+  "category": "gym",
+  "city": "Valencia",
+  "slug": "gimnas-forca-turia"
+ },
+ {
+  "name": "Moda Brisa de Mar",
+  "category": "womens_fashion",
+  "city": "Valencia",
+  "slug": "moda-brisa-de-mar"
+ },
+ {
+  "name": "Sastrería Fil i Agulla",
+  "category": "mens_fashion",
+  "city": "Valencia",
+  "slug": "sastreria-fil-i-agulla"
+ },
+ {
+  "name": "Perfumería Gota d'Ambre",
+  "category": "perfumery",
+  "city": "Valencia",
+  "slug": "perfumeria-gota-d-ambre"
+ },
+ {
+  "name": "Bazar Tres Taronges",
+  "category": "retail",
+  "city": "Valencia",
+  "slug": "bazar-tres-taronges"
+ },
+ {
+  "name": "Bicirutes del Túria",
+  "category": "attraction",
+  "city": "Valencia",
+  "slug": "bicirutes-del-turia"
+ },
+ {
+  "name": "Hotel Jardí de Russafa",
+  "category": "hotel",
+  "city": "Valencia",
+  "slug": "hotel-jardi-de-russafa"
+ },
+ {
+  "name": "Floristería Pètals",
+  "category": "other",
+  "city": "Valencia",
+  "slug": "floristeria-petals"
  }
 ]

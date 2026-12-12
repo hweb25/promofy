@@ -24,9 +24,12 @@ const KINDS = [
   'Pastelería', 'Smoothies', 'Taberna', 'Horchatería', 'Boulangerie', 'Taquería', 'Panadería', 'Mezcalería', 'Churrería',
   'Cantina', 'Fonda', 'Nieves', 'Vinos', 'Costillas', 'Galletas', 'Bocatería', 'Poke', 'Cócteles', 'Tasca', 'Chiringuito',
   'Ramen', 'Pasta Fresca', 'Pasta', 'Heladería', 'Hamburguesería', 'Tortas', 'Mariscos', 'Tacos', 'Bistró', 'Coctelería',
-  'Terraza', 'Crepas', 'Malteadas', 'Comedor', 'Pulquería', 'Repostería', 'Bar',
+  'Terraza', 'Crepas', 'Malteadas', 'Comedor', 'Pulquería', 'Repostería',
+  // Kinds of shop and service (valencia_gold.py)
+  'Vermutería', 'Ultramarinos', 'Supermercado', 'Farmacia', 'Masajes', 'Salón', 'Quiropráctica', 'Clínica Dental',
+  'Gimnàs', 'Moda', 'Sastrería', 'Perfumería', 'Bazar', 'Bicirutes', 'Hotel', 'Floristería', 'Spa', 'Bar',
 ];
-const SMALL = new Set(['de', 'del', 'la', 'el', 'les', 'du', 'sobre', 'y', '&', 'co.', "l'onyar", 'd']);
+const SMALL = new Set(['de', 'del', 'la', 'el', 'les', 'du', 'sobre', 'y', 'i', '&', 'co.', "l'onyar", 'd']);
 
 function split(name) {
   let kind = '';
@@ -77,6 +80,30 @@ const PALETTES = {
   food_truck: [['#F2B705', '#1A1A1A', '#D7263D'], ['#D7263D', '#FFF6E5', '#FFD23F'], ['#1A1A1A', '#FFD23F', '#F25C54'],
                ['#2BA84A', '#FFFBEA', '#1A1A1A'], ['#FF7A1A', '#FFFFFF', '#1A1A1A'], ['#FFF6E5', '#1A1A1A', '#E63946']],
 };
+
+// Colours for the kinds of shop and service, by family.
+const FAMILIES = {
+  sweet: [['#F9D5E5', '#5B2333', '#E86A92'], ['#FFF1E6', '#6B2D5C', '#F08A5D'], ['#B8E0D2', '#24423A', '#E86A92'],
+          ['#5B2333', '#FFE8F0', '#F7B2C4'], ['#FFF8E7', '#3A2A5E', '#E86A92'], ['#E86A92', '#FFF4F8', '#FFD6E0']],
+  shop: [['#1F6F43', '#F3F7EE', '#F2B33D'], ['#F3F7EE', '#1F4E3D', '#E4572E'], ['#E4572E', '#FFF7F0', '#FFD166'],
+         ['#264653', '#F1FAEE', '#E9C46A'], ['#FFD166', '#1D3557', '#E63946'], ['#2A9D8F', '#FFFFFF', '#264653']],
+  health: [['#0B6E4F', '#EFFAF5', '#7BD389'], ['#EFF6FF', '#0B3D91', '#2DA8D8'], ['#0B3D91', '#F0F7FF', '#7CC6FE'],
+           ['#E8F7F2', '#0B6E4F', '#14A38B'], ['#14A38B', '#FFFFFF', '#0B3D3A'], ['#F5FAFF', '#123C69', '#3FA7D6']],
+  care: [['#E9E3DA', '#3E3A36', '#B08968'], ['#3E3A36', '#F3EDE4', '#C8A27C'], ['#F4E1E6', '#5A2E3C', '#C97C8E'],
+         ['#2D3A3A', '#EDE6DB', '#B9A18A'], ['#F7F2EC', '#4A3B52', '#A88BAF'], ['#6D4C5C', '#FAF1F4', '#E7C3CF']],
+  fashion: [['#111111', '#F5F5F5', '#C9A15A'], ['#F5F1EA', '#111111', '#8C6A4F'], ['#1E2A3A', '#F2EEE8', '#B58B5A'],
+            ['#EFE7DD', '#2B2B2B', '#A0522D'], ['#5A1E2E', '#FAF2EC', '#D9B48F'], ['#F8F8F8', '#1F2937', '#9CA3AF']],
+  leisure: [['#0F172A', '#F8FAFC', '#22D3EE'], ['#F97316', '#FFFFFF', '#1F2937'], ['#14532D', '#F0FDF4', '#FACC15'],
+            ['#1E3A8A', '#EFF6FF', '#F59E0B'], ['#FEF3C7', '#1F2937', '#DC2626'], ['#7C3AED', '#FFFFFF', '#FDE68A']],
+};
+for (const [family, cats] of Object.entries({
+  sweet: ['pastry', 'ice_cream'],
+  shop: ['supermarket', 'grocery', 'retail'],
+  health: ['pharmacy', 'dentist', 'chiropractor'],
+  care: ['spa', 'massage', 'beauty', 'perfumery'],
+  fashion: ['womens_fashion', 'mens_fashion'],
+  leisure: ['gym', 'attraction', 'hotel', 'other'],
+})) for (const c of cats) PALETTES[c] = FAMILIES[family];
 
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Bebas+Neue&family=Archivo+Black&family=Space+Grotesk:wght@500;700&family=Playfair+Display:ital,wght@0,700;1,700&family=Plus+Jakarta+Sans:wght@600;800&display=block';
 
