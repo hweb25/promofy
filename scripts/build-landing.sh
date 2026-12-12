@@ -27,7 +27,9 @@ fi
 
 # Public values (the same ones the mobile app ships with).
 export NEXT_PUBLIC_SUPABASE_URL=https://dgaspeqiaazcqaatjedr.supabase.co
-export NEXT_PUBLIC_SUPABASE_ANON_KEY=$(sed -n "s/.*supabaseAnonKey = '\(.*\)';/\1/p" mobile/lib/config/app_config.dart)
+# (the formatter may put the key on the line after its name, so join lines first)
+export NEXT_PUBLIC_SUPABASE_ANON_KEY=$(tr -d '\n' < mobile/lib/config/app_config.dart | sed -n "s/.*supabaseAnonKey = *'\([^']*\)'.*/\1/p")
+if [ -z "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ]; then echo "✗ supabaseAnonKey not found in app_config.dart" >&2; exit 1; fi
 export NEXT_TELEMETRY_DISABLED=1
 (cd "$W" && npx next build)
 
