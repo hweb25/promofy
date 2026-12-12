@@ -13,11 +13,12 @@ import '../../services/coupon_wallet.dart';
 import '../../services/supabase_service.dart';
 import '../../widgets/deal_tiles.dart';
 import '../../widgets/soft_ui.dart';
+import '../../widgets/report_sheet.dart';
 import '../../widgets/swipe_deck.dart';
 
 /// Deal screen: a stack of cards, one per nearby deal. Swipe the card away
 /// (either way) for the next one, the rewind button brings the last one back;
-/// tap the photo to open it full screen, scroll up for the full details.
+/// tap the photo to open it full screen, tap the card for the full details.
 class PromotionDetailScreen extends ConsumerStatefulWidget {
   final String promotionId;
   const PromotionDetailScreen({super.key, required this.promotionId});
@@ -28,8 +29,6 @@ class PromotionDetailScreen extends ConsumerStatefulWidget {
 
 class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
   bool _isClaiming = false;
-  final _scroll = ScrollController();
-  final _detailsKey = GlobalKey();
   final _deck = GlobalKey<SwipeDeckState<Promotion>>();
   String? _currentId;
 
@@ -37,12 +36,6 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
   void initState() {
     super.initState();
     _currentId = widget.promotionId;
-  }
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
   }
 
   Future<void> _claim(String id) async {
@@ -287,9 +280,49 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
     );
   }
 
+  /// Full details (hours, terms, map) in a sheet over the cards.
+  void _openDetails(Promotion p, String distance, bool hasMore) {
+    HapticFeedback.selectionClick();
+    final full = ref.read(promotionDetailProvider(p.id)).valueOrNull ?? p;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      builder: (ctx) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.72,
+        minChildSize: 0.4,
+        maxChildSize: 0.95,
+        builder: (_, controller) => ListView(
+          controller: controller,
+          padding: EdgeInsets.zero,
+          children: [
+            const SizedBox(height: 10),
+            Center(
+              child: Container(
+                  width: 40, height: 4, decoration: BoxDecoration(color: Soft.line, borderRadius: BorderRadius.circular(2))),
+            ),
+            _DetailsSheet(
+              promo: full,
+              distance: distance,
+              hasMore: false,
+              onMap: () {
+                Navigator.of(ctx).pop();
+                context.go('/consumer/map');
+              },
+              onReport: () {
+                Navigator.of(ctx).pop();
+                showReportSheet(context, full);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _body(List<Promotion> deals, int index, Promotion shown, String distance) {
-    final size = MediaQuery.sizeOf(context);
-    final photoH = (size.width * 1.0).clamp(300.0, 460.0);
     final top = MediaQuery.paddingOf(context).top;
 
     Widget roundButton(IconData icon, String tip, VoidCallback onTap) => Material(
@@ -306,136 +339,273 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
           ),
         );
 
-    return SingleChildScrollView(
-      controller: _scroll,
-      physics: const BouncingScrollPhysics(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // ── Card stack: swipe the card away for the next deal nearby ──
-          SizedBox(height: top + 8),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+    String distanceOf(Promotion d) => d.distanceMeters != null ? Es.distance(d.distanceMeters) : '';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: top + 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              roundButton(Icons.arrow_back_rounded, 'Atrás',
+                  () => context.canPop() ? context.pop() : context.go('/consumer')),
+              const Spacer(),
+              if (deals.length > 1) ...[
+                Text('${index + 1} / ${deals.length}',
+                    style: const TextStyle(
+                        fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: Soft.ink)),
+                const SizedBox(width: 8),
+                roundButton(Icons.replay_rounded, 'Anterior', () => _deck.currentState?.rewind()),
+                const SizedBox(width: 8),
+              ],
+              roundButton(
+                Icons.ios_share_rounded,
+                'Compartir',
+                () => Share.share(
+                    '${shown.discountLabel} en ${shown.businessName ?? 'Promofy'}: ${shown.title} — encontrado en Promofy'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        // ── The deck: each card is a whole promotion. Swipe it away (either
+        // way) and the next one comes up from underneath. ──
+        Expanded(
+          child: Padding(
+            // Room under the top card for the ones peeking out behind it.
+            padding: EdgeInsets.fromLTRB(16, 0, 16, deals.length > 1 ? 30 : 8),
+            child: SwipeDeck<Promotion>(
+              key: _deck,
+              items: deals,
+              index: index,
+              onChanged: (i) => setState(() => _currentId = deals[i].id),
+              onTap: (d) => _openDetails(d, distanceOf(d), deals.length > 1),
+              cardBuilder: (_, d, isTop) {
+                // The card on top shows the full record once it has loaded.
+                final full = isTop ? ref.watch(promotionDetailProvider(d.id)).valueOrNull : null;
+                final promo = full ?? d;
+                return _DealCard(
+                  promo: promo,
+                  isTop: isTop,
+                  distance: distanceOf(d),
+                  onPhoto: () => _openPhoto(promo),
+                  onDetails: () => _openDetails(promo, distanceOf(d), deals.length > 1),
+                );
+              },
+            ),
+          ),
+        ),
+        if (deals.length > 1)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 10),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                roundButton(Icons.arrow_back_rounded, 'Atrás',
-                    () => context.canPop() ? context.pop() : context.go('/consumer')),
-                const Spacer(),
-                if (deals.length > 1) ...[
-                  Text('${index + 1} / ${deals.length}',
-                      style: const TextStyle(
-                          fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: Soft.ink)),
-                  const SizedBox(width: 8),
-                  roundButton(Icons.replay_rounded, 'Anterior', () => _deck.currentState?.rewind()),
-                  const SizedBox(width: 8),
-                ],
-                roundButton(
-                  Icons.ios_share_rounded,
-                  'Compartir',
-                  () => Share.share(
-                      '${shown.discountLabel} en ${shown.businessName ?? 'Promofy'}: ${shown.title} — encontrado en Promofy'),
-                ),
+                Icon(Icons.swipe_rounded, size: 16, color: AppTheme.textSecondary),
+                SizedBox(width: 6),
+                Text('Desliza la tarjeta para ver la siguiente oferta',
+                    style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary)),
               ],
             ),
           ),
-          const SizedBox(height: 14),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-            child: SizedBox(
-              height: photoH,
-              child: SwipeDeck<Promotion>(
-                key: _deck,
-                items: deals,
-                index: index,
-                onChanged: (i) => setState(() => _currentId = deals[i].id),
-                onTap: _openPhoto,
-                cardBuilder: (_, d, isTop) => _DealCard(promo: d, isTop: isTop),
+      ],
+    );
+  }
+}
+
+/// One whole promotion as a card: photo, business, offer, title and the key
+/// facts. The deck moves the entire card when you swipe.
+class _DealCard extends StatelessWidget {
+  final Promotion promo;
+  final bool isTop;
+  final String distance;
+  final VoidCallback onPhoto;
+  final VoidCallback onDetails;
+  const _DealCard({
+    required this.promo,
+    required this.isTop,
+    required this.distance,
+    required this.onPhoto,
+    required this.onDetails,
+  });
+
+  String get _hours {
+    final s = promo.activeTimeStart, e = promo.activeTimeEnd;
+    if (s == null || e == null) return 'Todo el día';
+    String f(String t) => t.length >= 5 ? t.substring(0, 5) : t;
+    return '${f(s)}–${f(e)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final meta = [Es.category(promo.businessCategory), if (distance.isNotEmpty) 'a $distance']
+        .where((x) => x.isNotEmpty)
+        .join(' · ');
+    final left = promo.remainingRedemptions;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: Soft.line),
+        boxShadow: isTop
+            ? const [BoxShadow(color: Color(0x2E111215), blurRadius: 30, offset: Offset(0, 16))]
+            : const [BoxShadow(color: Color(0x14111215), blurRadius: 12, offset: Offset(0, 6))],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(27),
+        child: LayoutBuilder(builder: (context, c) {
+          final photoH = (c.maxHeight * 0.5).clamp(150.0, 380.0);
+          final roomy = c.maxHeight - photoH > 250;
+          final photo = Photo(promo.imageUrl, width: c.maxWidth, height: photoH);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Photo (tap to open it full screen)
+              SizedBox(
+                height: photoH,
+                child: GestureDetector(
+                  onTap: onPhoto,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      isTop ? Hero(tag: 'promo-${promo.id}', child: photo) : photo,
+                      const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0x33000000), Color(0x00000000), Color(0x00000000)],
+                            stops: [0, 0.35, 1],
+                          ),
+                        ),
+                      ),
+                      Positioned(top: 14, left: 14, child: DiscountTag(promo.discountLabel, onPhoto: true)),
+                      Positioned(
+                        top: 12,
+                        right: 12,
+                        child: Container(
+                          width: 34,
+                          height: 34,
+                          decoration: const BoxDecoration(color: Color(0x66000000), shape: BoxShape.circle),
+                          child: const Icon(Icons.open_in_full_rounded, size: 17, color: Colors.white),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ),
-          // Room for the cards peeking out under the top one.
-          SizedBox(height: deals.length > 1 ? 34 : 8),
-          _DetailsSheet(
-            key: _detailsKey,
-            promo: shown,
-            distance: distance,
-            hasMore: deals.length > 1,
-            onMap: () => context.go('/consumer/map'),
-          ),
-        ],
+              // Text
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          LogoAvatar(promo.businessLogo, size: 36, radius: 10),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(promo.businessName ?? 'Promofy',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600, color: Soft.ink)),
+                                if (meta.isNotEmpty)
+                                  Text(meta,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                          fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text(promo.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontFamily: 'Jakarta',
+                              fontSize: 21,
+                              height: 1.2,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.4,
+                              color: Soft.ink)),
+                      if (promo.description.isNotEmpty && roomy) ...[
+                        const SizedBox(height: 6),
+                        Text(promo.description,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontFamily: 'Jakarta', fontSize: 13.5, height: 1.45, color: Color(0xFF4A4F5C))),
+                      ],
+                      const Spacer(),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          _Fact(Icons.schedule_rounded, _hours),
+                          _Fact(Icons.event_outlined, 'Hasta ${DateFormat("d MMM", 'es').format(promo.endsAt)}'),
+                          if (left != null) _Fact(Icons.confirmation_number_outlined, '$left disponibles', warn: promo.isLowStock),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      GestureDetector(
+                        onTap: onDetails,
+                        behavior: HitTestBehavior.opaque,
+                        child: const Row(
+                          children: [
+                            Text('Ver detalles y condiciones',
+                                style: TextStyle(
+                                    fontFamily: 'Jakarta',
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppTheme.primaryColor)),
+                            SizedBox(width: 4),
+                            Icon(Icons.keyboard_arrow_up_rounded, size: 18, color: AppTheme.primaryColor),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        }),
       ),
     );
   }
 }
 
-/// Full-screen photo with pinch-to-zoom. Tap the X or swipe down to close.
-/// One card of the stack: the deal's photo with its discount, title and place.
-class _DealCard extends StatelessWidget {
-  final Promotion promo;
-  final bool isTop;
-  const _DealCard({required this.promo, required this.isTop});
+class _Fact extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final bool warn;
+  const _Fact(this.icon, this.text, {this.warn = false});
 
   @override
   Widget build(BuildContext context) {
-    final photo = LayoutBuilder(
-      builder: (_, c) => Photo(promo.imageUrl, width: c.maxWidth, height: c.maxHeight),
-    );
-    final distance = promo.distanceMeters != null ? Es.distance(promo.distanceMeters) : null;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: isTop
-            ? const [BoxShadow(color: Color(0x2E111215), blurRadius: 28, offset: Offset(0, 14))]
-            : const [BoxShadow(color: Color(0x14111215), blurRadius: 12, offset: Offset(0, 6))],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            isTop ? Hero(tag: 'promo-${promo.id}', child: photo) : photo,
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x00000000), Color(0x00000000), Color(0xB3000000)],
-                  stops: [0, 0.5, 1],
-                ),
-              ),
-            ),
-            Positioned(top: 16, left: 16, child: DiscountTag(promo.discountLabel)),
-            Positioned(
-              left: 18,
-              right: 18,
-              bottom: 18,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(promo.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontFamily: 'Jakarta',
-                          fontSize: 22,
-                          height: 1.15,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.5,
-                          color: Colors.white)),
-                  const SizedBox(height: 4),
-                  Text(
-                    [if (promo.businessName != null) promo.businessName!, if (distance != null) 'a $distance'].join(' · '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontFamily: 'Jakarta', fontSize: 13.5, fontWeight: FontWeight.w500, color: Color(0xE6FFFFFF)),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+    final color = warn ? const Color(0xFFD64545) : Soft.ink;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(color: Soft.grey, borderRadius: BorderRadius.circular(999)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 5),
+          Text(text,
+              style: TextStyle(fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w600, color: color)),
+        ],
       ),
     );
   }
@@ -546,12 +716,13 @@ class _DetailsSheet extends StatelessWidget {
   final String distance;
   final bool hasMore;
   final VoidCallback onMap;
+  final VoidCallback? onReport;
   const _DetailsSheet({
-    super.key,
     required this.promo,
     required this.distance,
     required this.hasMore,
     required this.onMap,
+    this.onReport,
   });
 
   String _hours() {
@@ -661,6 +832,16 @@ class _DetailsSheet extends StatelessWidget {
           const _Term('Obtén el cupón y muestra el código en caja antes de pagar.'),
           const _Term('Se guarda en Cupones y funciona sin internet.'),
           _Term('${promo.maxPerUser} por persona. No acumulable con otras promociones.'),
+          if (onReport != null) ...[
+            const SizedBox(height: 14),
+            TextButton.icon(
+              onPressed: onReport,
+              style: TextButton.styleFrom(foregroundColor: AppTheme.textSecondary, padding: EdgeInsets.zero),
+              icon: const Icon(Icons.flag_outlined, size: 18),
+              label: const Text('Reportar esta promoción',
+                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w600)),
+            ),
+          ],
           if (hasMore) ...[
             const SizedBox(height: 8),
             const Row(
