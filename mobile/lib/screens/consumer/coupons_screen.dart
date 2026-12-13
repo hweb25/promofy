@@ -6,21 +6,29 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../config/theme.dart';
+import '../../models/promotion.dart';
 import '../../services/coupon_wallet.dart';
+import '../../services/favorites.dart';
+import '../../widgets/deal_tiles.dart';
 import '../../widgets/soft_ui.dart';
 
 /// "Mis cupones": every claimed deal, kept on the phone so it can be shown
-/// at the business even without internet.
+/// at the business even without internet, and the deals they liked.
 class CouponsScreen extends ConsumerStatefulWidget {
-  const CouponsScreen({super.key});
+  /// 'likes' or 'used' to open on that tab.
+  final String? initialTab;
+  const CouponsScreen({super.key, this.initialTab});
 
   @override
   ConsumerState<CouponsScreen> createState() => _CouponsScreenState();
 }
 
 class _CouponsScreenState extends ConsumerState<CouponsScreen> {
-  bool _showUsed = false;
+  // 0 active coupons, 1 liked deals, 2 used / expired coupons
+  late int _tab = switch (widget.initialTab) { 'likes' => 1, 'used' => 2, _ => 0 };
   Timer? _tick;
+
+  bool get _showUsed => _tab == 2;
 
   @override
   void initState() {
@@ -38,11 +46,48 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
     super.dispose();
   }
 
+  List<Widget> _likedList(List<Promotion> liked) {
+    if (liked.isEmpty) {
+      return [
+        EmptyState(
+          icon: Icons.favorite_border_rounded,
+          title: 'Todavía no te late ninguna',
+          body: 'Desliza una oferta a la derecha (o toca el corazón) y aquí la guardamos para después.',
+          action: 'Ver ofertas',
+          onAction: () => context.go('/consumer'),
+        ),
+      ];
+    }
+    return [
+      for (final p in liked)
+        Dismissible(
+          key: ValueKey('fav-${p.id}'),
+          direction: DismissDirection.endToStart,
+          background: Container(
+            alignment: Alignment.centerRight,
+            padding: const EdgeInsets.only(right: 32),
+            child: const Icon(Icons.delete_outline_rounded, color: AppTheme.errorColor),
+          ),
+          onDismissed: (_) => ref.read(favoritesProvider.notifier).remove(p.id),
+          child: DealRow(promo: p, onTap: () => context.push('/consumer/promotion/${p.id}')),
+        ),
+      const Padding(
+        padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
+        child: Text(
+          'Desliza a la izquierda para quitar una. Las que ya vencieron se borran solas.',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, height: 1.5, color: AppTheme.textSecondary),
+        ),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final all = ref.watch(couponWalletProvider);
     final active = all.where((c) => c.isActive).toList();
     final past = all.where((c) => !c.isActive).toList();
+    final liked = ref.watch(favoritesProvider);
     final list = _showUsed ? past : active;
 
     return ColoredBox(
@@ -66,7 +111,7 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
                   Icon(Icons.offline_pin_rounded, size: 15, color: AppTheme.successColor),
                   SizedBox(width: 5),
                   Expanded(
-                    child: Text('Guardados en tu teléfono · funcionan sin internet',
+                    child: Text('Guardados en tu cel · jalan sin internet',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary)),
@@ -76,16 +121,17 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
             ),
             const SizedBox(height: 14),
             _Tabs(
-              left: 'Activos (${active.length})',
-              right: 'Usados y vencidos (${past.length})',
-              rightSelected: _showUsed,
+              labels: ['Activos (${active.length})', 'Me laten (${liked.length})', 'Usados (${past.length})'],
+              selected: _tab,
               onChanged: (v) {
                 HapticFeedback.selectionClick();
-                setState(() => _showUsed = v);
+                setState(() => _tab = v);
               },
             ),
             const SizedBox(height: 16),
-            if (list.isEmpty)
+            if (_tab == 1)
+              ..._likedList(liked)
+            else if (list.isEmpty)
               _Empty(used: _showUsed)
             else
               ...list.asMap().entries.map((e) {
@@ -110,11 +156,11 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
                   child: ticket,
                 );
               }),
-            if (list.isNotEmpty && !_showUsed)
+            if (_tab == 0 && list.isNotEmpty)
               const Padding(
                 padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
                 child: Text(
-                  'Muestra el código QR en caja; el negocio lo escanea y aplica tu descuento.',
+                  'Enseña el QR en caja; el negocio lo escanea y te aplica el descuento.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, height: 1.5, color: AppTheme.textSecondary),
                 ),
@@ -126,48 +172,49 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
   }
 }
 
-/// Two underlined tabs, full width.
+/// Underlined tabs, full width.
 class _Tabs extends StatelessWidget {
-  final String left, right;
-  final bool rightSelected;
-  final ValueChanged<bool> onChanged;
-  const _Tabs({required this.left, required this.right, required this.rightSelected, required this.onChanged});
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onChanged;
+  const _Tabs({required this.labels, required this.selected, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
-    Widget tab(String text, bool selected, bool value) => Expanded(
-          child: InkWell(
-            onTap: () => onChanged(value),
-            child: Container(
-              height: 44,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: selected ? AppTheme.primaryColor : Colors.transparent,
-                    width: 2.5,
-                  ),
-                ),
+    Widget tab(int i) {
+      final on = i == selected;
+      return Expanded(
+        child: InkWell(
+          onTap: () => onChanged(i),
+          child: Container(
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: on ? AppTheme.primaryColor : Colors.transparent, width: 2.5),
               ),
-              child: Text(
-                text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'Jakarta',
-                  fontSize: 13.5,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  color: selected ? Soft.ink : AppTheme.textSecondary,
-                ),
+            ),
+            child: Text(
+              labels[i],
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'Jakarta',
+                fontSize: 13.5,
+                fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                color: on ? Soft.ink : AppTheme.textSecondary,
               ),
             ),
           ),
-        );
+        ),
+      );
+    }
+
     return DecoratedBox(
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Soft.line))),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Row(children: [tab(left, !rightSelected, false), tab(right, rightSelected, true)]),
+        child: Row(children: [for (var i = 0; i < labels.length; i++) tab(i)]),
       ),
     );
   }
@@ -425,14 +472,14 @@ class _Empty extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Text(
-            used ? 'Nada por aquí todavía' : 'Aún no tienes cupones',
+            used ? 'Nada por aquí todavía' : 'Todavía no tienes cupones',
             style: const TextStyle(fontFamily: 'Jakarta', fontSize: 17, fontWeight: FontWeight.w700, color: Soft.ink),
           ),
           const SizedBox(height: 6),
           Text(
             used
-                ? 'Los cupones que uses o que venzan aparecerán aquí.'
-                : 'Canjea una oferta y tu código QR se guarda aquí, listo para mostrarlo en el negocio.',
+                ? 'Aquí van a aparecer los cupones que uses o que se venzan.'
+                : 'Saca un cupón y tu QR se queda aquí, listo para enseñarlo en el negocio.',
             textAlign: TextAlign.center,
             style: Soft.label.copyWith(fontSize: 13.5, height: 1.5),
           ),

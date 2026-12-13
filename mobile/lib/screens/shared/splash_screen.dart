@@ -72,7 +72,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               right: 0,
               bottom: 28,
               child: const Text(
-                'Ofertas cerca de ti',
+                'Ofertas chidas cerca de ti',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: 'InstrumentSerif',

@@ -42,18 +42,18 @@ class _Benefit {
 }
 
 const _customer = [
-  _Benefit('Cerca de ti', 'Las mejores ofertas, ', 'cerca de ti',
-      'Restaurantes, cafés, bares y panaderías de tu barrio con descuentos que solo están en Promofy.', _DealChip()),
+  _Benefit('Cerca de ti', 'Las ofertas más chidas, ', 'cerquita de ti',
+      'Taquerías, cafés, bares y panaderías de tu colonia, con descuentos que solo encuentras en Promofy.', _DealChip()),
   _Benefit('Avisos al pasar', 'Te avisamos ', 'al pasar',
-      'Si caminas cerca de una oferta, te llega un aviso. Máximo dos al día: nada de spam.', _NoticeChip()),
+      'Si pasas cerca de una oferta, te cae un aviso. Máximo dos al día: cero spam.', _NoticeChip()),
   _Benefit('Canje en caja', 'Canjea con ', 'un toque',
-      'Muestra tu código QR en caja. El negocio lo escanea y el descuento queda aplicado.', _QrChip()),
+      'Enseña tu QR en caja, el negocio lo escanea y ¡listo!, ya tienes tu descuento.', _QrChip()),
   _Benefit('Tu cartera', 'Tus cupones, ', 'siempre contigo',
-      'Guárdalos en tu cartera: funcionan sin conexión y puedes bajarlos como imagen o PDF.', _WalletChip()),
+      'Se quedan en tu cartera: jalan sin internet y los puedes bajar como imagen o PDF.', _WalletChip()),
   _Benefit('A tu gusto', 'Solo lo que ', 'te gusta',
-      'Elige tu ciudad y tus categorías favoritas, y explora todo en el mapa en vivo.', _InterestsChip()),
-  _Benefit('Gratis', 'Gratis y ', 'sin letra pequeña',
-      'Promofy no te cobra nada. Tu ubicación solo se usa para mostrarte y avisarte de ofertas cercanas.',
+      'Escoge tu ciudad y lo que se te antoja, y explora todo en el mapa en vivo.', _InterestsChip()),
+  _Benefit('Gratis', 'Gratis y ', 'sin letra chiquita',
+      'Promofy no te cobra ni un peso. Tu ubicación solo la usamos para enseñarte y avisarte de ofertas cerca.',
       _FreeChip()),
 ];
 
@@ -61,15 +61,15 @@ const _business = [
   _Benefit('Clientes nuevos', 'Clientes nuevos, ', 'a la vuelta',
       'Tu oferta aparece en el mapa y en la app de quien está cerca de tu negocio.', _MapChip()),
   _Benefit('Avisos al pasar', 'Avisamos a quien ', 'pasa por tu puerta',
-      'Cuando alguien camina cerca, recibe tu promoción en el momento justo.', _NoticeChip(business: true)),
+      'Cuando alguien pasa cerca, le llega tu promoción justo a tiempo.', _NoticeChip(business: true)),
   _Benefit('Canje en caja', 'Valida en caja ', 'en segundos',
       'Escanea el QR del cliente o escribe su código: verás su nombre y su foto.', _ValidChip()),
-  _Benefit('Tus promociones', 'Publica una oferta ', 'en un minuto',
+  _Benefit('Tus promociones', 'Publica una oferta ', 'de volada',
       '2x1, descuento, producto gratis o precio especial, con el horario que tú elijas.', _CreateChip()),
   _Benefit('Resultados', 'Mira lo que ', 'funciona',
       'Vistas, cupones y canjes de cada promoción, para saber qué te trae clientes.', _StatsChip()),
   _Benefit('Todo listo', 'Tu negocio, ', 'listo para crecer',
-      'Gestiónalo desde la app o desde el panel web, cuando quieras.', _WebChip()),
+      'Manéjalo desde la app o desde el panel web, cuando quieras.', _WebChip()),
 ];
 
 class _WelcomeScreenState extends ConsumerState<WelcomeScreen> with SingleTickerProviderStateMixin {
@@ -321,7 +321,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> with SingleTicker
                                         ? 'Ir a mi panel'
                                         : _permsGranted
                                             ? 'Empezar'
-                                            : 'Activar avisos y empezar',
+                                            : 'Activar avisos y arrancar',
                                 style: const TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700),
                               ),
                               const SizedBox(width: 10),
@@ -341,7 +341,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> with SingleTicker
                       child: _last && !_isBusiness && !_permsGranted
                           ? TextButton(
                               onPressed: _busy ? null : () => _finish(),
-                              child: const Text('Ahora no',
+                              child: const Text('Ahorita no',
                                   style: TextStyle(
                                       fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w600, color: _grey)),
                             )
@@ -701,7 +701,7 @@ class _QrChip extends StatelessWidget {
           ),
           child: QrImageView(data: 'promofy-ejemplo', padding: EdgeInsets.zero, gapless: true),
         ),
-        title: 'Muéstralo en caja',
+        title: 'Enséñalo en caja',
         subtitle: 'Código 4F7K-29',
         trailing: const _Pill('Válido', bg: Color(0xFFE3F7EC), fg: Color(0xFF0E8A45)),
       );
@@ -765,7 +765,7 @@ class _FreeChip extends StatelessWidget {
   const _FreeChip();
   @override
   Widget build(BuildContext context) {
-    const items = ['Gratis', 'Sin spam', 'Tú decides'];
+    const items = ['Gratis', 'Cero spam', 'Tú decides'];
     return _Card(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       child: Row(

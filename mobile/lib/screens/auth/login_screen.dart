@@ -78,7 +78,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final authService = ref.read(authServiceProvider);
       await authService.signInWithGoogle();
     } catch (e) {
-      setState(() => _error = 'No se pudo iniciar sesión con Google. Inténtalo de nuevo.');
+      setState(() => _error = 'No se pudo iniciar sesión con Google. Vuelve a intentarlo.');
     }
   }
 
@@ -96,10 +96,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final tight = AuthScaffold.compact(context) && !AuthScaffold.wide(context);
     final fieldPadding = tight ? const EdgeInsets.symmetric(horizontal: 16, vertical: 13) : null;
     return AuthScaffold(
-      title: 'Las ofertas de tu barrio, ',
+      title: 'Las ofertas de tu colonia, ',
       highlight: 'te esperan',
       sheetTitle: 'Inicia sesión',
-      sheetSubtitle: 'Entra para ver las ofertas cerca de ti.',
+      sheetSubtitle: 'Entra y checa las ofertas que tienes cerquita.',
       child: Column(
         children: [
           // ── Form ──────────────────────────────────────────────────────
@@ -296,7 +296,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         child: Text(
-                          'o continúa con',
+                          'o entra con',
                           style: TextStyle(
                             fontFamily: 'Jakarta',
                             color: AppTheme.textLight,

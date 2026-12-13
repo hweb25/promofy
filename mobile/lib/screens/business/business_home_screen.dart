@@ -178,7 +178,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
                   child: Padding(
                     padding: EdgeInsets.all(32),
                     child: Center(
-                      child: Text('Aún no hay nada aquí',
+                      child: Text('Todavía no hay nada aquí',
                           style: TextStyle(fontFamily: 'Jakarta', color: AppTheme.textLight)),
                     ),
                   ),
@@ -746,7 +746,7 @@ class _EmptyPromotions extends StatelessWidget {
           child: const Icon(Icons.campaign_rounded, size: 38, color: AppTheme.primaryColor),
         ),
         const SizedBox(height: 16),
-        Text('Aún no tienes promociones', style: Theme.of(context).textTheme.titleMedium),
+        Text('Todavía no tienes promociones', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
         const Text(
           'Crea tu primera promoción para atraer clientes cercanos.',

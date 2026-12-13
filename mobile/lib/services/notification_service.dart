@@ -124,7 +124,7 @@ class NotificationService {
     }
     await showPromotionNotification(
       title: d['title']?.toString() ?? 'Hay una oferta cerca',
-      body: d['body']?.toString() ?? 'Toca para verla.',
+      body: d['body']?.toString() ?? 'Tócale para verla.',
       promotionId: id,
       imageUrl: d['image_url']?.toString(),
       logoUrl: d['business_logo']?.toString(),
@@ -142,7 +142,7 @@ class NotificationService {
     }
     showPromotionNotification(
       title: n?.title ?? d['title']?.toString() ?? 'Hay una oferta cerca',
-      body: n?.body ?? d['body']?.toString() ?? 'Toca para verla.',
+      body: n?.body ?? d['body']?.toString() ?? 'Tócale para verla.',
       promotionId: d['promotion_id']?.toString(),
       imageUrl: d['image_url']?.toString() ?? n?.android?.imageUrl,
       logoUrl: d['business_logo']?.toString(),
@@ -291,7 +291,7 @@ class NotificationService {
     if (name != null && name.isNotEmpty) {
       final maxW = w - textLeft - 40;
       final title = _text(name, 52, FontWeight.w700, Colors.white, maxW);
-      final sub = _text('Oferta cerca · Toca para canjear', 28, FontWeight.w500, const Color(0xCCFFFFFF), maxW);
+      final sub = _text('Oferta cerquita · Tócale para canjear', 28, FontWeight.w500, const Color(0xCCFFFFFF), maxW);
       final bottom = h - 48;
       c.drawParagraph(sub, Offset(textLeft, bottom - sub.height));
       c.drawParagraph(title, Offset(textLeft, bottom - sub.height - 4 - title.height));

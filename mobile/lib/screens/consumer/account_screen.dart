@@ -71,7 +71,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       HapticFeedback.lightImpact();
       _toast('Cambios guardados');
     } catch (_) {
-      _toast('No se pudo guardar. Revisa tu conexión.');
+      _toast('No se pudo guardar. Checa tu conexión.');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -102,7 +102,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
     final pw = await _askText(
       title: 'Nueva contraseña',
       hint: 'Mínimo 8 caracteres',
-      helper: 'Usa una contraseña que no uses en otros sitios.',
+      helper: 'Usa una contraseña que no uses en otras apps o páginas.',
       controller: ctrl,
       obscure: true,
       action: 'Guardar contraseña',
@@ -258,7 +258,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             _Row(
               icon: Icons.notifications_none_rounded,
               label: 'Notificaciones y ubicación',
-              caption: 'Gestionar en los ajustes del teléfono',
+              caption: 'Cámbialo en los ajustes de tu cel',
               onTap: () => openAppSettings(),
             ),
           ]),

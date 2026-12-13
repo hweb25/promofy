@@ -74,10 +74,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final fieldPadding = tight ? const EdgeInsets.symmetric(horizontal: 16, vertical: 13) : null;
     const small = TextStyle(fontFamily: 'Jakarta', fontSize: 11.5, color: AppTheme.textLight, height: 1.4);
     return AuthScaffold(
-      title: 'Empieza a ahorrar ',
-      highlight: 'hoy mismo',
+      title: 'Ahorra lana ',
+      highlight: 'desde hoy',
       sheetTitle: 'Crea tu cuenta',
-      sheetSubtitle: 'Gratis. Solo te lleva un minuto.',
+      sheetSubtitle: 'Es gratis y de volada: te toma un minuto.',
       clip: 5,
       onBack: () => context.go('/auth/login'),
       child: Column(

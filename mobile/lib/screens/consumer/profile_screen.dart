@@ -33,11 +33,11 @@ Future<void> _testServerPush(BuildContext context) async {
   } catch (e) {
     final m = e.toString();
     if (m.contains('push_not_configured')) {
-      say('Las notificaciones del servidor aún no están activas.');
+      say('Las notificaciones del servidor todavía no están activas.');
     } else if (m.contains('no_push_token') || m.contains('push_token_expired')) {
-      say('Este teléfono aún no está registrado. Vuelve a abrir la app e inténtalo de nuevo.');
+      say('Este teléfono todavía no está registrado. Cierra y abre la app, y vuelve a intentarlo.');
     } else {
-      say('No se pudo enviar. Inténtalo en un minuto.');
+      say('No se pudo enviar. Intenta en un minuto.');
     }
   }
 }
@@ -216,7 +216,7 @@ class ProfileScreen extends ConsumerWidget {
                 _Row(
                   icon: Icons.storefront_outlined,
                   label: isOwner ? 'Modo negocio' : 'Registra tu negocio',
-                  caption: isOwner ? 'Gestiona tus ofertas y valida códigos' : 'Publica ofertas para la gente cerca',
+                  caption: isOwner ? 'Gestiona tus ofertas y valida códigos' : 'Publica ofertas para la gente de tu colonia',
                   onTap: () => context.go(isOwner ? '/business' : '/auth/role-select'),
                 ),
               ],

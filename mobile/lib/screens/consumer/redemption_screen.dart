@@ -161,7 +161,7 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
                   Text('No pudimos cargar tu cupón', style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 8),
                   const Text(
-                    'Revisa tu conexión e inténtalo de nuevo. Los cupones que ya abriste se guardan en "Mis cupones" y funcionan sin internet.',
+                    'Checa tu conexión y vuelve a intentar. Los cupones que ya abriste se quedan en "Mis cupones" y jalan sin internet.',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary, height: 1.5),
                   ),
@@ -284,7 +284,7 @@ class _ActiveViewState extends State<_ActiveView> {
     switch (what) {
       case _Busy.image:
         err = await CouponExport.saveToGallery(widget.coupon);
-        if (err == null && mounted) _snack('Cupón guardado en tus fotos (álbum Promofy)', ok: true);
+        if (err == null && mounted) _snack('¡Listo! Cupón guardado en tus fotos (álbum Promofy)', ok: true);
         break;
       case _Busy.pdf:
         err = await CouponExport.sharePdf(widget.coupon, origin: _origin());
@@ -389,7 +389,7 @@ class _ActiveViewState extends State<_ActiveView> {
                                 onTap: () {
                                   Clipboard.setData(ClipboardData(text: c.code));
                                   HapticFeedback.selectionClick();
-                                  _snack('Código copiado', ok: true);
+                                  _snack('¡Código copiado!', ok: true);
                                 },
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -479,8 +479,8 @@ class _ActiveViewState extends State<_ActiveView> {
                       Expanded(
                         child: Text(
                           isExpired
-                              ? 'Este cupón venció. Busca la oferta de nuevo para obtener otro.'
-                              : 'Muestra este código en caja antes de pagar. El negocio lo escanea y aplica tu descuento.',
+                              ? 'Este cupón ya venció. Busca la oferta otra vez para sacar otro.'
+                              : 'Enseña este código en caja antes de pagar. El negocio lo escanea y te aplica el descuento.',
                           style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, height: 1.5, color: AppTheme.textSecondary),
                         ),
                       ),
@@ -847,7 +847,7 @@ class _SuccessView extends StatelessWidget {
                     .fadeIn(duration: 250.ms),
                 const SizedBox(height: 28),
                 const Text(
-                  '¡Promoción aplicada!',
+                  '¡Ya quedó! Promo aplicada',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Jakarta',
@@ -862,7 +862,7 @@ class _SuccessView extends StatelessWidget {
                     .slideY(begin: 0.3, end: 0, delay: 200.ms, duration: 400.ms),
                 const SizedBox(height: 8),
                 Text(
-                  'Disfruta tu oferta en $businessName.',
+                  '¡Que la disfrutes en $businessName!',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontFamily: 'Jakarta',

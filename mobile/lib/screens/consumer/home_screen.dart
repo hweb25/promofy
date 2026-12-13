@@ -60,7 +60,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(name.isEmpty ? 'Ofertas cerca de' : 'Hola, $name · ofertas cerca de',
+                                Text(name.isEmpty ? 'Ofertas cerca de' : '¡Qué onda, $name! · ofertas cerca de',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -172,7 +172,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: EmptyState(
                     icon: Icons.wifi_off_rounded,
                     title: 'No se pudieron cargar las ofertas',
-                    body: 'Revisa tu conexión y desliza hacia abajo para actualizar.',
+                    body: 'Checa tu conexión y jala hacia abajo para actualizar.',
                     action: 'Reintentar',
                     onAction: () => ref.invalidate(nearbyPromotionsProvider),
                   ),
@@ -192,8 +192,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         SliverToBoxAdapter(
           child: EmptyState(
             icon: Icons.near_me_rounded,
-            title: 'Aún no hay ofertas cerca',
-            body: 'Activa tu ubicación, cambia tus intereses o abre el mapa para explorar otras zonas.',
+            title: 'Todavía no hay ofertas por aquí',
+            body: 'Prende tu ubicación, cambia lo que se te antoja o abre el mapa para explorar otras zonas.',
             action: 'Abrir mapa',
             onAction: () => context.go('/consumer/map'),
           ),
@@ -218,7 +218,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // ── Nearby carousel ─────────────────────────────────────────────
       SliverToBoxAdapter(
         child: SectionHeader(
-          title: 'Cerca de ti',
+          title: 'Cerquita de ti',
           action: 'Ver mapa',
           onAction: () => context.go('/consumer/map'),
         ),
@@ -245,7 +245,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // ── Everything, best value first ────────────────────────────────
       SliverToBoxAdapter(
         child: SectionHeader(
-          title: 'Mejores descuentos',
+          title: 'Los descuentos más chidos',
           action: 'Ver todo',
           onAction: () => context.go('/consumer/promotions'),
         ),

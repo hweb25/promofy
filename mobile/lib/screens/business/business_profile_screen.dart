@@ -479,7 +479,7 @@ class _NoStore extends StatelessWidget {
           children: [
             const Icon(Icons.storefront_rounded, size: 56, color: AppTheme.accentColor),
             const SizedBox(height: 16),
-            const Text('Aún no tienes un negocio',
+            const Text('Todavía no tienes un negocio',
                 style: TextStyle(
                     fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
             const SizedBox(height: 8),

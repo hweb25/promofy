@@ -1166,7 +1166,7 @@ class _Failed extends StatelessWidget {
           EmptyState(
             icon: gone ? Icons.storefront_outlined : Icons.wifi_off_rounded,
             title: gone ? 'Este negocio ya no está en Promofy' : 'No pudimos cargar el negocio',
-            body: gone ? 'Puede que haya cerrado su cuenta.' : 'Revisa tu conexión e inténtalo otra vez.',
+            body: gone ? 'Puede que haya cerrado su cuenta.' : 'Checa tu conexión y vuelve a intentar.',
             action: gone ? null : 'Reintentar',
             onAction: gone ? null : onRetry,
           ),

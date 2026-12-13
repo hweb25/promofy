@@ -43,7 +43,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       await saveUserPrefs(city: _city!, interests: _interests.toList());
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Guardado. Inicia sesión para ver tus ofertas.', style: TextStyle(fontFamily: 'Jakarta')),
+        content: Text('¡Listo! Inicia sesión para ver tus ofertas.', style: TextStyle(fontFamily: 'Jakarta')),
         behavior: SnackBarBehavior.floating,
       ));
       context.go('/auth/login');
@@ -76,7 +76,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('No se pudo guardar. Inténtalo de nuevo.', style: TextStyle(fontFamily: 'Jakarta')),
+        content: Text('No se pudo guardar. Vuelve a intentarlo.', style: TextStyle(fontFamily: 'Jakarta')),
         behavior: SnackBarBehavior.floating,
       ));
     } finally {
@@ -153,8 +153,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         const SizedBox(height: 8),
                         Text(
                             _step == 0
-                                ? 'Te mostraremos las ofertas de tu ciudad.'
-                                : 'Elige uno o más. Solo verás y recibirás alertas de lo que elijas.',
+                                ? 'Te enseñamos las ofertas de tu ciudad.'
+                                : 'Escoge uno o varios. Solo te enseñamos y te avisamos de lo que elijas.',
                             style: TextStyle(
                                 fontFamily: 'Jakarta', fontSize: 14, color: Colors.white.withOpacity(0.78))),
                       ],
@@ -211,7 +211,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                                       : Text(
                                           _step == 0
                                               ? 'Continuar'
-                                              : (widget.editing ? 'Guardar' : 'Ver mis ofertas'),
+                                              : (widget.editing ? 'Guardar' : '¡Órale, a ver ofertas!'),
                                           style: const TextStyle(
                                               fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w600)),
                                 ),

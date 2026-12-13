@@ -29,7 +29,7 @@ class _SupportScreenState extends State<SupportScreen> {
   static const _faq = <(String, String)>[
     (
       '¿Cómo uso un cupón?',
-      'Abre la oferta, toca «Obtener cupón» y muestra el código o el QR en caja antes de pagar. '
+      'Abre la oferta, toca «¡Quiero mi cupón!» y muestra el código o el QR en caja antes de pagar. '
           'El negocio lo valida y la promoción se aplica a tu cuenta.'
     ),
     (
@@ -175,7 +175,7 @@ class _SupportScreenState extends State<SupportScreen> {
                   const Icon(Icons.check_circle_rounded, color: Color(0xFF1F9D55)),
                   const SizedBox(width: 12),
                   const Expanded(
-                    child: Text('¡Mensaje enviado! Te escribiremos al correo que nos diste.',
+                    child: Text('¡Mensaje enviado! Te contestamos al correo que nos diste.',
                         style: TextStyle(fontFamily: 'Jakarta', fontSize: 14, color: Soft.ink)),
                   ),
                   TextButton(onPressed: () => setState(() => _sent = false), child: const Text('Otro')),
@@ -214,7 +214,7 @@ class _SupportScreenState extends State<SupportScreen> {
               maxLines: 5,
               maxLength: 4000,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(hintText: '¿En qué te ayudamos?'),
+              decoration: const InputDecoration(hintText: '¿En qué te echamos la mano?'),
             ),
             const SizedBox(height: 4),
             TextField(

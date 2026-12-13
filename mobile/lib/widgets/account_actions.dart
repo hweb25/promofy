@@ -65,7 +65,7 @@ Future<void> showEditNameSheet(BuildContext context, WidgetRef ref, String curre
             setState(() => busy = false);
             if (ctx.mounted) {
               ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(
-                content: Text('No se pudo guardar. Inténtalo de nuevo.', style: TextStyle(fontFamily: 'Jakarta')),
+                content: Text('No se pudo guardar. Vuelve a intentarlo.', style: TextStyle(fontFamily: 'Jakarta')),
               ));
             }
           }
@@ -193,7 +193,7 @@ Future<void> confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
     if (context.mounted) context.go('/auth/login');
   } catch (_) {
     messenger.showSnackBar(const SnackBar(
-      content: Text('No se pudo eliminar la cuenta. Revisa tu conexión e inténtalo de nuevo.',
+      content: Text('No se pudo eliminar la cuenta. Checa tu conexión y vuelve a intentar.',
           style: TextStyle(fontFamily: 'Jakarta')),
       behavior: SnackBarBehavior.floating,
     ));

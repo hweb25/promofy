@@ -25,7 +25,7 @@ class SupportService {
         'app_version': appVersion,
       });
     } on PostgrestException catch (e) {
-      throw SupportException(e.code == '54000' ? e.message : 'No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.');
+      throw SupportException(e.code == '54000' ? e.message : 'No se pudo enviar. Checa tu conexión y vuelve a intentar.');
     }
   }
 
@@ -40,7 +40,7 @@ class SupportService {
       });
     } on PostgrestException catch (e) {
       if (e.code == '23505') throw const SupportException('Ya reportaste esta promoción. La estamos revisando.');
-      throw SupportException(e.code == '54000' ? e.message : 'No se pudo enviar el reporte. Inténtalo de nuevo.');
+      throw SupportException(e.code == '54000' ? e.message : 'No se pudo enviar el reporte. Vuelve a intentarlo.');
     }
   }
 }

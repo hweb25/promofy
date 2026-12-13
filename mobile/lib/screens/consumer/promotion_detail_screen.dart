@@ -13,6 +13,7 @@ import '../../services/supabase_service.dart';
 import '../../widgets/deal_tiles.dart';
 import '../../widgets/soft_ui.dart';
 import '../../widgets/share_deal.dart';
+import '../../services/favorites.dart';
 import '../../providers/business_page_provider.dart';
 import '../../models/business_page.dart';
 import '../../widgets/report_sheet.dart';
@@ -87,11 +88,40 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
       if (m.contains('consumer_id') || m.contains('JWT')) {
         _askToSignIn();
       } else {
-        _snack('No pudimos canjear la oferta. Revisa tu conexión e inténtalo de nuevo.');
+        _snack('Uy, no se pudo canjear la oferta. Checa tu conexión y vuelve a intentar.');
       }
     } finally {
       if (mounted) setState(() => _isClaiming = false);
     }
+  }
+
+  /// "¡Me late!": keep the deal in Cupones › Me laten.
+  void _like(Promotion p, {bool fromHeart = false}) {
+    final favs = ref.read(favoritesProvider.notifier);
+    if (fromHeart && favs.has(p.id)) {
+      favs.remove(p.id);
+      HapticFeedback.selectionClick();
+      _snack('La quitaste de «Me laten»');
+      return;
+    }
+    favs.add(p);
+    HapticFeedback.mediumImpact();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: const Text('¡Te latió! La guardamos en Cupones › Me laten',
+            style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w500)),
+        backgroundColor: Soft.ink,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        action: SnackBarAction(
+          label: 'Ver',
+          textColor: const Color(0xFF8FB5FF),
+          onPressed: () => context.go('/consumer/coupons?tab=likes'),
+        ),
+      ));
   }
 
   /// The business's own page (details, menu, its other deals).
@@ -132,7 +162,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                   style: TextStyle(fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: Soft.ink)),
               const SizedBox(height: 8),
               const Text(
-                'Tus cupones se guardan en tu cuenta y en este teléfono, para mostrarlos en el negocio cuando quieras.',
+                'Tus cupones se guardan en tu cuenta y en este cel, para enseñarlos en el negocio cuando quieras.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontFamily: 'Jakarta', fontSize: 14, height: 1.5, color: AppTheme.textSecondary),
               ),
@@ -247,7 +277,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                                 ? 'antes ${shown.originalPriceLabel}'
                                 : active
                                     ? 'Cupón gratis'
-                                    : 'No disponible ahora',
+                                    : 'Ahorita no está disponible',
                             style: TextStyle(
                               fontFamily: 'Jakarta',
                               fontSize: 12,
@@ -278,7 +308,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                                     width: 22,
                                     height: 22,
                                     child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                                : Text(active ? 'Obtener cupón' : 'No disponible',
+                                : Text(active ? '¡Quiero mi cupón!' : 'No disponible',
                                     style: const TextStyle(
                                         fontFamily: 'Jakarta', fontSize: 15.5, fontWeight: FontWeight.w600)),
                           ),
@@ -344,7 +374,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
   Widget _body(List<Promotion> deals, int index, Promotion shown, String distance) {
     final top = MediaQuery.paddingOf(context).top;
 
-    Widget roundButton(IconData icon, String tip, VoidCallback onTap) => Material(
+    Widget roundButton(IconData icon, String tip, VoidCallback onTap, {Color? color}) => Material(
           color: Soft.grey,
           shape: const CircleBorder(),
           elevation: 0,
@@ -353,7 +383,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
             onTap: onTap,
             child: Tooltip(
               message: tip,
-              child: SizedBox(width: 40, height: 40, child: Icon(icon, size: 22, color: Soft.ink)),
+              child: SizedBox(width: 40, height: 40, child: Icon(icon, size: 22, color: color ?? Soft.ink)),
             ),
           ),
         );
@@ -379,6 +409,16 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                 roundButton(Icons.replay_rounded, 'Anterior', () => _deck.currentState?.rewind()),
                 const SizedBox(width: 8),
               ],
+              Consumer(builder: (_, ref, __) {
+                final liked = ref.watch(favoritesProvider).any((p) => p.id == shown.id);
+                return roundButton(
+                  liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                  liked ? 'Quitar de Me laten' : 'Me late',
+                  () => _like(shown, fromHeart: true),
+                  color: liked ? const Color(0xFFE5484D) : null,
+                );
+              }),
+              const SizedBox(width: 8),
               Builder(
                 builder: (ctx) => roundButton(Icons.ios_share_rounded, 'Mándasela a un amigo', () => shareDeal(ctx, shown)),
               ),
@@ -398,6 +438,10 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
               index: index,
               onChanged: (i) => setState(() => _currentId = deals[i].id),
               onTap: (d) => _openDetails(d, distanceOf(d), deals.length > 1),
+              onSwiped: (d, right) {
+                if (right) _like(ref.read(promotionDetailProvider(d.id)).valueOrNull ?? d);
+              },
+              overlayBuilder: (_, progress) => _SwipeStamps(progress: progress),
               cardBuilder: (_, d, isTop) {
                 // The card on top shows the full record once it has loaded.
                 final full = isTop ? ref.watch(promotionDetailProvider(d.id)).valueOrNull : null;
@@ -414,19 +458,30 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
             ),
           ),
         ),
-        if (deals.length > 1)
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 0, 20, 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.swipe_rounded, size: 16, color: AppTheme.textSecondary),
-                SizedBox(width: 6),
-                Text('Desliza la tarjeta para ver la siguiente oferta',
-                    style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary)),
-              ],
-            ),
+        // Same as swiping: left = another day, right = I like it.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: _SwipeButton(
+                  icon: Icons.close_rounded,
+                  label: 'Otro día',
+                  onTap: () => _deck.currentState?.swipe(right: false),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _SwipeButton(
+                  icon: Icons.favorite_rounded,
+                  label: '¡Me late!',
+                  like: true,
+                  onTap: () => _deck.currentState?.swipe(right: true),
+                ),
+              ),
+            ],
           ),
+        ),
       ],
     );
   }
@@ -616,6 +671,79 @@ class _DealCard extends StatelessWidget {
             ],
           );
         }),
+      ),
+    );
+  }
+}
+
+/// "¡ME LATE!" / "OTRO DÍA" stamped on the card while it's dragged.
+class _SwipeStamps extends StatelessWidget {
+  final double progress;
+  const _SwipeStamps({required this.progress});
+
+  @override
+  Widget build(BuildContext context) {
+    final right = progress > 0;
+    final o = ((progress.abs() - 0.15) / 0.6).clamp(0.0, 1.0);
+    if (o == 0) return const SizedBox.shrink();
+    final color = right ? const Color(0xFF14B85C) : const Color(0xFF6B7080);
+    return Align(
+      alignment: right ? const Alignment(-0.75, -0.72) : const Alignment(0.75, -0.72),
+      child: Opacity(
+        opacity: o,
+        child: Transform.rotate(
+          angle: right ? -0.22 : 0.22,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.92),
+              border: Border.all(color: color, width: 3.5),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(right ? Icons.favorite_rounded : Icons.schedule_rounded, color: color, size: 24),
+                const SizedBox(width: 6),
+                Text(right ? '¡ME LATE!' : 'OTRO DÍA',
+                    style: TextStyle(
+                        fontFamily: 'Jakarta', fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: 0.5, color: color)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SwipeButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool like;
+  final VoidCallback onTap;
+  const _SwipeButton({required this.icon, required this.label, required this.onTap, this.like = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = like ? const Color(0xFFE5484D) : Soft.ink;
+    return Material(
+      color: like ? const Color(0xFFFFEEF0) : Soft.grey,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: onTap,
+        child: SizedBox(
+          height: 42,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 19, color: fg),
+              const SizedBox(width: 6),
+              Text(label, style: TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w700, color: fg)),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -1031,8 +1159,8 @@ class _DetailsSheet extends StatelessWidget {
           const SizedBox(height: 24),
           const Text('Cómo funciona', style: Soft.section),
           const SizedBox(height: 10),
-          const _Term('Obtén el cupón y muestra el código en caja antes de pagar.'),
-          const _Term('Se guarda en Cupones y funciona sin internet.'),
+          const _Term('Saca tu cupón y enseña el código en caja antes de pagar.'),
+          const _Term('Se queda en Cupones y jala sin internet.'),
           _Term('${promo.maxPerUser} por persona. No acumulable con otras promociones.'),
           if (promo.businessId.isNotEmpty) ...[
             const SizedBox(height: 26),
@@ -1054,8 +1182,10 @@ class _DetailsSheet extends StatelessWidget {
               children: [
                 Icon(Icons.swipe_rounded, size: 16, color: AppTheme.textSecondary),
                 SizedBox(width: 6),
-                Text('Desliza la tarjeta para ver más ofertas cerca',
-                    style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary)),
+                Expanded(
+                  child: Text('Desliza: a la derecha si te late, a la izquierda para otro día',
+                      style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary)),
+                ),
               ],
             ),
           ],

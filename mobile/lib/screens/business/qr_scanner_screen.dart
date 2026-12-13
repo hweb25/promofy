@@ -74,7 +74,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
       final r = await ref.read(insightsServiceProvider).lookupCode(biz.id, code);
       if (!mounted) return;
       if (r == null) {
-        _fail('No encontramos el código "$code" en tu negocio. Revísalo e inténtalo de nuevo.');
+        _fail('No encontramos el código "$code" en tu negocio. Revísalo y vuelve a intentar.');
       } else if (r.status == 'redeemed') {
         _fail('Este código ya se usó${r.redeemedAt != null ? ' el ${DateFormat('d MMM, HH:mm').format(r.redeemedAt!)}' : ''}.');
       } else if (r.effectiveStatus == 'expired') {
@@ -90,7 +90,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
         if (mounted && _found?.id == r.id && card != null) setState(() => _customer = card);
       }
     } catch (_) {
-      _fail('No se pudo revisar el código. Inténtalo de nuevo.');
+      _fail('No se pudo revisar el código. Vuelve a intentarlo.');
     }
   }
 
@@ -110,7 +110,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
         _fail(res['error']?.toString() ?? 'No se pudo aplicar este código.');
       }
     } catch (_) {
-      _fail('No se pudo validar el código. Inténtalo de nuevo.');
+      _fail('No se pudo validar el código. Vuelve a intentarlo.');
     }
   }
 

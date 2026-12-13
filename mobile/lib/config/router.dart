@@ -105,7 +105,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/consumer/coupons',
-            builder: (_, __) => const CouponsScreen(),
+            builder: (_, state) => CouponsScreen(
+              key: ValueKey(state.uri.queryParameters['tab']),
+              initialTab: state.uri.queryParameters['tab'],
+            ),
           ),
           GoRoute(
             path: '/consumer/profile',

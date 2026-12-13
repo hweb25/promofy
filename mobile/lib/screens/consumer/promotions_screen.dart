@@ -232,7 +232,7 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
                   child: EmptyState(
                     icon: Icons.wifi_off_rounded,
                     title: 'No se pudieron cargar las ofertas',
-                    body: 'Revisa tu conexión e inténtalo de nuevo.',
+                    body: 'Checa tu conexión y vuelve a intentar.',
                     action: 'Reintentar',
                     onAction: () => ref.invalidate(nearbyPromotionsProvider),
                   ),
@@ -246,10 +246,10 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
                     SliverToBoxAdapter(
                       child: EmptyState(
                         icon: filtered ? Icons.search_off_rounded : Icons.near_me_rounded,
-                        title: filtered ? 'Nada coincide' : 'Aún no hay ofertas cerca',
+                        title: filtered ? 'No encontramos nada así' : 'Todavía no hay ofertas por aquí',
                         body: filtered
-                            ? 'Prueba otra palabra o categoría.'
-                            : 'Activa la ubicación o explora el mapa.',
+                            ? 'Prueba con otra palabra o categoría.'
+                            : 'Prende la ubicación o explora el mapa.',
                         action: filtered ? 'Quitar filtros' : 'Abrir mapa',
                         onAction: filtered
                             ? () {
@@ -286,7 +286,7 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
                               PopupMenuItem(value: _Sort.nearby, child: Text('Más cerca')),
                               PopupMenuItem(value: _Sort.best, child: Text('Mayor descuento')),
                               PopupMenuItem(value: _Sort.popular, child: Text('Más canjeadas')),
-                              PopupMenuItem(value: _Sort.ending, child: Text('Terminan pronto')),
+                              PopupMenuItem(value: _Sort.ending, child: Text('Se acaban pronto')),
                             ],
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -340,7 +340,7 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
       case _Sort.popular:
         return 'Más canjeadas';
       case _Sort.ending:
-        return 'Terminan pronto';
+        return 'Se acaban pronto';
     }
   }
 }

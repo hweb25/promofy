@@ -147,6 +147,22 @@ class Promotion {
     'max_per_user': maxPerUser,
   };
 
+  /// Everything needed to show the deal again later on this phone (saved
+  /// deals), in the same shape [Promotion.fromJson] reads.
+  Map<String, dynamic> toCache() => {
+        ...toJson(),
+        'id': id,
+        'current_redemptions': currentRedemptions,
+        'business_name': businessName,
+        'business_logo': businessLogo,
+        'business_category': businessCategory,
+        'latitude': latitude,
+        'longitude': longitude,
+        'business_description': businessDescription,
+        'business_address': businessAddress,
+        'business_city': businessCity,
+      };
+
   String get formattedDistance {
     if (distanceMeters == null) return '';
     if (distanceMeters! < 1000) {

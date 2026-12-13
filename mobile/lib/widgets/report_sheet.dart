@@ -54,7 +54,7 @@ class _ReportSheetState extends State<_ReportSheet> {
       if (!mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Gracias. Revisaremos esta promoción.', style: TextStyle(fontFamily: 'Jakarta')),
+        content: Text('Gracias por avisarnos. Vamos a revisar esta promoción.', style: TextStyle(fontFamily: 'Jakarta')),
         behavior: SnackBarBehavior.floating,
       ));
     } catch (e) {

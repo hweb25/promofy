@@ -834,7 +834,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final position = await ref.read(locationServiceProvider).getCurrentPosition();
     if (!mounted) return;
     if (position == null) {
-      showPromofySnack(context, 'Activa la ubicación para ver las ofertas que tienes cerca.');
+      showPromofySnack(context, 'Prende la ubicación para ver las ofertas que tienes cerquita.');
       return;
     }
     final here = LatLng(position.latitude, position.longitude);

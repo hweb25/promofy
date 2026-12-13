@@ -197,7 +197,7 @@ class _Content extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 28),
             child: Center(
-              child: Text('Aún no hay actividad en este periodo', style: TextStyle(fontFamily: 'Jakarta', color: AppTheme.textLight)),
+              child: Text('Todavía no hay actividad en este periodo', style: TextStyle(fontFamily: 'Jakarta', color: AppTheme.textLight)),
             ),
           )
         else
@@ -405,7 +405,7 @@ class _NoBusiness extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.insights_rounded, size: 52, color: AppTheme.textLight),
           const SizedBox(height: 12),
-          Text('Aún no hay estadísticas', style: Theme.of(context).textTheme.titleMedium),
+          Text('Todavía no hay estadísticas', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           const Text(
             'Configura tu negocio y publica una promoción para empezar a ver resultados.',

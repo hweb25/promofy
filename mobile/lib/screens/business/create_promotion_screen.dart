@@ -183,7 +183,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
       showPromofySnack(context, publish ? (_editing ? 'Cambios publicados' : '¡Promoción publicada!') : 'Guardada como borrador');
       context.pop();
     } catch (_) {
-      if (mounted) showPromofySnack(context, 'No se pudo guardar la promoción. Inténtalo de nuevo.', error: true);
+      if (mounted) showPromofySnack(context, 'No se pudo guardar la promoción. Vuelve a intentarlo.', error: true);
     } finally {
       if (mounted) setState(() => _saving = null);
     }

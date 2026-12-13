@@ -116,7 +116,7 @@ class _BusinessFormScreenState extends ConsumerState<BusinessFormScreen> {
         }
       }
     } catch (e) {
-      _showError('No se pudo guardar. Inténtalo de nuevo.');
+      _showError('No se pudo guardar. Vuelve a intentarlo.');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

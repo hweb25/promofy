@@ -18,7 +18,7 @@ class RoleSelectionScreen extends ConsumerWidget {
             children: [
               const SizedBox(height: 60),
               const Text(
-                '¿Cómo usarás\nPromofy?',
+                '¿Cómo vas a usar\nPromofy?',
                 style: TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
@@ -37,7 +37,7 @@ class RoleSelectionScreen extends ConsumerWidget {
               _RoleCard(
                 icon: Icons.shopping_bag_rounded,
                 title: 'Soy cliente',
-                description: 'Descubre ofertas, recibe alertas y ahorra en lugares cerca de ti.',
+                description: 'Encuentra ofertas chidas, recibe avisos y ahorra lana cerca de ti.',
                 color: AppTheme.primaryColor,
                 onTap: () async {
                   final authService = ref.read(authServiceProvider);
@@ -51,7 +51,7 @@ class RoleSelectionScreen extends ConsumerWidget {
               _RoleCard(
                 icon: Icons.store_rounded,
                 title: 'Tengo un negocio',
-                description: 'Crea promociones, atrae clientes y haz crecer tu negocio.',
+                description: 'Publica promociones, atrae clientela y haz crecer tu negocio.',
                 color: AppTheme.secondaryColor,
                 onTap: () async {
                   final authService = ref.read(authServiceProvider);
