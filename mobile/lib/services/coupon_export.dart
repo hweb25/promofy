@@ -10,7 +10,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
+import '../models/promotion.dart';
+import '../widgets/account_actions.dart' show legalSite;
 import 'coupon_wallet.dart';
 
 /// Turns a coupon into a branded picture (and a PDF) the customer can keep
@@ -187,6 +190,135 @@ class CouponExport {
     canvas.drawParagraph(foot, Offset(0, card.bottom + 34));
 
     final image = await rec.endRecording().toImage(_w.toInt(), _h.toInt());
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    return bytes!.buffer.asUint8List();
+  }
+
+  /// A deal as a 1080 × 1920 picture (Instagram story size) to share: the
+  /// photo, the discount, the place and where to get the coupon. Everything
+  /// important sits inside Instagram's safe area (250 px from top and bottom).
+  static Future<Uint8List> renderDealStory(Promotion p) async {
+    const w = 1080.0;
+    const h = 1920.0;
+    final results = await Future.wait([
+      _assetImage('assets/images/promofy_symbol_white.png'),
+      _networkImage(p.imageUrl),
+      _networkImage(p.businessLogo),
+    ]);
+    final symbol = results[0];
+    final photo = results[1];
+    final logo = results[2];
+
+    final rec = ui.PictureRecorder();
+    final canvas = Canvas(rec, const Rect.fromLTWH(0, 0, w, h));
+    canvas.drawRect(
+      const Rect.fromLTWH(0, 0, w, h),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          Offset.zero,
+          const Offset(w, h),
+          const [_blueLight, _blue, _blueDark],
+          [0, 0.55, 1],
+        ),
+    );
+    canvas.drawCircle(const Offset(w * 0.92, 300), 300, Paint()..color = Colors.white.withOpacity(0.06));
+    canvas.drawCircle(const Offset(60, h * 0.86), 340, Paint()..color = Colors.white.withOpacity(0.05));
+
+    // Header: symbol + "Promofy".
+    final word = _para('Promofy', size: 52, weight: FontWeight.w700, color: Colors.white, width: 600);
+    const symSize = 62.0;
+    const hy = 262.0;
+    final headerW = symSize + 16 + word.maxIntrinsicWidth;
+    final hx = (w - headerW) / 2;
+    if (symbol != null) {
+      _drawImage(canvas, symbol, Rect.fromLTWH(hx, hy, symSize, symSize), fit: BoxFit.contain);
+    }
+    canvas.drawParagraph(word, Offset(hx + symSize + 16, hy + (symSize - word.height) / 2));
+
+    // White card.
+    const card = Rect.fromLTWH(72, 370, w - 144, 1170);
+    final cardRRect = RRect.fromRectAndRadius(card, const Radius.circular(56));
+    canvas.drawShadow(Path()..addRRect(cardRRect), Colors.black, 20, false);
+    canvas.drawRRect(cardRRect, Paint()..color = Colors.white);
+
+    // Photo across the top of the card.
+    const photoRect = Rect.fromLTWH(96, 394, w - 192, 700);
+    canvas.save();
+    canvas.clipRRect(RRect.fromRectAndRadius(photoRect, const Radius.circular(40)));
+    if (photo != null) {
+      _drawImage(canvas, photo, photoRect);
+      canvas.drawRect(
+        photoRect,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            photoRect.topCenter,
+            photoRect.bottomCenter,
+            [Colors.black.withOpacity(0), Colors.black.withOpacity(0.5)],
+            [0.5, 1],
+          ),
+      );
+    } else {
+      canvas.drawRect(photoRect, Paint()..color = const Color(0xFFF0F1F3));
+      if (symbol != null) {
+        final tint = Paint()..colorFilter = const ColorFilter.mode(Color(0x22111215), BlendMode.srcIn);
+        canvas.saveLayer(photoRect, tint);
+        _drawImage(canvas, symbol, Rect.fromCenter(center: photoRect.center, width: 240, height: 240),
+            fit: BoxFit.contain);
+        canvas.restore();
+      }
+    }
+    canvas.restore();
+
+    // Discount badge on the photo.
+    final badgeText = _para(p.discountLabel, size: 76, weight: FontWeight.w700, color: Colors.white, width: 800);
+    final badgeW = badgeText.maxIntrinsicWidth + 72;
+    final badge = RRect.fromRectAndRadius(
+      Rect.fromLTWH(photoRect.left + 32, photoRect.bottom - 32 - 120, badgeW, 120),
+      const Radius.circular(34),
+    );
+    canvas.drawRRect(badge, Paint()..color = _blue);
+    canvas.drawParagraph(badgeText, Offset(badge.left + 36, badge.top + (120 - badgeText.height) / 2));
+
+    // Business: logo (or initial) + name.
+    final place = p.businessName ?? '';
+    const logoSize = 84.0;
+    const by = 1126.0;
+    var bx = 112.0;
+    final logoRRect = RRect.fromRectAndRadius(Rect.fromLTWH(bx, by, logoSize, logoSize), const Radius.circular(24));
+    if (logo != null) {
+      canvas.save();
+      canvas.clipRRect(logoRRect);
+      _drawImage(canvas, logo, logoRRect.outerRect);
+      canvas.restore();
+    } else {
+      canvas.drawRRect(logoRRect, Paint()..color = const Color(0xFFF0F1F3));
+      final ini = _para(place.isEmpty ? 'P' : place[0].toUpperCase(),
+          size: 40, weight: FontWeight.w700, color: _ink, width: logoSize, align: TextAlign.center);
+      canvas.drawParagraph(ini, Offset(bx, by + (logoSize - ini.height) / 2));
+    }
+    bx += logoSize + 24;
+    final biz = _para(place, size: 42, weight: FontWeight.w700, color: _ink, width: card.right - 48 - bx, maxLines: 1);
+    canvas.drawParagraph(biz, Offset(bx, by + (logoSize - biz.height) / 2));
+
+    // Deal title, validity and address.
+    final title = _para(p.title, size: 46, weight: FontWeight.w600, color: _ink, width: card.width - 80, maxLines: 2, height: 1.25);
+    canvas.drawParagraph(title, const Offset(112, 1240));
+    final until = DateFormat("d 'de' MMMM", 'es').format(p.endsAt);
+    final valid = _para('Válida hasta el $until', size: 32, weight: FontWeight.w600, color: _grey, width: card.width - 80);
+    canvas.drawParagraph(valid, Offset(112, 1240 + title.height + 22));
+    final where = [p.businessAddress, p.businessCity].whereType<String>().where((s) => s.isNotEmpty).join(', ');
+    if (where.isNotEmpty) {
+      final addr = _para(where, size: 30, color: _grey, width: card.width - 80, maxLines: 1);
+      canvas.drawParagraph(addr, Offset(112, 1240 + title.height + 22 + valid.height + 14));
+    }
+
+    // Call to action under the card.
+    final cta = _para('Saca tu cupón gratis en Promofy', size: 46, weight: FontWeight.w700, color: Colors.white, width: w - 120, align: TextAlign.center);
+    canvas.drawParagraph(cta, Offset(60, card.bottom + 44));
+    final site = _para(Uri.parse(legalSite).host, size: 32, weight: FontWeight.w500, color: Colors.white.withOpacity(0.75), width: w, align: TextAlign.center);
+    canvas.drawParagraph(site, Offset(0, card.bottom + 44 + cta.height + 12));
+
+    final image = await rec.endRecording().toImage(w.toInt(), h.toInt());
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     return bytes!.buffer.asUint8List();
   }

@@ -236,7 +236,7 @@ class _BusinessPageScreenState extends ConsumerState<BusinessPageScreen> {
             ),
             leadingWidth: 64,
             actions: [
-              _RoundButton(icon: Icons.ios_share_rounded, tip: 'Compartir', flat: _collapsed, onTap: () => _share(b)),
+              _RoundButton(icon: Icons.adaptive.share, tip: 'Compartir', flat: _collapsed, onTap: () => _share(b)),
               const SizedBox(width: 12),
             ],
             flexibleSpace: FlexibleSpaceBar(
@@ -358,7 +358,7 @@ class _BusinessPageScreenState extends ConsumerState<BusinessPageScreen> {
                         Expanded(child: _Action(icon: Icons.language_rounded, label: 'Sitio web', onTap: () => _web(b.website!))),
                       ],
                       const SizedBox(width: 8),
-                      Expanded(child: _Action(icon: Icons.ios_share_rounded, label: 'Compartir', onTap: () => _share(b))),
+                      Expanded(child: _Action(icon: Icons.adaptive.share, label: 'Compartir', onTap: () => _share(b))),
                     ],
                   ),
                 ],

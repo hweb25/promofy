@@ -420,7 +420,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
               }),
               const SizedBox(width: 8),
               Builder(
-                builder: (ctx) => roundButton(Icons.ios_share_rounded, 'Mándasela a un amigo', () => shareDeal(ctx, shown)),
+                builder: (ctx) => roundButton(Icons.adaptive.share, 'Compartir', () => shareDeal(ctx, shown)),
               ),
             ],
           ),
