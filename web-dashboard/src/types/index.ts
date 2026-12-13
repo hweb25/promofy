@@ -102,3 +102,17 @@ export interface AnalyticsSummary {
   open_rate: number;
   conversion_rate: number;
 }
+
+export interface MenuItem {
+  id: string;
+  business_id: string;
+  section: string | null;
+  name: string;
+  description: string | null;
+  price: number | null;
+  image_url: string | null;
+  is_available: boolean;
+  sort_order: number;
+  created_at?: string;
+  updated_at?: string;
+}

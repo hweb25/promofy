@@ -23,6 +23,7 @@ import {
   ArrowUpRight,
   ShieldCheck,
   Zap,
+  UtensilsCrossed,
 } from "lucide-react";
 
 const sections = [
@@ -31,6 +32,7 @@ const sections = [
     items: [
       { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
       { href: "/dashboard/promotions", label: "Promotions", icon: Megaphone },
+      { href: "/dashboard/menu", label: "Menu & prices", icon: UtensilsCrossed },
       { href: "/dashboard/redeem", label: "Redeem codes", icon: QrCode },
       { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
     ],
