@@ -37,6 +37,8 @@ const config: Config = {
         blue: { 50: "#eef4ff", 500: "#2f6bff", 600: "#1f55e0" },
         violet: { 50: "#eef1f6", 500: "#5d6b82", 600: "#3a4558" },
         amber: { 50: "#fff7e6", 500: "#d98a00", 600: "#b26a00", 700: "#8a5200" },
+        // Landing: navy ink that belongs to the brand blue
+        navy: { 900: "#0F1B3D", 700: "#26365C", 600: "#4A5878" },
         tint: {
           peach: "#dde8ff",
           blush: "#eaf1ff",
@@ -87,12 +89,22 @@ const config: Config = {
           "0%": { transform: "translateX(100%)" },
           "100%": { transform: "translateX(0)" },
         },
+        "ring-in": {
+          "0%": { opacity: "0", transform: "translate(-50%, -50%) scale(0.35)" },
+          "100%": { opacity: "1", transform: "translate(-50%, -50%) scale(1)" },
+        },
+        "note-in": {
+          "0%": { opacity: "0", transform: "translateY(-14px) scale(0.97)" },
+          "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
+        },
       },
       animation: {
         "fade-up": "fade-up 0.35s ease-out both",
         shimmer: "shimmer 1.4s linear infinite",
         "pop-in": "pop-in 0.25s ease-out both",
         "slide-in": "slide-in 0.3s ease-out both",
+        "ring-in": "ring-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both",
+        "note-in": "note-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both",
       },
     },
   },

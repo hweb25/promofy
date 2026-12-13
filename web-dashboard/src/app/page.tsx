@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, BarChart3, Bell, Check, ChevronDown, Globe2, MapPin, Menu, QrCode, Smartphone, Sparkles, Store, X, Zap,
+  BarChart3, Bell, Check, ChevronDown, Globe2, MapPin, Menu, QrCode, Smartphone, Store, X, Zap,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { LangSwitch, tr, useLang } from "@/lib/i18n";
@@ -36,117 +36,105 @@ export default function Landing() {
   return (
     <div className="bg-white text-ink-900 overflow-x-hidden">
       {/* ---------- Nav ---------- */}
-      <header className="fixed top-0 inset-x-0 z-50">
-        <div className="mx-auto max-w-6xl px-4 pt-4">
-          <div className="flex items-center gap-3 rounded-full bg-ink-900/85 backdrop-blur-xl border border-white/10 pl-3 pr-2 py-2 shadow-2xl shadow-black/20">
-            <Link href="/" aria-label="Promofy" className="pl-1">
-              <BrandLogo dark size="sm" />
-            </Link>
-            <nav className="hidden md:flex items-center gap-1 mx-auto">
-              {nav.map((n) => (
-                <a key={n.href} href={n.href} className="px-3.5 py-2 rounded-full text-sm font-medium text-white/70 hover:text-white hover:bg-white/10 transition">
-                  {n.label}
-                </a>
-              ))}
-            </nav>
-            <div className="ml-auto md:ml-0 flex items-center gap-2">
-              <LangSwitch dark className="hidden sm:inline-flex" />
-              {signedIn ? (
-                <Link href="/dashboard" className="rounded-full bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold px-4 py-2 transition">
-                  {t("Ir al panel", "Open dashboard")}
+      <header className="fixed top-0 inset-x-0 z-50 bg-white/85 backdrop-blur-xl border-b border-navy-900/[0.06]">
+        <div className="mx-auto max-w-6xl px-5 md:px-6 h-16 md:h-[72px] flex items-center gap-3">
+          <Link href="/" aria-label="Promofy">
+            <BrandLogo size="sm" />
+          </Link>
+          <nav className="hidden lg:flex items-center gap-1 mx-auto">
+            {nav.map((n) => (
+              <a key={n.href} href={n.href} className="px-3.5 py-2 rounded-full text-sm font-medium text-navy-600 hover:text-navy-900 hover:bg-navy-900/[0.04] transition-colors">
+                {n.label}
+              </a>
+            ))}
+          </nav>
+          <div className="ml-auto lg:ml-0 flex items-center gap-2">
+            <LangSwitch className="hidden sm:inline-flex border border-navy-900/10" />
+            {signedIn ? (
+              <Link href="/dashboard" className="rounded-full bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold px-4 py-2.5 transition-colors">
+                {t("Ir al panel", "Open dashboard")}
+              </Link>
+            ) : (
+              <>
+                <Link href="/auth" className="hidden sm:block rounded-full text-navy-700 hover:text-navy-900 text-sm font-semibold px-3 py-2">
+                  {t("Entrar", "Sign in")}
                 </Link>
-              ) : (
-                <>
-                  <Link href="/auth" className="hidden sm:block rounded-full text-white/80 hover:text-white text-sm font-semibold px-3 py-2">
-                    {t("Iniciar sesión", "Sign in")}
-                  </Link>
-                  <Link href="/auth?mode=signup" className="rounded-full bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold px-4 py-2 transition">
-                    {t("Empieza gratis", "Start free")}
-                  </Link>
-                </>
-              )}
-              <button className="md:hidden w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center" onClick={() => setMenu(!menu)} aria-label="Menu">
-                {menu ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-              </button>
+                <Link href="/auth?mode=signup" className="rounded-full bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold px-4 py-2.5 transition-colors">
+                  {t("Empieza gratis", "Start free")}
+                </Link>
+              </>
+            )}
+            <button
+              className="lg:hidden w-10 h-10 rounded-full border border-navy-900/10 text-navy-900 flex items-center justify-center"
+              onClick={() => setMenu(!menu)}
+              aria-label={menu ? t("Cerrar menú", "Close menu") : t("Abrir menú", "Open menu")}
+              aria-expanded={menu}
+            >
+              {menu ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+        {menu && (
+          <div className="lg:hidden border-t border-navy-900/[0.06] bg-white px-5 pb-5 pt-2">
+            {nav.map((n) => (
+              <a key={n.href} href={n.href} onClick={() => setMenu(false)} className="block py-3 text-lg font-semibold text-navy-900 border-b border-navy-900/[0.06]">
+                {n.label}
+              </a>
+            ))}
+            <div className="flex items-center justify-between pt-4">
+              <LangSwitch className="border border-navy-900/10" />
+              {!signedIn && <Link href="/auth" className="text-sm font-semibold text-navy-700">{t("Entrar", "Sign in")}</Link>}
             </div>
           </div>
-          {menu && (
-            <div className="md:hidden mt-2 rounded-3xl bg-ink-900/95 backdrop-blur-xl border border-white/10 p-3 text-white">
-              {nav.map((n) => (
-                <a key={n.href} href={n.href} onClick={() => setMenu(false)} className="block px-4 py-3 rounded-2xl hover:bg-white/10 font-medium">
-                  {n.label}
-                </a>
-              ))}
-              <div className="flex items-center justify-between px-4 pt-3">
-                <LangSwitch dark />
-                {!signedIn && <Link href="/auth" className="text-sm font-semibold text-white/80">{t("Iniciar sesión", "Sign in")}</Link>}
-              </div>
-            </div>
-          )}
-        </div>
+        )}
       </header>
 
-      {/* ---------- Hero ---------- */}
-      <section className="relative bg-ink-900 text-white pt-36 pb-24 md:pb-32 overflow-hidden">
-        <div className="absolute -top-40 -left-40 w-[640px] h-[640px] rounded-full bg-primary-400/[0.16] blur-[140px]" />
-        <div className="absolute top-40 right-[-200px] w-[520px] h-[520px] rounded-full bg-primary-800/40 blur-[140px]" />
-        <div className="absolute inset-0 opacity-[0.07] [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:22px_22px]" />
-
-        <div className="relative mx-auto max-w-6xl px-6 grid lg:grid-cols-[1.1fr_0.9fr] gap-14 items-center">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-primary-200">
-              <Sparkles className="w-3.5 h-3.5" />
-              {t("Marketing por proximidad para negocios locales", "Proximity marketing for local businesses")}
-            </span>
-            <h1 className="mt-6 text-5xl md:text-6xl lg:text-[68px] leading-[1.04] font-semibold tracking-[-0.032em] [text-wrap:balance]">
-              {t("Convierte a quien pasa por tu puerta en ", "Turn people walking by into ")}
-              <span className="font-serif italic font-normal tracking-[-0.01em] text-primary-300">{t("clientes", "customers")}</span>.
+      {/* ---------- Hero: someone walking by gets your offer ---------- */}
+      <section className="relative pt-24 md:pt-36 pb-24 md:pb-28">
+        <div className="mx-auto max-w-6xl px-5 md:px-6 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:grid-rows-[1fr_1fr] lg:gap-x-20">
+          <div className="max-w-xl lg:col-start-1 lg:row-start-1 lg:self-end">
+            <h1 className="text-[44px] leading-[1.02] sm:text-6xl lg:text-[74px] lg:leading-[0.98] font-semibold tracking-[-0.042em] text-navy-900 [text-wrap:balance]">
+              {t("Tu oferta, en el celular de quien va pasando.", "Your offer, on the phone of everyone walking by.")}
             </h1>
-            <p className="mt-6 text-lg text-white/65 max-w-xl leading-relaxed">
+          </div>
+          <div className="mt-8 lg:mt-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center">
+            <StreetMoment t={t} />
+          </div>
+          <div className="max-w-xl mt-20 lg:mt-0 lg:col-start-1 lg:row-start-2 lg:self-start">
+            <p className="lg:mt-6 text-[17px] md:text-lg leading-[1.65] text-navy-600 max-w-[33rem]">
               {t(
-                "Promofy envía tus ofertas como notificación, con foto y logo, a las personas que están cerca de tu negocio. Ellos lo canjean con un QR y tú ves los resultados en vivo.",
-                "Promofy sends your offers as a rich notification, with photo and logo, to people near your business. They redeem with a QR code and you watch the results live."
+                "Publica un 2×1 o un descuento y Promofy le avisa a la gente que está a unas cuadras de tu negocio, con foto y todo. Lo canjean en caja con un QR y tú ves cuántos llegaron.",
+                "Post a 2-for-1 or a discount and Promofy alerts people a few blocks from your business, photo included. They redeem it at the counter with a QR code and you see how many came in."
               )}
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Link href={signedIn ? "/dashboard" : "/auth?mode=signup"} className="group inline-flex items-center gap-2 rounded-full bg-primary-500 hover:bg-primary-600 text-white px-6 py-3.5 font-semibold transition shadow-lg shadow-primary-500/25">
-                {signedIn ? t("Ir al panel", "Open dashboard") : t("Crea tu primera oferta gratis", "Create your first offer free")}
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition" />
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href={signedIn ? "/dashboard" : "/auth?mode=signup"}
+                className="inline-flex items-center justify-center rounded-full bg-primary-500 hover:bg-primary-600 text-white px-6 py-3.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+              >
+                {signedIn ? t("Ir al panel", "Open dashboard") : t("Publica tu primera oferta", "Post your first offer")}
               </Link>
-              <a href="#app" className="inline-flex items-center gap-2 rounded-full border border-white/20 hover:bg-white/10 px-6 py-3.5 font-semibold transition">
+              <a
+                href="#app"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-primary-50 hover:bg-primary-100 text-primary-700 px-6 py-3.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+              >
                 <Smartphone className="w-4 h-4" />
-                {t("Descarga la app", "Get the app")}
+                {t("Bajar la app", "Get the app")}
               </a>
             </div>
-            <div className="mt-12 grid grid-cols-3 max-w-md gap-6">
-              {[
-                ["2 km", t("gratis, siempre", "free, forever")],
-                ["5 s", t("en llegar", "to deliver")],
-                ["1 toque", t("para canjear", "to redeem")],
-              ].map(([a, b]) => (
-                <div key={b}>
-                  <p className="text-2xl font-semibold">{lang === "en" && a === "1 toque" ? "1 tap" : a}</p>
-                  <p className="text-xs text-white/50 mt-0.5">{b}</p>
-                </div>
-              ))}
-            </div>
+            <p className="mt-4 text-sm text-navy-600">{t("Gratis para llegar a 2 km. No te pedimos tarjeta.", "Free up to 2 km. No card needed.")}</p>
           </div>
-
-          <HeroPhone t={t} />
         </div>
       </section>
 
-      {/* ---------- Categories strip ---------- */}
-      <section className="border-b border-ink-100">
-        <div className="mx-auto max-w-6xl px-6 py-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-ink-400">
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-300">{t("Hecho para", "Built for")}</span>
-          {[
-            t("Restaurantes", "Restaurants"), t("Cafeterías", "Cafés"), t("Bares", "Bars"), t("Tiendas", "Shops"),
-            t("Belleza", "Beauty"), t("Gimnasios", "Gyms"), t("Entretenimiento", "Entertainment"),
-          ].map((c) => (
-            <span key={c} className="font-bold text-ink-500">{c}</span>
-          ))}
-        </div>
+      {/* ---------- Who it's for ---------- */}
+      <section className="mx-auto max-w-6xl px-5 md:px-6">
+        <p className="border-y border-navy-900/[0.07] py-6 text-center text-[15px] md:text-base text-navy-600 [text-wrap:balance]">
+          {t(
+            "Para taquerías, cafés, bares, panaderías, estéticas, gimnasios y tiendas de tu colonia.",
+            "For taquerías, cafés, bars, bakeries, salons, gyms and shops in your neighbourhood."
+          )}
+        </p>
       </section>
 
       {/* ---------- How it works ---------- */}
@@ -185,15 +173,14 @@ export default function Landing() {
           />
           <div className="mt-14 grid md:grid-cols-6 gap-5">
             <div className="md:col-span-4 rounded-[28px] bg-ink-900 text-white p-8 md:p-10 relative overflow-hidden min-h-[320px]">
-              <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-primary-400/[0.16] blur-3xl" />
               <MapPin className="w-7 h-7 text-primary-300" />
               <h3 className="mt-5 text-2xl md:text-3xl max-w-md">{t("Notificaciones por cercanía, con foto", "Proximity notifications, with a photo")}</h3>
               <p className="mt-3 text-white/60 max-w-md">{t("Tus clientes ven la foto de la oferta y tu logo directamente en su pantalla. Respetamos límites para no ser molestos.", "Customers see the offer photo and your logo right on their lock screen. Built-in limits keep it friendly, never spammy.")}</p>
               <div className="relative mt-8 max-w-sm rounded-3xl bg-white/10 backdrop-blur border border-white/15 p-3 flex gap-3 items-center">
                 <img src={img("1565299624946-b28f40a0ae38", 200)} alt="" className="w-14 h-14 rounded-2xl object-cover" />
                 <div className="min-w-0">
-                  <p className="text-[11px] uppercase tracking-[0.1em] text-white/50">Promofy · {t("ahora", "now")}</p>
-                  <p className="font-bold text-sm truncate">{t("-30% en Pizzería Roma — a 120 m", "30% off at Pizzeria Roma — 120 m away")}</p>
+                  <p className="text-[12px] text-white/55">Promofy, {t("ahora", "now")}</p>
+                  <p className="font-bold text-sm truncate">{t("-30% en Pizzería Roma, a 120 m", "30% off at Pizzeria Roma, 120 m away")}</p>
                   <p className="text-xs text-white/60 truncate">{t("Toca para ver la oferta", "Tap to see the offer")}</p>
                 </div>
               </div>
@@ -213,8 +200,7 @@ export default function Landing() {
             <DealsPhone t={t} />
           </div>
           <div className="order-1 lg:order-2">
-            <p className="text-sm font-bold text-primary-600">{t("Para tus clientes", "For your customers")}</p>
-            <h2 className="mt-3 text-4xl md:text-5xl">{t("Una app que les encanta abrir", "An app people love to open")}</h2>
+            <h2 className="text-4xl md:text-5xl tracking-[-0.035em] text-navy-900">{t("Una app que les encanta abrir", "An app people love to open")}</h2>
             <p className="mt-5 text-lg text-ink-500 leading-relaxed">
               {t(
                 "Eligen su ciudad e intereses y solo ven lo que les gusta. Fotos grandes, mapa de ofertas y desliza entre negocios.",
@@ -340,14 +326,23 @@ export default function Landing() {
 
       {/* ---------- Final CTA ---------- */}
       <section className="px-4 pb-6">
-        <div className="mx-auto max-w-6xl rounded-[36px] bg-ink-900 text-white px-8 py-16 md:py-20 text-center relative overflow-hidden">
-          <div className="absolute left-1/2 -translate-x-1/2 -top-40 w-[600px] h-[400px] rounded-full bg-primary-400/[0.16] blur-[120px]" />
-          <h2 className="relative text-4xl md:text-5xl max-w-2xl mx-auto">{t("Tu próxima venta está a ", "Your next sale is ")}<span className="font-serif italic font-normal text-primary-300">{t("100 metros", "100 metres away")}</span></h2>
-          <p className="relative mt-4 text-white/60 max-w-lg mx-auto">{t("Crea tu cuenta gratis y publica tu primera oferta hoy.", "Create a free account and publish your first offer today.")}</p>
-          <Link href={signedIn ? "/dashboard" : "/auth?mode=signup"} className="relative mt-8 inline-flex items-center gap-2 rounded-full bg-primary-500 hover:bg-primary-600 text-white px-7 py-4 font-semibold transition">
-            {signedIn ? t("Ir al panel", "Open dashboard") : t("Empieza gratis", "Start free")}
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+        <div className="relative mx-auto max-w-6xl rounded-[36px] overflow-hidden text-white">
+          <img src="/landing/tianguis.jpg" alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+          <div className="absolute inset-0 bg-gradient-to-r from-navy-900/90 via-navy-900/65 to-navy-900/10" />
+          <div className="relative px-8 md:px-14 py-16 md:py-24 max-w-2xl">
+            <h2 className="text-4xl md:text-[56px] md:leading-[1.02] tracking-[-0.04em] [text-wrap:balance]">
+              {t("Tu próxima venta está a 100 metros.", "Your next sale is 100 metres away.")}
+            </h2>
+            <p className="mt-4 text-lg text-white/75 max-w-md">
+              {t("Crea tu cuenta gratis y publica tu primera oferta hoy.", "Create a free account and publish your first offer today.")}
+            </p>
+            <Link
+              href={signedIn ? "/dashboard" : "/auth?mode=signup"}
+              className="mt-8 inline-flex items-center rounded-full bg-white hover:bg-primary-50 text-navy-900 px-7 py-4 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy-900"
+            >
+              {signedIn ? t("Ir al panel", "Open dashboard") : t("Publica tu primera oferta", "Post your first offer")}
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -372,12 +367,11 @@ export default function Landing() {
 
 /* ---------- Pieces ---------- */
 
-function SectionHead({ eyebrow, title, text }: { eyebrow: string; title: string; text?: string }) {
+function SectionHead({ title, text }: { eyebrow?: string; title: string; text?: string }) {
   return (
     <div className="text-center max-w-2xl mx-auto">
-      <p className="text-sm font-bold text-primary-600">{eyebrow}</p>
-      <h2 className="mt-3 text-4xl md:text-5xl">{title}</h2>
-      {text && <p className="mt-4 text-lg text-ink-500">{text}</p>}
+      <h2 className="text-4xl md:text-5xl tracking-[-0.035em] text-navy-900 [text-wrap:balance]">{title}</h2>
+      {text && <p className="mt-4 text-lg text-navy-600 [text-wrap:balance]">{text}</p>}
     </div>
   );
 }
@@ -404,40 +398,57 @@ function Phone({ children, className = "" }: { children: React.ReactNode; classN
   );
 }
 
-function HeroPhone({ t }: { t: (es: string, en: string) => string }) {
+/** The hero picture: a real street moment, with the push she just got and the reach around her. */
+function StreetMoment({ t }: { t: (es: string, en: string) => string }) {
   return (
-    <div className="relative flex justify-center lg:justify-end">
-      <Phone>
-        <img src={img("1517248135467-4c7edcad34c4", 700)} alt="" className="absolute inset-0 w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/10 to-black/60" />
-        <div className="relative pt-16 text-center text-white">
-          <p className="text-sm font-semibold opacity-80 first-letter:uppercase">{new Date().toLocaleDateString(t("es-MX", "en-US"), { weekday: "long", day: "numeric", month: "long" })}</p>
-          <p className="text-6xl font-semibold tracking-tight">12:42</p>
-        </div>
-        <div className="absolute left-3 right-3 top-48 rounded-[22px] bg-white/85 backdrop-blur-xl p-3 shadow-xl animate-pop-in">
-          <div className="flex items-center gap-2">
-            <LogoMark className="w-5 h-5 rounded-md" />
-            <span className="text-[11px] font-semibold text-ink-500 uppercase tracking-[0.1em]">Promofy</span>
-            <span className="ml-auto text-[11px] text-ink-400">{t("ahora", "now")}</span>
-          </div>
-          <div className="mt-2 flex gap-2.5">
-            <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-bold text-ink-900 leading-snug">{t("2×1 en tacos en La Esquina", "2-for-1 tacos at La Esquina")}</p>
-              <p className="text-[12px] text-ink-500 leading-snug">{t("Nueva oferta a 120 m de ti · hasta las 7 pm", "New offer 120 m away · until 7 pm")}</p>
-            </div>
-            <img src={img("1565299624946-b28f40a0ae38", 160)} alt="" className="w-11 h-11 rounded-xl object-cover" />
-          </div>
-          <img src={img("1504674900247-0877df9cc836", 600)} alt="" className="mt-2.5 w-full h-28 rounded-2xl object-cover" />
-        </div>
-      </Phone>
-      <div className="hidden md:flex absolute -left-4 lg:left-0 bottom-16 items-center gap-3 rounded-2xl bg-white text-ink-900 px-4 py-3 shadow-2xl">
-        <span className="w-10 h-10 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center"><QrCode className="w-5 h-5" /></span>
-        <div>
-          <p className="text-xs text-ink-400">{t("Canjes hoy", "Redeemed today")}</p>
-          <p className="font-semibold text-lg leading-none">+38</p>
+    <figure className="relative w-full max-w-[480px] lg:max-w-none lg:mx-auto">
+      <div className="relative aspect-[5/6] rounded-[32px] overflow-hidden bg-ink-100">
+        <img
+          src="/landing/calle.jpg"
+          srcSet="/landing/calle-600.jpg 600w, /landing/calle.jpg 1000w"
+          sizes="(min-width: 1024px) 480px, 92vw"
+          alt={t(
+            "Una mujer camina por una calle de la Ciudad de México y sonríe al ver una oferta en su celular",
+            "A woman walking down a street in Mexico City smiles at an offer on her phone"
+          )}
+          className="absolute inset-0 w-full h-full object-cover"
+          fetchPriority="high"
+        />
+        {/* Reach rings, centred on her phone */}
+        <div aria-hidden className="absolute left-1/2 top-[52%]">
+          {[
+            ["w-[30vw] max-w-[150px]", "bg-primary-500/20 border-white/90", "0ms"],
+            ["w-[58vw] max-w-[290px]", "border-white/60", "120ms"],
+            ["w-[88vw] max-w-[440px]", "border-white/35", "240ms"],
+          ].map(([size, look, delay]) => (
+            <span
+              key={size}
+              style={{ animationDelay: delay }}
+              className={`absolute left-0 top-0 aspect-square rounded-full border-[1.5px] motion-safe:animate-ring-in -translate-x-1/2 -translate-y-1/2 ${size} ${look}`}
+            />
+          ))}
         </div>
       </div>
-    </div>
+
+      {/* The notification she just got */}
+      <div
+        style={{ animationDelay: "650ms" }}
+        className="absolute left-3 right-3 -bottom-12 sm:left-6 sm:right-auto sm:w-[340px] lg:-left-16 lg:bottom-14 motion-safe:animate-note-in rounded-[22px] bg-white/95 backdrop-blur-xl p-3.5 shadow-[0_24px_60px_-18px_rgba(15,27,61,0.45)] ring-1 ring-navy-900/[0.06]"
+      >
+        <div className="flex items-center gap-2">
+          <LogoMark className="w-5 h-5 rounded-md" />
+          <span className="text-[12px] font-semibold text-navy-700">Promofy</span>
+          <span className="ml-auto text-[12px] text-navy-600">{t("ahora", "now")}</span>
+        </div>
+        <div className="mt-2 flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-[14px] font-bold text-navy-900 leading-snug">{t("2×1 en lattes en Café Aurora", "2-for-1 lattes at Café Aurora")}</p>
+            <p className="mt-0.5 text-[13px] text-navy-600 leading-snug">{t("Estás a 80 m. Válido hoy hasta las 6 pm.", "You're 80 m away. Today until 6 pm.")}</p>
+          </div>
+          <img src={img("1495474472287-4d71bcdd2085", 160)} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0" />
+        </div>
+      </div>
+    </figure>
   );
 }
 
