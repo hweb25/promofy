@@ -1,6 +1,6 @@
 name: Publish landing page
 
-# Rebuilds https://promofy.youssefelkarmi.tech (GitHub Pages, gh-pages branch)
+# Rebuilds https://promofy.com.mx (GitHub Pages, gh-pages branch)
 # whenever the landing page or its pieces change.
 on:
   push:

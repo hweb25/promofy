@@ -26,10 +26,10 @@ and only to members of your Supabase team. Real customers need a mail service
 of your own. Resend is free up to 3,000 emails a month:
 
 1. **Resend** (resend.com):
-   - Domains → Add domain → `promofy.youssefelkarmi.tech`.
+   - Domains → Add domain → `promofy.com.mx`.
    - Add the DNS records Resend shows at your domain provider. They are a TXT
-     record on `resend._domainkey.promofy`, plus an MX record and a TXT record
-     on `send.promofy`. Then press Verify.
+     record on `resend._domainkey`, plus an MX record and a TXT record on
+     `send`. Then press Verify.
    - API Keys → Create API key with "Sending access", and copy it.
    - Leave click tracking off: it rewrites links and breaks them.
 2. **Supabase token**: supabase.com/dashboard/account/tokens → Generate new token.
@@ -44,7 +44,7 @@ of your own. Resend is free up to 3,000 emails a month:
 
 The script sets:
 
-- **Sender**: "Promofy <no-reply@promofy.youssefelkarmi.tech>". Change it with
+- **Sender**: "Promofy <no-reply@promofy.com.mx>". Change it with
   `SENDER_EMAIL` or `SENDER_NAME`.
 - **Mail server**: Resend's SMTP server, with a limit of 100 emails an hour.
 - **Content**: the six templates and their subjects.

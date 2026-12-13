@@ -7,7 +7,7 @@
 //
 // SUPABASE_ACCESS_TOKEN  personal token: supabase.com/dashboard/account/tokens
 // SMTP_PASS              the mail service password; for Resend, an API key
-// Optional: SENDER_EMAIL (default no-reply@promofy.youssefelkarmi.tech),
+// Optional: SENDER_EMAIL (default no-reply@promofy.com.mx),
 //   SENDER_NAME (Promofy), SMTP_HOST (smtp.resend.com), SMTP_PORT (465),
 //   SMTP_USER (resend), SITE_URL (https://dashboardpro.youssefelkarmi.tech)
 //
@@ -63,7 +63,7 @@ if (smtpPass) {
     smtp_port: env('SMTP_PORT', '465'),
     smtp_user: env('SMTP_USER', 'resend'),
     smtp_pass: smtpPass,
-    smtp_admin_email: env('SENDER_EMAIL', 'no-reply@promofy.youssefelkarmi.tech'),
+    smtp_admin_email: env('SENDER_EMAIL', 'no-reply@promofy.com.mx'),
     smtp_sender_name: env('SENDER_NAME', 'Promofy'),
     smtp_max_frequency: 60,
     // With your own mail service Supabase allows more; the API leaves it at 2 an hour unless set.

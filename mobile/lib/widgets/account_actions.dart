@@ -8,7 +8,7 @@ import '../services/supabase_service.dart';
 import 'soft_ui.dart';
 
 /// Public legal pages (landing site).
-const legalSite = 'https://promofy.youssefelkarmi.tech';
+const legalSite = 'https://promofy.com.mx';
 
 Future<void> openLegal(BuildContext context, String page) async {
   final ok = await launchUrl(Uri.parse('$legalSite/$page/'), mode: LaunchMode.externalApplication);

@@ -13,10 +13,10 @@ Package name: `com.promofy.app` · Category: **Shopping** (or Lifestyle)
 |---|---|
 | Targets Android 16 (API 36), required for new apps and updates from Aug 31, 2026 | `mobile/android/app/build.gradle` |
 | Delete account inside the app | Mi cuenta → Eliminar cuenta (`delete_my_account`) |
-| Delete account from the web, without the app | https://promofy.youssefelkarmi.tech/eliminar-cuenta/ |
-| Privacy policy (ES/EN) | https://promofy.youssefelkarmi.tech/privacidad/ |
-| Terms | https://promofy.youssefelkarmi.tech/terminos/ |
-| Support page | https://promofy.youssefelkarmi.tech/soporte/ |
+| Delete account from the web, without the app | https://promofy.com.mx/eliminar-cuenta/ |
+| Privacy policy (ES/EN) | https://promofy.com.mx/privacidad/ |
+| Terms | https://promofy.com.mx/terminos/ |
+| Support page | https://promofy.com.mx/soporte/ |
 | In-app support (message us, FAQ) | Mi cuenta → Ayuda y soporte · Mi negocio → menú → Ayuda y soporte |
 | Report a promotion (Play's user-generated content rule) | Deal card → Ver detalles → Reportar esta promoción |
 | Moderation of reports | Web admin panel → Support & reports (pause a promotion in one click) |
@@ -55,7 +55,7 @@ Package name: `com.promofy.app` · Category: **Shopping** (or Lifestyle)
 
 ## 3. App content (Play Console → Policy → App content)
 
-**Privacy policy:** `https://promofy.youssefelkarmi.tech/privacidad/`
+**Privacy policy:** `https://promofy.com.mx/privacidad/`
 
 **App access:** *All or some functionality is restricted.* Add both reviewer
 accounts (email + password) with this note:
@@ -145,7 +145,7 @@ AVISOS ÚTILES, NO SPAM
 • Mide vistas, cupones y canjes en tiempo real.
 
 Ayuda: soporte@youssefelkarmi.tech
-Privacidad: https://promofy.youssefelkarmi.tech/privacidad/
+Privacidad: https://promofy.com.mx/privacidad/
 ```
 
 **Graphics:**
@@ -157,7 +157,7 @@ Privacidad: https://promofy.youssefelkarmi.tech/privacidad/
   use the landing page mockups.
 
 **Contact details:** email `soporte@youssefelkarmi.tech`, website
-`https://promofy.youssefelkarmi.tech`.
+`https://promofy.com.mx`.
 
 ## 5. Release steps
 

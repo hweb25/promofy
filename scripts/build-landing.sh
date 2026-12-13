@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
-DOMAIN=${LANDING_DOMAIN:-promofy.youssefelkarmi.tech}
+DOMAIN=${LANDING_DOMAIN:-promofy.com.mx}
 APP=${DASHBOARD_URL:-https://dashboardpro.youssefelkarmi.tech}
 
 W=$(mktemp -d)
