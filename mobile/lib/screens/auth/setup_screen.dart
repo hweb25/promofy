@@ -327,69 +327,102 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     );
   }
 
+  /// Compact picker: categories as small chips, grouped by section, so the
+  /// whole list fits in about one screen instead of a dozen big tiles.
   Widget _interestGrid() {
-    final keys = Es.categories.keys.toList();
-    return GridView.builder(
+    final grouped = {for (final g in Es.categoryGroups) ...g.$2};
+    final leftover = Es.categories.keys.where((k) => !grouped.contains(k)).toList();
+    final groups = [
+      for (final g in Es.categoryGroups) (g.$1, g.$2),
+      if (leftover.isNotEmpty) ('Más', leftover),
+    ];
+    return ListView(
       key: const ValueKey('interests'),
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 1.15,
-      ),
-      itemCount: keys.length,
-      itemBuilder: (_, i) {
-        final k = keys[i];
-        final on = _interests.contains(k);
-        return AnimatedScale(
-          duration: const Duration(milliseconds: 160),
-          scale: on ? 1.0 : 0.97,
-          child: Material(
-            color: on ? Soft.brand : Soft.grey,
-            borderRadius: BorderRadius.circular(26),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(26),
-              onTap: () {
-                HapticFeedback.selectionClick();
-                setState(() => on ? _interests.remove(k) : _interests.add(k));
-              },
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: on ? Colors.white.withOpacity(0.18) : Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Icon(Es.categoryIcons[k], color: on ? Colors.white : Soft.brand),
-                        ),
-                        const Spacer(),
-                        Icon(on ? Icons.check_circle_rounded : Icons.circle_outlined,
-                            color: on ? Colors.white : Soft.muted),
-                      ],
-                    ),
-                    const Spacer(),
-                    Text(Es.categories[k]!,
-                        style: TextStyle(
-                            fontFamily: 'Jakarta',
-                            fontSize: 15,
-                            height: 1.2,
-                            fontWeight: FontWeight.w700,
-                            color: on ? Colors.white : Soft.ink)),
-                  ],
+      children: [
+        for (var gi = 0; gi < groups.length; gi++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _groupHeader(groups[gi].$1, groups[gi].$2),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [for (final k in groups[gi].$2) _interestChip(k)],
                 ),
-              ),
+              ],
             ),
+          ).animate().fadeIn(delay: (50 * gi).ms, duration: 250.ms),
+      ],
+    );
+  }
+
+  Widget _groupHeader(String title, List<String> keys) {
+    final all = keys.every(_interests.contains);
+    return Row(
+      children: [
+        Expanded(
+          child: Text(title,
+              style: const TextStyle(
+                  fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: Soft.muted)),
+        ),
+        InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () {
+            HapticFeedback.selectionClick();
+            setState(() => all ? _interests.removeAll(keys) : _interests.addAll(keys));
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            child: Text(all ? 'Quitar' : 'Todas',
+                style: const TextStyle(
+                    fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w600, color: Soft.brand)),
           ),
-        ).animate().fadeIn(delay: (40 * i).ms, duration: 250.ms);
-      },
+        ),
+      ],
+    );
+  }
+
+  // Shorter names for the longest categories, so more chips fit per row.
+  static const _shortLabels = {'pastry': 'Pastelerías', 'ice_cream': 'Heladerías', 'grocery': 'Abarrotes'};
+
+  Widget _interestChip(String k) {
+    final on = _interests.contains(k);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          setState(() => on ? _interests.remove(k) : _interests.add(k));
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            color: on ? Soft.brand : Soft.grey,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(on ? Icons.check_rounded : Es.categoryIcons[k],
+                  size: 18, color: on ? Colors.white : Soft.ink),
+              const SizedBox(width: 8),
+              Text(_shortLabels[k] ?? Es.categories[k]!,
+                  style: TextStyle(
+                      fontFamily: 'Jakarta',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: on ? Colors.white : Soft.ink)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
