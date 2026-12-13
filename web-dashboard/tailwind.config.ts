@@ -73,6 +73,10 @@ const config: Config = {
         glow: "0 6px 18px rgba(18,17,16,0.18)",
       },
       keyframes: {
+        "mark-in": {
+          "0%": { transform: "scaleX(0)" },
+          "100%": { transform: "scaleX(1)" },
+        },
         "fade-up": {
           "0%": { opacity: "0", transform: "translateY(8px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
@@ -100,6 +104,7 @@ const config: Config = {
       },
       animation: {
         "fade-up": "fade-up 0.35s ease-out both",
+        "mark-in": "mark-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s both",
         shimmer: "shimmer 1.4s linear infinite",
         "pop-in": "pop-in 0.25s ease-out both",
         "slide-in": "slide-in 0.3s ease-out both",

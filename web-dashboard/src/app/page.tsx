@@ -355,25 +355,57 @@ export default function Landing() {
       </section>
 
       {/* ---------- Footer ---------- */}
-      <footer className="mx-auto max-w-6xl px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-ink-400">
-        <BrandLogo size="sm" />
-        <div className="flex flex-wrap justify-center gap-x-5 gap-y-2">
-          {nav.map((n) => (
-            <a key={n.href} href={n.href} className="hover:text-ink-900">{n.label}</a>
-          ))}
-          <Link href="/auth" className="hover:text-ink-900">{t("Acceso negocios", "Business login")}</Link>
-          <Link href="/privacidad" className="hover:text-ink-900">{t("Privacidad", "Privacy")}</Link>
-          <Link href="/terminos" className="hover:text-ink-900">{t("Términos", "Terms")}</Link>
-          <Link href="/eliminar-cuenta" className="hover:text-ink-900">{t("Eliminar cuenta", "Delete account")}</Link>
-          <Link href="/soporte" className="hover:text-ink-900">{t("Soporte", "Support")}</Link>
+      <footer className="border-t border-ink-100 bg-ink-50/60">
+        <div className="mx-auto max-w-6xl px-6 pt-14 pb-8">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+            <div className="col-span-2 md:col-span-1 max-w-xs">
+              <BrandLogo size="sm" />
+              <p className="mt-4 text-sm leading-relaxed text-ink-500">
+                {t(
+                  "Ofertas de los negocios de tu zona, en tu celular cuando estás cerca.",
+                  "Deals from businesses around you, on your phone when you're nearby."
+                )}
+              </p>
+            </div>
+
+            <FooterColumn title={t("Producto", "Product")}>
+              {nav.map((n) => (
+                <a key={n.href} href={n.href} className="hover:text-ink-900">{n.label}</a>
+              ))}
+            </FooterColumn>
+
+            <FooterColumn title={t("Negocios", "Businesses")}>
+              <Link href="/auth" className="hover:text-ink-900">{t("Iniciar sesión", "Sign in")}</Link>
+              <Link href="/auth?mode=signup" className="hover:text-ink-900">{t("Crear cuenta", "Create account")}</Link>
+              <a href="#precios" className="hover:text-ink-900">{t("Planes", "Plans")}</a>
+            </FooterColumn>
+
+            <FooterColumn title={t("Ayuda", "Help")}>
+              <Link href="/soporte" className="hover:text-ink-900">{t("Soporte", "Support")}</Link>
+              <Link href="/privacidad" className="hover:text-ink-900">{t("Privacidad", "Privacy")}</Link>
+              <Link href="/terminos" className="hover:text-ink-900">{t("Términos", "Terms")}</Link>
+            </FooterColumn>
+          </div>
+
+          <div className="mt-12 pt-6 border-t border-ink-100 text-xs text-ink-400">
+            © {new Date().getFullYear()} Promofy. {t("Todos los derechos reservados.", "All rights reserved.")}
+          </div>
         </div>
-        <p>© {new Date().getFullYear()} Promofy</p>
       </footer>
     </div>
   );
 }
 
 /* ---------- Pieces ---------- */
+
+function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <div className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-900">{title}</div>
+      <div className="mt-4 flex flex-col gap-3 text-sm text-ink-500">{children}</div>
+    </div>
+  );
+}
 
 function SectionHead({ title, text }: { eyebrow?: string; title: string; text?: string }) {
   return (

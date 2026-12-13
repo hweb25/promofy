@@ -12,6 +12,23 @@ import { BrandLogo, LogoMark } from "@/components/ui";
 
 const photo = (id: string, w = 800) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=80&w=${w}`;
 
+/** Panel headline: bold, with a blue marker that sweeps under the key words. */
+function Headline({ className = "" }: { className?: string }) {
+  return (
+    <h1 className={`font-bold leading-[1.15] tracking-[-0.022em] animate-fade-up ${className}`}>
+      {tr("Your deal, on the phone of")}{" "}
+      <span className="relative inline-block whitespace-nowrap">
+        <span
+          aria-hidden
+          className="absolute -inset-x-1 bottom-[0.06em] h-[0.42em] rounded-[3px] bg-primary-500/80 origin-left animate-mark-in"
+        />
+        <span className="relative">{tr("whoever walks past")}</span>
+      </span>{" "}
+      {tr("your door.")}
+    </h1>
+  );
+}
+
 /** Where to go after signing in: ?next=/admin etc. (only paths on this site). */
 function nextPath(): string {
   const n = new URLSearchParams(window.location.search).get("next") ?? "";
@@ -101,9 +118,7 @@ export default function AuthPage() {
         </div>
 
         <div className="relative">
-          <h1 className="text-[40px] xl:text-[46px] font-semibold leading-[1.08] tracking-[-0.025em] max-w-xl [text-wrap:balance]">
-            {tr("Your deal, on the phone of whoever walks past your door.")}
-          </h1>
+          <Headline className="text-[30px] xl:text-[36px] max-w-2xl" />
           <p className="text-white/60 text-base mt-4 max-w-lg [@media(max-height:820px)]:hidden">
             {tr("You post an offer, people nearby get it, and they redeem it with a QR code at your counter.")}
           </p>
@@ -135,9 +150,7 @@ export default function AuthPage() {
       {/* Form. Phones: plain white, compact enough to show every button
           without scrolling. Tablets: a white card on the brand background. */}
       <div className="relative flex-1 flex flex-col items-center justify-center px-5 py-6 sm:px-12 sm:py-10 [@media(max-height:760px)]:py-4 md:max-lg:bg-ink-900 md:max-lg:overflow-hidden">
-        <h1 className="hidden md:max-lg:block [@media(max-height:900px)]:!hidden relative text-white text-[40px] font-semibold leading-[1.08] tracking-[-0.028em] text-center max-w-lg mb-8 [text-wrap:balance]">
-          {tr("Your deal, on the phone of whoever walks past your door.")}
-        </h1>
+        <Headline className="hidden md:max-lg:block [@media(max-height:900px)]:!hidden relative text-white text-[34px] text-center max-w-lg mb-8 [text-wrap:balance]" />
         <div className="relative w-full max-w-md animate-fade-up md:max-lg:bg-white md:max-lg:rounded-[32px] md:max-lg:p-10 md:max-lg:shadow-lift">
           <div className="lg:hidden flex items-center gap-3 mb-6 [@media(max-height:760px)]:mb-4">
             <Link href="/" aria-label="Promofy">
