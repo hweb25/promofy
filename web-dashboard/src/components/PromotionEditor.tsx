@@ -9,6 +9,7 @@ import { Cake, Clock, ImagePlus, Loader2, MapPin, Trash2, UtensilsCrossed, X } f
 import { supabase } from "@/lib/supabase";
 import { cn, formatDistance, offerLabel } from "@/lib/utils";
 import type { Business, MenuItem, Promotion, Weekday } from "@/types";
+import { statusOf } from "@/lib/application";
 
 const DAYS: { key: Weekday; short: string }[] = [
   { key: "monday", short: "Mon" },
@@ -180,6 +181,8 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
       return toast.error(tr("Enter the discount amount"));
     if ((discountType === "percentage" || discountType === "birthday") && parseFloat(discountValue) > 100)
       return toast.error(tr("A percentage can't exceed 100"));
+    if (mode === "publish" && statusOf(business) !== "live")
+      return toast.error(tr("Your business isn't approved yet. Save it as a draft: you can publish once we approve your application and you accept the contract."), { duration: 6000 });
     if (mode === "publish" && promo?.status !== "active" && !canActivate)
       return toast.error(tr("You've reached your plan's active promotion limit. Pause one or upgrade your plan."));
 
@@ -208,6 +211,8 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
       : await supabase.from("promotions").insert(payload);
     setSaving(null);
     if (error) {
+      if (/business_not_live|aún no está aprobado/.test(error.message + ((error as { hint?: string }).hint ?? "")))
+        return toast.error(tr("Your business isn't approved yet. Save it as a draft: you can publish once we approve your application and you accept the contract."), { duration: 6000 });
       if (/menu_item_id|discount_type_check/.test(error.message))
         return toast.error(tr("3x2, birthday and menu deals need the latest database update (supabase/apply_pending.sql)."));
       return toast.error(error.message);

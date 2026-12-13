@@ -161,6 +161,13 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
     if (_days.isEmpty) return showPromofySnack(context, 'Elige al menos un día', error: true);
     if ((_from == null) != (_to == null)) return showPromofySnack(context, 'Pon hora de inicio y de fin, o ninguna', error: true);
 
+    // Only approved businesses with an accepted contract can publish (migration 018).
+    if (publish && !biz.isLive) {
+      return showPromofySnack(
+          context, 'Tu negocio aún no está aprobado. Guárdala como borrador: podrás publicar cuando aprobemos tu solicitud.',
+          error: true);
+    }
+
     // Plan limit on live promotions
     if (publish && widget.initial?.status != 'active') {
       final promos = ref.read(businessPromotionsProvider(biz.id)).valueOrNull ?? const [];
@@ -209,9 +216,11 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
       final msg = e.toString();
       showPromofySnack(
           context,
-          msg.contains('discount_type') || msg.contains('menu_item')
-              ? 'Este tipo de oferta todavía no está activo. Intenta más tarde o elige otro.'
-              : 'No se pudo guardar la promoción. Vuelve a intentarlo.',
+          msg.contains('business_not_live') || msg.contains('aún no está aprobado')
+              ? 'Tu negocio aún no está aprobado. Guárdala como borrador: podrás publicar cuando aprobemos tu solicitud.'
+              : msg.contains('discount_type') || msg.contains('menu_item')
+                  ? 'Este tipo de oferta todavía no está activo. Intenta más tarde o elige otro.'
+                  : 'No se pudo guardar la promoción. Vuelve a intentarlo.',
           error: true);
     } finally {
       if (mounted) setState(() => _saving = null);

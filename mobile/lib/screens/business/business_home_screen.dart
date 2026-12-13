@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../config/app_config.dart';
 import '../../config/theme.dart';
 import '../../models/business.dart';
@@ -75,6 +76,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
       child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(child: _Hero(biz: biz, liveCount: liveCount)),
+          if (!biz.isLive) SliverToBoxAdapter(child: _OnboardingBanner(status: biz.onboardingStatus)),
 
           // ── Stats ─────────────────────────────────────────────────────────
           SliverToBoxAdapter(
@@ -299,6 +301,11 @@ class _DashboardState extends ConsumerState<_Dashboard> {
 
   Future<void> _toggle(Promotion p, int liveCount) async {
     final goingLive = p.status != 'active';
+    if (goingLive && !biz.isLive) {
+      showPromofySnack(context, 'Tu negocio aún no está aprobado: podrás activar promociones cuando aprobemos tu solicitud.',
+          error: true);
+      return;
+    }
     final limit = AppConfig.tierPromotionLimits[biz.subscriptionTier] ?? 1;
     if (goingLive && liveCount >= limit) {
       showPromofySnack(context,
@@ -435,6 +442,96 @@ class _Hero extends StatelessWidget {
             ),
           ]),
         ),
+      ),
+    );
+  }
+}
+
+/// Shown until the business is approved and has accepted the contract.
+/// The form (fiscal data and documents) lives on the web dashboard.
+class _OnboardingBanner extends StatelessWidget {
+  final String status;
+  const _OnboardingBanner({required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    final (IconData icon, String title, String text, String cta) = switch (status) {
+      'pending' => (
+          Icons.hourglass_top_rounded,
+          'Estamos revisando tu solicitud',
+          'Te escribimos por correo en 1 a 2 días hábiles. Mientras, puedes preparar promociones como borrador.',
+          'Ver solicitud',
+        ),
+      'changes' => (
+          Icons.edit_note_rounded,
+          'Necesitamos un cambio',
+          'Revisa lo que falta en tu solicitud y envíala de nuevo.',
+          'Ver qué falta',
+        ),
+      'approved' => (
+          Icons.verified_rounded,
+          '¡Aprobado! Falta el contrato',
+          'Descarga la guía, acepta el contrato y tu negocio aparece en la app.',
+          'Aceptar contrato',
+        ),
+      'rejected' => (
+          Icons.info_outline_rounded,
+          'Tu solicitud no fue aprobada',
+          'Mira el motivo en tu panel web o escríbenos a soporte.',
+          'Ver detalles',
+        ),
+      _ => (
+          Icons.assignment_outlined,
+          'Tu negocio aún no aparece en la app',
+          'Completa tu solicitud con tus datos fiscales y documentos para activarlo.',
+          'Completar solicitud',
+        ),
+    };
+    final strong = status == 'approved' || status == 'draft';
+    final fg = strong ? Colors.white : kInk;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+        decoration: BoxDecoration(
+          color: strong ? AppTheme.primaryColor : const Color(0xFFEEF4FF),
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(icon, color: fg, size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(title,
+                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w700, color: fg)),
+            ),
+          ]),
+          const SizedBox(height: 6),
+          Text(text, style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, height: 1.35, color: fg.withValues(alpha: 0.85))),
+          const SizedBox(height: 12),
+          PressableScale(
+            onTap: () async {
+              final ok = await launchUrl(Uri.parse(AppConfig.businessApplicationUrl), mode: LaunchMode.externalApplication);
+              if (!ok && context.mounted) {
+                showPromofySnack(context, 'Abre ${AppConfig.businessApplicationUrl} en tu navegador', error: true);
+              }
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(color: strong ? Colors.white : kInk, borderRadius: BorderRadius.circular(999)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(cta,
+                    style: TextStyle(
+                        fontFamily: 'Jakarta',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: strong ? kInk : Colors.white)),
+                const SizedBox(width: 6),
+                Icon(Icons.open_in_new_rounded, size: 15, color: strong ? kInk : Colors.white),
+              ]),
+            ),
+          ),
+        ]),
       ),
     );
   }

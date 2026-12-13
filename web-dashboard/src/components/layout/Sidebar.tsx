@@ -12,7 +12,7 @@ import { planFor } from "@/lib/plans";
 import { checkAdmin } from "@/lib/admin";
 import { cn } from "@/lib/utils";
 import {
-  LayoutGrid, Megaphone, BarChart3, CreditCard, Settings, LogOut, QrCode, X, ArrowUpRight, ShieldCheck, UtensilsCrossed,
+  LayoutGrid, Megaphone, BarChart3, CreditCard, Settings, LogOut, QrCode, X, ArrowUpRight, ShieldCheck, UtensilsCrossed, FileSignature,
 } from "lucide-react";
 
 const sections = [
@@ -30,6 +30,7 @@ const sections = [
     title: "Account",
     items: [
       { href: "/dashboard/subscription", label: "Subscription", icon: CreditCard },
+      { href: "/dashboard/solicitud", label: "Application & contract", icon: FileSignature },
       { href: "/dashboard/settings", label: "Settings", icon: Settings },
     ],
   },

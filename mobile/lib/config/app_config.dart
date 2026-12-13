@@ -7,6 +7,9 @@ class AppConfig {
 
   /// Page the "Cambiar mi contraseña" button in the reset email opens (the app uses the code instead).
   static const String passwordResetUrl = 'https://dashboardpro.youssefelkarmi.tech/auth/nueva-contrasena?app=1';
+
+  /// Business application form (fiscal data, documents, contract) on the web dashboard.
+  static const String businessApplicationUrl = 'https://dashboardpro.youssefelkarmi.tech/dashboard/solicitud';
   static const String supabaseAnonKey =
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRnYXNwZXFpYWF6Y3FhYXRqZWRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MzgxODAsImV4cCI6MjExMjQxNDE4MH0.v3ZOu-WlFllF3lNUCF1H5NfyLgIZRJWd04AJLar7VUU';
 

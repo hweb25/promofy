@@ -18,7 +18,13 @@ class Business {
   final int geofenceRadiusMeters;
   final bool isVerified;
   final bool isActive;
+
+  /// Application state (migration 018): draft, pending, changes, rejected,
+  /// approved or live. Only live businesses show up in the app.
+  final String onboardingStatus;
   final DateTime createdAt;
+
+  bool get isLive => onboardingStatus == 'live';
 
   Business({
     required this.id,
@@ -40,6 +46,7 @@ class Business {
     this.geofenceRadiusMeters = 100,
     this.isVerified = false,
     this.isActive = true,
+    this.onboardingStatus = 'live',
     required this.createdAt,
   });
 
@@ -64,6 +71,7 @@ class Business {
       geofenceRadiusMeters: json['geofence_radius_meters'] ?? 100,
       isVerified: json['is_verified'] ?? false,
       isActive: json['is_active'] ?? true,
+      onboardingStatus: json['onboarding_status'] ?? 'live',
       createdAt: DateTime.parse(json['created_at']),
     );
   }

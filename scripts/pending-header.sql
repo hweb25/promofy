@@ -16,6 +16,7 @@
 --   015  business page: menus, and a few words about the business on each deal
 --   016  launch offer: every plan free to choose (switch in the admin panel)
 --   017  promotions from the menu: 3x2 and birthday offers, customer birthdays
+--   018  business applications: fiscal form, documents, admin approval, contract
 --
 -- Generated from supabase/migrations/ by scripts/build-pending-sql.sh;
 -- edit the migrations, not this file.

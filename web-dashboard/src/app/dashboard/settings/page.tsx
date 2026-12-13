@@ -20,6 +20,7 @@ const MX_STATES = [
 ];
 import { planFor } from "@/lib/plans";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { PageHeader, PageSkeleton } from "@/components/ui";
 
 const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
@@ -30,6 +31,7 @@ const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
 
 export default function SettingsPage() {
   const { business, user, loading, refresh } = useBusiness();
+  const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -153,8 +155,9 @@ export default function SettingsPage() {
         ? await supabase.from("businesses").update(payload).eq("id", business.id)
         : await supabase.from("businesses").insert({ ...payload, owner_id: user.id });
       if (error) throw error;
-      toast.success(tr(business ? "Settings saved" : "Business created!"));
-      refresh();
+      toast.success(tr(business ? "Settings saved" : "Business created! Now send your application."));
+      await refresh();
+      if (!business) router.push("/dashboard/solicitud");
     } catch (err: any) {
       toast.error(err.message || tr("Failed to save"));
     } finally {

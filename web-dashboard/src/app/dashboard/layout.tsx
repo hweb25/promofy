@@ -5,7 +5,9 @@ import { LangSwitch, tr } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, Check, ChevronDown, Menu, Plus, QrCode, Search, Settings } from "lucide-react";
+import { ArrowRight, Bell, Check, ChevronDown, Clock, FileSignature, Menu, Plus, QrCode, Search, Settings } from "lucide-react";
+import { statusOf, type OnboardingStatus } from "@/lib/application";
+import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 import { BusinessProvider, useBusiness } from "@/lib/business";
 import Sidebar, { Wordmark } from "@/components/layout/Sidebar";
@@ -125,6 +127,39 @@ function StoreSwitcher() {
   );
 }
 
+/** Shown on every page until the business is live (migration 018). */
+function OnboardingBanner() {
+  const { business } = useBusiness();
+  const pathname = usePathname();
+  const status = statusOf(business);
+  if (!business || status === "live" || pathname.startsWith("/dashboard/solicitud")) return null;
+  const copy: Record<Exclude<OnboardingStatus, "live">, { text: string; cta: string; tone: string }> = {
+    draft: { text: "Your business isn't visible in the app yet. Send your application to go live.", cta: "Complete application", tone: "bg-ink-900 text-white" },
+    changes: { text: "We need a change in your application before we can approve it.", cta: "See what's needed", tone: "bg-amber-100 text-amber-900" },
+    pending: { text: "Your application is in review. We'll email you as soon as it's done.", cta: "See application", tone: "bg-white text-ink-900" },
+    approved: { text: "Approved! Accept the contract and your business goes live.", cta: "Accept contract", tone: "bg-primary-500 text-white" },
+    rejected: { text: "Your application wasn't approved.", cta: "See details", tone: "bg-red-50 text-red-800" },
+  };
+  const c = copy[status];
+  return (
+    <div className={cn("rounded-3xl px-4 sm:px-5 py-3.5 mb-5 flex flex-col sm:flex-row sm:items-center gap-3", c.tone)}>
+      <span className="flex items-center gap-2.5 text-sm font-medium flex-1">
+        {status === "pending" ? <Clock className="w-4 h-4 shrink-0" /> : <FileSignature className="w-4 h-4 shrink-0" />}
+        {tr(c.text)}
+      </span>
+      <Link
+        href="/dashboard/solicitud"
+        className={cn(
+          "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold w-fit",
+          status === "draft" || status === "approved" ? "bg-white text-ink-900" : "bg-ink-900 text-white",
+        )}
+      >
+        {tr(c.cta)} <ArrowRight className="w-4 h-4" />
+      </Link>
+    </div>
+  );
+}
+
 function TopBar({ onMenu }: { onMenu: () => void }) {
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -213,7 +248,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         <div className="flex-1 min-w-0 flex flex-col">
           <TopBar onMenu={() => setMenuOpen(true)} />
-          <main className="flex-1 px-4 sm:px-6 lg:px-8 pb-10 pt-2 max-w-[1500px] w-full">{children}</main>
+          <main className="flex-1 px-4 sm:px-6 lg:px-8 pb-10 pt-2 max-w-[1500px] w-full">
+            <OnboardingBanner />
+            {children}
+          </main>
         </div>
 
         {!pathname.startsWith("/dashboard/promotions") && (

@@ -21,6 +21,8 @@ export interface Business {
   stripe_subscription_id?: string;
   is_verified: boolean;
   is_active: boolean;
+  /** Where the business is in the application process (migration 018). Missing before 018 = live. */
+  onboarding_status?: "draft" | "pending" | "changes" | "rejected" | "approved" | "live" | null;
   created_at: string;
 }
 

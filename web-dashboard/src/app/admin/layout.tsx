@@ -17,6 +17,7 @@ import {
   Users,
   X,
   SearchCheck,
+  FileSignature,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { checkAdmin } from "@/lib/admin";
@@ -25,6 +26,7 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/admin", label: "Overview", icon: LayoutGrid },
+  { href: "/admin/applications", label: "Applications", icon: FileSignature },
   { href: "/admin/businesses", label: "Businesses", icon: Store },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/promotions", label: "Promotions", icon: Megaphone },
