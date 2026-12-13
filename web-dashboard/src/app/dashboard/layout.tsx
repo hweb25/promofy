@@ -2,25 +2,132 @@
 
 import { LangSwitch, tr } from "@/lib/i18n";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, Menu, Plus, QrCode, Search } from "lucide-react";
+import { Bell, Check, ChevronDown, Menu, Plus, QrCode, Search, Settings } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { BusinessProvider, useBusiness } from "@/lib/business";
 import Sidebar, { Wordmark } from "@/components/layout/Sidebar";
 import { Spinner } from "@/components/ui";
 
-function TopBar({ onMenu }: { onMenu: () => void }) {
-  const router = useRouter();
-  const { business, user } = useBusiness();
-  const [q, setQ] = useState("");
-  const initials = (business?.name || user?.email || "P")
+const initialsOf = (text: string) =>
+  text
     .split(/[\s@]+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((s) => s[0]?.toUpperCase())
     .join("");
+
+function StoreLogo({ url, name, size = 40 }: { url?: string | null; name: string; size?: number }) {
+  return url ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={url} alt="" className="rounded-full object-cover flex-shrink-0" style={{ width: size, height: size }} />
+  ) : (
+    <span
+      className="rounded-full bg-ink-900 text-tint-peach flex items-center justify-center text-xs font-bold flex-shrink-0"
+      style={{ width: size, height: size }}
+    >
+      {initialsOf(name)}
+    </span>
+  );
+}
+
+/** Store picker: an account can own many stores; the dashboard shows one. */
+function StoreSwitcher() {
+  const { business, user, stores, selectBusiness } = useBusiness();
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const ref = useRef<HTMLDivElement>(null);
+  const name = business?.name || user?.email || "Promofy";
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [open]);
+
+  const term = q.trim().toLowerCase();
+  const shown = term
+    ? stores.filter((s) => s.name.toLowerCase().includes(term) || (s.city ?? "").toLowerCase().includes(term))
+    : stores;
+
+  if (stores.length <= 1) {
+    return (
+      <Link href="/dashboard/settings" aria-label={tr("Business settings")}>
+        <StoreLogo url={business?.logo_url} name={name} />
+      </Link>
+    );
+  }
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="flex items-center gap-2 rounded-full bg-white pl-1 pr-3 h-12 max-w-[240px]"
+        aria-label={tr("Switch store")}
+        aria-expanded={open}
+      >
+        <StoreLogo url={business?.logo_url} name={name} />
+        <span className="hidden md:block text-sm font-semibold truncate">{name}</span>
+        <ChevronDown className="w-4 h-4 text-ink-400 flex-shrink-0" />
+      </button>
+      {open && (
+        <div className="absolute right-0 mt-2 w-[320px] max-w-[calc(100vw-2rem)] bg-white rounded-3xl shadow-lift border border-ink-100 p-2 z-50">
+          <div className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-[0.1em] text-ink-400">
+            {tr("Your stores ({n})", { n: stores.length })}
+          </div>
+          <div className="flex items-center gap-2 bg-ink-50 rounded-full px-3 h-10 m-2">
+            <Search className="w-4 h-4 text-ink-400" />
+            <input
+              autoFocus
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={tr("Search a store…")}
+              className="bg-transparent outline-none text-sm flex-1 placeholder:text-ink-300"
+            />
+          </div>
+          <ul className="max-h-[50vh] overflow-y-auto">
+            {shown.map((s) => (
+              <li key={s.id}>
+                <button
+                  onClick={async () => {
+                    setOpen(false);
+                    setQ("");
+                    if (s.id !== business?.id) await selectBusiness(s.id);
+                  }}
+                  className="w-full flex items-center gap-3 rounded-2xl px-3 py-2 hover:bg-ink-50 text-left"
+                >
+                  <StoreLogo url={s.logo_url} name={s.name} size={34} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold truncate">{s.name}</span>
+                    {s.city && <span className="block text-xs text-ink-400 truncate">{s.city}</span>}
+                  </span>
+                  {s.id === business?.id && <Check className="w-4 h-4 text-primary-500" />}
+                </button>
+              </li>
+            ))}
+            {shown.length === 0 && <li className="px-3 py-4 text-sm text-ink-400">{tr("No store matches.")}</li>}
+          </ul>
+          <Link
+            href="/dashboard/settings"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-2xl px-3 py-2.5 mt-1 border-t border-ink-100 text-sm font-semibold hover:bg-ink-50"
+          >
+            <Settings className="w-4 h-4" /> {tr("Business settings")}
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TopBar({ onMenu }: { onMenu: () => void }) {
+  const router = useRouter();
+  const [q, setQ] = useState("");
 
   return (
     <header className="sticky top-0 z-30 bg-ink-100/85 backdrop-blur px-4 sm:px-6 lg:px-8 pt-4 pb-3">
@@ -61,16 +168,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
           <Link href="/dashboard/analytics" className="icon-btn hidden sm:flex" aria-label={tr("Activity")}>
             <Bell className="w-[18px] h-[18px]" />
           </Link>
-          <Link href="/dashboard/settings" aria-label={tr("Business settings")}>
-            {business?.logo_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={business.logo_url} alt="" className="w-10 h-10 rounded-full object-cover" />
-            ) : (
-              <span className="w-10 h-10 rounded-full bg-ink-900 text-tint-peach flex items-center justify-center text-xs font-bold">
-                {initials}
-              </span>
-            )}
-          </Link>
+          <StoreSwitcher />
         </div>
       </div>
     </header>
