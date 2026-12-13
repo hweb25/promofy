@@ -28,12 +28,19 @@
         <tr><td class="card" bgcolor="#FFFFFF" style="background:#FFFFFF;border:1px solid #E8EAF0;border-radius:24px;padding:40px 40px 36px">
           <p style="margin:0 0 10px;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#2F6BFF">Contraseña</p>
           <h1 class="h1" style="margin:0;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:28px;font-weight:600;line-height:34px;letter-spacing:-0.5px;color:#111215">Crea una contraseña nueva</h1>
-          <p style="margin:16px 0 0;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#4B5160">Recibimos una solicitud para cambiar la contraseña de la cuenta <strong style="color:#111215">{{ .Email }}</strong>. Pulsa el botón para elegir una nueva. El enlace caduca en 1 hora y solo sirve una vez.</p>
+          <p style="margin:16px 0 0;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#4B5160">Recibimos una solicitud para cambiar la contraseña de la cuenta <strong style="color:#111215">{{ .Email }}</strong>. Toca el botón para elegir una nueva o, si estás en la app, escribe el código de abajo.</p>
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 0">
             <tr><td align="center" bgcolor="#111215" style="border-radius:14px">
               <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:16px 30px;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;line-height:20px;color:#FFFFFF;text-decoration:none;border-radius:14px">Cambiar mi contraseña</a>
             </td></tr>
           </table>
+          <p style="margin:28px 0 10px;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;color:#4B5160">¿Estás en la app? Escribe este código en la pantalla «Nueva contraseña»:</p>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+            <tr><td align="center" bgcolor="#EEF4FF" style="border-radius:14px;padding:18px 12px">
+              <span style="font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:32px;font-weight:700;line-height:38px;letter-spacing:10px;padding-left:10px;color:#1A45B5">{{ .Token }}</span>
+            </td></tr>
+          </table>
+          <p style="margin:10px 0 0;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#8A90A0">El enlace y el código caducan en 1 hora y solo sirven una vez.</p>
           <p style="margin:22px 0 0;font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#8A90A0">¿El botón no funciona? Copia este enlace en tu navegador:<br>
             <a href="{{ .ConfirmationURL }}" target="_blank" style="color:#2F6BFF;text-decoration:none;word-break:break-all">{{ .ConfirmationURL }}</a></p>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:30px 0 0"><tr><td style="border-top:1px solid #E8EAF0;font-size:0;line-height:0">&nbsp;</td></tr></table>

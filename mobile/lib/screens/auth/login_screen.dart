@@ -8,6 +8,7 @@ import '../../widgets/auth_hero.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/confirm_email_sheet.dart';
+import '../../widgets/forgot_password_sheet.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   final String? initialEmail;
@@ -39,6 +40,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
+  /// Business owners go to their panel, unless they were using the
+  /// customer side last time on this phone.
+  void _goHome() {
+    if (!mounted) return;
+    final role = ref.read(userRoleProvider);
+    if ((role == 'business_owner' || role == 'admin') && AppMode.last != 'consumer') {
+      context.go('/business');
+    } else {
+      context.go('/consumer');
+    }
+  }
+
+  Future<void> _forgotPassword() async {
+    final changed = await showForgotPasswordSheet(context, email: _emailController.text.trim());
+    if (!changed || !mounted) return;
+    setState(() => _isLoading = true);
+    try {
+      await ref.read(authServiceProvider).ensureProfile();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('¡Listo! Ya cambiaste tu contraseña.')),
+        );
+      }
+      _goHome();
+    } catch (e) {
+      if (mounted) setState(() => _error = authErrorEs(e));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   Future<void> _signIn() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() {
@@ -53,16 +85,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         password: _passwordController.text,
       );
       await authService.ensureProfile();
-      if (mounted) {
-        final role = ref.read(userRoleProvider);
-        // Business owners go to their panel, unless they were using the
-        // customer side last time on this phone.
-        if ((role == 'business_owner' || role == 'admin') && AppMode.last != 'consumer') {
-          context.go('/business');
-        } else {
-          context.go('/consumer');
-        }
-      }
+      _goHome();
     } catch (e) {
       setState(() {
         _error = authErrorEs(e);
@@ -219,9 +242,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
-                      onPressed: () {
-                        // TODO: Password reset flow
-                      },
+                      onPressed: _isLoading ? null : _forgotPassword,
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                         minimumSize: const Size(0, 36),

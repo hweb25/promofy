@@ -131,9 +131,13 @@ EMAILS = {
         eyebrow='Contraseña',
         title='Crea una contraseña nueva',
         body='Recibimos una solicitud para cambiar la contraseña de la cuenta '
-             f'<strong style="color:{INK}">{{{{ .Email }}}}</strong>. Pulsa el botón para elegir una nueva. '
-             'El enlace caduca en 1 hora y solo sirve una vez.',
-        extra=button('Cambiar mi contraseña', '{{ .ConfirmationURL }}') + link_fallback(),
+             f'<strong style="color:{INK}">{{{{ .Email }}}}</strong>. Toca el botón para elegir una nueva '
+             'o, si estás en la app, escribe el código de abajo.',
+        extra=button('Cambiar mi contraseña', '{{ .ConfirmationURL }}')
+              + code_box('¿Estás en la app? Escribe este código en la pantalla «Nueva contraseña»:')
+              + f'''
+          <p style="margin:10px 0 0;font-family:{FONT};font-size:13px;line-height:20px;color:{MUTED}">El enlace y el código caducan en 1 hora y solo sirven una vez.</p>'''
+              + link_fallback(),
         safety='Si no lo pediste tú, ignora este correo: tu contraseña seguirá siendo la misma.',
     ),
     'magic_link': dict(

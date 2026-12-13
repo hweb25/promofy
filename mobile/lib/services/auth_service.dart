@@ -116,9 +116,16 @@ class AuthService {
     }).eq('id', userId);
   }
 
-  // Password reset
-  Future<void> resetPassword(String email) async {
-    await _auth.resetPasswordForEmail(email);
+  // Password reset: the email has a 6-digit code (and a link for the web).
+  Future<void> sendPasswordReset(String email) async {
+    await _auth.resetPasswordForEmail(email.trim(), redirectTo: AppConfig.passwordResetUrl);
+  }
+
+  /// Checks the code from the reset email, then sets the new password.
+  /// Leaves the person signed in.
+  Future<void> resetPasswordWithCode({required String email, required String code, required String password}) async {
+    await _auth.verifyOTP(type: OtpType.recovery, email: email.trim(), token: code.trim());
+    await _auth.updateUser(UserAttributes(password: password));
   }
 
   // Auth state stream
@@ -139,6 +146,9 @@ String authErrorEs(Object e) {
     return 'Ese código no es correcto o ya caducó. Revisa el último correo o pide otro.';
   }
   if (m.contains('invalid login credentials')) return 'Correo o contraseña incorrectos. Vuelve a intentarlo.';
+  if (m.contains('different from the old password') || m.contains('same_password')) {
+    return 'Elige una contraseña distinta a la que tenías.';
+  }
   if (m.contains('already registered') || m.contains('already been registered') || m.contains('user already exists')) {
     return 'Ya existe una cuenta con este correo. Inicia sesión.';
   }

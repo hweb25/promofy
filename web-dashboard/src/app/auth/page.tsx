@@ -41,7 +41,7 @@ export default function AuthPage() {
     try {
       if (resetMode) {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/dashboard/settings`,
+          redirectTo: `${window.location.origin}/auth/nueva-contrasena`,
         });
         if (error) throw error;
         toast.success(tr("Check your inbox for a reset link."));
