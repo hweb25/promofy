@@ -16,6 +16,7 @@ import {
   QrCode,
   RotateCcw,
   Search,
+  Store,
   Ticket,
   XCircle,
 } from "lucide-react";
@@ -75,22 +76,23 @@ export default function RedeemPage() {
 
   const lookup = useCallback(
     async (rawCode: string) => {
-      if (!business) return;
+      if (!business || !user) return;
       const c = extractCode(rawCode);
       if (!c) return;
       setCode(c);
       setBusy(true);
       setResult(null);
       setCustomer(null);
+      // Any store this account owns, not only the one shown here.
       const { data } = await supabase
         .from("redemptions")
-        .select("*, promotions(title)")
-        .eq("business_id", business.id)
+        .select("*, promotions(title), businesses!inner(name, owner_id)")
+        .eq("businesses.owner_id", user.id)
         .eq("redemption_code", c)
         .maybeSingle();
       setBusy(false);
       if (!data) {
-        setResult({ kind: "error", message: tr("No code found for your business. Check the code and try again.") });
+        setResult({ kind: "error", message: tr("No code found in your stores. Check the code and try again.") });
         return;
       }
       const r = data as Redemption;
@@ -106,7 +108,7 @@ export default function RedeemPage() {
         if (card) setCustomer(card as CustomerCard);
       }
     },
-    [business]
+    [business, user]
   );
 
   async function confirmRedeem(r: Redemption) {
@@ -114,7 +116,8 @@ export default function RedeemPage() {
     setBusy(true);
     const { data, error } = await supabase.rpc("validate_redemption", {
       p_redemption_code: r.redemption_code,
-      p_business_id: business.id,
+      // The coupon's own store, which can be any store this account owns.
+      p_business_id: r.business_id || business.id,
       p_validated_by: user.id,
     });
     setBusy(false);
@@ -275,6 +278,7 @@ export default function RedeemPage() {
                   kind={result.kind}
                   r={result.r}
                   customer={customer}
+                  otherStore={result.r.business_id !== business?.id ? result.r.businesses?.name : undefined}
                   busy={busy}
                   onConfirm={() => confirmRedeem(result.r)}
                   onNext={reset}
@@ -361,6 +365,7 @@ function CustomerResult({
   kind,
   r,
   customer,
+  otherStore,
   busy,
   onConfirm,
   onNext,
@@ -368,6 +373,8 @@ function CustomerResult({
   kind: "found" | "success";
   r: Redemption;
   customer: CustomerCard | null;
+  /** Store name, when the coupon is for another of this account's stores. */
+  otherStore?: string;
   busy: boolean;
   onConfirm: () => void;
   onNext: () => void;
@@ -411,6 +418,11 @@ function CustomerResult({
           <span className="truncate">{r.promotions?.title ?? tr("Promotion")}</span>
         </span>
         <span className="font-mono text-ink-600">{r.redemption_code}</span>
+        {otherStore && (
+          <span className="flex items-center gap-1 text-ink-500 min-w-0">
+            <Store className="w-3.5 h-3.5 flex-shrink-0" /> <span className="truncate">{otherStore}</span>
+          </span>
+        )}
         {!done && (
           <span className="flex items-center gap-1 text-ink-500">
             <Clock className="w-3.5 h-3.5" /> {tr("expires {when}", { when: fromNow(new Date(r.expires_at)) })}

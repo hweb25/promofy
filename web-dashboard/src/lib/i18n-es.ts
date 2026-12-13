@@ -152,7 +152,7 @@ export const es: Record<string, string> = {
   "No active subscription to manage": "No hay una suscripción activa",
   "No business yet": "Aún no hay negocio",
   "No camera available on this device. Type the code instead.": "Este dispositivo no tiene cámara. Escribe el código.",
-  "No code found for your business. Check the code and try again.": "No encontramos ese código en tu negocio. Revísalo e inténtalo de nuevo.",
+  "No code found in your stores. Check the code and try again.": "No encontramos ese código en tus negocios. Revísalo e inténtalo de nuevo.",
   "No codes claimed or redeemed on this day.": "No hubo códigos canjeados ni usados este día.",
   "No codes yet": "Aún no hay códigos",
   "No data in this period": "Sin datos en este periodo",

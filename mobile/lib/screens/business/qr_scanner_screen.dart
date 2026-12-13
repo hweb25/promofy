@@ -32,6 +32,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
   );
   _Stage _stage = _Stage.scanning;
   BusinessRedemption? _found;
+  String? _activeBizId;
   CustomerCard? _customer;
   String _code = '';
   String _error = '';
@@ -71,10 +72,11 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
     try {
       final biz = ref.read(myBusinessProvider).valueOrNull ?? await ref.read(myBusinessProvider.future);
       if (biz == null) throw Exception('no business');
-      final r = await ref.read(insightsServiceProvider).lookupCode(biz.id, code);
+      _activeBizId = biz.id;
+      final r = await ref.read(insightsServiceProvider).lookupCode(code);
       if (!mounted) return;
       if (r == null) {
-        _fail('No encontramos el código "$code" en tu negocio. Revísalo y vuelve a intentar.');
+        _fail('No encontramos el código "$code" en tus negocios. Revísalo y vuelve a intentar.');
       } else if (r.status == 'redeemed') {
         _fail('Este código ya se usó${r.redeemedAt != null ? ' el ${DateFormat('d MMM, HH:mm').format(r.redeemedAt!)}' : ''}.');
       } else if (r.effectiveStatus == 'expired') {
@@ -98,14 +100,17 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
     final r = _found;
     final biz = ref.read(myBusinessProvider).valueOrNull;
     if (r == null || biz == null) return;
+    // Validate against the coupon's own store: it can be any of this owner's.
+    final storeId = r.businessId.isNotEmpty ? r.businessId : biz.id;
     setState(() => _stage = _Stage.redeeming);
     try {
-      final res = await PromotionService().validateRedemption(code: r.code, businessId: biz.id);
+      final res = await PromotionService().validateRedemption(code: r.code, businessId: storeId);
       if (!mounted) return;
       if (res['success'] == true) {
         HapticFeedback.heavyImpact();
         setState(() => _stage = _Stage.success);
-        ref.invalidate(businessRedemptionsProvider(biz.id));
+        ref.invalidate(businessRedemptionsProvider(storeId));
+        if (storeId != biz.id) ref.invalidate(businessRedemptionsProvider(biz.id));
       } else {
         _fail(res['error']?.toString() ?? 'No se pudo aplicar este código.');
       }
@@ -315,6 +320,8 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                   Text(r.promotionTitle, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
                   const SizedBox(height: 8),
                   _InfoRow(icon: Icons.tag_rounded, label: 'Código', value: r.code, mono: true),
+                  if (r.businessName != null && r.businessId != _activeBizId)
+                    _InfoRow(icon: Icons.storefront_rounded, label: 'Negocio', value: r.businessName!),
                   if (review)
                     _InfoRow(
                       icon: Icons.timer_outlined,

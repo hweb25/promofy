@@ -20,6 +20,9 @@ class AnalyticsEvent {
 class BusinessRedemption {
   final String id;
   final String code;
+  /// Store the coupon belongs to; an owner can scan codes from any of theirs.
+  final String businessId;
+  final String? businessName;
   final String status; // claimed | redeemed | expired
   final DateTime claimedAt;
   final DateTime? redeemedAt;
@@ -31,6 +34,8 @@ class BusinessRedemption {
   BusinessRedemption({
     required this.id,
     required this.code,
+    this.businessId = '',
+    this.businessName,
     required this.status,
     required this.claimedAt,
     required this.redeemedAt,
@@ -47,9 +52,12 @@ class BusinessRedemption {
   factory BusinessRedemption.fromJson(Map<String, dynamic> j) {
     final promo = j['promotions'] as Map<String, dynamic>?;
     final profile = j['profiles'] as Map<String, dynamic>?; // older rows / API shape
+    final store = j['businesses'] as Map<String, dynamic>?;
     return BusinessRedemption(
       id: j['id'],
       code: j['redemption_code'] ?? '',
+      businessId: j['business_id'] as String? ?? '',
+      businessName: store?['name'] as String?,
       status: j['status'] ?? 'claimed',
       claimedAt: DateTime.parse(j['claimed_at']).toLocal(),
       redeemedAt: j['redeemed_at'] == null ? null : DateTime.parse(j['redeemed_at']).toLocal(),
@@ -156,11 +164,15 @@ class InsightsService {
     return (rows as List).map((r) => BusinessRedemption.fromJson(r as Map<String, dynamic>)).toList();
   }
 
-  Future<BusinessRedemption?> lookupCode(String businessId, String code) async {
+  /// Finds a coupon code in any store the signed-in owner has, not only the
+  /// one picked in the app, so one account can scan for all its stores.
+  Future<BusinessRedemption?> lookupCode(String code) async {
+    final uid = SupabaseService.currentUserId;
+    if (uid == null) return null;
     final row = await _client
         .from('redemptions')
-        .select(_redemptionSelect)
-        .eq('business_id', businessId)
+        .select('$_redemptionSelect, businesses!inner(name, owner_id)')
+        .eq('businesses.owner_id', uid)
         .eq('redemption_code', code)
         .maybeSingle();
     return row == null ? null : BusinessRedemption.fromJson(row);
