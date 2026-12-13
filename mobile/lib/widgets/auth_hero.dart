@@ -49,19 +49,23 @@ class AuthScaffold extends StatelessWidget {
         backgroundColor: isWide ? Colors.black : Colors.white,
         body: Stack(
           children: [
-            Positioned.fill(child: LoopingIntroVideo(clip: clip)),
-            const Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0x66000000), Color(0x14000000), Color(0x8C000000), Color(0xB3000000)],
-                    stops: [0, 0.25, 0.55, 1],
+            // Tablets: the footage fills the screen behind a centred card.
+            // Phones: it only fills the space above the form (see _phoneLayout).
+            if (isWide) ...[
+              Positioned.fill(child: LoopingIntroVideo(clip: clip)),
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x66000000), Color(0x14000000), Color(0x8C000000), Color(0xB3000000)],
+                      stops: [0, 0.25, 0.55, 1],
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
             Positioned.fill(child: isWide ? _wideLayout(context) : _phoneLayout(context)),
             if (onBack != null)
               Positioned(
@@ -135,75 +139,115 @@ class AuthScaffold extends StatelessWidget {
     );
   }
 
+  /// Radius of the form sheet's top corners; the video runs this far under
+  /// the sheet so the corners show footage, not a white gap.
+  static const double _sheetRadius = 32;
+
   Widget _phoneLayout(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
     final tight = compact(context);
-    return LayoutBuilder(
-      builder: (context, box) => SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: box.maxHeight),
+    // The form sheet takes the height it needs; the video frames exactly the
+    // space left above it, whatever the phone's size. (Filling the whole
+    // screen instead zoomed into the middle of the footage, so only a blurry
+    // close-up showed above the form.) With the keyboard open the page
+    // scrolls and the video shrinks to the headline.
+    return CustomScrollView(
+      physics: const ClampingScrollPhysics(),
+      slivers: [
+        SliverFillRemaining(
+          hasScrollBody: false,
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(onBack != null ? 72 : 24, pad.top + 14, 24, 0),
-                child: const Align(alignment: Alignment.centerLeft, child: _WhiteWordmark()),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // A soft dark band behind the headline keeps it readable on
-                  // bright frames of the video.
-                  DecoratedBox(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x00000000), Color(0x80000000)],
-                      ),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(24, tight ? 28 : 40, 24, tight ? 18 : 24),
-                      child: _headline(size: tight ? 25 : 30),
-                    ),
-                  ),
-                  Container(
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-                      boxShadow: [BoxShadow(color: Color(0x22000000), blurRadius: 30, offset: Offset(0, -6))],
-                    ),
-                    padding: EdgeInsets.only(bottom: pad.bottom),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Center(
-                          child: Container(
-                            margin: const EdgeInsets.only(top: 10),
-                            width: 40,
-                            height: 4,
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 0,
+                      bottom: -_sheetRadius,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          LoopingIntroVideo(clip: clip),
+                          // Darker at the top for the status bar and logo.
+                          const DecoratedBox(
                             decoration: BoxDecoration(
-                              color: AppTheme.dividerColor,
-                              borderRadius: BorderRadius.circular(2),
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [Color(0x73000000), Color(0x0F000000), Color(0x0F000000)],
+                                stops: [0, 0.35, 1],
+                              ),
                             ),
                           ),
-                        ),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                         Padding(
-                          padding: EdgeInsets.fromLTRB(24, tight ? 14 : 20, 24, 0),
-                          child: _titles(tight),
+                          padding: EdgeInsets.fromLTRB(onBack != null ? 72 : 24, pad.top + 14, 24, 0),
+                          child: const Align(alignment: Alignment.centerLeft, child: _WhiteWordmark()),
                         ),
-                        child,
+                        // A soft dark band behind the headline keeps it
+                        // readable on bright frames of the video.
+                        DecoratedBox(
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0x00000000), Color(0x8C000000)],
+                            ),
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(24, tight ? 28 : 40, 24, tight ? 18 : 24),
+                            child: _headline(size: tight ? 25 : 30),
+                          ),
+                        ),
                       ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
+              ),
+              Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(_sheetRadius)),
+                  boxShadow: [BoxShadow(color: Color(0x22000000), blurRadius: 30, offset: Offset(0, -6))],
+                ),
+                padding: EdgeInsets.only(bottom: pad.bottom),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        margin: const EdgeInsets.only(top: 10),
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: AppTheme.dividerColor,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(24, tight ? 14 : 20, 24, 0),
+                      child: _titles(tight),
+                    ),
+                    child,
+                  ],
+                ),
               ),
             ],
           ),
         ),
-      ),
+      ],
     );
   }
 
