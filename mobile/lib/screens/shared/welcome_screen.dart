@@ -11,13 +11,16 @@ import '../../services/welcome_gate.dart';
 import '../../widgets/promofy_logo.dart';
 
 /// Shown once after each sign-in: what Promofy does for you, one benefit at a
-/// time, over real footage of cafés, streets and shops. Stories-style: each
+/// time, over real food footage (tacos, fine dining, happy diners). Stories-style: each
 /// benefit plays for a few seconds; tap the right of the video for the next,
 /// the left for the previous, hold to pause.
 ///
 /// The video (assets/video/intro.mp4) is six 5-second clips, one per benefit,
 /// with a keyframe at each 5 s mark so jumping between benefits is instant.
-/// Clips: Mixkit, free licence (mixkit.co/license/#videoFree).
+/// Clips, in order: meat tacos, tacos with salsa, friends toasting over a
+/// shared meal, a chef plating a dish, a lobster plate, a friend laughing at
+/// a café. Mixkit, free licence (mixkit.co/license/#videoFree), clips 38773,
+/// 22895, 45727, 13261, 16536 and 43248, cropped to 3:4.
 class WelcomeScreen extends ConsumerStatefulWidget {
   /// Where to go afterwards (the page the person was heading to).
   final String? to;

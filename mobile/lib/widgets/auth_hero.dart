@@ -4,7 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:video_player/video_player.dart';
 import '../config/theme.dart';
 
-/// Sign-in and sign-up layout: real footage of cafés, streets and shops
+/// Sign-in and sign-up layout: real food footage (the welcome video's clips)
 /// behind, with a white sheet holding the form.
 ///
 /// The sheet takes the height its form needs and the video gets the rest, so
