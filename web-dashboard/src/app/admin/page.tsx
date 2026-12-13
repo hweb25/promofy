@@ -3,13 +3,56 @@
 import { fmt, tr } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import toast from "react-hot-toast";
 import { ArrowRight, Flag, LifeBuoy, Megaphone, Store, Ticket, Users, Wallet } from "lucide-react";
+import { supabase } from "@/lib/supabase";
+import { usePlansFree } from "@/lib/free-plans";
 import { adminApi, type Overview } from "@/lib/admin";
 import { categoryLabel } from "@/lib/categories";
 import { planFor } from "@/lib/plans";
 import { formatNumber, pct } from "@/lib/utils";
 import { AreaChart, PageHeader, PageSkeleton, StatCard } from "@/components/ui";
 import { ErrorNote } from "@/components/admin/AdminKit";
+
+// Launch offer on/off: while on, every business can choose any plan for free.
+function FreePlansSwitch() {
+  const loaded = usePlansFree();
+  const [on, setOn] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const value = on ?? loaded;
+
+  async function toggle() {
+    if (value === null) return;
+    setBusy(true);
+    const { error } = await supabase.rpc("admin_set_free_plans", { p_on: !value });
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    setOn(!value);
+    toast.success(!value ? tr("Every plan is free again") : tr("Paid plans go through Stripe again"));
+  }
+
+  return (
+    <div className="card p-5 flex items-center gap-4">
+      <div className="flex-1 min-w-0">
+        <div className="card-title">{tr("Launch offer: every plan free")}</div>
+        <div className="text-xs text-ink-400 mt-0.5">
+          {value === null ? "…" : value ? tr("On: businesses choose any plan without paying") : tr("Off: paid plans go through Stripe")}
+        </div>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={!!value}
+        aria-label={tr("Launch offer: every plan free")}
+        onClick={toggle}
+        disabled={busy || value === null}
+        className={`relative w-12 h-7 rounded-full transition-colors flex-shrink-0 disabled:opacity-50 ${value ? "bg-primary-500" : "bg-ink-200"}`}
+      >
+        <span className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow transition-transform ${value ? "translate-x-5" : ""}`} />
+      </button>
+    </div>
+  );
+}
 
 export default function AdminOverviewPage() {
   const [data, setData] = useState<Overview | null>(null);
@@ -103,6 +146,7 @@ export default function AdminOverviewPage() {
             </div>
             <ArrowRight className="w-4 h-4 text-ink-400" />
           </Link>
+          <FreePlansSwitch />
           <div className="card p-5">
             <div className="flex items-center gap-3">
               <span className="w-11 h-11 rounded-2xl bg-tint-peach flex items-center justify-center">

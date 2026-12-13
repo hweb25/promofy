@@ -659,4 +659,15 @@ export const es: Record<string, string> = {
   "You asked for this from the Promofy app. Open it and type the 6-digit code from the same email on the “Nueva contraseña” screen.": "Lo pediste desde la app de Promofy. Ábrela y escribe el código de 6 dígitos del mismo correo en la pantalla «Nueva contraseña».",
   "Open it on the same device and browser where you asked for it, or ask for a new one.": "Ábrelo en el mismo dispositivo y navegador donde lo pediste, o pide uno nuevo.",
   "Send me a new link": "Mándame un enlace nuevo",
+  // Launch offer: free plans
+  "Done: you're on the {plan} plan": "Listo: ya tienes el plan {plan}",
+  "Launch offer: every plan is free": "Oferta de lanzamiento: todos los planes son gratis",
+  "Pick the reach you want, no card needed. You can change it whenever you like.": "Elige el alcance que quieras, sin tarjeta. Puedes cambiarlo cuando quieras.",
+  "Use {plan} for free": "Usar {plan} gratis",
+  "Switch to {plan}": "Cambiar a {plan}",
+  "Every plan is free again": "Todos los planes vuelven a ser gratis",
+  "Paid plans go through Stripe again": "Los planes de pago vuelven a cobrarse con Stripe",
+  "Launch offer: every plan free": "Oferta de lanzamiento: todos los planes gratis",
+  "On: businesses choose any plan without paying": "Activa: los negocios eligen cualquier plan sin pagar",
+  "Off: paid plans go through Stripe": "Apagada: los planes de pago se cobran con Stripe",
 };

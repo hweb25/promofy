@@ -2,14 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/theme.dart';
 import '../../providers/business_provider.dart';
+import '../../services/supabase_service.dart';
 
-/// "Tu plan": what the store's current package includes. Read-only on purpose:
-/// plans aren't sold inside the app (Google Play / App Store payment rules),
-/// so there are no prices, buy buttons or links to a payment page here.
-class SubscriptionScreen extends ConsumerWidget {
+/// Launch offer (supabase/migrations/016_free_plans.sql): while it is on,
+/// every plan is free to choose. Falls back to false if the database
+/// doesn't have it yet.
+final plansFreeProvider = FutureProvider.autoDispose<bool>((ref) async {
+  try {
+    final res = await SupabaseService.client.rpc('plans_are_free').timeout(const Duration(seconds: 10));
+    return res == true;
+  } catch (_) {
+    return false;
+  }
+});
+
+/// "Tu plan": what the store's package includes. Plans aren't sold inside
+/// the app (Google Play / App Store payment rules): no prices or payment
+/// links here. During the launch offer every plan is free, so the owner
+/// can switch between them right here.
+class SubscriptionScreen extends ConsumerStatefulWidget {
   const SubscriptionScreen({super.key});
 
+  @override
+  ConsumerState<SubscriptionScreen> createState() => _SubscriptionScreenState();
+}
+
+class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
   // Same packages and reach as web-dashboard/src/lib/plans.ts.
+  static const _order = ['free', 'premium', 'gold', 'state'];
   static const _plans = {
     'free': (
       'Local',
@@ -51,10 +71,38 @@ class SubscriptionScreen extends ConsumerWidget {
     ),
   };
 
+  String? _saving;
+
+  Future<void> _choose(String businessId, String tier) async {
+    setState(() => _saving = tier);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final res = await SupabaseService.client
+          .rpc('choose_plan', params: {'p_business_id': businessId, 'p_tier': tier})
+          .timeout(const Duration(seconds: 15));
+      final ok = res is Map && res['success'] == true;
+      if (!ok) {
+        final msg = res is Map ? res['error']?.toString() : null;
+        throw Exception(msg ?? 'No se pudo cambiar el plan');
+      }
+      ref.invalidate(myBusinessProvider);
+      ref.invalidate(myBusinessesProvider);
+      messenger.showSnackBar(SnackBar(content: Text('¡Listo! Ya tienes el plan ${_plans[tier]!.$1}.')));
+    } catch (e) {
+      final text = e.toString().replaceFirst('Exception: ', '');
+      messenger.showSnackBar(SnackBar(
+        content: Text(text.contains('TimeoutException') ? 'Checa tu conexión y vuelve a intentar' : text),
+      ));
+    } finally {
+      if (mounted) setState(() => _saving = null);
+    }
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final business = ref.watch(myBusinessProvider);
-    final tier = business.valueOrNull?.subscriptionTier ?? 'free';
+  Widget build(BuildContext context) {
+    final business = ref.watch(myBusinessProvider).valueOrNull;
+    final free = ref.watch(plansFreeProvider).valueOrNull ?? false;
+    final tier = business?.subscriptionTier ?? 'free';
     final (name, reach, features) = _plans[tier] ?? _plans['free']!;
 
     return Scaffold(
@@ -71,84 +119,166 @@ class SubscriptionScreen extends ConsumerWidget {
                 colors: [Color(0xFF3B78FF), AppTheme.accentColor, Color(0xFF1A45B5)],
               ),
               borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(color: AppTheme.accentColor.withOpacity(0.25), blurRadius: 24, offset: const Offset(0, 10)),
-              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.18),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: const Text('PLAN ACTUAL',
-                      style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1)),
-                ),
-                const SizedBox(height: 14),
+                Text('PLAN ACTUAL',
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.75),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1)),
+                const SizedBox(height: 10),
                 Text(name,
                     style: const TextStyle(
                         fontFamily: 'Jakarta', color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 4),
-                Row(
+                Text('Alcance: $reach',
+                    style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
+              ],
+            ),
+          ),
+          if (free && business != null) ...[
+            const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(color: AppTheme.accentSoft, borderRadius: BorderRadius.circular(16)),
+              child: const Text.rich(
+                TextSpan(children: [
+                  TextSpan(
+                      text: 'Oferta de lanzamiento: todos los planes son gratis. ',
+                      style: TextStyle(fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                  TextSpan(text: 'Elige hasta dónde llegan tus avisos. Lo cambias cuando quieras.'),
+                ]),
+                style: TextStyle(fontSize: 14, height: 1.45, color: AppTheme.textSecondary),
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Text('Elige tu plan', style: TextStyle(fontFamily: 'Jakarta', fontSize: 18, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 12),
+            for (final t in _order)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _PlanOption(
+                  name: _plans[t]!.$1,
+                  reach: _plans[t]!.$2,
+                  features: _plans[t]!.$3,
+                  current: t == tier,
+                  saving: _saving == t,
+                  onChoose: _saving == null ? () => _choose(business.id, t) : null,
+                ),
+              ),
+          ] else ...[
+            const SizedBox(height: 24),
+            const Text('Incluye', style: TextStyle(fontFamily: 'Jakarta', fontSize: 18, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            _FeatureList(features: features),
+          ],
+          const SizedBox(height: 20),
+          const Text(
+            'El alcance es la distancia desde tu negocio a la que las personas reciben el aviso de tus '
+            'ofertas. Se aplica a todas tus promociones activas.',
+            style: TextStyle(color: AppTheme.textSecondary, fontSize: 13, height: 1.45),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FeatureList extends StatelessWidget {
+  const _FeatureList({required this.features});
+
+  final List<String> features;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (final f in features)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFE8EAF0)))),
+            child: Text(f, style: const TextStyle(fontSize: 14, color: AppTheme.textPrimary)),
+          ),
+      ],
+    );
+  }
+}
+
+class _PlanOption extends StatelessWidget {
+  const _PlanOption({
+    required this.name,
+    required this.reach,
+    required this.features,
+    required this.current,
+    required this.saving,
+    required this.onChoose,
+  });
+
+  final String name;
+  final String reach;
+  final List<String> features;
+  final bool current;
+  final bool saving;
+  final VoidCallback? onChoose;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: current ? AppTheme.accentColor : const Color(0xFFE8EAF0), width: current ? 1.6 : 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.radar_rounded, color: Colors.white, size: 18),
-                    const SizedBox(width: 6),
-                    Text('Alcance: $reach',
-                        style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
+                    Text(name,
+                        style: const TextStyle(
+                            fontFamily: 'Jakarta', fontSize: 17, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                    const SizedBox(height: 2),
+                    Text('$reach · Gratis',
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.accentDeep)),
                   ],
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          const Text('Incluye',
-              style: TextStyle(fontFamily: 'Jakarta', fontSize: 18, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-            decoration: BoxDecoration(
-              color: AppTheme.surfaceColor,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: AppTheme.softShadow,
-            ),
-            child: Column(
-              children: [
-                for (final f in features)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.check_circle_rounded, size: 20, color: AppTheme.accentColor),
-                        const SizedBox(width: 12),
-                        Expanded(child: Text(f, style: const TextStyle(fontSize: 14))),
-                      ],
+              ),
+              if (current)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  decoration: BoxDecoration(color: AppTheme.accentSoft, borderRadius: BorderRadius.circular(999)),
+                  child: const Text('Tu plan',
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppTheme.accentDeep)),
+                )
+              else
+                SizedBox(
+                  height: 40,
+                  child: ElevatedButton(
+                    onPressed: onChoose,
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(96, 40),
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
                     ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: AppTheme.inputFill, borderRadius: BorderRadius.circular(16)),
-            child: const Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.info_outline_rounded, size: 20, color: AppTheme.textSecondary),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'El alcance es la distancia desde tu negocio a la que las personas reciben el aviso de tus '
-                    'ofertas. Se aplica a todas tus promociones activas.',
-                    style: TextStyle(color: AppTheme.textSecondary, height: 1.4),
+                    child: saving
+                        ? const SizedBox(
+                            width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
+                        : const Text('Elegir'),
                   ),
                 ),
-              ],
-            ),
+            ],
           ),
+          const SizedBox(height: 10),
+          Text(features.join(' · '),
+              style: const TextStyle(fontSize: 13, height: 1.45, color: AppTheme.textSecondary)),
         ],
       ),
     );

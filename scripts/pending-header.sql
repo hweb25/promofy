@@ -14,6 +14,7 @@
 --   013  support messages, reports on promotions, super-admin panel
 --   014  business finder: prospects saved from the admin panel
 --   015  business page: menus, and a few words about the business on each deal
+--   016  launch offer: every plan free to choose (switch in the admin panel)
 --
 -- Generated from supabase/migrations/ by scripts/build-pending-sql.sh;
 -- edit the migrations, not this file.

@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  BarChart3, Bell, Check, ChevronDown, Globe2, MapPin, Menu, QrCode, Smartphone, Store, X, Zap,
+  Bell, ChevronDown, MapPin, Menu, QrCode, Store, X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { LangSwitch, tr, useLang } from "@/lib/i18n";
 import { BrandLogo, LogoMark } from "@/components/ui";
 import { PLANS } from "@/lib/plans";
+import { usePlansFree } from "@/lib/free-plans";
 import { AppShowcase } from "@/components/AppShowcase";
 
 const APK_URL = "https://github.com/hweb25/promofy/releases/latest/download/app-release.apk";
@@ -19,6 +20,7 @@ export default function Landing() {
   const t = (es: string, en: string) => (lang === "es" ? es : en);
   const [signedIn, setSignedIn] = useState(false);
   const [menu, setMenu] = useState(false);
+  const plansFree = usePlansFree();
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => setSignedIn(!!session));
@@ -118,7 +120,6 @@ export default function Landing() {
                 href="#app"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-primary-50 hover:bg-primary-100 text-primary-700 px-6 py-3.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
               >
-                <Smartphone className="w-4 h-4" />
                 {t("Bajar la app", "Get the app")}
               </a>
             </div>
@@ -147,16 +148,13 @@ export default function Landing() {
           />
           <div className="mt-14 grid md:grid-cols-3 gap-5">
             {[
-              { icon: Store, n: "01", title: t("Crea tu oferta", "Create your offer"), text: t("Elige una plantilla, sube una foto y define el descuento y el horario. Lista en un minuto.", "Pick a template, add a photo, set the discount and hours. Ready in a minute.") },
-              { icon: Bell, n: "02", title: t("Llega a quien está cerca", "Reach people nearby"), text: t("Cuando alguien entra en tu radio, recibe una notificación con la foto de la oferta y tu logo.", "When someone enters your radius they get a notification with the offer photo and your logo.") },
-              { icon: QrCode, n: "03", title: t("Canjea y mide", "Redeem and measure"), text: t("El cliente muestra su QR, tú lo escaneas y ves visitas, canjes y retorno en tu panel.", "The customer shows a QR, you scan it, and see visits, redemptions and ROI in your dashboard.") },
+              { n: "01", title: t("Crea tu oferta", "Create your offer"), text: t("Elige una plantilla, sube una foto y define el descuento y el horario. Lista en un minuto.", "Pick a template, add a photo, set the discount and hours. Ready in a minute.") },
+              { n: "02", title: t("Llega a quien está cerca", "Reach people nearby"), text: t("Cuando alguien entra en tu radio, recibe una notificación con la foto de la oferta y tu logo.", "When someone enters your radius they get a notification with the offer photo and your logo.") },
+              { n: "03", title: t("Canjea y mide", "Redeem and measure"), text: t("El cliente muestra su QR, tú lo escaneas y ves visitas, canjes y retorno en tu panel.", "The customer shows a QR, you scan it, and see visits, redemptions and ROI in your dashboard.") },
             ].map((s) => (
               <div key={s.n} className="relative rounded-[28px] bg-ink-50 p-8 hover:bg-primary-50 transition group">
-                <span className="absolute top-7 right-8 text-5xl font-semibold text-ink-100 group-hover:text-primary-100 transition">{s.n}</span>
-                <div className="w-12 h-12 rounded-2xl bg-ink-900 text-white flex items-center justify-center">
-                  <s.icon className="w-5 h-5" />
-                </div>
-                <h3 className="mt-6 text-xl">{s.title}</h3>
+                <span className="block text-sm font-semibold tabular-nums text-primary-600">{s.n}</span>
+                <h3 className="mt-4 text-xl">{s.title}</h3>
                 <p className="mt-2 text-ink-500 leading-relaxed">{s.text}</p>
               </div>
             ))}
@@ -173,8 +171,7 @@ export default function Landing() {
           />
           <div className="mt-14 grid md:grid-cols-6 gap-5">
             <div className="md:col-span-4 rounded-[28px] bg-ink-900 text-white p-8 md:p-10 relative overflow-hidden min-h-[320px]">
-              <MapPin className="w-7 h-7 text-primary-300" />
-              <h3 className="mt-5 text-2xl md:text-3xl max-w-md">{t("Notificaciones por cercanía, con foto", "Proximity notifications, with a photo")}</h3>
+              <h3 className="text-2xl md:text-3xl max-w-md">{t("Notificaciones por cercanía, con foto", "Proximity notifications, with a photo")}</h3>
               <p className="mt-3 text-white/60 max-w-md">{t("Tus clientes ven la foto de la oferta y tu logo directamente en su pantalla. Respetamos límites para no ser molestos.", "Customers see the offer photo and your logo right on their lock screen. Built-in limits keep it friendly, never spammy.")}</p>
               <div className="relative mt-8 max-w-sm rounded-3xl bg-white/10 backdrop-blur border border-white/15 p-3 flex gap-3 items-center">
                 <img src={img("1565299624946-b28f40a0ae38", 200)} alt="" className="w-14 h-14 rounded-2xl object-cover" />
@@ -185,10 +182,10 @@ export default function Landing() {
                 </div>
               </div>
             </div>
-            <Feature className="md:col-span-2" icon={QrCode} title={t("Canje con QR", "QR redemption")} text={t("Cada cliente recibe un código único. Escanéalo con tu móvil o la cámara del panel.", "Every customer gets a unique code. Scan it with your phone or the dashboard camera.")} />
-            <Feature className="md:col-span-2" icon={BarChart3} title={t("Analítica en vivo", "Live analytics")} text={t("Vistas, clics, canjes y retorno de inversión por oferta y por día.", "Views, clicks, redemptions and ROI per offer and per day.")} />
-            <Feature className="md:col-span-2" icon={Zap} title={t("Plantillas listas", "Ready templates")} text={t("2×1, happy hour, descuento de apertura… publica en segundos.", "2-for-1, happy hour, grand-opening discount… publish in seconds.")} />
-            <Feature className="md:col-span-2" icon={Globe2} title={t("Español e inglés", "Spanish & English")} text={t("El panel y la app hablan tu idioma y el de tus clientes.", "The dashboard and app speak your language and your customers'.")} />
+            <Feature className="md:col-span-2" title={t("Canje con QR", "QR redemption")} text={t("Cada cliente recibe un código único. Escanéalo con tu móvil o la cámara del panel.", "Every customer gets a unique code. Scan it with your phone or the dashboard camera.")} />
+            <Feature className="md:col-span-2" title={t("Analítica en vivo", "Live analytics")} text={t("Vistas, clics, canjes y retorno de inversión por oferta y por día.", "Views, clicks, redemptions and ROI per offer and per day.")} />
+            <Feature className="md:col-span-2" title={t("Plantillas listas", "Ready templates")} text={t("2×1, happy hour, descuento de apertura… publica en segundos.", "2-for-1, happy hour, grand-opening discount… publish in seconds.")} />
+            <Feature className="md:col-span-2" title={t("Español e inglés", "Spanish & English")} text={t("El panel y la app hablan tu idioma y el de tus clientes.", "The dashboard and app speak your language and your customers'.")} />
           </div>
         </div>
       </section>
@@ -213,8 +210,7 @@ export default function Landing() {
                 t("Mapa abierto con todos los negocios cercanos", "Open map with every nearby business"),
                 t("Canje con un toque, sin imprimir cupones", "One-tap redemption, no printed coupons"),
               ].map((x) => (
-                <li key={x} className="flex items-center gap-3 font-medium">
-                  <span className="w-6 h-6 rounded-full bg-primary-500 text-white flex items-center justify-center"><Check className="w-3.5 h-3.5" /></span>
+                <li key={x} className="border-l-2 border-primary-500 pl-4 font-medium">
                   {x}
                 </li>
               ))}
@@ -265,14 +261,23 @@ export default function Landing() {
                   </span>
                 )}
                 <span className={"inline-flex self-start items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold " + (p.popular ? "bg-white/10 text-primary-200" : "bg-primary-50 text-primary-600")}>
-                  <MapPin className="w-3.5 h-3.5" /> {tr(p.reach)}
+                  {tr(p.reach)}
                 </span>
                 <h3 className="mt-4 text-lg">{tr(p.name)}</h3>
                 <p className={"mt-1 text-sm " + (p.popular ? "text-white/60" : "text-ink-500")}>{tr(p.blurb)}</p>
-                <div className="mt-6 flex items-end gap-1">
-                  <span className="text-5xl font-semibold tracking-tight">{p.price === 0 ? t("Gratis", "Free") : `$${p.price}`}</span>
-                  {p.price > 0 && <span className={"pb-1.5 text-sm " + (p.popular ? "text-white/60" : "text-ink-400")}>USD {t("/mes", "/month")}</span>}
-                </div>
+                {plansFree && p.price > 0 ? (
+                  <div className="mt-6 flex items-end gap-2">
+                    <span className="text-5xl font-semibold tracking-tight">{t("Gratis", "Free")}</span>
+                    <span className={"pb-1.5 text-sm line-through whitespace-nowrap " + (p.popular ? "text-white/40" : "text-ink-300")}>
+                      ${p.price}{t("/mes", "/month")}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="mt-6 flex items-end gap-1">
+                    <span className="text-5xl font-semibold tracking-tight">{p.price === 0 ? t("Gratis", "Free") : `$${p.price}`}</span>
+                    {p.price > 0 && <span className={"pb-1.5 text-sm " + (p.popular ? "text-white/60" : "text-ink-400")}>USD {t("/mes", "/month")}</span>}
+                  </div>
+                )}
                 <Link
                   href={signedIn ? "/dashboard/subscription" : "/auth?mode=signup"}
                   className={
@@ -280,12 +285,13 @@ export default function Landing() {
                     (p.popular ? "bg-primary-500 hover:bg-primary-600 text-white" : "bg-ink-900 hover:bg-ink-700 text-white")
                   }
                 >
-                  {p.price === 0 ? t("Empieza gratis", "Start free") : t("Elegir {plan}", "Choose {plan}").replace("{plan}", tr(p.name))}
+                  {p.price === 0
+                    ? t("Empieza gratis", "Start free")
+                    : (plansFree ? t("{plan} gratis", "{plan} for free") : t("Elegir {plan}", "Choose {plan}")).replace("{plan}", tr(p.name))}
                 </Link>
-                <ul className="mt-8 space-y-3 text-sm">
+                <ul className={"mt-8 border-t divide-y text-sm " + (p.popular ? "border-white/10 divide-white/10" : "border-ink-200/70 divide-ink-200/70")}>
                   {p.features.map((f) => (
-                    <li key={f} className="flex items-start gap-3">
-                      <Check className={"w-4 h-4 mt-0.5 shrink-0 " + (p.popular ? "text-primary-300" : "text-primary-600")} />
+                    <li key={f} className="py-2.5">
                       {tr(f)}
                     </li>
                   ))}
@@ -294,7 +300,9 @@ export default function Landing() {
             ))}
           </div>
           <p className="mt-8 text-center text-sm text-ink-400">
-            {t("Precios en dólares estadounidenses. Pago seguro con Stripe.", "Prices in US dollars. Secure payment with Stripe.")}
+            {plansFree
+              ? t("Oferta de lanzamiento: todos los planes gratis por tiempo limitado, sin tarjeta.", "Launch offer: every plan free for a limited time, no card needed.")
+              : t("Precios en dólares estadounidenses. Pago seguro con Stripe.", "Prices in US dollars. Secure payment with Stripe.")}
           </p>
         </div>
       </section>
@@ -376,13 +384,10 @@ function SectionHead({ title, text }: { eyebrow?: string; title: string; text?: 
   );
 }
 
-function Feature({ icon: Icon, title, text, className = "" }: { icon: any; title: string; text: string; className?: string }) {
+function Feature({ title, text, className = "" }: { title: string; text: string; className?: string }) {
   return (
     <div className={"rounded-[28px] bg-ink-50 p-8 hover:bg-primary-50 transition " + className}>
-      <div className="w-12 h-12 rounded-2xl bg-white text-primary-600 flex items-center justify-center shadow-sm">
-        <Icon className="w-5 h-5" />
-      </div>
-      <h3 className="mt-6 text-xl">{title}</h3>
+      <h3 className="text-xl">{title}</h3>
       <p className="mt-2 text-ink-500 leading-relaxed">{text}</p>
     </div>
   );
