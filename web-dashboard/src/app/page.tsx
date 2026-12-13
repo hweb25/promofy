@@ -2,15 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  Bell, ChevronDown, MapPin, Menu, QrCode, Store, X,
-} from "lucide-react";
+import { BarChart3, ChevronDown, Lock, Menu, QrCode, Ticket, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { LangSwitch, tr, useLang } from "@/lib/i18n";
-import { BrandLogo, LogoMark } from "@/components/ui";
+import { BrandLogo } from "@/components/ui";
 import { PLANS } from "@/lib/plans";
 import { usePlansFree } from "@/lib/free-plans";
-import { AppShowcase } from "@/components/AppShowcase";
+import { AppShowcase, PhoneShot } from "@/components/AppShowcase";
 
 const APK_URL = "https://github.com/hweb25/promofy/releases/latest/download/app-release.apk";
 const img = (id: string, w = 800) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=80&w=${w}`;
@@ -29,45 +27,45 @@ export default function Landing() {
   const nav = [
     { href: "#como-funciona", label: t("Cómo funciona", "How it works") },
     { href: "#funciones", label: t("Funciones", "Features") },
+    { href: "#panel", label: t("Panel", "Dashboard") },
     { href: "#app", label: t("La app", "The app") },
-    { href: "#pantallas", label: t("Pantallas", "Screens") },
     { href: "#precios", label: t("Precios", "Pricing") },
     { href: "#faq", label: t("Preguntas", "FAQ") },
   ];
 
   return (
-    <div className="bg-white text-ink-900 overflow-x-hidden">
+    <div className="bg-white text-black overflow-x-hidden selection:bg-neutral-200">
       {/* ---------- Nav ---------- */}
-      <header className="fixed top-0 inset-x-0 z-50 bg-white/85 backdrop-blur-xl border-b border-navy-900/[0.06]">
+      <header className="fixed top-0 inset-x-0 z-50 bg-white/85 backdrop-blur-xl border-b border-black/[0.06]">
         <div className="mx-auto max-w-6xl px-5 md:px-6 h-16 md:h-[72px] flex items-center gap-3">
           <Link href="/" aria-label="Promofy">
-            <BrandLogo size="sm" />
+            <BrandLogo size="sm" mono />
           </Link>
           <nav className="hidden lg:flex items-center gap-1 mx-auto">
             {nav.map((n) => (
-              <a key={n.href} href={n.href} className="px-3.5 py-2 rounded-full text-sm font-medium text-navy-600 hover:text-navy-900 hover:bg-navy-900/[0.04] transition-colors">
+              <a key={n.href} href={n.href} className="px-3.5 py-2 rounded-full text-sm font-medium text-neutral-600 hover:text-black hover:bg-black/[0.04] transition-colors">
                 {n.label}
               </a>
             ))}
           </nav>
           <div className="ml-auto lg:ml-0 flex items-center gap-2">
-            <LangSwitch className="hidden sm:inline-flex border border-navy-900/10" />
+            <LangSwitch className="hidden sm:inline-flex border border-black/10" />
             {signedIn ? (
-              <Link href="/dashboard" className="rounded-full bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold px-4 py-2.5 transition-colors">
+              <Link href="/dashboard" className="rounded-full bg-black hover:bg-neutral-800 text-white text-sm font-semibold px-4 py-2.5 transition-colors">
                 {t("Ir al panel", "Open dashboard")}
               </Link>
             ) : (
               <>
-                <Link href="/auth" className="hidden sm:block rounded-full text-navy-700 hover:text-navy-900 text-sm font-semibold px-3 py-2">
+                <Link href="/auth" className="hidden sm:block rounded-full text-neutral-700 hover:text-black text-sm font-semibold px-3 py-2">
                   {t("Entrar", "Sign in")}
                 </Link>
-                <Link href="/auth?mode=signup" className="rounded-full bg-primary-500 hover:bg-primary-600 text-white text-sm font-semibold px-4 py-2.5 transition-colors">
+                <Link href="/auth?mode=signup" className="rounded-full bg-black hover:bg-neutral-800 text-white text-sm font-semibold px-4 py-2.5 transition-colors">
                   {t("Empieza gratis", "Start free")}
                 </Link>
               </>
             )}
             <button
-              className="lg:hidden w-10 h-10 rounded-full border border-navy-900/10 text-navy-900 flex items-center justify-center"
+              className="lg:hidden w-10 h-10 rounded-full border border-black/10 text-black flex items-center justify-center"
               onClick={() => setMenu(!menu)}
               aria-label={menu ? t("Cerrar menú", "Close menu") : t("Abrir menú", "Open menu")}
               aria-expanded={menu}
@@ -77,15 +75,15 @@ export default function Landing() {
           </div>
         </div>
         {menu && (
-          <div className="lg:hidden border-t border-navy-900/[0.06] bg-white px-5 pb-5 pt-2">
+          <div className="lg:hidden border-t border-black/[0.06] bg-white px-5 pb-5 pt-2">
             {nav.map((n) => (
-              <a key={n.href} href={n.href} onClick={() => setMenu(false)} className="block py-3 text-lg font-semibold text-navy-900 border-b border-navy-900/[0.06]">
+              <a key={n.href} href={n.href} onClick={() => setMenu(false)} className="block py-3 text-lg font-semibold text-black border-b border-black/[0.06]">
                 {n.label}
               </a>
             ))}
             <div className="flex items-center justify-between pt-4">
-              <LangSwitch className="border border-navy-900/10" />
-              {!signedIn && <Link href="/auth" className="text-sm font-semibold text-navy-700">{t("Entrar", "Sign in")}</Link>}
+              <LangSwitch className="border border-black/10" />
+              {!signedIn && <Link href="/auth" className="text-sm font-semibold text-neutral-700">{t("Entrar", "Sign in")}</Link>}
             </div>
           </div>
         )}
@@ -95,7 +93,7 @@ export default function Landing() {
       <section className="relative pt-24 md:pt-36 pb-24 md:pb-28">
         <div className="mx-auto max-w-6xl px-5 md:px-6 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:grid-rows-[1fr_1fr] lg:gap-x-20">
           <div className="max-w-xl lg:col-start-1 lg:row-start-1 lg:self-end">
-            <h1 className="text-[44px] leading-[1.02] sm:text-6xl lg:text-[74px] lg:leading-[0.98] font-semibold tracking-[-0.042em] text-navy-900 [text-wrap:balance]">
+            <h1 className="text-[44px] leading-[1.02] sm:text-6xl lg:text-[74px] lg:leading-[0.98] font-semibold tracking-[-0.042em] text-black [text-wrap:balance]">
               {t("Tu oferta, en el celular de quien va pasando.", "Your offer, on the phone of everyone walking by.")}
             </h1>
           </div>
@@ -103,7 +101,7 @@ export default function Landing() {
             <StreetMoment t={t} />
           </div>
           <div className="max-w-xl mt-20 lg:mt-0 lg:col-start-1 lg:row-start-2 lg:self-start">
-            <p className="lg:mt-6 text-[17px] md:text-lg leading-[1.65] text-navy-600 max-w-[33rem]">
+            <p className="lg:mt-6 text-[17px] md:text-lg leading-[1.65] text-neutral-600 max-w-[33rem]">
               {t(
                 "Publica un 2×1 o un descuento y Promofy le avisa a la gente que está a unas cuadras de tu negocio, con foto y todo. Lo canjean en caja con un QR y tú ves cuántos llegaron.",
                 "Post a 2-for-1 or a discount and Promofy alerts people a few blocks from your business, photo included. They redeem it at the counter with a QR code and you see how many came in."
@@ -112,25 +110,25 @@ export default function Landing() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 href={signedIn ? "/dashboard" : "/auth?mode=signup"}
-                className="inline-flex items-center justify-center rounded-full bg-primary-500 hover:bg-primary-600 text-white px-6 py-3.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+                className="inline-flex items-center justify-center rounded-full bg-black hover:bg-neutral-800 text-white px-6 py-3.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
               >
                 {signedIn ? t("Ir al panel", "Open dashboard") : t("Publica tu primera oferta", "Post your first offer")}
               </Link>
               <a
                 href="#app"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-primary-50 hover:bg-primary-100 text-primary-700 px-6 py-3.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-neutral-100 hover:bg-neutral-200 text-black px-6 py-3.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
               >
                 {t("Bajar la app", "Get the app")}
               </a>
             </div>
-            <p className="mt-4 text-sm text-navy-600">{t("Gratis para llegar a 2 km. No te pedimos tarjeta.", "Free up to 2 km. No card needed.")}</p>
+            <p className="mt-4 text-sm text-neutral-500">{t("Gratis para llegar a 2 km. No te pedimos tarjeta.", "Free up to 2 km. No card needed.")}</p>
           </div>
         </div>
       </section>
 
       {/* ---------- Who it's for ---------- */}
       <section className="mx-auto max-w-6xl px-5 md:px-6">
-        <p className="border-y border-navy-900/[0.07] py-6 text-center text-[15px] md:text-base text-navy-600 [text-wrap:balance]">
+        <p className="border-y border-black/[0.07] py-6 text-center text-[15px] md:text-base text-neutral-600 [text-wrap:balance]">
           {t(
             "Para taquerías, cafés, bares, panaderías, estéticas, gimnasios y tiendas de tu colonia.",
             "For taquerías, cafés, bars, bakeries, salons, gyms and shops in your neighbourhood."
@@ -152,10 +150,10 @@ export default function Landing() {
               { n: "02", title: t("Llega a quien está cerca", "Reach people nearby"), text: t("Cuando alguien entra en tu radio, recibe una notificación con la foto de la oferta y tu logo.", "When someone enters your radius they get a notification with the offer photo and your logo.") },
               { n: "03", title: t("Canjea y mide", "Redeem and measure"), text: t("El cliente muestra su QR, tú lo escaneas y ves visitas, canjes y retorno en tu panel.", "The customer shows a QR, you scan it, and see visits, redemptions and ROI in your dashboard.") },
             ].map((s) => (
-              <div key={s.n} className="relative rounded-[28px] bg-ink-50 p-8 hover:bg-primary-50 transition group">
-                <span className="block text-sm font-semibold tabular-nums text-primary-600">{s.n}</span>
+              <div key={s.n} className="relative rounded-[28px] bg-neutral-100 p-8 hover:bg-neutral-200/70 transition group">
+                <span className="inline-flex w-9 h-9 items-center justify-center rounded-full bg-black text-white text-sm font-semibold tabular-nums">{s.n}</span>
                 <h3 className="mt-4 text-xl">{s.title}</h3>
-                <p className="mt-2 text-ink-500 leading-relaxed">{s.text}</p>
+                <p className="mt-2 text-neutral-600 leading-relaxed">{s.text}</p>
               </div>
             ))}
           </div>
@@ -170,7 +168,7 @@ export default function Landing() {
             title={t("Todo lo que necesitas para llenar tu local", "Everything you need to fill your venue")}
           />
           <div className="mt-14 grid md:grid-cols-6 gap-5">
-            <div className="md:col-span-4 rounded-[28px] bg-ink-900 text-white p-8 md:p-10 relative overflow-hidden min-h-[320px]">
+            <div className="md:col-span-4 rounded-[28px] bg-black text-white p-8 md:p-10 relative overflow-hidden min-h-[320px]">
               <h3 className="text-2xl md:text-3xl max-w-md">{t("Notificaciones por cercanía, con foto", "Proximity notifications, with a photo")}</h3>
               <p className="mt-3 text-white/60 max-w-md">{t("Tus clientes ven la foto de la oferta y tu logo directamente en su pantalla. Respetamos límites para no ser molestos.", "Customers see the offer photo and your logo right on their lock screen. Built-in limits keep it friendly, never spammy.")}</p>
               <div className="relative mt-8 max-w-sm rounded-3xl bg-white/10 backdrop-blur border border-white/15 p-3 flex gap-3 items-center">
@@ -190,15 +188,22 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* ---------- The business dashboard ---------- */}
+      <DashboardShowcase t={t} href={signedIn ? "/dashboard" : "/auth?mode=signup"} signedIn={signedIn} />
+
       {/* ---------- The app ---------- */}
-      <section id="app" className="scroll-mt-24 py-24 md:py-28 bg-ink-50">
+      <section id="app" className="scroll-mt-24 py-24 md:py-28 bg-neutral-100">
         <div className="mx-auto max-w-6xl px-6 grid lg:grid-cols-2 gap-14 items-center">
           <div className="order-2 lg:order-1 flex justify-center">
-            <DealsPhone t={t} />
+            <PhoneShot
+              src="/landing/app-home.webp"
+              alt={t("Pantalla de inicio de la app de Promofy con ofertas cerca", "Promofy app home screen with deals nearby")}
+              className="w-[290px]"
+            />
           </div>
           <div className="order-1 lg:order-2">
-            <h2 className="text-4xl md:text-5xl tracking-[-0.035em] text-navy-900">{t("Una app que les encanta abrir", "An app people love to open")}</h2>
-            <p className="mt-5 text-lg text-ink-500 leading-relaxed">
+            <h2 className="text-4xl md:text-5xl tracking-[-0.035em] text-black">{t("Una app que les encanta abrir", "An app people love to open")}</h2>
+            <p className="mt-5 text-lg text-neutral-600 leading-relaxed">
               {t(
                 "Eligen su ciudad e intereses y solo ven lo que les gusta. Fotos grandes, mapa de ofertas y desliza entre negocios.",
                 "People choose their city and interests and only see what they like. Big photos, an offers map, and swipe between businesses."
@@ -210,23 +215,23 @@ export default function Landing() {
                 t("Mapa abierto con todos los negocios cercanos", "Open map with every nearby business"),
                 t("Canje con un toque, sin imprimir cupones", "One-tap redemption, no printed coupons"),
               ].map((x) => (
-                <li key={x} className="border-l-2 border-primary-500 pl-4 font-medium">
+                <li key={x} className="border-l-2 border-black pl-4 font-medium">
                   {x}
                 </li>
               ))}
             </ul>
             <div className="mt-9 flex flex-wrap gap-3">
-              <a href={APK_URL} className="inline-flex items-center gap-3 rounded-2xl bg-ink-900 hover:bg-ink-700 text-white px-5 py-3 transition">
+              <a href={APK_URL} className="inline-flex items-center gap-3 rounded-2xl bg-black hover:bg-neutral-800 text-white px-5 py-3 transition">
                 <AndroidIcon />
                 <span className="text-left leading-tight">
                   <span className="block text-[11px] text-white/60">{t("Descarga para", "Download for")}</span>
                   <span className="block font-bold">Android</span>
                 </span>
               </a>
-              <span className="inline-flex items-center gap-3 rounded-2xl bg-white border border-ink-200 text-ink-900 px-5 py-3">
+              <span className="inline-flex items-center gap-3 rounded-2xl bg-white border border-neutral-200 text-black px-5 py-3">
                 <AppleIcon />
                 <span className="text-left leading-tight">
-                  <span className="block text-[11px] text-ink-400">{t("Muy pronto en", "Coming soon to")}</span>
+                  <span className="block text-[11px] text-neutral-500">{t("Muy pronto en", "Coming soon to")}</span>
                   <span className="block font-bold">App Store</span>
                 </span>
               </span>
@@ -252,44 +257,44 @@ export default function Landing() {
                 key={p.tier}
                 className={
                   "relative rounded-[28px] p-8 flex flex-col " +
-                  (p.popular ? "bg-ink-900 text-white shadow-2xl shadow-primary-900/30 md:-translate-y-3" : "bg-ink-50")
+                  (p.popular ? "bg-black text-white shadow-2xl shadow-black/25 md:-translate-y-3" : "bg-neutral-100")
                 }
               >
                 {p.popular && (
-                  <span className="absolute -top-3 left-8 rounded-full bg-primary-500 px-3 py-1 text-xs font-semibold text-white">
+                  <span className="absolute -top-3 left-8 rounded-full bg-white px-3 py-1 text-xs font-semibold text-black ring-1 ring-black/10 shadow-sm">
                     {t("Más popular", "Most popular")}
                   </span>
                 )}
-                <span className={"inline-flex self-start items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold " + (p.popular ? "bg-white/10 text-primary-200" : "bg-primary-50 text-primary-600")}>
+                <span className={"inline-flex self-start items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold " + (p.popular ? "bg-white/10 text-white/80" : "bg-white text-black")}>
                   {tr(p.reach)}
                 </span>
                 <h3 className="mt-4 text-lg">{tr(p.name)}</h3>
-                <p className={"mt-1 text-sm " + (p.popular ? "text-white/60" : "text-ink-500")}>{tr(p.blurb)}</p>
+                <p className={"mt-1 text-sm " + (p.popular ? "text-white/60" : "text-neutral-600")}>{tr(p.blurb)}</p>
                 {plansFree && p.price > 0 ? (
                   <div className="mt-6 flex items-end gap-2">
                     <span className="text-5xl font-semibold tracking-tight">{t("Gratis", "Free")}</span>
-                    <span className={"pb-1.5 text-sm line-through whitespace-nowrap " + (p.popular ? "text-white/40" : "text-ink-300")}>
+                    <span className={"pb-1.5 text-sm line-through whitespace-nowrap " + (p.popular ? "text-white/40" : "text-neutral-400")}>
                       ${p.price}{t("/mes", "/month")}
                     </span>
                   </div>
                 ) : (
                   <div className="mt-6 flex items-end gap-1">
                     <span className="text-5xl font-semibold tracking-tight">{p.price === 0 ? t("Gratis", "Free") : `$${p.price}`}</span>
-                    {p.price > 0 && <span className={"pb-1.5 text-sm " + (p.popular ? "text-white/60" : "text-ink-400")}>USD {t("/mes", "/month")}</span>}
+                    {p.price > 0 && <span className={"pb-1.5 text-sm " + (p.popular ? "text-white/60" : "text-neutral-500")}>USD {t("/mes", "/month")}</span>}
                   </div>
                 )}
                 <Link
                   href={signedIn ? "/dashboard/subscription" : "/auth?mode=signup"}
                   className={
                     "mt-7 rounded-full py-3 text-center font-semibold transition " +
-                    (p.popular ? "bg-primary-500 hover:bg-primary-600 text-white" : "bg-ink-900 hover:bg-ink-700 text-white")
+                    (p.popular ? "bg-white hover:bg-neutral-200 text-black" : "bg-black hover:bg-neutral-800 text-white")
                   }
                 >
                   {p.price === 0
                     ? t("Empieza gratis", "Start free")
                     : (plansFree ? t("{plan} gratis", "{plan} for free") : t("Elegir {plan}", "Choose {plan}")).replace("{plan}", tr(p.name))}
                 </Link>
-                <ul className={"mt-8 border-t divide-y text-sm " + (p.popular ? "border-white/10 divide-white/10" : "border-ink-200/70 divide-ink-200/70")}>
+                <ul className={"mt-8 border-t divide-y text-sm " + (p.popular ? "border-white/10 divide-white/10" : "border-black/[0.08] divide-black/[0.08]")}>
                   {p.features.map((f) => (
                     <li key={f} className="py-2.5">
                       {tr(f)}
@@ -299,7 +304,7 @@ export default function Landing() {
               </div>
             ))}
           </div>
-          <p className="mt-8 text-center text-sm text-ink-400">
+          <p className="mt-8 text-center text-sm text-neutral-500">
             {plansFree
               ? t("Oferta de lanzamiento: todos los planes gratis por tiempo limitado, sin tarjeta.", "Launch offer: every plan free for a limited time, no card needed.")
               : t("Precios en dólares estadounidenses. Pago seguro con Stripe.", "Prices in US dollars. Secure payment with Stripe.")}
@@ -320,12 +325,12 @@ export default function Landing() {
               [t("¿Puedo cancelar en cualquier momento?", "Can I cancel any time?"), t("Sí. Los planes son mensuales y puedes cambiar o cancelar desde el panel.", "Yes. Plans are monthly and you can change or cancel from the dashboard.")],
               [t("¿En qué ciudades funciona?", "Which cities does it work in?"), t("En cualquier lugar: la cercanía se calcula con GPS. Empezamos en las principales ciudades de México.", "Anywhere: proximity is based on GPS. We're starting in Mexico's main cities.")],
             ].map(([q, a]) => (
-              <details key={q} className="group rounded-3xl bg-ink-50 open:bg-primary-50 transition">
+              <details key={q} className="group rounded-3xl bg-neutral-100 open:bg-neutral-200/60 transition">
                 <summary className="flex items-center justify-between gap-4 cursor-pointer list-none px-6 py-5 font-bold">
                   {q}
-                  <ChevronDown className="w-5 h-5 shrink-0 text-ink-400 group-open:rotate-180 transition" />
+                  <ChevronDown className="w-5 h-5 shrink-0 text-neutral-500 group-open:rotate-180 transition" />
                 </summary>
-                <p className="px-6 pb-6 -mt-1 text-ink-500 leading-relaxed">{a}</p>
+                <p className="px-6 pb-6 -mt-1 text-neutral-600 leading-relaxed">{a}</p>
               </details>
             ))}
           </div>
@@ -336,7 +341,7 @@ export default function Landing() {
       <section className="px-4 pb-6">
         <div className="relative mx-auto max-w-6xl rounded-[36px] overflow-hidden text-white">
           <img src="/landing/tianguis.jpg" alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-          <div className="absolute inset-0 bg-gradient-to-r from-navy-900/90 via-navy-900/65 to-navy-900/10" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/10" />
           <div className="relative px-8 md:px-14 py-16 md:py-24 max-w-2xl">
             <h2 className="text-4xl md:text-[56px] md:leading-[1.02] tracking-[-0.04em] [text-wrap:balance]">
               {t("Tu próxima venta está a 100 metros.", "Your next sale is 100 metres away.")}
@@ -346,7 +351,7 @@ export default function Landing() {
             </p>
             <Link
               href={signedIn ? "/dashboard" : "/auth?mode=signup"}
-              className="mt-8 inline-flex items-center rounded-full bg-white hover:bg-primary-50 text-navy-900 px-7 py-4 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy-900"
+              className="mt-8 inline-flex items-center rounded-full bg-white hover:bg-neutral-200 text-black px-7 py-4 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
             >
               {signedIn ? t("Ir al panel", "Open dashboard") : t("Publica tu primera oferta", "Post your first offer")}
             </Link>
@@ -355,12 +360,12 @@ export default function Landing() {
       </section>
 
       {/* ---------- Footer ---------- */}
-      <footer className="border-t border-ink-100 bg-ink-50/60">
+      <footer className="border-t border-neutral-200 bg-neutral-50">
         <div className="mx-auto max-w-6xl px-6 pt-14 pb-8">
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
             <div className="col-span-2 md:col-span-1 max-w-xs">
-              <BrandLogo size="sm" />
-              <p className="mt-4 text-sm leading-relaxed text-ink-500">
+              <BrandLogo size="sm" mono />
+              <p className="mt-4 text-sm leading-relaxed text-neutral-600">
                 {t(
                   "Ofertas de los negocios de tu zona, en tu celular cuando estás cerca.",
                   "Deals from businesses around you, on your phone when you're nearby."
@@ -370,24 +375,24 @@ export default function Landing() {
 
             <FooterColumn title={t("Producto", "Product")}>
               {nav.map((n) => (
-                <a key={n.href} href={n.href} className="hover:text-ink-900">{n.label}</a>
+                <a key={n.href} href={n.href} className="hover:text-black">{n.label}</a>
               ))}
             </FooterColumn>
 
             <FooterColumn title={t("Negocios", "Businesses")}>
-              <Link href="/auth" className="hover:text-ink-900">{t("Iniciar sesión", "Sign in")}</Link>
-              <Link href="/auth?mode=signup" className="hover:text-ink-900">{t("Crear cuenta", "Create account")}</Link>
-              <a href="#precios" className="hover:text-ink-900">{t("Planes", "Plans")}</a>
+              <Link href="/auth" className="hover:text-black">{t("Iniciar sesión", "Sign in")}</Link>
+              <Link href="/auth?mode=signup" className="hover:text-black">{t("Crear cuenta", "Create account")}</Link>
+              <a href="#precios" className="hover:text-black">{t("Planes", "Plans")}</a>
             </FooterColumn>
 
             <FooterColumn title={t("Ayuda", "Help")}>
-              <Link href="/soporte" className="hover:text-ink-900">{t("Soporte", "Support")}</Link>
-              <Link href="/privacidad" className="hover:text-ink-900">{t("Privacidad", "Privacy")}</Link>
-              <Link href="/terminos" className="hover:text-ink-900">{t("Términos", "Terms")}</Link>
+              <Link href="/soporte" className="hover:text-black">{t("Soporte", "Support")}</Link>
+              <Link href="/privacidad" className="hover:text-black">{t("Privacidad", "Privacy")}</Link>
+              <Link href="/terminos" className="hover:text-black">{t("Términos", "Terms")}</Link>
             </FooterColumn>
           </div>
 
-          <div className="mt-12 pt-6 border-t border-ink-100 text-xs text-ink-400">
+          <div className="mt-12 pt-6 border-t border-neutral-200 text-xs text-neutral-500">
             © {new Date().getFullYear()} Promofy. {t("Todos los derechos reservados.", "All rights reserved.")}
           </div>
         </div>
@@ -401,8 +406,8 @@ export default function Landing() {
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-900">{title}</div>
-      <div className="mt-4 flex flex-col gap-3 text-sm text-ink-500">{children}</div>
+      <div className="text-xs font-semibold uppercase tracking-[0.12em] text-black">{title}</div>
+      <div className="mt-4 flex flex-col gap-3 text-sm text-neutral-600">{children}</div>
     </div>
   );
 }
@@ -410,28 +415,133 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
 function SectionHead({ title, text }: { eyebrow?: string; title: string; text?: string }) {
   return (
     <div className="text-center max-w-2xl mx-auto">
-      <h2 className="text-4xl md:text-5xl tracking-[-0.035em] text-navy-900 [text-wrap:balance]">{title}</h2>
-      {text && <p className="mt-4 text-lg text-navy-600 [text-wrap:balance]">{text}</p>}
+      <h2 className="text-4xl md:text-5xl tracking-[-0.035em] text-black [text-wrap:balance]">{title}</h2>
+      {text && <p className="mt-4 text-lg text-neutral-600 [text-wrap:balance]">{text}</p>}
     </div>
   );
 }
 
 function Feature({ title, text, className = "" }: { title: string; text: string; className?: string }) {
   return (
-    <div className={"rounded-[28px] bg-ink-50 p-8 hover:bg-primary-50 transition " + className}>
+    <div className={"rounded-[28px] bg-neutral-100 p-8 hover:bg-neutral-200/70 transition " + className}>
       <h3 className="text-xl">{title}</h3>
-      <p className="mt-2 text-ink-500 leading-relaxed">{text}</p>
+      <p className="mt-2 text-neutral-600 leading-relaxed">{text}</p>
     </div>
   );
 }
 
-/** Phone frame. */
-function Phone({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+type T = (es: string, en: string) => string;
+
+/** The business dashboard: a dark band with real screens of the panel. */
+function DashboardShowcase({ t, href, signedIn }: { t: T; href: string; signedIn: boolean }) {
+  const parts = [
+    {
+      icon: Ticket,
+      src: "/landing/dash-promotions.webp",
+      title: t("Tus promociones", "Your promotions"),
+      text: t("Créalas, prográmalas o páusalas, y mira cuántos cupones van usados de cada una.", "Create, schedule or pause them, and see how many coupons of each have been used."),
+      alt: t("Página de promociones del panel con tarjetas de cada oferta", "Dashboard promotions page with a card for each offer"),
+    },
+    {
+      icon: BarChart3,
+      src: "/landing/dash-analytics.webp",
+      title: t("Estadísticas", "Analytics"),
+      text: t("Alcance, aperturas, canjes y visitas en tienda, día por día.", "Reach, opens, claims and in-store visits, day by day."),
+      alt: t("Estadísticas del panel con alcance, aperturas y una gráfica de 30 días", "Dashboard analytics with reach, opens and a 30-day chart"),
+    },
+    {
+      icon: QrCode,
+      src: "/landing/dash-redeem.webp",
+      title: t("Validar códigos", "Validate codes"),
+      text: t("Escanea el QR del cliente con la cámara o escribe su código de 8 caracteres.", "Scan the customer's QR with the camera or type their 8-character code."),
+      alt: t("Pantalla para validar códigos con la lista de códigos recientes", "Code validation screen with the list of recent codes"),
+    },
+  ];
   return (
-    <div className={"relative w-[290px] h-[590px] rounded-[48px] bg-ink-950 p-[10px] shadow-2xl shadow-black/40 ring-1 ring-white/10 " + className}>
-      <div className="absolute top-[18px] left-1/2 -translate-x-1/2 w-24 h-6 rounded-full bg-black z-20" />
-      <div className="relative w-full h-full rounded-[38px] overflow-hidden bg-[#F2F3F5]">{children}</div>
-    </div>
+    <section id="panel" className="scroll-mt-16 md:scroll-mt-[72px] bg-black text-white py-24 md:py-32 overflow-hidden">
+      <div className="mx-auto max-w-6xl px-6">
+        <div className="flex flex-col lg:flex-row lg:items-end gap-8 lg:gap-16">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold text-white/50">{t("Panel para negocios", "Business dashboard")}</p>
+            <h2 className="mt-3 text-4xl md:text-[56px] md:leading-[1.02] tracking-[-0.04em] [text-wrap:balance]">
+              {t("Todo tu negocio, en un solo panel.", "Your whole business, in one dashboard.")}
+            </h2>
+            <p className="mt-5 text-lg text-white/60 max-w-xl">
+              {t(
+                "Crea promociones, mira quién las abre y valida cupones desde la computadora o el celular. Sin instalar nada.",
+                "Create promotions, see who opens them and validate coupons from your computer or phone. Nothing to install."
+              )}
+            </p>
+          </div>
+          <Link
+            href={href}
+            className="lg:ml-auto shrink-0 self-start lg:self-end inline-flex items-center rounded-full bg-white hover:bg-neutral-200 text-black px-6 py-3.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+          >
+            {signedIn ? t("Ir al panel", "Open dashboard") : t("Crea tu panel gratis", "Create your free dashboard")}
+          </Link>
+        </div>
+
+        {/* The home screen of the panel, in a browser window */}
+        <div className="relative mt-14 md:mt-16">
+          <div aria-hidden className="absolute left-1/2 -translate-x-1/2 -top-40 w-[110%] h-[28rem] bg-[radial-gradient(closest-side,rgba(255,255,255,0.12),transparent)]" />
+          <div className="relative rounded-[18px] md:rounded-[26px] bg-neutral-900 p-1.5 md:p-2 ring-1 ring-white/10 shadow-[0_50px_120px_-30px_rgba(0,0,0,0.9)]">
+            <div className="flex items-center gap-2 px-2.5 md:px-3 pt-1 md:pt-1.5 pb-2 md:pb-3">
+              <span className="flex gap-1.5 w-[42px]" aria-hidden>
+                {[0, 1, 2].map((k) => (
+                  <span key={k} className="w-2.5 h-2.5 rounded-full bg-white/20" />
+                ))}
+              </span>
+              <span className="mx-auto inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-4 py-1 text-[11px] md:text-xs text-white/50">
+                <Lock className="w-3 h-3" aria-hidden />
+                {t("Panel de Promofy", "Promofy dashboard")}
+              </span>
+              <span className="w-[42px]" aria-hidden />
+            </div>
+            <img
+              src="/landing/dash-overview.webp"
+              width={1680}
+              height={1050}
+              loading="lazy"
+              alt={t(
+                "Inicio del panel: notificaciones, resumen de actividad, calendario y códigos de hoy",
+                "Dashboard home: notifications, activity summary, calendar and today's codes"
+              )}
+              className="block w-full h-auto rounded-[12px] md:rounded-[18px]"
+            />
+          </div>
+        </div>
+
+        <div className="mt-5 grid md:grid-cols-3 gap-5">
+          {parts.map((p) => (
+            <figure key={p.src} className="rounded-[24px] bg-white/[0.06] ring-1 ring-white/10 p-2 pb-6 transition-colors hover:bg-white/[0.09]">
+              <div className="rounded-[18px] overflow-hidden bg-neutral-100">
+                <img src={p.src} width={1200} height={760} loading="lazy" alt={p.alt} className="block w-full h-auto" />
+              </div>
+              <figcaption className="px-4 mt-5">
+                <p className="flex items-center gap-2 text-lg font-semibold">
+                  <p.icon className="w-[18px] h-[18px]" aria-hidden />
+                  {p.title}
+                </p>
+                <p className="mt-1.5 text-[15px] text-white/55 leading-relaxed">{p.text}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+
+        <ul className="mt-10 flex flex-wrap justify-center gap-2.5 text-sm text-white/70">
+          {[
+            t("Calendario de promociones", "Promotion calendar"),
+            t("Menú y precios", "Menu and prices"),
+            t("Varias sucursales", "Several locations"),
+            t("Exporta a CSV", "CSV export"),
+          ].map((x) => (
+            <li key={x} className="rounded-full border border-white/15 px-4 py-2">
+              {x}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -439,7 +549,7 @@ function Phone({ children, className = "" }: { children: React.ReactNode; classN
 function StreetMoment({ t }: { t: (es: string, en: string) => string }) {
   return (
     <figure className="relative w-full max-w-[480px] lg:max-w-none lg:mx-auto">
-      <div className="relative aspect-[5/6] rounded-[32px] overflow-hidden bg-ink-100">
+      <div className="relative aspect-[5/6] rounded-[32px] overflow-hidden bg-neutral-200">
         <img
           src="/landing/calle.jpg"
           srcSet="/landing/calle-600.jpg 600w, /landing/calle.jpg 1000w"
@@ -454,7 +564,7 @@ function StreetMoment({ t }: { t: (es: string, en: string) => string }) {
         {/* Reach rings, centred on her phone */}
         <div aria-hidden className="absolute left-1/2 top-[52%]">
           {[
-            ["w-[30vw] max-w-[150px]", "bg-primary-500/20 border-white/90", "0ms"],
+            ["w-[30vw] max-w-[150px]", "bg-white/15 border-white/90", "0ms"],
             ["w-[58vw] max-w-[290px]", "border-white/60", "120ms"],
             ["w-[88vw] max-w-[440px]", "border-white/35", "240ms"],
           ].map(([size, look, delay]) => (
@@ -470,62 +580,24 @@ function StreetMoment({ t }: { t: (es: string, en: string) => string }) {
       {/* The notification she just got */}
       <div
         style={{ animationDelay: "650ms" }}
-        className="absolute left-3 right-3 -bottom-12 sm:left-6 sm:right-auto sm:w-[340px] lg:-left-16 lg:bottom-14 motion-safe:animate-note-in rounded-[22px] bg-white/95 backdrop-blur-xl p-3.5 shadow-[0_24px_60px_-18px_rgba(15,27,61,0.45)] ring-1 ring-navy-900/[0.06]"
+        className="absolute left-3 right-3 -bottom-12 sm:left-6 sm:right-auto sm:w-[340px] lg:-left-16 lg:bottom-14 motion-safe:animate-note-in rounded-[22px] bg-white/95 backdrop-blur-xl p-3.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.45)] ring-1 ring-black/[0.06]"
       >
         <div className="flex items-center gap-2">
-          <LogoMark className="w-5 h-5 rounded-md" />
-          <span className="text-[12px] font-semibold text-navy-700">Promofy</span>
-          <span className="ml-auto text-[12px] text-navy-600">{t("ahora", "now")}</span>
+          <span className="w-5 h-5 rounded-md bg-black flex items-center justify-center">
+            <img src="/brand/promofy-symbol-white.png" alt="" className="w-3.5 h-3.5 object-contain" />
+          </span>
+          <span className="text-[12px] font-semibold text-neutral-700">Promofy</span>
+          <span className="ml-auto text-[12px] text-neutral-500">{t("ahora", "now")}</span>
         </div>
         <div className="mt-2 flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-bold text-navy-900 leading-snug">{t("2×1 en lattes en Café Aurora", "2-for-1 lattes at Café Aurora")}</p>
-            <p className="mt-0.5 text-[13px] text-navy-600 leading-snug">{t("Estás a 80 m. Válido hoy hasta las 6 pm.", "You're 80 m away. Today until 6 pm.")}</p>
+            <p className="text-[14px] font-bold text-black leading-snug">{t("2×1 en lattes en Café Aurora", "2-for-1 lattes at Café Aurora")}</p>
+            <p className="mt-0.5 text-[13px] text-neutral-600 leading-snug">{t("Estás a 80 m. Válido hoy hasta las 6 pm.", "You're 80 m away. Today until 6 pm.")}</p>
           </div>
           <img src={img("1495474472287-4d71bcdd2085", 160)} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0" />
         </div>
       </div>
     </figure>
-  );
-}
-
-function DealsPhone({ t }: { t: (es: string, en: string) => string }) {
-  const deals = [
-    { photo: "1495474472287-4d71bcdd2085", name: "Café Aurora", tag: "-20%", title: t("Latte + pan dulce", "Latte + pastry"), d: "250 m" },
-    { photo: "1514933651103-005eec06c04b", name: "Bar Central", tag: "2×1", title: t("Happy hour de cócteles", "Cocktail happy hour"), d: "600 m" },
-  ];
-  return (
-    <Phone>
-      <div className="pt-12 px-4">
-        <p className="text-xs text-ink-400">{t("Hola, Ana", "Hi, Ana")}</p>
-        <p className="text-xl font-semibold">{t("Ofertas cerca de ti", "Deals near you")}</p>
-        <div className="mt-3 flex gap-2 text-[11px] font-semibold">
-          {[t("Todo", "All"), t("Cafés", "Cafés"), t("Bares", "Bars"), t("Comida", "Food")].map((c, i) => (
-            <span key={c} className={"rounded-full px-3 py-1.5 " + (i === 0 ? "bg-ink-900 text-white" : "bg-white text-ink-500")}>{c}</span>
-          ))}
-        </div>
-        <div className="mt-4 space-y-3">
-          {deals.map((d) => (
-            <div key={d.name} className="rounded-[22px] bg-white overflow-hidden shadow-sm">
-              <div className="relative h-32">
-                <img src={img(d.photo, 600)} alt="" className="w-full h-full object-cover" />
-                <span className="absolute top-2.5 left-2.5 rounded-full bg-primary-500 text-white text-[11px] font-bold px-2.5 py-1">{d.tag}</span>
-              </div>
-              <div className="p-3 flex items-center gap-2">
-                <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-bold truncate">{d.title}</p>
-                  <p className="text-[11px] text-ink-400">{d.name} · {d.d}</p>
-                </div>
-                <span className="rounded-full bg-ink-900 text-white text-[11px] font-semibold px-3 py-1.5">{t("Canjear", "Redeem")}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="absolute bottom-3 left-3 right-3 rounded-full bg-ink-900 text-white/60 flex justify-around py-3">
-        <Store className="w-5 h-5 text-white" /><MapPin className="w-5 h-5" /><Bell className="w-5 h-5" /><QrCode className="w-5 h-5" />
-      </div>
-    </Phone>
   );
 }
 

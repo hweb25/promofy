@@ -23,14 +23,14 @@ export function LegalPage({
     s.split(/(\{email\}|\{support\})/).map((part, i) => {
       if (part !== "{email}" && part !== "{support}") return part;
       const addr = part === "{email}" ? CONTACT_EMAIL : SUPPORT_EMAIL;
-      return <a key={i} href={`mailto:${addr}`} className="text-primary-600 underline">{addr}</a>;
+      return <a key={i} href={`mailto:${addr}`} className="text-black underline">{addr}</a>;
     });
 
   return (
     <div className="min-h-screen bg-white text-ink-900">
       <header className="border-b border-ink-100">
         <div className="mx-auto max-w-3xl px-6 py-4 flex items-center justify-between gap-4">
-          <Link href="/" aria-label="Promofy"><BrandLogo size="sm" /></Link>
+          <Link href="/" aria-label="Promofy"><BrandLogo size="sm" mono /></Link>
           <LangSwitch />
         </div>
       </header>
