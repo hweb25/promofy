@@ -39,7 +39,7 @@ export interface Promotion {
   title: string;
   description: string;
   image_url?: string | null;
-  discount_type: "percentage" | "fixed" | "bogo" | "free_item" | "custom";
+  discount_type: "percentage" | "fixed" | "bogo" | "three_for_two" | "free_item" | "birthday" | "custom";
   discount_value?: number | null;
   original_price?: number | null;
   status: "draft" | "active" | "paused" | "expired";
@@ -51,6 +51,8 @@ export interface Promotion {
   max_total_redemptions?: number | null;
   max_per_user: number;
   current_redemptions: number;
+  /** The dish or service the deal is about (migration 017). */
+  menu_item_id?: string | null;
   created_at: string;
 }
 
@@ -77,6 +79,8 @@ export interface CustomerCard {
   avatar_url: string | null;
   member_since: string | null;
   previous_visits: number;
+  /** "14/12", only on birthday coupons (migration 017). */
+  birthday?: string | null;
 }
 
 export interface AnalyticsEvent {

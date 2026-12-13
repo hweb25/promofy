@@ -8,10 +8,12 @@ import {
   ClipboardList,
   Eye,
   EyeOff,
+  FileUp,
   ImagePlus,
   Loader2,
   Pencil,
   Plus,
+  Tag,
   Trash2,
   UtensilsCrossed,
   X,
@@ -19,8 +21,11 @@ import {
 import { supabase } from "@/lib/supabase";
 import { useBusiness } from "@/lib/business";
 import { cn } from "@/lib/utils";
-import type { Business, MenuItem } from "@/types";
+import type { Business, MenuItem, Promotion } from "@/types";
 import { EmptyState, PageHeader, PageSkeleton } from "@/components/ui";
+import PromotionEditor, { OFFER_KINDS } from "@/components/PromotionEditor";
+import { PLANS } from "@/lib/plans";
+import { ACCEPT, importMenuFile, type ImportedRow } from "@/lib/menu-import";
 
 const MAX_ITEMS = 300;
 const FOOD = new Set(["restaurant", "bar", "cafe", "food_truck", "bakery", "pastry", "ice_cream"]);
@@ -63,6 +68,10 @@ export default function MenuPage() {
   const [missing, setMissing] = useState(false);
   const [editing, setEditing] = useState<MenuItem | null | undefined>(undefined); // undefined = closed, null = new
   const [pasting, setPasting] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [promoFor, setPromoFor] = useState<MenuItem | null>(null);
+  const [seed, setSeed] = useState<{ item: MenuItem; type: Promotion["discount_type"] } | null>(null);
+  const [canActivate, setCanActivate] = useState(true);
 
   const load = useCallback(async () => {
     if (!business) return;
@@ -105,6 +114,20 @@ export default function MenuPage() {
   const title = tr(TITLES[kind]);
   const full = items.length >= MAX_ITEMS;
 
+  /** Open the promotion editor for a dish, after checking the plan's live-deal limit. */
+  async function startPromo(item: MenuItem, type: Promotion["discount_type"]) {
+    setPromoFor(null);
+    const limit = PLANS.find((p) => p.tier === (business!.subscription_tier ?? "free"))?.maxLive ?? 1;
+    const { count } = await supabase
+      .from("promotions")
+      .select("id", { count: "exact", head: true })
+      .eq("business_id", business!.id)
+      .eq("status", "active")
+      .gte("ends_at", new Date().toISOString());
+    setCanActivate((count ?? 0) < limit);
+    setSeed({ item, type });
+  }
+
   async function toggle(it: MenuItem) {
     const next = !it.is_available;
     setItems((xs) => xs.map((x) => (x.id === it.id ? { ...x, is_available: next } : x)));
@@ -137,7 +160,11 @@ export default function MenuPage() {
         actions={
           !missing && (
             <>
-              <button onClick={() => setPasting(true)} disabled={full} className="btn-secondary">
+              <button onClick={() => setImporting(true)} disabled={full} className="btn-secondary">
+                <FileUp className="w-4 h-4" />
+                {tr("Upload menu")}
+              </button>
+              <button onClick={() => setPasting(true)} disabled={full} className="btn-secondary hidden sm:inline-flex">
                 <ClipboardList className="w-4 h-4" />
                 {tr("Paste a list")}
               </button>
@@ -163,10 +190,14 @@ export default function MenuPage() {
           <EmptyState
             icon={UtensilsCrossed}
             title={tr("Nothing here yet")}
-            text={tr("Add what you sell and its price. Customers see it on your page in the app, next to your deals.")}
+            text={tr("Upload a photo, PDF or Excel of your menu and check the list, or add items one by one. Customers see it on your page in the app, next to your deals.")}
             action={
               <div className="flex flex-wrap gap-2 justify-center">
-                <button onClick={() => setEditing(null)} className="btn-primary">
+                <button onClick={() => setImporting(true)} className="btn-primary">
+                  <FileUp className="w-4 h-4" />
+                  {tr("Upload menu")}
+                </button>
+                <button onClick={() => setEditing(null)} className="btn-secondary">
                   <Plus className="w-4 h-4" />
                   {tr("Add item")}
                 </button>
@@ -211,6 +242,14 @@ export default function MenuPage() {
                     </div>
                     <div className="flex items-center shrink-0">
                       <button
+                        onClick={() => setPromoFor(it)}
+                        className="btn-ghost text-primary-600 text-xs font-semibold gap-1"
+                        title={tr("Create a promotion with this item")}
+                      >
+                        <Tag className="w-4 h-4" />
+                        <span className="hidden md:inline">{tr("Promotion")}</span>
+                      </button>
+                      <button
                         onClick={() => toggle(it)}
                         className="btn-ghost"
                         title={tr(it.is_available ? "Hide from the app" : "Show in the app")}
@@ -246,6 +285,48 @@ export default function MenuPage() {
           }}
         />
       )}
+      {importing && (
+        <ImportMenu
+          business={business}
+          room={MAX_ITEMS - items.length}
+          nextOrder={items.length}
+          onClose={() => setImporting(false)}
+          onSaved={() => {
+            setImporting(false);
+            load();
+          }}
+        />
+      )}
+      {promoFor && (
+        <Modal title={tr("Promotion with {name}", { name: promoFor.name })} onClose={() => setPromoFor(null)}>
+          <p className="text-sm text-ink-500 mb-4">{tr("What do you want to offer? You can adjust everything on the next screen.")}</p>
+          <div className="grid grid-cols-2 gap-2">
+            {OFFER_KINDS.map((k) => (
+              <button
+                key={k.v}
+                onClick={() => startPromo(promoFor, k.v)}
+                className="rounded-2xl border border-ink-100 hover:border-ink-900 hover:bg-ink-50 transition-colors p-4 text-left"
+              >
+                <div className="text-lg font-bold text-ink-900">{tr(k.l)}</div>
+                <div className="text-xs text-ink-500 mt-0.5">{tr(OFFER_HINTS[k.v] ?? "")}</div>
+              </button>
+            ))}
+          </div>
+        </Modal>
+      )}
+      {seed && (
+        <PromotionEditor
+          business={business}
+          promo={null}
+          seed={seed}
+          canActivate={canActivate}
+          onClose={() => setSeed(null)}
+          onSaved={() => {
+            setSeed(null);
+            toast.success(tr("You'll find it in Promotions."));
+          }}
+        />
+      )}
       {pasting && (
         <PasteList
           business={business}
@@ -262,7 +343,16 @@ export default function MenuPage() {
   );
 }
 
-function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+const OFFER_HINTS: Partial<Record<Promotion["discount_type"], string>> = {
+  percentage: "A percentage off this item",
+  fixed: "An amount off this item",
+  bogo: "Two for the price of one",
+  three_for_two: "Three for the price of two",
+  free_item: "This item at no cost",
+  birthday: "On the house in their birthday week",
+};
+
+function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -275,7 +365,7 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6">
       <div className="absolute inset-0 bg-ink-950/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-white w-full sm:max-w-lg rounded-t-[26px] sm:rounded-[26px] max-h-[92vh] overflow-y-auto p-6 animate-fade-up">
+      <div className={cn("relative bg-white w-full rounded-t-[26px]", wide ? "sm:max-w-3xl" : "sm:max-w-lg", " sm:rounded-[26px] max-h-[92vh] overflow-y-auto p-6 animate-fade-up")}>
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-xl font-semibold tracking-[-0.02em] text-ink-900">{title}</h2>
           <button onClick={onClose} className="btn-ghost" aria-label={tr("Close")}>
@@ -505,6 +595,183 @@ function PasteList({
           {rows.length ? tr("Add {n} items", { n: rows.length }) : tr("Add")}
         </button>
       </div>
+    </Modal>
+  );
+}
+
+function ImportMenu({
+  business,
+  room,
+  nextOrder,
+  onClose,
+  onSaved,
+}: {
+  business: Business;
+  room: number;
+  nextOrder: number;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [step, setStep] = useState<"pick" | "reading" | "review">("pick");
+  const [status, setStatus] = useState<{ key: string; ratio: number | null; vars?: Record<string, string | number> }>({ key: "", ratio: null });
+  const [rows, setRows] = useState<(ImportedRow & { keep: boolean })[]>([]);
+  const [fileName, setFileName] = useState("");
+  const [saving, setSaving] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const euro = ["ES", "FR"].includes((business.country ?? "").toUpperCase());
+
+  async function read(file: File) {
+    setFileName(file.name);
+    setStep("reading");
+    setStatus({ key: "Reading your menu", ratio: null });
+    try {
+      const found = await importMenuFile(file, (key, ratio, vars) => setStatus({ key, ratio, vars }));
+      if (!found.length) {
+        toast.error(tr("We couldn't find dishes with prices in that file. Try a sharper photo or paste the list."));
+        setStep("pick");
+        return;
+      }
+      setRows(found.map((r) => ({ ...r, keep: true })));
+      setStep("review");
+    } catch (e) {
+      toast.error(tr(e instanceof Error ? e.message : "Couldn't read that file."));
+      setStep("pick");
+    }
+  }
+
+  const kept = rows.filter((r) => r.keep && r.name.trim());
+
+  function update(i: number, patch: Partial<ImportedRow & { keep: boolean }>) {
+    setRows((xs) => xs.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  }
+
+  async function save() {
+    if (!kept.length) return;
+    if (kept.length > room) return toast.error(tr("You can add {n} more items.", { n: room }));
+    setSaving(true);
+    const { error } = await supabase.from("menu_items").insert(
+      kept.map((r, i) => ({
+        business_id: business.id,
+        section: r.section?.trim().slice(0, 60) || null,
+        name: r.name.trim().slice(0, 120),
+        description: r.description?.trim().slice(0, 500) || null,
+        price: r.price,
+        sort_order: nextOrder + i,
+      }))
+    );
+    setSaving(false);
+    if (error) return toast.error(tr("Couldn't save. Try again."));
+    toast.success(tr("{n} items added", { n: kept.length }));
+    onSaved();
+  }
+
+  return (
+    <Modal title={tr("Upload your menu")} onClose={onClose} wide={step === "review"}>
+      {step === "pick" && (
+        <>
+          <input ref={fileRef} type="file" accept={ACCEPT} className="hidden" onChange={(e) => e.target.files?.[0] && read(e.target.files[0])} />
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              const f = e.dataTransfer.files?.[0];
+              if (f) read(f);
+            }}
+            className="w-full rounded-2xl border-2 border-dashed border-ink-200 hover:border-ink-900 hover:bg-ink-50 transition-colors py-10 px-6 flex flex-col items-center text-center"
+          >
+            <FileUp className="w-8 h-8 text-ink-400" />
+            <span className="font-semibold text-ink-900 mt-3">{tr("Choose or drop a file")}</span>
+            <span className="text-sm text-ink-500 mt-1">{tr("A photo of your menu, a PDF, an Excel file (.xlsx) or a CSV")}</span>
+          </button>
+          <ul className="mt-4 space-y-1.5 text-xs text-ink-500">
+            <li>{tr("Photos: take it straight on, with good light, one page per photo.")}</li>
+            <li>{tr("Excel or CSV: columns Section, Name, Price and Description (only Name is required).")}</li>
+            <li>{tr("The file is read on your computer and isn't stored. You check the list before anything is saved.")}</li>
+          </ul>
+        </>
+      )}
+
+      {step === "reading" && (
+        <div className="py-10 text-center">
+          <Loader2 className="w-8 h-8 animate-spin mx-auto text-ink-400" />
+          <p className="font-semibold text-ink-900 mt-4">{tr(status.key, status.vars)}</p>
+          <p className="text-xs text-ink-400 mt-1 truncate">{fileName}</p>
+          <div className="mx-auto mt-4 h-1.5 w-56 rounded-full bg-ink-100 overflow-hidden">
+            <div
+              className={cn("h-full bg-ink-900 transition-all", status.ratio === null && "animate-pulse w-1/3")}
+              style={status.ratio === null ? undefined : { width: `${Math.round(status.ratio * 100)}%` }}
+            />
+          </div>
+          <p className="text-xs text-ink-400 mt-4">{tr("Photos can take up to a minute the first time.")}</p>
+        </div>
+      )}
+
+      {step === "review" && (
+        <>
+          <p className="text-sm text-ink-500 mb-3">
+            {tr("We found {n} items in {file}. Fix anything that was read wrong and untick what you don't want.", { n: rows.length, file: fileName })}
+          </p>
+          <div className="rounded-2xl border border-ink-100 overflow-hidden">
+            <div className="max-h-[52vh] overflow-y-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-ink-50 text-xs text-ink-500 sticky top-0">
+                  <tr>
+                    <th className="w-10 p-2" />
+                    <th className="text-left font-semibold p-2">{tr("Section")}</th>
+                    <th className="text-left font-semibold p-2">{tr("Name")}</th>
+                    <th className="text-left font-semibold p-2 w-28">{tr(euro ? "Price (€)" : "Price ($)")}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-ink-100">
+                  {rows.map((r, i) => (
+                    <tr key={i} className={cn(!r.keep && "opacity-40")}>
+                      <td className="p-2 text-center">
+                        <input type="checkbox" checked={r.keep} onChange={(e) => update(i, { keep: e.target.checked })} className="w-4 h-4 accent-ink-900" aria-label={tr("Keep")} />
+                      </td>
+                      <td className="p-1.5">
+                        <input value={r.section ?? ""} onChange={(e) => update(i, { section: e.target.value })} maxLength={60} className="input py-1.5 text-sm" />
+                      </td>
+                      <td className="p-1.5">
+                        <input value={r.name} onChange={(e) => update(i, { name: e.target.value })} maxLength={120} className="input py-1.5 text-sm" />
+                      </td>
+                      <td className="p-1.5">
+                        <input
+                          inputMode="decimal"
+                          value={r.price ?? ""}
+                          onChange={(e) => {
+                            const v = e.target.value.replace(/[^0-9.,]/g, "");
+                            update(i, { price: v === "" ? null : Number(v.replace(",", ".")) });
+                          }}
+                          className="input py-1.5 text-sm tabular-nums"
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRows((xs) => [...xs, { section: xs[xs.length - 1]?.section ?? null, name: "", price: null, description: null, keep: true }])}
+            className="btn-ghost text-sm mt-2"
+          >
+            <Plus className="w-4 h-4" /> {tr("Add a row")}
+          </button>
+          <div className="flex justify-between items-center gap-2 mt-5">
+            <button onClick={() => setStep("pick")} className="btn-ghost text-sm">{tr("Another file")}</button>
+            <div className="flex gap-2">
+              <button onClick={onClose} className="btn-secondary">{tr("Cancel")}</button>
+              <button onClick={save} disabled={saving || !kept.length} className="btn-primary">
+                {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+                {tr("Add {n} items", { n: kept.length })}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
     </Modal>
   );
 }

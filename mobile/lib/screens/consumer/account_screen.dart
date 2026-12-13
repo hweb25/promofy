@@ -10,6 +10,7 @@ import '../../providers/prefs_provider.dart';
 import '../../services/auth_service.dart';
 import '../../services/supabase_service.dart';
 import '../../widgets/account_actions.dart';
+import '../../widgets/birthday_sheet.dart';
 import '../../widgets/soft_ui.dart';
 
 /// "Tu cuenta": personal details, city and interests, password, notifications,
@@ -243,6 +244,18 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           const Text('Tus ofertas', style: Soft.section),
           const SizedBox(height: 10),
           _Group(children: [
+            _Row(
+              icon: Icons.cake_outlined,
+              label: 'Cumpleaños',
+              caption: birthdayLabel(profile) ?? 'Agrégalo y recibe regalos en tu cumple',
+              onTap: () async {
+                if (birthdayLocked(profile)) {
+                  _toast('Solo puedes cambiar tu cumpleaños una vez al año');
+                  return;
+                }
+                if (await askBirthday(context, ref) && mounted) _toast('Cumpleaños guardado');
+              },
+            ),
             _Row(
               icon: Icons.location_on_outlined,
               label: 'Ciudad',

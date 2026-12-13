@@ -32,6 +32,17 @@ const _templates = [
   _Template('\$50 menos en tu comida', '\$50 de descuento en cualquier paquete de comida.', 'fixed', '5',
       from: TimeOfDay(hour: 12, minute: 0), to: TimeOfDay(hour: 16, minute: 0)),
   _Template('Especial de fin de semana', '15% de descuento en todo, solo este fin de semana.', 'percentage', '15', days: ['saturday', 'sunday']),
+  _Template('3x2 en bebidas', 'Llévate tres bebidas y paga solo dos.', 'three_for_two', ''),
+  _Template('Regalo de cumpleaños', 'Postre gratis en la semana de tu cumpleaños.', 'birthday', ''),
+];
+
+const _offerKinds = [
+  ('percentage', '% desc.'),
+  ('fixed', '\$ desc.'),
+  ('bogo', '2x1'),
+  ('three_for_two', '3x2'),
+  ('free_item', 'Gratis'),
+  ('birthday', 'Cumple'),
 ];
 
 /// Creates a promotion, or edits [initial] when given.
@@ -109,6 +120,17 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
       _from = t.from;
       _to = t.to;
       _days = (t.days ?? _kWeek).toSet();
+      if (t.type == 'birthday') _end = _start.add(const Duration(days: 365));
+    });
+  }
+
+  void _chooseType(String type) {
+    setState(() {
+      _type = type;
+      // A birthday deal runs all year: each customer uses it in their own birthday week.
+      if (type == 'birthday' && !_editing && _end.difference(_start).inDays < 60) {
+        _end = _start.add(const Duration(days: 365));
+      }
     });
   }
 
@@ -182,8 +204,15 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
       if (!mounted) return;
       showPromofySnack(context, publish ? (_editing ? 'Cambios publicados' : '¡Promoción publicada!') : 'Guardada como borrador');
       context.pop();
-    } catch (_) {
-      if (mounted) showPromofySnack(context, 'No se pudo guardar la promoción. Vuelve a intentarlo.', error: true);
+    } catch (e) {
+      if (!mounted) return;
+      final msg = e.toString();
+      showPromofySnack(
+          context,
+          msg.contains('discount_type') || msg.contains('menu_item')
+              ? 'Este tipo de oferta todavía no está activo. Intenta más tarde o elige otro.'
+              : 'No se pudo guardar la promoción. Vuelve a intentarlo.',
+          error: true);
     } finally {
       if (mounted) setState(() => _saving = null);
     }
@@ -192,7 +221,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
   @override
   Widget build(BuildContext context) {
     final biz = ref.watch(myBusinessProvider).valueOrNull;
-    final showValue = _type == 'percentage' || _type == 'fixed';
+    final showValue = _type == 'percentage' || _type == 'fixed' || _type == 'birthday';
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
@@ -308,13 +337,16 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
 
                   _Card(children: [
                     const _Label('Oferta'),
-                    Row(children: [
-                      for (final o in const [('percentage', '% desc.'), ('fixed', '\$ desc.'), ('bogo', '2x1'), ('free_item', 'Gratis')])
+                    for (final row in [_offerKinds.sublist(0, 3), _offerKinds.sublist(3)])
+                    Padding(
+                      padding: EdgeInsets.only(bottom: row.first.$1 == 'percentage' ? 8 : 0),
+                      child: Row(children: [
+                      for (final o in row)
                         Expanded(
                           child: Padding(
-                            padding: EdgeInsets.only(right: o.$1 == 'free_item' ? 0 : 8),
+                            padding: EdgeInsets.only(right: o == row.last ? 0 : 8),
                             child: PressableScale(
-                              onTap: () => setState(() => _type = o.$1),
+                              onTap: () => _chooseType(o.$1),
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 180),
                                 height: 44,
@@ -334,7 +366,30 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                             ),
                           ),
                         ),
-                    ]),
+                      ]),
+                    ),
+                    if (_type == 'birthday' || _type == 'three_for_two')
+                      Container(
+                        margin: const EdgeInsets.only(top: 12),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppTheme.primaryColor.withOpacity(0.07),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Icon(_type == 'birthday' ? Icons.cake_rounded : Icons.local_offer_rounded,
+                              size: 18, color: AppTheme.primaryColor),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _type == 'birthday'
+                                  ? 'Tus clientes la pueden usar desde 7 días antes hasta 7 días después de su cumpleaños, una vez al año. Verás la fecha al escanear el cupón.'
+                                  : 'El cliente se lleva tres y paga dos. Pon el precio de uno para que vea cuánto ahorra.',
+                              style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, height: 1.35, color: AppTheme.textPrimary),
+                            ),
+                          ),
+                        ]),
+                      ),
                     const SizedBox(height: 14),
                     Row(children: [
                       if (showValue) ...[
@@ -343,12 +398,14 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                             controller: _value,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             decoration: InputDecoration(
-                              labelText: _type == 'percentage' ? 'Descuento %' : 'Descuento \$',
+                              labelText: _type == 'fixed' ? 'Descuento \$' : 'Descuento %',
+                              hintText: _type == 'birthday' ? 'Vacío = gratis' : null,
                             ),
                             validator: (v) {
+                              if (_type == 'birthday' && (v ?? '').trim().isEmpty) return null;
                               final d = double.tryParse(v ?? '');
                               if (d == null || d <= 0) return 'Escribe una cantidad';
-                              if (_type == 'percentage' && d > 100) return 'Máximo 100%';
+                              if ((_type == 'percentage' || _type == 'birthday') && d > 100) return 'Máximo 100%';
                               return null;
                             },
                           ),

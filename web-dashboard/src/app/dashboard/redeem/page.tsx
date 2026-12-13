@@ -6,20 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { isToday } from "date-fns";
 import toast from "react-hot-toast";
 import jsQR from "jsqr";
-import {
-  Camera,
-  CameraOff,
-  CheckCircle2,
-  Clock,
-  Keyboard,
-  Loader2,
-  QrCode,
-  RotateCcw,
-  Search,
-  Store,
-  Ticket,
-  XCircle,
-} from "lucide-react";
+import { Cake, Camera, CameraOff, CheckCircle2, Clock, Keyboard, Loader2, QrCode, RotateCcw, Search, Store, Ticket, XCircle } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useBusiness } from "@/lib/business";
 import { fetchRedemptions } from "@/lib/data";
@@ -429,6 +416,15 @@ function CustomerResult({
           </span>
         )}
       </div>
+
+      {customer?.birthday && (
+        <div className="rounded-2xl bg-primary-50 border border-primary-100 px-4 py-3 flex items-center gap-3 text-sm text-primary-800">
+          <Cake className="w-5 h-5 flex-shrink-0" />
+          <span>
+            {tr("Birthday coupon. The customer's birthday is on {date}; you can ask for an ID to check it.", { date: customer.birthday })}
+          </span>
+        </div>
+      )}
 
       <div className="flex flex-col sm:flex-row sm:items-center gap-3">
         <p className="text-xs text-ink-400 flex-1">

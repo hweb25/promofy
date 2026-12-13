@@ -5,10 +5,10 @@ import { tr } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
 import toast from "react-hot-toast";
-import { Clock, ImagePlus, Loader2, MapPin, Trash2, X } from "lucide-react";
+import { Cake, Clock, ImagePlus, Loader2, MapPin, Trash2, UtensilsCrossed, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { cn, formatDistance, offerLabel } from "@/lib/utils";
-import type { Business, Promotion, Weekday } from "@/types";
+import type { Business, MenuItem, Promotion, Weekday } from "@/types";
 
 const DAYS: { key: Weekday; short: string }[] = [
   { key: "monday", short: "Mon" },
@@ -26,7 +26,44 @@ const TEMPLATES = [
   { t: "Free Dessert", d: "Free dessert with any main course.", dt: "free_item", dv: "", from: "", to: "" },
   { t: "$5 Off Lunch", d: "Get $5 off any lunch combo.", dt: "fixed", dv: "5", from: "12:00", to: "16:00" },
   { t: "Weekend Special", d: "15% off everything this weekend only.", dt: "percentage", dv: "15", from: "", to: "", days: ["saturday", "sunday"] as Weekday[] },
+  { t: "3x2 on drinks", d: "Take three drinks and pay for two.", dt: "three_for_two", dv: "", from: "", to: "" },
+  { t: "Birthday gift", d: "A free dessert in the week of your birthday.", dt: "birthday", dv: "", from: "", to: "" },
 ];
+
+type DiscountType = Promotion["discount_type"];
+
+export const OFFER_KINDS: { v: DiscountType; l: string }[] = [
+  { v: "percentage", l: "% off" },
+  { v: "fixed", l: "$ off" },
+  { v: "bogo", l: "2x1" },
+  { v: "three_for_two", l: "3x2" },
+  { v: "free_item", l: "Free item" },
+  { v: "birthday", l: "Birthday" },
+];
+
+/** Title and description for a deal on one menu item. */
+export function itemDealText(type: DiscountType, name: string, value?: string): { title: string; description: string } {
+  const v = value && parseFloat(value) > 0 ? String(parseFloat(value)) : "";
+  switch (type) {
+    case "percentage":
+      return { title: tr(v ? "{v}% off {name}" : "Discount on {name}", { v, name }), description: tr("Show this coupon and get {v}% off your {name}.", { v: v || "…", name }) };
+    case "fixed":
+      return { title: tr(v ? "${v} off {name}" : "Discount on {name}", { v, name }), description: tr("Show this coupon and get ${v} off your {name}.", { v: v || "…", name }) };
+    case "bogo":
+      return { title: tr("2x1 on {name}", { name }), description: tr("Order two {name} and pay for one.", { name }) };
+    case "three_for_two":
+      return { title: tr("3x2 on {name}", { name }), description: tr("Take three {name} and pay for two.", { name }) };
+    case "free_item":
+      return { title: tr("Free {name}", { name }), description: tr("Show this coupon and get your {name} free.", { name }) };
+    case "birthday":
+      return {
+        title: tr("Free {name} on your birthday", { name }),
+        description: tr("For your birthday: {name} on the house. Valid from 7 days before to 7 days after your birthday.", { name }),
+      };
+    default:
+      return { title: name, description: "" };
+  }
+}
 
 const toLocal = (iso: string) => format(new Date(iso), "yyyy-MM-dd'T'HH:mm");
 
@@ -36,25 +73,71 @@ export interface EditorProps {
   onClose: () => void;
   onSaved: () => void;
   canActivate: boolean;
+  /** Start a new deal from a menu item (Menu page → "Create promotion"). */
+  seed?: { item: MenuItem; type: DiscountType };
 }
 
-export default function PromotionEditor({ business, promo, onClose, onSaved, canActivate }: EditorProps) {
-  const [title, setTitle] = useState(promo?.title ?? "");
-  const [description, setDescription] = useState(promo?.description ?? "");
-  const [discountType, setDiscountType] = useState<Promotion["discount_type"]>(promo?.discount_type ?? "percentage");
+export default function PromotionEditor({ business, promo, onClose, onSaved, canActivate, seed }: EditorProps) {
+  const seeded = seed ? itemDealText(seed.type, seed.item.name) : null;
+  const [title, setTitle] = useState(promo?.title ?? seeded?.title ?? "");
+  const [description, setDescription] = useState(promo?.description ?? seeded?.description ?? "");
+  const [discountType, setDiscountType] = useState<DiscountType>(promo?.discount_type ?? seed?.type ?? "percentage");
+  const [menuItemId, setMenuItemId] = useState<string | null>(promo?.menu_item_id ?? seed?.item.id ?? null);
+  const [menu, setMenu] = useState<MenuItem[] | null>(null);
   const [discountValue, setDiscountValue] = useState(promo?.discount_value != null ? String(promo.discount_value) : "");
-  const [originalPrice, setOriginalPrice] = useState(promo?.original_price != null ? String(promo.original_price) : "");
+  const [originalPrice, setOriginalPrice] = useState(
+    promo?.original_price != null ? String(promo.original_price) : seed?.item.price != null ? String(seed.item.price) : ""
+  );
   const [startsAt, setStartsAt] = useState(promo ? toLocal(promo.starts_at) : format(new Date(), "yyyy-MM-dd'T'HH:mm"));
-  const [endsAt, setEndsAt] = useState(promo ? toLocal(promo.ends_at) : format(new Date(Date.now() + 7 * 86400000), "yyyy-MM-dd'T'HH:mm"));
+  const [endsAt, setEndsAt] = useState(
+    promo ? toLocal(promo.ends_at) : format(new Date(Date.now() + (seed?.type === "birthday" ? 365 : 7) * 86400000), "yyyy-MM-dd'T'HH:mm")
+  );
   const [days, setDays] = useState<Weekday[]>(promo?.active_days?.length ? promo.active_days : DAYS.map((d) => d.key));
   const [timeStart, setTimeStart] = useState(promo?.active_time_start?.slice(0, 5) ?? "");
   const [timeEnd, setTimeEnd] = useState(promo?.active_time_end?.slice(0, 5) ?? "");
   const [maxTotal, setMaxTotal] = useState(promo?.max_total_redemptions != null ? String(promo.max_total_redemptions) : "");
   const [maxPerUser, setMaxPerUser] = useState(String(promo?.max_per_user ?? 1));
-  const [imageUrl, setImageUrl] = useState<string | null>(promo?.image_url ?? null);
+  const [imageUrl, setImageUrl] = useState<string | null>(promo?.image_url ?? seed?.item.image_url ?? null);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState<"draft" | "publish" | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // The menu, for "From your menu" (new deals only).
+  useEffect(() => {
+    if (promo) return;
+    supabase
+      .from("menu_items")
+      .select("*")
+      .eq("business_id", business.id)
+      .order("section")
+      .order("sort_order")
+      .then(({ data }) => setMenu((data as MenuItem[]) ?? []));
+  }, [business.id, promo]);
+
+  const linkedItem = menu?.find((m) => m.id === menuItemId) ?? (seed && seed.item.id === menuItemId ? seed.item : null);
+
+  /** Pick a dish: fill in its name, photo and price for the chosen offer. */
+  function pickItem(id: string) {
+    const item = menu?.find((m) => m.id === id) ?? null;
+    setMenuItemId(item?.id ?? null);
+    if (!item) return;
+    const t = itemDealText(discountType, item.name, discountValue);
+    setTitle(t.title.slice(0, 60));
+    setDescription(t.description.slice(0, 240));
+    if (item.price != null) setOriginalPrice(String(item.price));
+    if (item.image_url) setImageUrl(item.image_url);
+  }
+
+  /** Changing the kind of offer rewrites the text when it came from a dish. */
+  function chooseType(t: DiscountType) {
+    setDiscountType(t);
+    if (t === "birthday" && !promo) setEndsAt(format(new Date(Date.now() + 365 * 86400000), "yyyy-MM-dd'T'HH:mm"));
+    if (linkedItem) {
+      const x = itemDealText(t, linkedItem.name, discountValue);
+      setTitle(x.title.slice(0, 60));
+      setDescription(x.description.slice(0, 240));
+    }
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -81,7 +164,8 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
   function applyTemplate(t: (typeof TEMPLATES)[number]) {
     setTitle(tr(t.t));
     setDescription(tr(t.d));
-    setDiscountType(t.dt as Promotion["discount_type"]);
+    setDiscountType(t.dt as DiscountType);
+    if (t.dt === "birthday") setEndsAt(format(new Date(Date.now() + 365 * 86400000), "yyyy-MM-dd'T'HH:mm"));
     setDiscountValue(t.dv);
     setTimeStart(t.from);
     setTimeEnd(t.to);
@@ -94,7 +178,8 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
     if (!days.length) return toast.error(tr("Pick at least one active day"));
     if ((discountType === "percentage" || discountType === "fixed") && !(parseFloat(discountValue) > 0))
       return toast.error(tr("Enter the discount amount"));
-    if (discountType === "percentage" && parseFloat(discountValue) > 100) return toast.error(tr("A percentage can't exceed 100"));
+    if ((discountType === "percentage" || discountType === "birthday") && parseFloat(discountValue) > 100)
+      return toast.error(tr("A percentage can't exceed 100"));
     if (mode === "publish" && promo?.status !== "active" && !canActivate)
       return toast.error(tr("You've reached your plan's active promotion limit. Pause one or upgrade your plan."));
 
@@ -114,19 +199,25 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
       max_total_redemptions: maxTotal ? parseInt(maxTotal) : null,
       max_per_user: Math.max(1, parseInt(maxPerUser) || 1),
       image_url: imageUrl,
+      // Only sent when set, so saving still works before migration 017.
+      ...(menuItemId || promo?.menu_item_id ? { menu_item_id: menuItemId } : {}),
       status: mode === "publish" ? "active" : promo?.status === "active" ? "paused" : "draft",
     };
     const { error } = promo
       ? await supabase.from("promotions").update(payload).eq("id", promo.id)
       : await supabase.from("promotions").insert(payload);
     setSaving(null);
-    if (error) return toast.error(error.message);
+    if (error) {
+      if (/menu_item_id|discount_type_check/.test(error.message))
+        return toast.error(tr("3x2, birthday and menu deals need the latest database update (supabase/apply_pending.sql)."));
+      return toast.error(error.message);
+    }
     toast.success(tr(mode === "publish" ? (promo ? "Promotion updated & live" : "Promotion published!") : "Saved as draft"));
     onSaved();
   }
 
   const preview = { discount_type: discountType, discount_value: discountValue ? parseFloat(discountValue) : null };
-  const showValue = discountType === "percentage" || discountType === "fixed";
+  const showValue = discountType === "percentage" || discountType === "fixed" || discountType === "birthday";
 
   return (
     <div className="fixed inset-0 z-[60] flex justify-end">
@@ -156,6 +247,23 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                       </button>
                     ))}
                   </div>
+                </div>
+              )}
+
+              {!promo && menu && menu.length > 0 && (
+                <div className="card p-5">
+                  <label className="label flex items-center gap-2" htmlFor="pe-item">
+                    <UtensilsCrossed className="w-4 h-4" /> {tr("From your menu")}
+                  </label>
+                  <select id="pe-item" value={menuItemId ?? ""} onChange={(e) => pickItem(e.target.value)} className="input">
+                    <option value="">{tr("Not about one item")}</option>
+                    {menu.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {(m.section ? m.section + " · " : "") + m.name + (m.price != null ? ` · $${Number(m.price)}` : "")}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-ink-400 mt-2">{tr("Fills in the name, photo and price. You can still change everything.")}</p>
                 </div>
               )}
 
@@ -207,17 +315,12 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
 
               <div className="card p-5 space-y-4">
                 <div className="label">{tr("Offer")}</div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {[
-                    { v: "percentage", l: "% off" },
-                    { v: "fixed", l: "$ off" },
-                    { v: "bogo", l: "2x1" },
-                    { v: "free_item", l: "Free item" },
-                  ].map((o) => (
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                  {OFFER_KINDS.map((o) => (
                     <button
                       key={o.v}
                       type="button"
-                      onClick={() => setDiscountType(o.v as Promotion["discount_type"])}
+                      onClick={() => chooseType(o.v)}
                       className={cn(
                         "py-2.5 rounded-xl text-sm font-semibold border transition-all",
                         discountType === o.v ? "bg-ink-900 text-white border-ink-900" : "bg-white border-ink-100 text-ink-600 hover:border-ink-300"
@@ -227,10 +330,21 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                     </button>
                   ))}
                 </div>
+                {discountType === "birthday" && (
+                  <p className="flex gap-2 rounded-xl bg-primary-50 text-primary-700 text-sm p-3">
+                    <Cake className="w-4 h-4 mt-0.5 shrink-0" />
+                    {tr("Customers can claim it from 7 days before to 7 days after their birthday, once a year. You'll see the date when you scan it.")}
+                  </p>
+                )}
+                {discountType === "three_for_two" && (
+                  <p className="text-sm text-ink-500">{tr("They take three and pay for two. Put the price of one in Regular price.")}</p>
+                )}
                 <div className="grid grid-cols-2 gap-4">
                   {showValue && (
                     <div>
-                      <label className="label">{tr(discountType === "percentage" ? "Discount %" : "Discount $")}</label>
+                      <label className="label">
+                        {tr(discountType === "percentage" ? "Discount %" : discountType === "birthday" ? "Discount % (empty = it's free)" : "Discount $")}
+                      </label>
                       <input type="number" min="0" step="0.5" value={discountValue} onChange={(e) => setDiscountValue(e.target.value)} className="input" />
                     </div>
                   )}

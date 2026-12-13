@@ -80,13 +80,16 @@ class CustomerCard {
   final String? avatarUrl;
   final DateTime? memberSince;
   final int previousVisits;
-  CustomerCard({this.name, this.avatarUrl, this.memberSince, this.previousVisits = 0});
+  /// "DD/MM", only sent for birthday coupons, so staff can check the date.
+  final String? birthday;
+  CustomerCard({this.name, this.avatarUrl, this.memberSince, this.previousVisits = 0, this.birthday});
 
   factory CustomerCard.fromJson(Map<String, dynamic> j) => CustomerCard(
         name: (j['name'] as String?)?.trim().isNotEmpty == true ? (j['name'] as String).trim() : null,
         avatarUrl: j['avatar_url'] as String?,
         memberSince: j['member_since'] == null ? null : DateTime.tryParse(j['member_since'].toString())?.toLocal(),
         previousVisits: (j['previous_visits'] as num?)?.toInt() ?? 0,
+        birthday: (j['birthday'] as String?)?.trim().isNotEmpty == true ? (j['birthday'] as String).trim() : null,
       );
 }
 

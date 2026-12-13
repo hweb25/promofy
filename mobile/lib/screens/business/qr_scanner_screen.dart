@@ -459,7 +459,7 @@ class _CustomerHeader extends StatelessWidget {
                 ? '1 visita anterior'
                 : '${card!.previousVisits} visitas anteriores',
     ];
-    return Row(children: [
+    final header = Row(children: [
       PersonAvatar(name: name, url: photo, size: 52),
       const SizedBox(width: 14),
       Expanded(
@@ -474,6 +474,32 @@ class _CustomerHeader extends StatelessWidget {
               child: Text(meta.join(' · '),
                   style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
             ),
+        ]),
+      ),
+    ]);
+    final bday = card?.birthday;
+    if (bday == null) return header;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      header,
+      Container(
+        margin: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppTheme.primaryColor.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Icons.cake_rounded, size: 20, color: AppTheme.primaryColor),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text.rich(
+              TextSpan(children: [
+                const TextSpan(text: 'Cupón de cumpleaños. ', style: TextStyle(fontWeight: FontWeight.w700)),
+                TextSpan(text: 'Su cumple es el $bday. Si quieres, pide una identificación para confirmarlo.'),
+              ]),
+              style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, height: 1.35, color: AppTheme.textPrimary),
+            ),
+          ),
         ]),
       ),
     ]);

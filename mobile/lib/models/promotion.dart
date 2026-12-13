@@ -179,8 +179,13 @@ class Promotion {
     if (discountType == 'bogo') return '2x1';
     if (discountType == 'fixed') return discountValue == null ? '\$ OFF' : '-\$${discountValue!.round()}';
     if (discountType == 'free_item') return 'GRATIS';
+    if (discountType == 'three_for_two') return '3x2';
+    if (discountType == 'birthday') return 'CUMPLE';
     return title;
   }
+
+  /// Birthday deals: only claimable in the week around the customer's birthday.
+  bool get isBirthday => discountType == 'birthday';
 
   bool get isCurrentlyActive {
     final now = DateTime.now();
@@ -208,6 +213,10 @@ class Promotion {
         return d < 0 ? 0 : d;
       case 'free_item':
         return 0;
+      case 'birthday':
+        // No value means the item is free; otherwise it's a % off.
+        if (discountValue == null) return 0;
+        return orig * (1 - discountValue! / 100);
       default:
         return null;
     }

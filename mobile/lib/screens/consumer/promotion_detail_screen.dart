@@ -10,6 +10,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/promotion_provider.dart';
 import '../../services/coupon_wallet.dart';
 import '../../services/supabase_service.dart';
+import '../../widgets/birthday_sheet.dart';
 import '../../widgets/deal_tiles.dart';
 import '../../widgets/soft_ui.dart';
 import '../../widgets/share_deal.dart';
@@ -64,6 +65,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
       return;
     }
     setState(() => _isClaiming = true);
+    var needsBirthday = false;
     try {
       await ref.read(authServiceProvider).ensureProfile();
       final result =
@@ -75,7 +77,9 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
         return;
       }
       final err = result['error']?.toString() ?? '';
-      if (err.toLowerCase().contains('already')) {
+      if (result['needs_birthday'] == true) {
+        needsBirthday = true;
+      } else if (err.toLowerCase().contains('already')) {
         // Older server: it refuses a second claim, so find the coupon we have.
         await wallet.sync();
         final again = wallet.activeFor(id);
@@ -84,7 +88,9 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
           return;
         }
       }
-      if (err.startsWith('Inicia sesión')) {
+      if (needsBirthday) {
+        // Asked below, once the spinner is gone.
+      } else if (err.startsWith('Inicia sesión')) {
         _askToSignIn();
       } else {
         _snack(claimErrorEs(err));
@@ -99,6 +105,12 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
       }
     } finally {
       if (mounted) setState(() => _isClaiming = false);
+    }
+    // Birthday deal and we don't know their birthday yet: ask, then try again.
+    if (needsBirthday && mounted) {
+      final saved = await askBirthday(context, ref,
+          reason: 'Esta oferta es para la semana de tu cumple. Dinos tu día y mes (sin año) y te damos tu cupón.');
+      if (saved && mounted) await _claim(id);
     }
   }
 
@@ -283,7 +295,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                             shown.originalPriceLabel != null && shown.discountedPriceLabel != null
                                 ? 'antes ${shown.originalPriceLabel}'
                                 : active
-                                    ? 'Cupón gratis'
+                                    ? (shown.isBirthday ? 'En tu semana de cumple' : 'Cupón gratis')
                                     : 'Ahorita no está disponible',
                             style: TextStyle(
                               fontFamily: 'Jakarta',

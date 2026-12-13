@@ -263,8 +263,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         return (p.discountValue ?? 0);
       case 'bogo':
         return 50;
+      case 'three_for_two':
+        return 33;
       case 'free_item':
         return 45;
+      case 'birthday':
+        return 40;
       case 'fixed':
         return 25;
       default:

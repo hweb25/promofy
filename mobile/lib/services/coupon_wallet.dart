@@ -139,6 +139,10 @@ String discountLabelFor(Map<String, dynamic>? promo) {
       return '-\$$val';
     case 'free_item':
       return 'GRATIS';
+    case 'three_for_two':
+      return '3×2';
+    case 'birthday':
+      return 'CUMPLE';
     default:
       return 'Oferta';
   }
@@ -159,6 +163,9 @@ String? savedLabelFor(Map<String, dynamic>? promo) {
       break;
     case 'free_item':
       saved = orig;
+      break;
+    case 'birthday':
+      saved = val == null ? orig : orig * val / 100;
       break;
   }
   if (saved == null || saved <= 0) return null;

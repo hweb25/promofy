@@ -37,8 +37,12 @@ export function offerLabel(p: Pick<Promotion, "discount_type" | "discount_value"
       return getLang() === "es" ? `-$${Number(p.discount_value ?? 0)}` : `$${Number(p.discount_value ?? 0)} OFF`;
     case "bogo":
       return "2x1";
+    case "three_for_two":
+      return "3x2";
     case "free_item":
       return tr("FREE");
+    case "birthday":
+      return tr("BIRTHDAY");
     default:
       return tr("DEAL");
   }
