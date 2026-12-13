@@ -26,7 +26,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: promo } = await admin
       .from("promotions")
-      .select("id, title, description, ends_at, image_url, discount_type, discount_value, businesses!inner(name, logo_url)")
+      .select("id, title, ends_at, image_url, discount_type, discount_value, businesses!inner(name, logo_url)")
       .eq("status", "active")
       .not("image_url", "is", null)
       .lte("starts_at", new Date().toISOString())
@@ -38,8 +38,8 @@ Deno.serve(async (req: Request) => {
     const biz = (promo as any)?.businesses;
     const label = discountLabel(promo?.discount_type, promo?.discount_value, promo?.title);
     const result = await sendDealPush(profile.push_token, profile.device_platform, {
-      title: promo ? dealHeadline(promo.discount_type, promo.discount_value, biz?.name ?? "Promofy") : "¡Las notificaciones de Promofy funcionan! 🎉",
-      body: promo ? dealDetails(promo) : "Recibirás alertas de ofertas como esta.",
+      title: promo ? dealHeadline(promo.title, biz?.name ?? "Promofy") : "¡Las notificaciones de Promofy funcionan! 🎉",
+      body: promo ? dealDetails(undefined, promo.ends_at) : "Recibirás alertas de ofertas como esta.",
       promotion_id: promo?.id,
       image_url: promo?.image_url,
       business_logo: biz?.logo_url,

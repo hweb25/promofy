@@ -311,10 +311,7 @@ class NotificationService {
     if (name != null && name.isNotEmpty) {
       final maxW = w - textLeft - 40;
       final title = _text(name, 52, FontWeight.w700, Colors.white, maxW);
-      final sub = _text('Oferta cerquita · Tócale para canjear', 28, FontWeight.w500, const Color(0xCCFFFFFF), maxW);
-      final bottom = h - 48;
-      c.drawParagraph(sub, Offset(textLeft, bottom - sub.height));
-      c.drawParagraph(title, Offset(textLeft, bottom - sub.height - 4 - title.height));
+      c.drawParagraph(title, Offset(textLeft, h - 52 - title.height));
     }
 
     final out = await rec.endRecording().toImage(w.toInt(), h.toInt());

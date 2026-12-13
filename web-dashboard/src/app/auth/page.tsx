@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { Bell, Eye, EyeOff, Lock, Mail, MapPin, QrCode, User } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { BrandLogo, LogoMark } from "@/components/ui";
 
@@ -92,16 +92,6 @@ export default function AuthPage() {
     <div className="min-h-[100dvh] flex bg-white">
       {/* Brand panel */}
       <div className="hidden lg:flex lg:w-[52%] relative overflow-hidden bg-ink-900 text-white p-12 flex-col justify-between">
-        <div className="absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-primary-400/[0.14] blur-3xl" />
-        <div className="absolute bottom-0 right-0 w-80 h-80 rounded-full bg-secondary-500/20 blur-3xl" />
-        <div
-          className="absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage: "radial-gradient(circle at 1px 1px, white 1px, transparent 0)",
-            backgroundSize: "28px 28px",
-          }}
-        />
-
         <div className="relative flex items-center gap-3">
           <Link href="/" aria-label="Promofy">
             <BrandLogo dark size="lg" />
@@ -111,60 +101,30 @@ export default function AuthPage() {
         </div>
 
         <div className="relative">
-          <h1 className="text-[44px] xl:text-[52px] font-semibold leading-[1.06] tracking-[-0.028em] [text-wrap:balance]">
-            {tr("Turn people walking by")} {tr("into")} <span className="font-serif italic font-normal text-primary-300">{tr("customers.")}</span>
+          <h1 className="text-[40px] xl:text-[46px] font-semibold leading-[1.08] tracking-[-0.025em] max-w-xl [text-wrap:balance]">
+            {tr("Your deal, on the phone of whoever walks past your door.")}
           </h1>
-          <p className="text-white/55 text-base xl:text-[17px] leading-relaxed mt-5 max-w-xl [@media(max-height:820px)]:hidden">
-            {tr("Send hyper-local offers to phones near your door, redeem them with a QR code and watch the results live.")}
+          <p className="text-white/60 text-base mt-4 max-w-lg [@media(max-height:820px)]:hidden">
+            {tr("You post an offer, people nearby get it, and they redeem it with a QR code at your counter.")}
           </p>
 
-          {/* Real scene: someone walking by gets your deal on their phone */}
-          <div className="mt-9 [@media(max-height:820px)]:mt-6 grid grid-cols-[1.45fr_1fr] gap-3 h-72 [@media(min-height:1000px)]:h-80 [@media(max-height:820px)]:h-60">
-            <div className="relative rounded-[28px] overflow-hidden ring-1 ring-white/10">
-              <img
-                src={photo("1517365830460-955ce3ccd263", 1000)}
-                alt={tr("Customer walking past a shop")}
-                className="absolute inset-0 w-full h-full object-cover object-[50%_25%]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-ink-950/5 to-transparent" />
-              <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur px-3 py-1 text-xs font-semibold text-ink-900">
-                <MapPin className="w-3.5 h-3.5" /> {tr("120 m from your door")}
-              </span>
-              {/* The notification she just got */}
-              <div className="absolute bottom-3 left-3 right-3 flex items-center gap-3 p-3 rounded-2xl bg-white text-ink-900 shadow-lift animate-fade-up">
-                <LogoMark className="w-9 h-9 flex-shrink-0" />
+          {/* What a customer nearby actually gets (same layout as the app's notification) */}
+          <div className="mt-8 [@media(max-height:820px)]:mt-5 relative rounded-3xl overflow-hidden h-72 [@media(min-height:1000px)]:h-80 [@media(max-height:820px)]:h-60">
+            <img
+              src={photo("1565299585323-38d6b0865b47", 1200)}
+              alt={tr("Tacos at a taquería")}
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+            <div className="absolute bottom-3 left-3 right-3 max-w-md rounded-2xl bg-white text-ink-900 shadow-lift">
+              <div className="flex items-start gap-3 p-3 pb-2">
+                <LogoMark className="w-8 h-8 flex-shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between text-[11px] text-ink-400">
-                    <span className="font-semibold tracking-wide">PROMOFY</span>
-                    <span>{tr("now")}</span>
-                  </div>
-                  <div className="font-semibold text-sm leading-snug truncate">{tr("2x1 Tacos — 120 m away")}</div>
-                  <div className="text-xs text-ink-500 truncate">{tr("Happy hour at La Esquina until 7 pm. Tap to claim.")}</div>
+                  <div className="text-[11px] text-ink-400">Promofy · {tr("now")}</div>
+                  <div className="font-semibold text-sm leading-snug truncate">{tr("2x1 al pastor tacos at La Esquina")}</div>
+                  <div className="text-xs text-ink-500 truncate">{tr("120 m from you · until 7 pm")}</div>
                 </div>
-                <img src={photo("1565299585323-38d6b0865b47", 160)} alt="" className="w-11 h-11 rounded-xl object-cover flex-shrink-0" />
               </div>
-            </div>
-
-            <div className="flex flex-col gap-3">
-              {[
-                { icon: MapPin, v: "2 km", l: tr("Free reach"), img: "1559339352-11d035aa65de" },
-                { icon: Bell, v: "5 s", l: tr("Delivery"), img: "1510557880182-3d4d3cba35a5" },
-                { icon: QrCode, v: tr("1 tap"), l: tr("Redemption"), img: "1556742111-a301076d9d18" },
-              ].map((s) => (
-                <div key={s.l} className="relative flex-1 rounded-2xl overflow-hidden ring-1 ring-white/10">
-                  <img src={photo(s.img, 500)} alt="" className="absolute inset-0 w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-r from-ink-950/90 via-ink-950/60 to-ink-950/15" />
-                  <div className="relative h-full flex items-center gap-3 px-4">
-                    <span className="w-9 h-9 rounded-full bg-white/15 backdrop-blur flex items-center justify-center flex-shrink-0">
-                      <s.icon className="w-4 h-4 text-primary-300" />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-xl font-semibold leading-none">{s.v}</div>
-                      <div className="text-xs text-white/70 mt-1 truncate">{s.l}</div>
-                    </div>
-                  </div>
-                </div>
-              ))}
+              <div className="border-t border-ink-100 px-3 py-2 text-center text-sm font-semibold text-primary-600">{tr("Get my coupon")}</div>
             </div>
           </div>
         </div>
@@ -175,10 +135,8 @@ export default function AuthPage() {
       {/* Form. Phones: plain white, compact enough to show every button
           without scrolling. Tablets: a white card on the brand background. */}
       <div className="relative flex-1 flex flex-col items-center justify-center px-5 py-6 sm:px-12 sm:py-10 [@media(max-height:760px)]:py-4 md:max-lg:bg-ink-900 md:max-lg:overflow-hidden">
-        <div className="hidden md:max-lg:block absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-primary-400/[0.16] blur-3xl" />
-        <div className="hidden md:max-lg:block absolute bottom-0 right-0 w-80 h-80 rounded-full bg-secondary-500/20 blur-3xl" />
         <h1 className="hidden md:max-lg:block [@media(max-height:900px)]:!hidden relative text-white text-[40px] font-semibold leading-[1.08] tracking-[-0.028em] text-center max-w-lg mb-8 [text-wrap:balance]">
-          {tr("Turn people walking by")} {tr("into")} <span className="font-serif italic font-normal text-primary-300">{tr("customers.")}</span>
+          {tr("Your deal, on the phone of whoever walks past your door.")}
         </h1>
         <div className="relative w-full max-w-md animate-fade-up md:max-lg:bg-white md:max-lg:rounded-[32px] md:max-lg:p-10 md:max-lg:shadow-lift">
           <div className="lg:hidden flex items-center gap-3 mb-6 [@media(max-height:760px)]:mb-4">

@@ -120,33 +120,20 @@ export function discountLabel(type?: string | null, value?: number | null, title
   return title ?? "Oferta";
 }
 
-/** Push headline with an emoji, e.g. "🔥 ¡20% de descuento en Tacos Lupita!". */
-export function dealHeadline(type: string | null | undefined, value: number | null | undefined, name: string) {
-  const v = Math.round(value ?? 0);
-  if (type === "percentage" && v > 0) return `🔥 ¡${v}% de descuento en ${name}!`;
-  if (type === "fixed" && v > 0) return `💸 ¡$${v} de descuento en ${name}!`;
-  if (type === "bogo") return `🎉 ¡2x1 en ${name}!`;
-  if (type === "free_item") return `🎁 ¡Un regalo para ti en ${name}!`;
-  return `✨ ¡Nueva oferta en ${name}!`;
+/** Push title: the deal as the store wrote it, e.g. "20% en toda la carta en Tacos Lupita". */
+export function dealHeadline(title: string, name: string) {
+  return `${title.trim()} en ${name}`;
 }
 
-/** Details line: deal, distance or city, expiry and a bit of the description. */
-export function dealDetails(
-  promo: { title: string; description?: string | null; ends_at?: string | null },
-  where?: string,
-) {
-  const parts = [`🎟️ ${promo.title}${where ? ` ${where}` : ""}.`];
-  if (promo.ends_at) {
-    const d = new Date(promo.ends_at);
-    if (!isNaN(d.getTime())) {
-      parts.push(`Válida hasta el ${d.toLocaleDateString("es-MX", { day: "numeric", month: "short" })}.`);
-    }
+/** One short line under it: where and until when, e.g. "A 350 m de ti · hasta el 20 dic". */
+export function dealDetails(where: string | undefined, endsAt?: string | null) {
+  const parts: string[] = [];
+  if (where) parts.push(where.charAt(0).toUpperCase() + where.slice(1));
+  if (endsAt) {
+    const d = new Date(endsAt);
+    if (!isNaN(d.getTime())) parts.push(`hasta el ${d.toLocaleDateString("es-MX", { day: "numeric", month: "short" })}`);
   }
-  const desc = (promo.description ?? "").replace(/\s+/g, " ").trim();
-  if (desc && desc.toLowerCase() !== promo.title.toLowerCase()) {
-    parts.push(desc.length > 110 ? `${desc.slice(0, 107).trimEnd()}…` : desc);
-  }
-  return parts.join(" ");
+  return parts.length ? parts.join(" · ") : "Ábrela para ver los detalles";
 }
 
 export const corsHeaders = {
