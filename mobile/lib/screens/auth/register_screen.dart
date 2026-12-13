@@ -8,6 +8,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/confirm_email_sheet.dart';
 import '../../widgets/account_actions.dart';
+import '../../widgets/social_sign_in.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -67,6 +68,26 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     }
   }
 
+  // With Google or Facebook the account is created on first use; the router
+  // then takes the new user on (welcome, city and interests), as after sign-in.
+  Future<void> _signUpWithGoogle() async {
+    setState(() => _error = null);
+    try {
+      await ref.read(authServiceProvider).signInWithGoogle();
+    } catch (e) {
+      if (mounted) setState(() => _error = 'No se pudo crear la cuenta con Google. Vuelve a intentarlo.');
+    }
+  }
+
+  Future<void> _signUpWithFacebook() async {
+    setState(() => _error = null);
+    try {
+      await ref.read(authServiceProvider).signInWithFacebook();
+    } catch (e) {
+      if (mounted) setState(() => _error = 'No se pudo crear la cuenta con Facebook. Vuelve a intentarlo.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // Short phones get tighter spacing so every button stays on screen.
@@ -120,6 +141,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         ],
                       ),
                     ).animate().fadeIn(duration: 300.ms).shakeX(),
+
+                  // Quickest way in: Google or Facebook
+                  SocialSignInRow(
+                    height: tight ? 46 : 50,
+                    onGoogle: _signUpWithGoogle,
+                    onFacebook: _signUpWithFacebook,
+                  ).animate().fadeIn(delay: 40.ms, duration: 400.ms),
+
+                  SizedBox(height: tight ? 12 : 16),
+                  const OrDivider('o con tu correo').animate().fadeIn(delay: 60.ms, duration: 400.ms),
+                  SizedBox(height: tight ? 12 : 16),
 
                   // Full Name
                   TextFormField(
