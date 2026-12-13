@@ -89,7 +89,8 @@ export async function sendDealPush(token: string, platform: string | null, deal:
   if (platform === "ios") {
     // iOS does not run Dart for data-only messages, so give it a visible alert.
     message.notification = { title: deal.title, body: deal.body, image: deal.image_url ?? undefined };
-    message.apns = { payload: { aps: { sound: "default", "mutable-content": 1 } } };
+    // PROMOFY_DEAL is registered by the app and adds the «Quiero mi cupón» button.
+    message.apns = { payload: { aps: { sound: "default", "mutable-content": 1, category: "PROMOFY_DEAL" } } };
   }
 
   const res = await fetch(
@@ -117,6 +118,35 @@ export function discountLabel(type?: string | null, value?: number | null, title
   if (type === "fixed") return `-$${Math.round(value ?? 0)}`;
   if (type === "free_item") return "GRATIS";
   return title ?? "Oferta";
+}
+
+/** Push headline with an emoji, e.g. "🔥 ¡20% de descuento en Tacos Lupita!". */
+export function dealHeadline(type: string | null | undefined, value: number | null | undefined, name: string) {
+  const v = Math.round(value ?? 0);
+  if (type === "percentage" && v > 0) return `🔥 ¡${v}% de descuento en ${name}!`;
+  if (type === "fixed" && v > 0) return `💸 ¡$${v} de descuento en ${name}!`;
+  if (type === "bogo") return `🎉 ¡2x1 en ${name}!`;
+  if (type === "free_item") return `🎁 ¡Un regalo para ti en ${name}!`;
+  return `✨ ¡Nueva oferta en ${name}!`;
+}
+
+/** Details line: deal, distance or city, expiry and a bit of the description. */
+export function dealDetails(
+  promo: { title: string; description?: string | null; ends_at?: string | null },
+  where?: string,
+) {
+  const parts = [`🎟️ ${promo.title}${where ? ` ${where}` : ""}.`];
+  if (promo.ends_at) {
+    const d = new Date(promo.ends_at);
+    if (!isNaN(d.getTime())) {
+      parts.push(`Válida hasta el ${d.toLocaleDateString("es-MX", { day: "numeric", month: "short" })}.`);
+    }
+  }
+  const desc = (promo.description ?? "").replace(/\s+/g, " ").trim();
+  if (desc && desc.toLowerCase() !== promo.title.toLowerCase()) {
+    parts.push(desc.length > 110 ? `${desc.slice(0, 107).trimEnd()}…` : desc);
+  }
+  return parts.join(" ");
 }
 
 export const corsHeaders = {

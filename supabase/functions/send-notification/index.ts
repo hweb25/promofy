@@ -3,7 +3,7 @@
 // to the caller's own phone through Firebase, exactly like a real deal alert.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { corsHeaders, discountLabel, json, pushConfigured, sendDealPush } from "../_shared/fcm.ts";
+import { corsHeaders, dealDetails, dealHeadline, discountLabel, json, pushConfigured, sendDealPush } from "../_shared/fcm.ts";
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -26,7 +26,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: promo } = await admin
       .from("promotions")
-      .select("id, title, image_url, discount_type, discount_value, businesses!inner(name, logo_url)")
+      .select("id, title, description, ends_at, image_url, discount_type, discount_value, businesses!inner(name, logo_url)")
       .eq("status", "active")
       .not("image_url", "is", null)
       .lte("starts_at", new Date().toISOString())
@@ -38,8 +38,8 @@ Deno.serve(async (req: Request) => {
     const biz = (promo as any)?.businesses;
     const label = discountLabel(promo?.discount_type, promo?.discount_value, promo?.title);
     const result = await sendDealPush(profile.push_token, profile.device_platform, {
-      title: promo ? `${label} en ${biz?.name}` : "¡Las notificaciones de Promofy funcionan! 🎉",
-      body: promo ? `${promo.title}. Toca para canjear.` : "Recibirás alertas de ofertas como esta.",
+      title: promo ? dealHeadline(promo.discount_type, promo.discount_value, biz?.name ?? "Promofy") : "¡Las notificaciones de Promofy funcionan! 🎉",
+      body: promo ? dealDetails(promo) : "Recibirás alertas de ofertas como esta.",
       promotion_id: promo?.id,
       image_url: promo?.image_url,
       business_logo: biz?.logo_url,

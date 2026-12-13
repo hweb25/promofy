@@ -26,6 +26,11 @@ class NotificationService {
   static const _sound = RawResourceAndroidNotificationSound('promofy_chime');
   static final _vibration = Int64List.fromList([0, 90, 70, 140]);
 
+  /// Button under the deal picture: opens the deal and claims the coupon.
+  static const claimAction = 'claim';
+  static const claimLabel = 'Quiero mi cupón';
+  static const _iosCategory = 'PROMOFY_DEAL';
+
   final FlutterLocalNotificationsPlugin _local = FlutterLocalNotificationsPlugin();
   final AuthService _authService = AuthService();
   bool _ready = false;
@@ -46,9 +51,11 @@ class NotificationService {
     // App opened by tapping a notification while it was closed.
     try {
       final launch = await _local.getNotificationAppLaunchDetails();
-      final id = launch?.notificationResponse?.payload;
+      final r = launch?.notificationResponse;
+      final id = r?.payload;
       if ((launch?.didNotificationLaunchApp ?? false) && id != null && id.isNotEmpty) {
-        Future.delayed(const Duration(milliseconds: 1200), () => _openPromotion(id));
+        Future.delayed(const Duration(milliseconds: 1200),
+            () => _openPromotion(id, claim: r?.actionId == claimAction));
       }
     } catch (_) {}
 
@@ -72,17 +79,23 @@ class NotificationService {
   Future<void> _ensureLocal() async {
     if (_ready) return;
     try {
-      const init = InitializationSettings(
-        android: AndroidInitializationSettings('@drawable/ic_notification'),
+      final init = InitializationSettings(
+        android: const AndroidInitializationSettings('@drawable/ic_notification'),
         iOS: DarwinInitializationSettings(
           requestAlertPermission: true,
           requestBadgePermission: true,
           requestSoundPermission: true,
+          notificationCategories: [
+            DarwinNotificationCategory(_iosCategory, actions: [
+              DarwinNotificationAction.plain(claimAction, claimLabel,
+                  options: {DarwinNotificationActionOption.foreground}),
+            ]),
+          ],
         ),
       );
       await _local.initialize(init, onDidReceiveNotificationResponse: (r) {
         final id = r.payload;
-        if (id != null && id.isNotEmpty) _openPromotion(id);
+        if (id != null && id.isNotEmpty) _openPromotion(id, claim: r.actionId == claimAction);
       });
       await _local
           .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
@@ -104,9 +117,9 @@ class NotificationService {
     }
   }
 
-  void _openPromotion(String id) {
+  void _openPromotion(String id, {bool claim = false}) {
     try {
-      router?.push('/consumer/promotion/$id');
+      router?.push('/consumer/promotion/$id${claim ? '?claim=1' : ''}');
     } catch (_) {}
   }
 
@@ -187,7 +200,7 @@ class NotificationService {
         ? BigPictureStyleInformation(
             ByteArrayAndroidBitmap(card),
             largeIcon: roundLogo != null ? ByteArrayAndroidBitmap(roundLogo) : null,
-            hideExpandedLargeIcon: true,
+            hideExpandedLargeIcon: false,
             contentTitle: title,
             summaryText: body,
           )
@@ -214,8 +227,15 @@ class NotificationService {
           vibrationPattern: _vibration,
           ticker: title,
           category: AndroidNotificationCategory.promo,
+          actions: promotionId == null
+              ? null
+              : const [
+                  AndroidNotificationAction(claimAction, claimLabel,
+                      showsUserInterface: true, cancelNotification: true),
+                ],
         ),
-        iOS: const DarwinNotificationDetails(presentAlert: true, presentBadge: true, presentSound: true),
+        iOS: const DarwinNotificationDetails(
+            presentAlert: true, presentBadge: true, presentSound: true, categoryIdentifier: _iosCategory),
       ),
       payload: promotionId,
     );

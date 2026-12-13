@@ -120,6 +120,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/consumer/promotion/:id',
         builder: (_, state) => PromotionDetailScreen(
           promotionId: state.pathParameters['id']!,
+          // From the notification's «Quiero mi cupón» button.
+          claimNow: state.uri.queryParameters['claim'] == '1',
         ),
       ),
       GoRoute(

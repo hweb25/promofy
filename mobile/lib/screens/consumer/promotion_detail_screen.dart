@@ -24,7 +24,9 @@ import '../../widgets/swipe_deck.dart';
 /// tap the photo to open it full screen, tap the card for the full details.
 class PromotionDetailScreen extends ConsumerStatefulWidget {
   final String promotionId;
-  const PromotionDetailScreen({super.key, required this.promotionId});
+  /// Claim the coupon right away (the notification's «Quiero mi cupón»).
+  final bool claimNow;
+  const PromotionDetailScreen({super.key, required this.promotionId, this.claimNow = false});
 
   @override
   ConsumerState<PromotionDetailScreen> createState() => _PromotionDetailScreenState();
@@ -39,6 +41,11 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
   void initState() {
     super.initState();
     _currentId = widget.promotionId;
+    if (widget.claimNow) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _claim(widget.promotionId);
+      });
+    }
   }
 
   Future<void> _claim(String id) async {
