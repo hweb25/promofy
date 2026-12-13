@@ -25,6 +25,9 @@ class Promotion {
   final double? longitude;
   final double? distanceMeters;
   final int? geofenceRadius;
+  final String? businessDescription;
+  final String? businessAddress;
+  final String? businessCity;
 
   Promotion({
     required this.id,
@@ -51,6 +54,9 @@ class Promotion {
     this.longitude,
     this.distanceMeters,
     this.geofenceRadius,
+    this.businessDescription,
+    this.businessAddress,
+    this.businessCity,
   });
 
   /// Same deal with another distance (e.g. measured from the user rather than
@@ -80,6 +86,9 @@ class Promotion {
         longitude: longitude,
         distanceMeters: meters,
         geofenceRadius: geofenceRadius,
+        businessDescription: businessDescription,
+        businessAddress: businessAddress,
+        businessCity: businessCity,
       );
 
   factory Promotion.fromJson(Map<String, dynamic> json) {
@@ -108,7 +117,16 @@ class Promotion {
       longitude: (json['longitude'] as num?)?.toDouble(),
       distanceMeters: (json['distance_meters'] as num?)?.toDouble(),
       geofenceRadius: json['geofence_radius'],
+      businessDescription: _clean(json['business_description']),
+      businessAddress: _clean(json['business_address']),
+      businessCity: _clean(json['business_city']),
     );
+  }
+
+  /// Trims, drops empty text and the " (demo)" mark on the demo places.
+  static String? _clean(Object? v) {
+    final s = v?.toString().replaceAll(RegExp(r'\s*\(demo\)\s*$'), '').trim();
+    return (s == null || s.isEmpty) ? null : s;
   }
 
   Map<String, dynamic> toJson() => {

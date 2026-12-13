@@ -1,0 +1,244 @@
+import 'promotion.dart';
+
+/// What a customer sees about a business: its public details, the deals it
+/// has running now and its menu (or price list).
+class BusinessPage {
+  final String id;
+  final String name;
+  final String? description;
+  final String category;
+  final String? logoUrl;
+  final String? coverUrl;
+  final String? phone;
+  final String? website;
+  final String address;
+  final String city;
+  final String country;
+  final Map<String, dynamic> hours;
+  final bool verified;
+  final double? lat;
+  final double? lng;
+  final List<Promotion> deals;
+  final List<MenuItem> menu;
+
+  /// False when the menu table isn't there yet (database not updated).
+  final bool menuAvailable;
+
+  const BusinessPage({
+    required this.id,
+    required this.name,
+    this.description,
+    required this.category,
+    this.logoUrl,
+    this.coverUrl,
+    this.phone,
+    this.website,
+    required this.address,
+    required this.city,
+    required this.country,
+    this.hours = const {},
+    this.verified = false,
+    this.lat,
+    this.lng,
+    this.deals = const [],
+    this.menu = const [],
+    this.menuAvailable = true,
+  });
+
+  factory BusinessPage.fromJson(
+    Map<String, dynamic> j, {
+    required List<Promotion> deals,
+    required List<MenuItem> menu,
+    required bool menuAvailable,
+    double? lat,
+    double? lng,
+  }) {
+    String? clean(Object? v) {
+      final s = v?.toString().trim();
+      return (s == null || s.isEmpty) ? null : s;
+    }
+
+    final street = [clean(j['address_line1']), clean(j['address_line2'])].whereType<String>().join(', ');
+    final rawHours = j['operating_hours'];
+    return BusinessPage(
+      id: j['id'] as String,
+      name: (j['name'] ?? '').toString(),
+      description: clean(j['description'])?.replaceAll(RegExp(r'\s*\(demo\)\s*$'), ''),
+      category: (j['category'] ?? 'other').toString(),
+      logoUrl: clean(j['logo_url']),
+      coverUrl: clean(j['cover_image_url']),
+      phone: clean(j['phone']),
+      website: clean(j['website']),
+      address: street,
+      city: clean(j['city']) ?? '',
+      country: clean(j['country']) ?? 'MX',
+      hours: rawHours is Map<String, dynamic> ? rawHours : const {},
+      verified: j['is_verified'] == true,
+      lat: lat ?? deals.where((d) => d.latitude != null).map((d) => d.latitude).firstOrNull,
+      lng: lng ?? deals.where((d) => d.longitude != null).map((d) => d.longitude).firstOrNull,
+      deals: deals,
+      menu: menu,
+      menuAvailable: menuAvailable,
+    );
+  }
+
+  String get fullAddress => [address, city].where((s) => s.isNotEmpty).join(', ');
+
+  bool get euro => country == 'ES' || country == 'FR';
+
+  /// "170 $" style for Mexico, "3,80 €" for Spain and France, "Gratis" for 0.
+  String price(double? v) {
+    if (v == null) return '';
+    if (v == 0) return 'Gratis';
+    final whole = v == v.roundToDouble();
+    if (euro) {
+      final n = whole ? v.round().toString() : v.toStringAsFixed(2).replaceAll('.', ',');
+      return '$n €';
+    }
+    return whole ? '\$${v.round()}' : '\$${v.toStringAsFixed(2)}';
+  }
+
+  /// The menu grouped by section, in the business's order.
+  List<(String, List<MenuItem>)> get menuSections {
+    final out = <(String, List<MenuItem>)>[];
+    for (final m in menu) {
+      final s = m.section;
+      if (out.isNotEmpty && out.last.$1 == s) {
+        out.last.$2.add(m);
+      } else {
+        final i = out.indexWhere((e) => e.$1 == s);
+        if (i >= 0) {
+          out[i].$2.add(m);
+        } else {
+          out.add((s, [m]));
+        }
+      }
+    }
+    return out;
+  }
+
+  // ── Opening hours ──────────────────────────────────────────────────────
+
+  static const weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
+  /// (open, close) as minutes from midnight, or null when closed that day.
+  (int, int)? hoursOn(String day) {
+    final d = hours[day];
+    if (d is! Map) return null;
+    final o = _minutes(d['open']), c = _minutes(d['close']);
+    if (o == null || c == null) return null;
+    return (o, c);
+  }
+
+  static int? _minutes(Object? t) {
+    final m = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(t?.toString() ?? '');
+    if (m == null) return null;
+    final h = int.parse(m.group(1)!), min = int.parse(m.group(2)!);
+    if (h > 24 || min > 59) return null;
+    return h * 60 + min;
+  }
+
+  static String hhmm(int minutes) {
+    final m = minutes % (24 * 60);
+    return '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
+  }
+
+  /// "13:00 – 23:00", "Abierto 24 horas" or "Cerrado".
+  String hoursLabel(String day) {
+    final h = hoursOn(day);
+    if (h == null) return 'Cerrado';
+    if (h.$1 == h.$2) return 'Abierto 24 horas';
+    return '${hhmm(h.$1)} – ${hhmm(h.$2)}';
+  }
+
+  bool get hasHours => weekdays.any((d) => hoursOn(d) != null);
+
+  /// Open right now? Null when the business hasn't set its hours.
+  /// Handles hours past midnight (e.g. 20:00 – 02:00).
+  bool? openAt(DateTime now) {
+    if (!hasHours) return null;
+    final today = weekdays[now.weekday - 1];
+    final yesterday = weekdays[(now.weekday + 5) % 7];
+    final t = now.hour * 60 + now.minute;
+    final h = hoursOn(today);
+    if (h != null) {
+      final (o, c) = h;
+      if (o == c) return true;
+      if (o < c ? (t >= o && t < c) : t >= o) return true;
+    }
+    final y = hoursOn(yesterday);
+    if (y != null && y.$2 < y.$1 && t < y.$2) return true;
+    return false;
+  }
+
+  /// "Abierto · cierra a las 23:00", "Cerrado · abre a las 13:00",
+  /// "Cerrado · abre mañana a las 09:00"… Null without hours.
+  String? statusLabel(DateTime now) {
+    final open = openAt(now);
+    if (open == null) return null;
+    final today = weekdays[now.weekday - 1];
+    final yesterday = weekdays[(now.weekday + 5) % 7];
+    final t = now.hour * 60 + now.minute;
+    if (open) {
+      final y = hoursOn(yesterday);
+      if (y != null && y.$2 < y.$1 && t < y.$2) return 'cierra a las ${hhmm(y.$2)}';
+      final h = hoursOn(today)!;
+      if (h.$1 == h.$2) return '24 horas';
+      return 'cierra a las ${hhmm(h.$2)}';
+    }
+    final h = hoursOn(today);
+    if (h != null && t < h.$1) return 'abre a las ${hhmm(h.$1)}';
+    for (var i = 1; i <= 7; i++) {
+      final d = weekdays[(now.weekday - 1 + i) % 7];
+      final n = hoursOn(d);
+      if (n != null) {
+        final when = i == 1 ? 'mañana' : _dayName[d]!.toLowerCase();
+        return 'abre $when a las ${hhmm(n.$1)}';
+      }
+    }
+    return null;
+  }
+
+  static const _dayName = {
+    'monday': 'Lunes',
+    'tuesday': 'Martes',
+    'wednesday': 'Miércoles',
+    'thursday': 'Jueves',
+    'friday': 'Viernes',
+    'saturday': 'Sábado',
+    'sunday': 'Domingo',
+  };
+
+  static String dayName(String day) => _dayName[day] ?? day;
+}
+
+class MenuItem {
+  final String id;
+  final String section;
+  final String name;
+  final String? description;
+  final double? price;
+  final String? imageUrl;
+
+  const MenuItem({
+    required this.id,
+    required this.section,
+    required this.name,
+    this.description,
+    this.price,
+    this.imageUrl,
+  });
+
+  factory MenuItem.fromJson(Map<String, dynamic> j) {
+    final d = j['description']?.toString().trim();
+    final img = j['image_url']?.toString().trim();
+    return MenuItem(
+      id: j['id'].toString(),
+      section: (j['section'] ?? '').toString().trim(),
+      name: (j['name'] ?? '').toString(),
+      description: (d == null || d.isEmpty) ? null : d,
+      price: (j['price'] as num?)?.toDouble() ?? double.tryParse(j['price']?.toString() ?? ''),
+      imageUrl: (img == null || img.isEmpty) ? null : img,
+    );
+  }
+}

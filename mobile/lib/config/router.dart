@@ -13,6 +13,7 @@ import '../screens/consumer/home_screen.dart';
 import '../screens/consumer/map_screen.dart';
 import '../screens/consumer/promotions_screen.dart';
 import '../screens/consumer/promotion_detail_screen.dart';
+import '../screens/consumer/business_page_screen.dart';
 import '../screens/consumer/profile_screen.dart';
 import '../screens/consumer/redemption_screen.dart';
 import '../screens/consumer/coupons_screen.dart';
@@ -116,6 +117,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/consumer/promotion/:id',
         builder: (_, state) => PromotionDetailScreen(
           promotionId: state.pathParameters['id']!,
+        ),
+      ),
+      GoRoute(
+        path: '/consumer/business/:id',
+        builder: (_, state) => BusinessPageScreen(
+          businessId: state.pathParameters['id']!,
+          from: state.extra is Promotion ? state.extra as Promotion : null,
         ),
       ),
       GoRoute(

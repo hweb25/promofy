@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,10 +7,12 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart' hide Path;
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../../config/es.dart';
 import '../../config/theme.dart';
 import '../../providers/promotion_provider.dart';
 import '../../models/promotion.dart';
+import '../../services/search_service.dart';
 import '../../widgets/business_ui.dart' show showPromofySnack;
 import '../../widgets/effects.dart';
 import '../../widgets/soft_ui.dart';
@@ -63,6 +67,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
   final _searchCtrl = TextEditingController();
   final _searchFocus = FocusNode();
   String _query = '';
+
+  // Businesses matching what's typed (name, deals, menu, kind, address).
+  Timer? _debounce;
+  String _hitsFor = '';
+  List<BusinessHit> _hits = const [];
+  bool _hitsLoading = false;
+  bool _placeLoading = false;
 
   @override
   void initState() {
@@ -150,10 +161,90 @@ class _MapScreenState extends ConsumerState<MapScreen>
         .toList();
   }
 
+  void _onQuery(String v) {
+    setState(() => _query = v);
+    _debounce?.cancel();
+    final q = v.trim();
+    if (q.length < 2) {
+      setState(() {
+        _hits = const [];
+        _hitsFor = '';
+        _hitsLoading = false;
+      });
+      return;
+    }
+    setState(() => _hitsLoading = true);
+    _debounce = Timer(const Duration(milliseconds: 260), () => _findBusinesses(q));
+  }
+
+  Future<void> _findBusinesses(String q) async {
+    final at = _mapReady ? _mapController.camera.center : _myLocation;
+    try {
+      final hits = await SearchService.businesses(q, lat: at?.latitude, lng: at?.longitude);
+      if (!mounted || _query.trim() != q) return;
+      setState(() {
+        _hits = hits;
+        _hitsFor = q;
+        _hitsLoading = false;
+      });
+    } catch (_) {
+      if (!mounted || _query.trim() != q) return;
+      setState(() {
+        _hits = const [];
+        _hitsFor = q;
+        _hitsLoading = false;
+      });
+    }
+  }
+
+  void _openBusiness(BusinessHit b) {
+    _closeSearch();
+    context.push('/consumer/business/${b.id}');
+  }
+
+  /// Enter on the keyboard: a city, else a business with that name, else the
+  /// place in OpenStreetMap (a colonia, street, postal code…), else the first
+  /// business that matched anything.
+  Future<void> _submitSearch() async {
+    final q = _query.trim();
+    if (q.isEmpty) return;
+    final cities = _cityMatches();
+    if (cities.isNotEmpty) return _goToCity(cities.first);
+    final hits = _hitsFor == q ? _hits : const <BusinessHit>[];
+    final byName = hits.where((h) => h.matchKind == 'name').toList();
+    if (byName.length == 1) return _openBusiness(byName.first);
+    await _goToPlace(q, fallback: hits.isNotEmpty ? hits.first : null);
+  }
+
+  Future<void> _goToPlace(String q, {BusinessHit? fallback}) async {
+    setState(() => _placeLoading = true);
+    PlaceHit? place;
+    try {
+      place = await SearchService.place(q);
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() => _placeLoading = false);
+    if (place == null) {
+      if (fallback != null) return _openBusiness(fallback);
+      showPromofySnack(context, 'No encontramos «$q». Prueba con una colonia, ciudad o código postal.');
+      return;
+    }
+    _closeSearch();
+    final center = LatLng(place.lat, place.lng);
+    if (_mapReady) _mapController.move(center, 14);
+    _searchArea(center, 5000);
+  }
+
   void _closeSearch() {
+    _debounce?.cancel();
     _searchFocus.unfocus();
     _searchCtrl.clear();
-    setState(() => _query = '');
+    setState(() {
+      _query = '';
+      _hits = const [];
+      _hitsFor = '';
+      _hitsLoading = false;
+    });
   }
 
   void _goToCity(City c) {
@@ -222,6 +313,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _searchCtrl.dispose();
     _searchFocus.dispose();
     _sheetController.dispose();
@@ -408,19 +500,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                   controller: _searchCtrl,
                                   focusNode: _searchFocus,
                                   textInputAction: TextInputAction.search,
-                                  onChanged: (v) => setState(() => _query = v),
-                                  onSubmitted: (_) {
-                                    final cities = _cityMatches();
-                                    final deals = _dealMatches();
-                                    if (cities.isNotEmpty) {
-                                      _goToCity(cities.first);
-                                    } else if (deals.isNotEmpty) {
-                                      _goToDeal(deals.first);
-                                    }
-                                  },
+                                  onChanged: _onQuery,
+                                  onSubmitted: (_) => _submitSearch(),
                                   style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, color: AppTheme.textPrimary),
                                   decoration: const InputDecoration(
-                                    hintText: 'Busca una ciudad o una oferta',
+                                    hintText: 'Busca un negocio, platillo, colonia o ciudad',
                                     hintStyle: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textLight),
                                     border: InputBorder.none,
                                     enabledBorder: InputBorder.none,
@@ -431,7 +515,13 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                   ),
                                 ),
                               ),
-                              if (_query.isNotEmpty)
+                              if (_placeLoading)
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 14),
+                                  child: SizedBox(
+                                      width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                                )
+                              else if (_query.isNotEmpty)
                                 IconButton(
                                   onPressed: _closeSearch,
                                   icon: const Icon(Icons.close_rounded, size: 18, color: AppTheme.textSecondary),
@@ -449,10 +539,15 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
                 if (_searchFocus.hasFocus && _query.trim().isNotEmpty)
                   _SearchResults(
+                    query: _query.trim(),
+                    businesses: _hitsFor == _query.trim() ? _hits : const [],
+                    loading: _hitsLoading,
                     cities: _cityMatches(),
                     deals: _dealMatches(),
+                    onBusiness: _openBusiness,
                     onCity: _goToCity,
                     onDeal: _goToDeal,
+                    onPlace: () => _goToPlace(_query.trim()),
                   ),
 
                 // Category filter chips
@@ -774,28 +869,8 @@ class _PromotionMapCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Discount badge
-            Container(
-              width: 58,
-              height: 58,
-              decoration: BoxDecoration(
-                gradient: Soft.brandGradient,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: [BoxShadow(color: Soft.brand.withOpacity(0.22), blurRadius: 12, offset: const Offset(0, 5))],
-              ),
-              child: Center(
-                child: Text(
-                  promotion.discountLabel,
-                  style: const TextStyle(
-                    fontFamily: 'Jakarta',
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
+            // The deal's photo, with the discount on it
+            _PromoThumb(promotion: promotion, size: 64, radius: 18, showDiscount: true),
             const SizedBox(width: 14),
 
             // Info
@@ -860,6 +935,96 @@ class _PromotionMapCard extends StatelessWidget {
   }
 }
 
+/// Square thumbnail of a deal: its photo, else the business logo, else the
+/// discount on brand blue (or the kind of business on a soft tint).
+class _PromoThumb extends StatelessWidget {
+  final Promotion promotion;
+  final double size;
+  final double radius;
+  final bool showDiscount;
+  final Color? fallbackColor;
+
+  const _PromoThumb({
+    required this.promotion,
+    required this.size,
+    required this.radius,
+    this.showDiscount = false,
+    this.fallbackColor,
+  });
+
+  String? get _url {
+    for (final u in [promotion.imageUrl, promotion.businessLogo]) {
+      if (u != null && u.trim().isNotEmpty) return u;
+    }
+    return null;
+  }
+
+  /// No photo and no logo (or it failed to load): a pale tile with the
+  /// category icon, never a dark block.
+  Widget _fallback() {
+    final c = fallbackColor ?? Soft.accentDeep;
+    return Container(
+      color: fallbackColor != null ? fallbackColor!.withOpacity(0.12) : Soft.blueTile,
+      alignment: showDiscount ? const Alignment(0, -0.35) : Alignment.center,
+      child: Icon(AppTheme.categoryIcon(promotion.businessCategory ?? ''), size: size * 0.38, color: c),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final url = _url;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: url == null
+            ? null
+            : [BoxShadow(color: Colors.black.withOpacity(0.10), blurRadius: 10, offset: const Offset(0, 4))],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (url == null)
+              _fallback()
+            else
+              CachedNetworkImage(
+                imageUrl: url,
+                fit: BoxFit.cover,
+                fadeInDuration: const Duration(milliseconds: 200),
+                placeholder: (_, __) => Container(color: Soft.greyTile),
+                errorWidget: (_, __, ___) => _fallback(),
+              ),
+            if (showDiscount)
+              Positioned(
+                left: 5,
+                bottom: 5,
+                child: Container(
+                  constraints: BoxConstraints(maxWidth: size - 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
+                  decoration: BoxDecoration(color: Soft.accent, borderRadius: BorderRadius.circular(8)),
+                  child: Text(
+                    promotion.discountLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'Jakarta',
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 10,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 // ── Bottom sheet promo tile ───────────────────────────────────────────────────
 class _BottomSheetPromoTile extends StatelessWidget {
   final Promotion promotion;
@@ -887,20 +1052,8 @@ class _BottomSheetPromoTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Icon
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: color.withOpacity(0.12),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(
-                AppTheme.categoryIcon(promotion.businessCategory ?? ''),
-                size: 22,
-                color: color,
-              ),
-            ),
+            // The deal's photo (or the kind of business, if it has none)
+            _PromoThumb(promotion: promotion, size: 50, radius: 14, fallbackColor: color),
             const SizedBox(width: 12),
 
             // Info
@@ -1194,31 +1347,58 @@ class _Chip extends StatelessWidget {
 // ── Search results under the search bar: cities first, then deals ────────────
 class _SearchResults extends StatelessWidget {
   const _SearchResults({
+    required this.query,
+    required this.businesses,
+    required this.loading,
     required this.cities,
     required this.deals,
+    required this.onBusiness,
     required this.onCity,
     required this.onDeal,
+    required this.onPlace,
   });
 
+  final String query;
+  final List<BusinessHit> businesses;
+  final bool loading;
   final List<City> cities;
   final List<Promotion> deals;
+  final ValueChanged<BusinessHit> onBusiness;
   final ValueChanged<City> onCity;
   final ValueChanged<Promotion> onDeal;
+  final VoidCallback onPlace;
+
+  static String _why(BusinessHit b) {
+    final m = b.matched;
+    switch (b.matchKind) {
+      case 'deal':
+        return m != null ? 'Oferta: $m' : 'Tiene una oferta';
+      case 'menu':
+        return m != null ? 'En el menú: $m' : 'En su menú';
+      default:
+        if (b.activeDeals == 1) return '1 oferta activa';
+        if (b.activeDeals > 1) return '${b.activeDeals} ofertas activas';
+        return b.city;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    Widget row(IconData icon, String title, String subtitle, VoidCallback onTap) => InkWell(
+    Widget label(String text) => Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 2),
+          child: Text(text.toUpperCase(),
+              style: const TextStyle(
+                  fontFamily: 'Jakarta', fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: Soft.muted)),
+        );
+
+    Widget row({required Widget leading, required String title, required String subtitle, String? trailing, required VoidCallback onTap}) =>
+        InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             child: Row(
               children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(color: AppTheme.inputFill, borderRadius: BorderRadius.circular(10)),
-                  child: Icon(icon, size: 18, color: AppTheme.textPrimary),
-                ),
+                leading,
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -1229,43 +1409,101 @@ class _SearchResults extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                               fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
-                      Text(subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),
+                      if (subtitle.isNotEmpty)
+                        Text(subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),
                     ],
                   ),
                 ),
+                if (trailing != null) ...[
+                  const SizedBox(width: 8),
+                  Text(trailing,
+                      style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),
+                ],
               ],
             ),
           ),
         );
 
+    Widget iconBox(IconData icon) => Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(color: AppTheme.inputFill, borderRadius: BorderRadius.circular(10)),
+          child: Icon(icon, size: 18, color: AppTheme.textPrimary),
+        );
+
+    final children = <Widget>[
+      if (businesses.isNotEmpty) ...[
+        label('Negocios'),
+        for (final b in businesses)
+          row(
+            leading: b.logoUrl != null
+                ? LogoAvatar(b.logoUrl, size: 36, radius: 10)
+                : iconBox(AppTheme.categoryIcon(b.category)),
+            title: b.name,
+            subtitle: [Es.category(b.category), _why(b)].where((s) => s.isNotEmpty).join(' · '),
+            trailing: b.distanceMeters != null ? Es.distance(b.distanceMeters) : null,
+            onTap: () => onBusiness(b),
+          ),
+      ] else if (loading)
+        const Padding(
+          padding: EdgeInsets.fromLTRB(14, 14, 14, 6),
+          child: Row(
+            children: [
+              SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+              SizedBox(width: 10),
+              Text('Buscando negocios…',
+                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
+            ],
+          ),
+        ),
+      if (cities.isNotEmpty) ...[
+        label('Ciudades'),
+        for (final c in cities)
+          row(
+            leading: iconBox(Icons.location_city_rounded),
+            title: c.name,
+            subtitle: '${c.state} · ${c.countryName}',
+            onTap: () => onCity(c),
+          ),
+      ],
+      if (deals.isNotEmpty) ...[
+        label('Ofertas en el mapa'),
+        for (final p in deals)
+          row(
+            leading: iconBox(Icons.local_offer_rounded),
+            title: p.title,
+            subtitle: p.businessName ?? 'Oferta',
+            onTap: () => onDeal(p),
+          ),
+      ],
+      if (query.length >= 2) ...[
+        const Divider(height: 12, color: Soft.line),
+        row(
+          leading: iconBox(Icons.travel_explore_rounded),
+          title: 'Buscar «$query» en el mapa',
+          subtitle: 'Una colonia, calle, ciudad o código postal',
+          onTap: onPlace,
+        ),
+      ],
+    ];
+
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      constraints: const BoxConstraints(maxHeight: 320),
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.5),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: AppTheme.softShadow,
       ),
       clipBehavior: Clip.antiAlias,
-      child: cities.isEmpty && deals.isEmpty
-          ? const Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('No encontramos esa ciudad ni ofertas con ese nombre.',
-                  style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
-            )
-          : ListView(
-              shrinkWrap: true,
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              children: [
-                for (final c in cities)
-                  row(Icons.location_city_rounded, c.name, '${c.state} · ${c.countryName}', () => onCity(c)),
-                for (final p in deals)
-                  row(Icons.local_offer_rounded, p.title, p.businessName ?? 'Oferta', () => onDeal(p)),
-              ],
-            ),
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.only(bottom: 6),
+        children: children,
+      ),
     );
   }
 }

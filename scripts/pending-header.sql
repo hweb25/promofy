@@ -13,6 +13,7 @@
 --   012  more kinds of business: pastry, ice cream, supermarket, spa, dentist, fashion…
 --   013  support messages, reports on promotions, super-admin panel
 --   014  business finder: prospects saved from the admin panel
+--   015  business page: menus, and a few words about the business on each deal
 --
 -- Generated from supabase/migrations/ by scripts/build-pending-sql.sh;
 -- edit the migrations, not this file.
