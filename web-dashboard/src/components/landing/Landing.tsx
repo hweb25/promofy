@@ -37,6 +37,7 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
     { href: "#precios", label: t("Precios", "Pricing") },
     { href: "#faq", label: t("Preguntas", "FAQ") },
     { href: lang === "es" ? "/blog/" : "/en/blog/", label: "Blog" },
+    { href: COMPARE_PATH[lang], label: t("Comparativa", "Compare") },
   ];
 
   return (
@@ -48,9 +49,9 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
           <Link href={home} aria-label="Promofy">
             <BrandLogo size="sm" mono />
           </Link>
-          <nav className="hidden xl:flex items-center gap-1 mx-auto">
+          <nav className="hidden xl:flex items-center mx-auto">
             {nav.map((n) => (
-              <a key={n.href} href={n.href} className="px-3.5 py-2 rounded-full text-sm font-medium text-neutral-600 hover:text-black hover:bg-black/[0.04] transition-colors">
+              <a key={n.href} href={n.href} className="px-3 py-2 rounded-full text-sm font-medium text-neutral-600 hover:text-black hover:bg-black/[0.04] transition-colors whitespace-nowrap">
                 {n.label}
               </a>
             ))}
@@ -314,6 +315,9 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
         </div>
       </section>
 
+      {/* ---------- vs delivery apps ---------- */}
+      <CompareTeaser t={t} lang={lang} />
+
       {/* ---------- FAQ ---------- */}
       <section id="faq" className="scroll-mt-24 pb-24 md:pb-28">
         <div className="mx-auto max-w-3xl px-6">
@@ -389,7 +393,6 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
               <a href={SIGNIN_URL} className="hover:text-black">{t("Iniciar sesión", "Sign in")}</a>
               <a href={SIGNUP_URL} className="hover:text-black">{t("Crear cuenta", "Create account")}</a>
               <a href="#precios" className="hover:text-black">{t("Planes", "Plans")}</a>
-              <Link href={COMPARE_PATH[lang]} className="hover:text-black">{t("Promofy vs apps de delivery", "Promofy vs delivery apps")}</Link>
             </FooterColumn>
 
             <FooterColumn title={t("Ayuda", "Help")}>
@@ -638,6 +641,62 @@ function LangLinks({ lang, className = "" }: { lang: LandingLang; className?: st
 }
 
 /** Three guides from the blog: useful for visitors, and links Google follows into the blog. */
+function CompareTeaser({ t, lang }: { t: T; lang: LandingLang }) {
+  const bars = [
+    { name: "Rappi · Uber Eats · DiDi Food", keep: 130, label: t("hasta 30 % + IVA de comisión", "up to 30% + VAT in fees"), dark: false },
+    { name: "Promofy", keep: 200, label: t("0 % de comisión", "0% commission"), dark: true },
+  ];
+  return (
+    <section id="comparativa" className="scroll-mt-24 px-4 pb-24 md:pb-28">
+      <div className="mx-auto max-w-6xl rounded-[2rem] bg-neutral-100 p-7 md:p-14">
+        <div className="grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-16">
+          <div>
+            <p className="text-sm font-semibold text-neutral-500">{t("Promofy vs Rappi, Uber Eats y DiDi Food", "Promofy vs Rappi, Uber Eats and DiDi Food")}</p>
+            <h2 className="mt-3 text-4xl md:text-5xl tracking-[-0.035em] text-black [text-wrap:balance]">
+              {t("Las apps de delivery se quedan con hasta 30 % de cada pedido.", "Delivery apps keep up to 30% of every order.")}
+            </h2>
+            <p className="mt-5 text-lg leading-relaxed text-neutral-600">
+              {t(
+                "Promofy no cobra comisión: avisa a la gente que está cerca, llega a tu local y te paga a ti. Compara costos y funciones, y calcula cuánto ahorras.",
+                "Promofy takes no commission: it alerts people nearby, they walk in and pay you. Compare fees and features, and work out what you save."
+              )}
+            </p>
+            <a
+              href={COMPARE_PATH[lang]}
+              className="mt-8 inline-flex items-center gap-2 rounded-full bg-black px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-neutral-800"
+            >
+              {t("Ver la comparativa completa", "See the full comparison")} <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+          <div className="rounded-3xl bg-white p-6 md:p-8 ring-1 ring-black/[0.06]">
+            <p className="text-sm font-semibold text-black">{t("De un pedido de $200, te quedan:", "From a $200 order, you keep:")}</p>
+            <div className="mt-6 space-y-6">
+              {bars.map((b) => (
+                <div key={b.name}>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span className="text-sm font-semibold text-neutral-700">{b.name}</span>
+                    <span className="text-3xl font-semibold tracking-[-0.03em] text-black tabular-nums">{b.dark ? "$200" : "~$130"}</span>
+                  </div>
+                  <div className="mt-2 h-4 rounded-full bg-neutral-100 overflow-hidden">
+                    <div className={`h-full rounded-full ${b.dark ? "bg-black" : "bg-neutral-400"}`} style={{ width: `${(b.keep / 200) * 100}%` }} />
+                  </div>
+                  <p className="mt-2 text-sm text-neutral-500">{b.label}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-6 border-t border-black/[0.06] pt-4 text-xs leading-relaxed text-neutral-500">
+              {t(
+                "Con 30 % de comisión más IVA, según información pública de cada plataforma. Promofy no está afiliado a Rappi, Uber Eats ni DiDi Food.",
+                "At a 30% fee plus VAT, per each platform's public information. Promofy is not affiliated with Rappi, Uber Eats or DiDi Food."
+              )}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function FromTheBlog({ t, lang, posts }: { t: T; lang: LandingLang; posts: LandingPost[] }) {
   const blog = lang === "es" ? "/blog/" : "/en/blog/";
   return (
