@@ -64,7 +64,12 @@ jobs:
           # The addresses in site.config.json only once they really answer;
           # until then keep what is online now, so the site never goes dark.
           ips=$(dig +short A "$landing" || true)
-          if ! grep -qE '^185\.199\.(108|109|110|111)\.153$' <<<"$ips" && [ -n "$live_landing" ]; then
+          on_pages=no
+          if grep -qE '^185\.199\.(108|109|110|111)\.153$' <<<"$ips"; then on_pages=yes
+          # Behind a proxy (Cloudflare's orange cloud) DNS shows the proxy's
+          # addresses; GitHub's own "no site here" page shows it reaches Pages.
+          elif curl -sL --max-time 15 "https://$landing/" | grep -q "a GitHub Pages site here"; then on_pages=yes; fi
+          if [ "$on_pages" = no ] && [ -n "$live_landing" ]; then
             echo "::notice::$landing does not point to GitHub Pages yet; staying on $live_landing."
             landing=$live_landing
           fi
