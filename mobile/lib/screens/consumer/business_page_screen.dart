@@ -16,6 +16,7 @@ import '../../models/business_page.dart';
 import '../../models/promotion.dart';
 import '../../providers/business_page_provider.dart';
 import '../../widgets/deal_tiles.dart';
+import '../../widgets/loyalty_ui.dart';
 import '../../widgets/soft_ui.dart';
 
 const _mapTone = ColorFilter.matrix(<double>[
@@ -361,6 +362,7 @@ class _BusinessPageScreenState extends ConsumerState<BusinessPageScreen> {
                       Expanded(child: _Action(icon: Icons.adaptive.share, label: 'Compartir', onTap: () => _share(b))),
                     ],
                   ),
+                  LoyaltyBanner(businessId: widget.businessId),
                 ],
               ),
             ),

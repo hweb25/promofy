@@ -26,6 +26,7 @@ import '../screens/business/business_profile_screen.dart';
 import '../screens/business/business_form_screen.dart';
 import '../models/business.dart';
 import '../screens/business/subscription_screen.dart';
+import '../screens/business/loyalty_settings_screen.dart';
 import '../screens/shared/splash_screen.dart';
 import '../screens/shared/welcome_screen.dart';
 import '../services/welcome_gate.dart';
@@ -181,6 +182,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/business/subscription',
         builder: (_, __) => const SubscriptionScreen(),
+      ),
+      GoRoute(
+        path: '/business/loyalty',
+        builder: (_, __) => const LoyaltySettingsScreen(),
       ),
     ],
   );

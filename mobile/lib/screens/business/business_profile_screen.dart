@@ -11,6 +11,7 @@ import '../../providers/business_provider.dart';
 import '../../widgets/account_actions.dart';
 import '../../widgets/business_ui.dart';
 import '../../widgets/effects.dart';
+import 'loyalty_settings_screen.dart';
 
 
 const _planNames = {
@@ -126,6 +127,10 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
                 ),
                 const SizedBox(height: 12),
                 _Stores(stores: list, activeId: biz.id),
+                const SizedBox(height: 32),
+                const _SectionTitle('Clientes frecuentes'),
+                const SizedBox(height: 12),
+                LoyaltyEntryCard(businessId: biz.id),
                 const SizedBox(height: 32),
                 const _SectionTitle('Plan'),
                 const SizedBox(height: 12),

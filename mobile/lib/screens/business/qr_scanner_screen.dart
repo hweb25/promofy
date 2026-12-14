@@ -9,12 +9,15 @@ import '../../config/theme.dart';
 import '../../providers/business_provider.dart';
 import '../../providers/insights_provider.dart';
 import '../../services/insights_service.dart';
+import '../../services/loyalty_service.dart';
+import '../../widgets/loyalty_ui.dart';
+import '../../widgets/soft_ui.dart';
 import '../../services/promotion_service.dart';
 import '../../widgets/business_ui.dart';
 import '../../widgets/effects.dart';
 import '../../widgets/person_avatar.dart';
 
-enum _Stage { scanning, checking, found, redeeming, success, error }
+enum _Stage { scanning, checking, found, redeeming, success, error, loyalty }
 
 /// Scan (or type) a customer's code → review the offer → confirm the redemption.
 class QrScannerScreen extends ConsumerStatefulWidget {
@@ -37,6 +40,12 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
   String _code = '';
   String _error = '';
   bool _torch = false;
+  // Stamp card: the customer's QR or a reward code (scan_code), and what a
+  // validated coupon did to the customer's card.
+  LoyaltyScan? _scan;
+  bool _rewardBusy = false;
+  bool _rewardDone = false;
+  StampOutcome? _couponLoyalty;
 
   @override
   void initState() {
@@ -76,7 +85,23 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
       final r = await ref.read(insightsServiceProvider).lookupCode(code);
       if (!mounted) return;
       if (r == null) {
-        _fail('No encontramos el código "$code" en tus negocios. Revísalo y vuelve a intentar.');
+        // Not a coupon: maybe the customer's stamp-card QR or a reward.
+        final scan = await ref.read(loyaltyServiceProvider).scan(code, biz.id);
+        if (!mounted) return;
+        if (scan != null && (scan.kind == 'member' || scan.kind == 'reward')) {
+          if (scan.kind == 'member' && scan.success) {
+            HapticFeedback.heavyImpact();
+          } else {
+            HapticFeedback.mediumImpact();
+          }
+          setState(() {
+            _scan = scan;
+            _rewardDone = false;
+            _stage = _Stage.loyalty;
+          });
+        } else {
+          _fail('No encontramos el código "$code" en tus negocios. Revísalo y vuelve a intentar.');
+        }
       } else if (r.status == 'redeemed') {
         _fail('Este código ya se usó${r.redeemedAt != null ? ' el ${DateFormat('d MMM, HH:mm').format(r.redeemedAt!)}' : ''}.');
       } else if (r.effectiveStatus == 'expired') {
@@ -108,7 +133,10 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
       if (!mounted) return;
       if (res['success'] == true) {
         HapticFeedback.heavyImpact();
-        setState(() => _stage = _Stage.success);
+        setState(() {
+          _couponLoyalty = StampOutcome.fromJson(res['loyalty']);
+          _stage = _Stage.success;
+        });
         ref.invalidate(businessRedemptionsProvider(storeId));
         if (storeId != biz.id) ref.invalidate(businessRedemptionsProvider(biz.id));
       } else {
@@ -134,6 +162,9 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
       _found = null;
       _customer = null;
       _code = '';
+      _scan = null;
+      _rewardDone = false;
+      _couponLoyalty = null;
     });
     _controller.start();
   }
@@ -143,7 +174,11 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
     final scanning = _stage == _Stage.scanning || _stage == _Stage.checking;
     return Scaffold(
       backgroundColor: kInk,
-      body: scanning ? _buildScanner() : _buildResult(),
+      body: scanning
+          ? _buildScanner()
+          : _stage == _Stage.loyalty && _scan != null
+              ? _buildLoyaltyResult(_scan!)
+              : _buildResult(),
     );
   }
 
@@ -331,6 +366,10 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                   if (ok) _InfoRow(icon: Icons.check_circle_rounded, label: 'Aplicada', value: DateFormat('d MMM, HH:mm', 'es').format(DateTime.now())),
                 ]),
               ).animate().fadeIn(delay: 150.ms, duration: 300.ms).slideY(begin: 0.1, end: 0),
+              if (ok && _couponLoyalty != null && _couponLoyalty!.reason != 'no_program') ...[
+                const SizedBox(height: 12),
+                _StampProgress(o: _couponLoyalty!).animate().fadeIn(delay: 300.ms, duration: 300.ms),
+              ],
             ],
             const Spacer(),
             if (review)
@@ -368,6 +407,205 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
     );
   }
 
+  Future<void> _handOverReward(LoyaltyReward r) async {
+    setState(() => _rewardBusy = true);
+    try {
+      final res = await ref.read(loyaltyServiceProvider).redeemReward(r.code);
+      if (!mounted) return;
+      if (res['success'] == true) {
+        HapticFeedback.heavyImpact();
+        setState(() {
+          _rewardBusy = false;
+          _rewardDone = true;
+        });
+      } else {
+        setState(() => _rewardBusy = false);
+        _fail(res['error']?.toString() ?? 'No se pudo entregar este premio.');
+      }
+    } catch (_) {
+      if (mounted) setState(() => _rewardBusy = false);
+      _fail('No se pudo entregar el premio. Vuelve a intentarlo.');
+    }
+  }
+
+  // ── Stamp card: the customer's QR or a reward ──────────────────────────────
+  Widget _buildLoyaltyResult(LoyaltyScan scan) {
+    final isMember = scan.kind == 'member';
+    final o = scan.loyalty;
+    final rw = scan.reward;
+    final noProgram = isMember && o?.reason == 'no_program';
+    final rewardUsable = rw?.usable ?? false;
+
+    final Color tone = isMember
+        ? (scan.success ? AppTheme.successColor : const Color(0xFFF59E0B))
+        : _rewardDone
+            ? AppTheme.successColor
+            : rewardUsable
+                ? Soft.accent
+                : AppTheme.errorColor;
+    final IconData icon = isMember
+        ? (scan.success ? Icons.loyalty_rounded : noProgram ? Icons.toggle_off_outlined : Icons.schedule_rounded)
+        : _rewardDone
+            ? Icons.check_rounded
+            : rewardUsable
+                ? Icons.card_giftcard_rounded
+                : Icons.close_rounded;
+    final String heading = isMember
+        ? (o?.reward != null
+            ? '¡Tarjeta llena!'
+            : scan.success
+                ? '¡Sello agregado!'
+                : noProgram
+                    ? 'Tarjeta de sellos apagada'
+                    : 'Ya tiene su sello')
+        : _rewardDone
+            ? '¡Premio entregado!'
+            : rewardUsable
+                ? 'Premio de tarjeta de sellos'
+                : rw?.status == 'redeemed'
+                    ? 'Este premio ya se usó'
+                    : 'Este premio venció';
+    final String sub = isMember
+        ? (o?.reward != null
+            ? 'Ganó su premio. El código ya está en su app; escanéalo en su próxima visita.'
+            : scan.success
+                ? 'Listo, el sello ya aparece en la app del cliente.'
+                : noProgram
+                    ? 'Es el QR de cliente, pero este negocio aún no tiene tarjeta de sellos.'
+                    : 'Un sello por visita. ${o?.nextAt != null ? 'El siguiente se puede dar a las ${DateFormat('HH:mm').format(o!.nextAt!)}.' : ''}')
+        : _rewardDone
+            ? 'Entrégale su premio. En su app ya aparece como usado.'
+            : rewardUsable
+                ? 'Comprueba que el nombre y la foto coinciden con el cliente y entrega el premio.'
+                : 'Pídele que revise su app: puede tener otro premio disponible.';
+
+    final c = scan.customer;
+    return Container(
+      color: AppTheme.backgroundColor,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
+          child: Column(children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: IconButton(onPressed: _reset, icon: const Icon(Icons.arrow_back_rounded)),
+            ),
+            const Spacer(),
+            Container(
+              width: 110,
+              height: 110,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: tone,
+                boxShadow: [BoxShadow(color: tone.withOpacity(0.4), blurRadius: 40, spreadRadius: 4)],
+              ),
+              child: Icon(icon, size: 56, color: Colors.white),
+            ).animate(key: ValueKey('$heading$_rewardDone')).scale(begin: const Offset(0.4, 0.4), duration: 550.ms, curve: Curves.elasticOut).fadeIn(duration: 200.ms),
+            const SizedBox(height: 24),
+            Text(heading,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontFamily: 'Jakarta', fontSize: 26, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+            const SizedBox(height: 8),
+            Text(sub,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontFamily: 'Jakarta', fontSize: 15, color: AppTheme.textSecondary, height: 1.4)),
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(color: AppTheme.surfaceColor, borderRadius: BorderRadius.circular(22), boxShadow: AppTheme.softShadow),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  PersonAvatar(name: c?.name ?? 'Cliente', url: c?.avatarUrl, size: 52),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(c?.name ?? 'Cliente Promofy',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary, letterSpacing: -0.3)),
+                      if (c?.memberSince != null)
+                        Text('Cliente desde ${DateFormat('MMM yyyy', 'es').format(c!.memberSince!)}',
+                            style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
+                    ]),
+                  ),
+                ]),
+                if (isMember && !noProgram && o != null) ...[
+                  const SizedBox(height: 16),
+                  StampGrid(stamps: o.stamps, required: o.required, dark: false, gap: 6),
+                  const SizedBox(height: 10),
+                  Text(
+                    o.reward != null ? 'Premio: ${o.reward!.title}' : '${o.stamps} de ${o.required} sellos · Premio: ${o.rewardTitle ?? ''}',
+                    style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13.5, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+                  ),
+                ],
+                if (!isMember && rw != null) ...[
+                  const SizedBox(height: 14),
+                  const Divider(height: 1, color: Color(0xFFE9EBEF)),
+                  const SizedBox(height: 12),
+                  Text(rw.title, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+                  if (rw.description != null && rw.description!.trim().isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(rw.description!, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
+                    ),
+                  _InfoRow(icon: Icons.tag_rounded, label: 'Código', value: rw.code, mono: true),
+                  if (rw.businessName != null && rw.businessId != _activeBizId)
+                    _InfoRow(icon: Icons.storefront_rounded, label: 'Negocio', value: rw.businessName!),
+                  if (rewardUsable && !_rewardDone && rw.expiresAt != null)
+                    _InfoRow(icon: Icons.timer_outlined, label: 'Vence', value: DateFormat('d MMM yyyy', 'es').format(rw.expiresAt!)),
+                ],
+              ]),
+            ).animate().fadeIn(delay: 150.ms, duration: 300.ms).slideY(begin: 0.1, end: 0),
+            const Spacer(),
+            if (!isMember && rewardUsable && !_rewardDone)
+              SizedBox(
+                width: double.infinity,
+                height: 58,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(gradient: AppTheme.actionGradient, borderRadius: BorderRadius.circular(18)),
+                  child: ElevatedButton.icon(
+                    onPressed: _rewardBusy ? null : () => _handOverReward(rw!),
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.transparent, shadowColor: Colors.transparent),
+                    icon: _rewardBusy
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
+                        : const Icon(Icons.card_giftcard_rounded, color: Colors.white),
+                    label: const Text('Entregar premio',
+                        style: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+                  ),
+                ),
+              )
+            else if (noProgram)
+              SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: ElevatedButton.icon(
+                  onPressed: () => context.push('/business/loyalty'),
+                  icon: const Icon(Icons.loyalty_rounded),
+                  label: const Text('Activar tarjeta de sellos'),
+                ),
+              )
+            else
+              SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: ElevatedButton.icon(
+                  onPressed: _reset,
+                  icon: const Icon(Icons.qr_code_scanner_rounded),
+                  label: const Text('Siguiente cliente'),
+                ),
+              ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: noProgram ? _reset : () => context.go('/business'),
+              child: Text(noProgram ? 'Escanear otro código' : 'Volver al inicio'),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
   void _showManualEntry() {
     final ctrl = TextEditingController();
     showModalBottomSheet(
@@ -378,7 +616,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('Escribe el código', style: TextStyle(fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
           const SizedBox(height: 4),
-          const Text('8 caracteres, aparece bajo el QR en la app del cliente.',
+          const Text('Aparece bajo el QR en la app del cliente: cupón, QR de cliente o premio.',
               style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
           const SizedBox(height: 16),
           TextField(
@@ -564,4 +802,50 @@ String _expiresText(DateTime at) {
   if (left.inHours >= 24) return '${DateFormat('d MMM, HH:mm', 'es').format(at)} (en ${left.inDays} d)';
   if (left.inHours >= 1) return '${DateFormat('HH:mm').format(at)} (en ${left.inHours} h)';
   return '${DateFormat('HH:mm').format(at)} (en ${left.inMinutes.clamp(0, 59)} min)';
+}
+
+
+/// After a coupon: the stamp it gave, or the reward when the card filled up.
+class _StampProgress extends StatelessWidget {
+  final StampOutcome o;
+  const _StampProgress({required this.o});
+
+  @override
+  Widget build(BuildContext context) {
+    final full = o.reward != null;
+    final text = full
+        ? '¡Llenó su tarjeta de sellos! Ganó: ${o.reward!.title}'
+        : o.stamped
+            ? '+1 sello · ${o.stamps} de ${o.required}'
+            : 'Ya tenía su sello de esta visita · ${o.stamps} de ${o.required}';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: full ? Soft.blueTile : AppTheme.surfaceColor, borderRadius: BorderRadius.circular(18), border: Border.all(color: Soft.line)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(full ? Icons.card_giftcard_rounded : Icons.loyalty_rounded, size: 18, color: full ? Soft.accent : AppTheme.textPrimary),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13.5, fontWeight: FontWeight.w700, color: AppTheme.textPrimary))),
+        ]),
+        if (o.required > 0) ...[
+          const SizedBox(height: 10),
+          Wrap(spacing: 5, runSpacing: 5, children: [
+            for (var i = 0; i < o.required; i++)
+              Container(
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: i < o.stamps ? AppTheme.textPrimary : const Color(0xFFE3E5EA)),
+              ),
+          ]),
+        ],
+        if (full)
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text('El código del premio ya está en su app. Escanéalo en su próxima visita.',
+                style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary)),
+          ),
+      ]),
+    );
+  }
 }

@@ -11,11 +11,13 @@ import '../../services/coupon_wallet.dart';
 import '../../services/favorites.dart';
 import '../../widgets/deal_tiles.dart';
 import '../../widgets/soft_ui.dart';
+import '../../services/loyalty_service.dart';
+import 'loyalty_cards_tab.dart';
 
 /// "Mis cupones": every claimed deal, kept on the phone so it can be shown
 /// at the business even without internet, and the deals they liked.
 class CouponsScreen extends ConsumerStatefulWidget {
-  /// 'likes' or 'used' to open on that tab.
+  /// 'cards', 'likes' or 'used' to open on that tab.
   final String? initialTab;
   const CouponsScreen({super.key, this.initialTab});
 
@@ -24,11 +26,11 @@ class CouponsScreen extends ConsumerStatefulWidget {
 }
 
 class _CouponsScreenState extends ConsumerState<CouponsScreen> {
-  // 0 active coupons, 1 liked deals, 2 used / expired coupons
-  late int _tab = switch (widget.initialTab) { 'likes' => 1, 'used' => 2, _ => 0 };
+  // 0 active coupons, 1 stamp cards, 2 liked deals, 3 used / expired coupons
+  late int _tab = switch (widget.initialTab) { 'cards' => 1, 'likes' => 2, 'used' => 3, _ => 0 };
   Timer? _tick;
 
-  bool get _showUsed => _tab == 2;
+  bool get _showUsed => _tab == 3;
 
   @override
   void initState() {
@@ -94,7 +96,10 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
       color: Colors.white,
       child: RefreshIndicator(
         color: Soft.brand,
-        onRefresh: () => ref.read(couponWalletProvider.notifier).sync(),
+        onRefresh: () async {
+          ref.invalidate(myLoyaltyCardsProvider);
+          await ref.read(couponWalletProvider.notifier).sync();
+        },
         child: ListView(
           physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
           padding: EdgeInsets.fromLTRB(0, MediaQuery.of(context).padding.top + 12, 0, 32),
@@ -121,7 +126,7 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
             ),
             const SizedBox(height: 14),
             _Tabs(
-              labels: ['Activos (${active.length})', 'Me laten (${liked.length})', 'Usados (${past.length})'],
+              labels: ['Activos ${active.length}', 'Tarjetas', 'Me laten ${liked.length}', 'Usados ${past.length}'],
               selected: _tab,
               onChanged: (v) {
                 HapticFeedback.selectionClick();
@@ -130,6 +135,8 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
             ),
             const SizedBox(height: 16),
             if (_tab == 1)
+              const LoyaltyCardsTab()
+            else if (_tab == 2)
               ..._likedList(liked)
             else if (list.isEmpty)
               _Empty(used: _showUsed)
@@ -200,7 +207,7 @@ class _Tabs extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontFamily: 'Jakarta',
-                fontSize: 13.5,
+                fontSize: 13,
                 fontWeight: on ? FontWeight.w600 : FontWeight.w500,
                 color: on ? Soft.ink : AppTheme.textSecondary,
               ),
