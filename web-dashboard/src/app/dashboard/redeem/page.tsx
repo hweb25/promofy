@@ -218,7 +218,7 @@ export default function RedeemPage() {
         {/* Scanner */}
         <section className="xl:col-span-3 space-y-6">
           <div className="card overflow-hidden">
-            <div className="relative bg-ink-900 aspect-[4/3] sm:aspect-video flex items-center justify-center">
+            <div className="relative bg-ink-900 h-[300px] sm:h-auto sm:aspect-video flex items-center justify-center">
               <video ref={videoRef} playsInline muted className={cn("absolute inset-0 w-full h-full object-cover", !camOn && "hidden")} />
               <canvas ref={canvasRef} className="hidden" />
               {camOn ? (
@@ -229,7 +229,7 @@ export default function RedeemPage() {
                   <span className="absolute left-2 right-2 h-0.5 bg-primary-500 shadow-glow top-1/2 animate-pulse" />
                 </div>
               ) : (
-                <div className="text-center text-white px-6">
+                <div className="text-center text-white px-6 pb-16">
                   <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center mx-auto mb-4">
                     <QrCode className="w-8 h-8" />
                   </div>
@@ -244,7 +244,7 @@ export default function RedeemPage() {
                     <CameraOff className="w-4 h-4" /> {tr("Stop camera")}
                   </button>
                 ) : (
-                  <button onClick={startCamera} className="btn-primary">
+                  <button onClick={startCamera} className="btn-primary !bg-white !text-ink-900 hover:!bg-ink-100">
                     <Camera className="w-4 h-4" /> {tr("Start scanning")}
                   </button>
                 )}

@@ -132,6 +132,7 @@ export const es: Record<string, string> = {
   "Location": "Ubicación",
   "Location isn't available in this browser": "Este navegador no permite ubicación",
   "Log out": "Cerrar sesión",
+  "Language": "Idioma",
   "Logo": "Logo",
   "Logo updated": "Logo actualizado",
   "Manage": "Administrar",

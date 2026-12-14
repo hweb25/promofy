@@ -178,8 +178,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="flex min-h-screen bg-ink-100">
       <AdminSidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
-      <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 bg-ink-100/85 backdrop-blur px-4 sm:px-6 lg:px-8 pt-4 pb-3 flex items-center gap-3">
+      <div className="flex-1 min-w-0 flex flex-col overflow-x-clip">
+        <header className="sticky top-0 z-30 bg-ink-100/85 backdrop-blur px-4 sm:px-6 lg:px-8 pt-4 pb-3 flex items-center gap-2 sm:gap-3">
           <button onClick={() => setMenuOpen(true)} className="icon-btn lg:hidden" aria-label={tr("Open menu")}>
             <Menu className="w-[18px] h-[18px]" />
           </button>
@@ -190,7 +190,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <LangSwitch />
           </div>
         </header>
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 pb-10 pt-2 max-w-[1500px] w-full">{children}</main>
+        <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 pb-10 pt-2 max-w-[1500px] w-full">{children}</main>
       </div>
     </div>
   );

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 import { BusinessProvider, useBusiness } from "@/lib/business";
 import Sidebar, { Wordmark } from "@/components/layout/Sidebar";
-import { Spinner } from "@/components/ui";
+import { BrandLogo, Spinner } from "@/components/ui";
 
 const initialsOf = (text: string) =>
   text
@@ -59,7 +59,7 @@ function StoreSwitcher() {
 
   if (stores.length <= 1) {
     return (
-      <Link href="/dashboard/settings" aria-label={tr("Business settings")}>
+      <Link href="/dashboard/settings" aria-label={tr("Business settings")} className="shrink-0">
         <StoreLogo url={business?.logo_url} name={name} />
       </Link>
     );
@@ -69,11 +69,16 @@ function StoreSwitcher() {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-2 rounded-full bg-white pl-1 pr-3 h-12 max-w-[240px]"
+        className="flex items-center gap-1 sm:gap-2 rounded-full bg-white pl-1 pr-2 sm:pr-3 h-10 sm:h-12 max-w-[240px]"
         aria-label={tr("Switch store")}
         aria-expanded={open}
       >
-        <StoreLogo url={business?.logo_url} name={name} />
+        <span className="sm:hidden">
+          <StoreLogo url={business?.logo_url} name={name} size={32} />
+        </span>
+        <span className="hidden sm:block">
+          <StoreLogo url={business?.logo_url} name={name} />
+        </span>
         <span className="hidden md:block text-sm font-semibold truncate">{name}</span>
         <ChevronDown className="w-4 h-4 text-ink-400 flex-shrink-0" />
       </button>
@@ -166,12 +171,13 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
 
   return (
     <header className="sticky top-0 z-30 bg-ink-100/85 backdrop-blur px-4 sm:px-6 lg:px-8 pt-4 pb-3">
-      <div className="flex items-center gap-3">
-        <button onClick={onMenu} className="icon-btn lg:hidden" aria-label={tr("Open menu")}>
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <button onClick={onMenu} className="icon-btn lg:hidden shrink-0" aria-label={tr("Open menu")}>
           <Menu className="w-[18px] h-[18px]" />
         </button>
-        <Link href="/dashboard" className="lg:hidden">
-          <Wordmark className="text-xl" />
+        <Link href="/dashboard" className="lg:hidden min-w-0 shrink" aria-label="Promofy">
+          <BrandLogo size="sm" className="sm:hidden" />
+          <Wordmark className="hidden sm:inline-flex text-xl" />
         </Link>
 
         <form
@@ -192,12 +198,13 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
           />
         </form>
 
-        <div className="ml-auto flex items-center gap-2">
-          <LangSwitch />
+        <div className="ml-auto flex items-center gap-2 shrink-0">
+          {/* On phones the language switch lives in the side menu, so the bar fits. */}
+          <LangSwitch className="hidden sm:inline-flex" />
           <Link href="/dashboard/promotions?new=1" className="btn-primary hidden sm:inline-flex !py-2.5">
             <Plus className="w-4 h-4" /> {tr("New promotion")}
           </Link>
-          <Link href="/dashboard/redeem" className="icon-btn" aria-label={tr("Redeem a code")}>
+          <Link href="/dashboard/redeem" className="icon-btn shrink-0" aria-label={tr("Redeem a code")}>
             <QrCode className="w-[18px] h-[18px]" />
           </Link>
           <Link href="/dashboard/analytics" className="icon-btn hidden sm:flex" aria-label={tr("Activity")}>
@@ -246,15 +253,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="flex min-h-screen bg-ink-100">
         <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
 
-        <div className="flex-1 min-w-0 flex flex-col">
+        <div className="flex-1 min-w-0 flex flex-col overflow-x-clip">
           <TopBar onMenu={() => setMenuOpen(true)} />
-          <main className="flex-1 px-4 sm:px-6 lg:px-8 pb-10 pt-2 max-w-[1500px] w-full">
+          <main className={cn("flex-1 min-w-0 px-4 sm:px-6 lg:px-8 pt-2 max-w-[1500px] w-full", pathname === "/dashboard" ? "pb-28 sm:pb-10" : "pb-10")}>
             <OnboardingBanner />
             {children}
           </main>
         </div>
 
-        {!pathname.startsWith("/dashboard/promotions") && (
+        {/* Phone shortcut to a new promotion: home only, so it never covers working pages. */}
+        {pathname === "/dashboard" && (
           <Link
             href="/dashboard/promotions?new=1"
             className="sm:hidden fixed bottom-5 right-5 z-30 w-14 h-14 rounded-full bg-ink-900 text-white shadow-lift flex items-center justify-center active:scale-95 transition-transform"

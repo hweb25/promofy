@@ -1,6 +1,6 @@
 "use client";
 
-import { tr } from "@/lib/i18n";
+import { LangSwitch, tr } from "@/lib/i18n";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -149,6 +149,12 @@ export default function Sidebar({ open, onClose }: { open: boolean; onClose: () 
             </span>
           </Link>
         )}
+
+        {/* The top bar hides its language switch on phones, so it lives here. */}
+        <div className="sm:hidden mx-3 mb-2 px-3 flex items-center justify-between">
+          <span className="text-[13px] font-semibold text-white/50">{tr("Language")}</span>
+          <LangSwitch dark />
+        </div>
 
         <div className="px-3 pb-5">
           <button
