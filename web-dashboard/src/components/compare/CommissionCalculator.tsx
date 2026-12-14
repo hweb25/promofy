@@ -12,10 +12,19 @@ const TEXT = {
   month: { es: "Se lleva la app cada mes", en: "The app takes every month" },
   year: { es: "Al año", en: "A year" },
   detail: { es: "comisión + IVA sobre la comisión", en: "fee + VAT on the fee" },
-  promofy: { es: "Comisión con Promofy", en: "Promofy fee" },
+  orderEq: {
+    es: (n: string) => `Es como regalarle ${n} pedidos cada mes.`,
+    en: (n: string) => `Like giving away ${n} orders every month.`,
+  },
+  gain: { es: "Tu ganancia con Promofy", en: "What you keep with Promofy" },
+  perMonth: { es: "al mes", en: "a month" },
+  perYear: { es: "más al año en tu bolsillo", en: "more a year in your pocket" },
+  perOrder: { es: (t: string) => `De cada pedido de ${t} te queda:`, en: (t: string) => `From each ${t} order you keep:` },
+  withApp: { es: "Con la app de delivery", en: "With the delivery app" },
+  withPromofy: { es: "Con Promofy", en: "With Promofy" },
   promofyNote: {
-    es: "Pagas un plan fijo (el plan Local es gratis) y la promoción que tú decides.",
-    en: "You pay a flat plan (the Local plan is free) and the deal you choose.",
+    es: "0 % de comisión por venta. El plan Local es gratis y la promoción la decides tú.",
+    en: "0% fee per sale. The Local plan is free and you choose the deal.",
   },
   note: {
     es: "Cálculo aproximado en pesos mexicanos. No incluye retenciones fiscales ni comisiones de pago.",
@@ -32,6 +41,8 @@ export function CommissionCalculator({ lang }: { lang: CompareLang }) {
   const money = new Intl.NumberFormat(lang === "es" ? "es-MX" : "en-US", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
   const fee = ticket * orders * (rate / 100);
   const month = fee * (1 + IVA);
+  const keptApp = ticket - ticket * (rate / 100) * (1 + IVA);
+  const giftOrders = Math.round(month / ticket);
 
   return (
     <div className="grid gap-6 rounded-3xl border border-black/[0.08] bg-neutral-50 p-6 md:grid-cols-[1.1fr_1fr] md:p-10">
@@ -49,13 +60,43 @@ export function CommissionCalculator({ lang }: { lang: CompareLang }) {
           <div className="mt-1 text-xs text-neutral-500">{TEXT.detail[lang]}</div>
           <div className="mt-4 border-t border-black/[0.06] pt-4 text-sm text-neutral-700">
             {TEXT.year[lang]}: <strong className="font-semibold text-black">{money.format(month * 12)}</strong>
+            <span className="mt-1 block text-neutral-500">{TEXT.orderEq[lang](giftOrders.toLocaleString(lang === "es" ? "es-MX" : "en-US"))}</span>
           </div>
         </div>
         <div className="rounded-2xl bg-black p-6 text-white">
-          <div className="text-sm font-medium text-white/70">{TEXT.promofy[lang]}</div>
-          <div className="mt-2 text-4xl font-semibold tracking-[-0.03em] md:text-5xl">{money.format(0)}</div>
-          <p className="mt-3 text-sm leading-relaxed text-white/75">{TEXT.promofyNote[lang]}</p>
+          <div className="text-sm font-medium text-white/70">{TEXT.gain[lang]}</div>
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+            <span className="text-4xl font-semibold tracking-[-0.03em] tabular-nums md:text-5xl">+{money.format(month)}</span>
+            <span className="text-sm text-white/60">{TEXT.perMonth[lang]}</span>
+          </div>
+          <div className="mt-1 text-sm text-white/75">
+            <strong className="font-semibold text-white">+{money.format(month * 12)}</strong> {TEXT.perYear[lang]}
+          </div>
+
+          <div className="mt-5 border-t border-white/10 pt-5">
+            <div className="text-sm text-white/70">{TEXT.perOrder[lang](money.format(ticket))}</div>
+            <Bar label={TEXT.withApp[lang]} value={money.format(keptApp)} pct={(keptApp / ticket) * 100} muted />
+            <Bar label={TEXT.withPromofy[lang]} value={money.format(ticket)} pct={100} />
+          </div>
+          <p className="mt-5 text-xs leading-relaxed text-white/60">{TEXT.promofyNote[lang]}</p>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function Bar({ label, value, pct, muted }: { label: string; value: string; pct: number; muted?: boolean }) {
+  return (
+    <div className="mt-3">
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className={muted ? "text-white/60" : "text-white"}>{label}</span>
+        <span className={`font-semibold tabular-nums ${muted ? "text-white/60" : "text-white"}`}>{value}</span>
+      </div>
+      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10">
+        <div
+          className={`h-full rounded-full transition-[width] duration-300 ${muted ? "bg-white/35" : "bg-white"}`}
+          style={{ width: `${Math.max(0, Math.min(100, pct))}%` }}
+        />
       </div>
     </div>
   );

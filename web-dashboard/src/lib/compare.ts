@@ -236,8 +236,8 @@ export const COPY = {
   },
   calcTitle: { es: "Haz la cuenta", en: "Do the maths" },
   calcText: {
-    es: "Mueve los valores y ve cuánto se lleva una app de delivery cada mes.",
-    en: "Move the values and see what a delivery app takes every month.",
+    es: "Mueve los valores: ve cuánto se lleva una app de delivery cada mes y cuánto te quedas tú con Promofy.",
+    en: "Move the values: see what a delivery app takes every month and what you keep with Promofy.",
   },
   winsTitle: { es: "Dónde gana Promofy", en: "Where Promofy wins" },
   faqTitle: { es: "Preguntas frecuentes", en: "Frequently asked questions" },
