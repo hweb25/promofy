@@ -4,7 +4,7 @@
 #
 #   sudo bash scripts/vps/new-domain.sh check        # what is serving the site, and is the DNS ready?
 #   sudo bash scripts/vps/new-domain.sh app          # serve app.promofy.com.mx (proxy + HTTPS certificate)
-#   sudo bash scripts/vps/new-domain.sh deploy       # git pull, SITE_URL -> new domain, rebuild the container
+#   sudo bash scripts/vps/new-domain.sh deploy       # git pull, SITE_URL -> new domain, old dashboard host redirects, rebuild
 #   sudo bash scripts/vps/new-domain.sh old-landing  # 301 the old landing domain to promofy.com.mx
 #
 # Each step can be run again safely. Steps and their order are in DOMINIO.md.
@@ -12,12 +12,18 @@
 #   APP_DOMAIN (app.promofy.com.mx)  LANDING_DOMAIN (promofy.com.mx)
 #   OLD_LANDING (promofy.youssefelkarmi.tech)  UPSTREAM (127.0.0.1:3002)
 #   CERTBOT_EMAIL (optional, only used if certbot has no account yet)
+#   OLD_APP (dashboardpro.youssefelkarmi.tech): pages there 301 to APP_DOMAIN after `deploy`.
+#   LANDING_LIVE=1 (deploy): the dashboard also links to https://LANDING_DOMAIN.
 #   FORCE=1 skips the DNS check.
+#
+# .github/workflows/domain.yml runs these steps over SSH by itself as soon as
+# the DNS records point to the right places.
 set -euo pipefail
 
 APP_DOMAIN="${APP_DOMAIN:-app.promofy.com.mx}"
 LANDING_DOMAIN="${LANDING_DOMAIN:-promofy.com.mx}"
 OLD_LANDING="${OLD_LANDING:-promofy.youssefelkarmi.tech}"
+OLD_APP="${OLD_APP:-dashboardpro.youssefelkarmi.tech}"
 UPSTREAM="${UPSTREAM:-127.0.0.1:3002}"
 CONTAINER="promofy-dashboard"
 
@@ -84,6 +90,16 @@ require_dns() {
   else
     die "DNS: $name points to $(resolve "$name"), not to this server ($(server_ips | paste -sd' ' -)).
     Check the A record (DOMINIO.md), wait a few minutes and try again, or run with FORCE=1."
+  fi
+}
+
+# set_env FILE KEY VALUE: replace KEY=... or append it.
+set_env() {
+  local file="$1" key="$2" value="$3"
+  if grep -qE "^$key=" "$file"; then
+    sed -i "s#^$key=.*#$key=$value#" "$file"
+  else
+    printf '\n%s=%s\n' "$key" "$value" >> "$file"
   fi
 }
 
@@ -239,17 +255,27 @@ cmd_deploy() {
   [ -n "$dir" ] || die "Container $CONTAINER not found; cannot tell where the dashboard lives."
   say "Dashboard folder: $dir"
   git -C "$dir" pull --ff-only
+  local before=""
   if [ -f "$dir/.env" ]; then
+    before="$(sha256sum "$dir/.env")"
     local backup; backup="$dir/.env.bak-$(date +%Y%m%d%H%M%S)"
     cp -p "$dir/.env" "$backup"
-    if grep -qE '^SITE_URL=' "$dir/.env"; then
-      sed -i "s#^SITE_URL=.*#SITE_URL=https://$APP_DOMAIN#" "$dir/.env"
-    else
-      printf '\nSITE_URL=https://%s\n' "$APP_DOMAIN" >> "$dir/.env"
+    set_env "$dir/.env" SITE_URL "https://$APP_DOMAIN"
+    # Pages on the old dashboard address 301 to the new one (src/middleware.ts).
+    set_env "$dir/.env" OLD_APP_HOSTS "$OLD_APP"
+    if [ "${LANDING_LIVE:-0}" = 1 ]; then
+      # Blog/legal redirects and links in the dashboard point at the new landing.
+      set_env "$dir/.env" LANDING_URL "https://$LANDING_DOMAIN"
     fi
-    say "SITE_URL=https://$APP_DOMAIN (old .env saved as $(basename "$backup"))."
+    say "SITE_URL=https://$APP_DOMAIN, OLD_APP_HOSTS=$OLD_APP$( [ "${LANDING_LIVE:-0}" = 1 ] && echo ", LANDING_URL=https://$LANDING_DOMAIN") (old .env saved as $(basename "$backup"))."
   else
     warn "$dir/.env not found; SITE_URL not changed."
+  fi
+  if [ -n "$before" ] && [ "$before" = "$(sha256sum "$dir/.env")" ] && [ "${REBUILD:-0}" != 1 ] \
+     && docker ps --format '{{.Names}}' | grep -qx "$CONTAINER"; then
+    rm -f "$backup"
+    say ".env already had these values; no rebuild needed (REBUILD=1 forces one)."
+    return 0
   fi
   (cd "$dir" && docker compose up -d --build && docker image prune -f >/dev/null)
   sleep 5

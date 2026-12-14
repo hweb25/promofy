@@ -1,0 +1,131 @@
+# Moves Promofy to promofy.com.mx by itself, one step at a time, as soon as each
+# DNS record points to the right place (DOMINIO.md). Every run looks at what is
+# already live and only does what is missing, so running it every hour is safe:
+#
+#   app.promofy.com.mx -> VPS         : nginx site + HTTPS certificate (new-domain.sh app)
+#   app.promofy.com.mx has HTTPS      : dashboard .env (SITE_URL, old-host 301) + rebuild (deploy)
+#   promofy.com.mx is up              : dashboard links point at the new landing (deploy, LANDING_LIVE=1)
+#   promofy.youssefelkarmi.tech -> VPS: 301 to promofy.com.mx, same path (old-landing)
+#
+# The landing itself switches in landing.yml. Needs the same secrets as
+# deploy-dashboard.yml (VPS_HOST, VPS_USER, VPS_SSH_KEY, VPS_APP_DIR).
+name: Domain switch
+
+on:
+  schedule:
+    - cron: "41 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - scripts/vps/new-domain.sh
+      - .github/workflows/domain.yml
+  workflow_dispatch:
+
+# One run at a time (its own group, so it never cancels a queued dashboard deploy).
+concurrency: domain-switch
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      READY: ${{ secrets.VPS_HOST != '' && secrets.VPS_SSH_KEY != '' }}
+      APP: app.promofy.com.mx
+      LANDING: promofy.com.mx
+      OLD_LANDING: promofy.youssefelkarmi.tech
+      OLD_APP: dashboardpro.youssefelkarmi.tech
+    steps:
+      - name: Not set up yet
+        if: env.READY != 'true'
+        run: echo "::notice::Needs the VPS_HOST and VPS_SSH_KEY secrets (same as the dashboard deploy)."
+
+      - name: What is live
+        id: s
+        if: env.READY == 'true'
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          ips() { dig +short A "$1" | grep -E '^[0-9.]+$' | sort -u | paste -sd' ' -; }
+          code() { curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$1" || true; }
+          loc() { curl -s -o /dev/null -w '%{redirect_url}' --max-time 15 "$1" || true; }
+          vps="$(ips "$HOST")"; [ -n "$vps" ] || vps="$HOST"
+          app_dns="$(ips "$APP")"; landing_dns="$(ips "$LANDING")"; old_dns="$(ips "$OLD_LANDING")"
+          app_live=no; [ "$(code "https://$APP/auth")" = 200 ] && app_live=yes
+          landing_live=no; [ "$(code "https://$LANDING/")" = 200 ] && landing_live=yes
+          # Up over plain http while GitHub is still issuing the certificate.
+          landing_up=$landing_live
+          case "$(code "http://$LANDING/")" in 200|301) landing_up=yes ;; esac
+
+          step_app=no
+          if [ "$app_live" = no ] && [ "$app_dns" = "$vps" ]; then step_app=yes; fi
+
+          step_deploy=no; landing_flag=0
+          if [ "$app_live" = yes ] || [ "$step_app" = yes ]; then
+            case "$(loc "https://$OLD_APP/auth")" in "https://$APP/"*) ;; *) step_deploy=yes ;; esac
+            if [ "$landing_live" = yes ]; then
+              landing_flag=1
+              case "$(loc "https://$APP/blog")" in "https://$LANDING/"*) ;; *) step_deploy=yes ;; esac
+            fi
+          fi
+
+          step_old=no
+          if [ "$landing_up" = yes ] && [ "$old_dns" = "$vps" ]; then
+            case "$(loc "https://$OLD_LANDING/")" in "https://$LANDING/"*) ;; *) step_old=yes ;; esac
+          fi
+
+          {
+            echo "### Domain switch"
+            echo "| Address | Points to | Live |"
+            echo "|---|---|---|"
+            echo "| $LANDING | ${landing_dns:-nothing yet} (GitHub Pages: 185.199.108-111.153) | https: $landing_live |"
+            echo "| $APP | ${app_dns:-nothing yet} (VPS: $vps) | https: $app_live |"
+            echo "| $OLD_LANDING | ${old_dns:-?} (VPS once $LANDING is up) | 301: $([ "$step_old" = no ] && [ "$old_dns" = "$vps" ] && echo yes || echo no) |"
+            echo
+            echo "This run: app=$step_app deploy=$step_deploy old-landing=$step_old"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "app=$step_app deploy=$step_deploy old=$step_old landing_flag=$landing_flag"
+          {
+            echo "app=$step_app"; echo "deploy=$step_deploy"; echo "old=$step_old"; echo "landing_flag=$landing_flag"
+            echo "any=$([ "$step_app$step_deploy$step_old" = nonono ] && echo no || echo yes)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Run the missing steps on the server
+        if: env.READY == 'true' && steps.s.outputs.any == 'yes'
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+          SSH_USER: ${{ secrets.VPS_USER }}
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          APP_DIR: ${{ secrets.VPS_APP_DIR }}
+          KNOWN: ${{ secrets.VPS_KNOWN_HOSTS }}
+          STEP_APP: ${{ steps.s.outputs.app }}
+          STEP_DEPLOY: ${{ steps.s.outputs.deploy }}
+          STEP_OLD: ${{ steps.s.outputs.old }}
+          LANDING_FLAG: ${{ steps.s.outputs.landing_flag }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          if [ -n "$KNOWN" ]; then printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts; else ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null; fi
+          # Root runs the script directly; another user needs passwordless sudo.
+          ROOT='if [ "$(id -u)" = 0 ]; then S=""; else S="sudo -n"; fi'
+          remote() {
+            ssh -i ~/.ssh/deploy_key -o BatchMode=yes "${SSH_USER:-root}@$HOST" \
+              "set -e; cd '${APP_DIR:-/opt/promofy}'; git pull --ff-only -q; $ROOT; \$S $*"
+          }
+          failed=0
+          if [ "$STEP_APP" = yes ]; then
+            remote bash scripts/vps/new-domain.sh app || { failed=1; echo "::warning::app.promofy.com.mx could not be set up (see the log above)."; }
+          fi
+          if [ "$STEP_DEPLOY" = yes ] && [ "$failed" = 0 ]; then
+            remote env LANDING_LIVE="$LANDING_FLAG" bash scripts/vps/new-domain.sh deploy || { failed=1; echo "::warning::The dashboard could not be switched to the new domain (see the log above)."; }
+          fi
+          if [ "$STEP_OLD" = yes ]; then
+            remote bash scripts/vps/new-domain.sh old-landing || echo "::warning::The 301 for promofy.youssefelkarmi.tech could not be set up (see the log above)."
+          fi
+
+      - name: Check
+        if: env.READY == 'true' && steps.s.outputs.any == 'yes'
+        run: |
+          sleep 5
+          for u in "https://$APP/auth" "https://$OLD_APP/auth" "https://$LANDING/" "https://$OLD_LANDING/blog/"; do
+            printf '%s -> %s\n' "$u" "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 15 "$u" || echo 'no answer')"
+          done | tee -a "$GITHUB_STEP_SUMMARY"

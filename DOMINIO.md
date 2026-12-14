@@ -15,7 +15,19 @@ Las direcciones viejas siguen funcionando:
 
 ## 1. Registros DNS de promofy.com.mx
 
-Agrégalos en el panel donde compraste el dominio (zona DNS de `promofy.com.mx`).
+El dominio está en **Akky**. Los registros se agregan en su servicio de DNS:
+
+1. Entra a **MIS DOMINIOS**. En la fila de `promofy.com.mx`, columna **Servicios**, haz clic en **DNS-C**.
+2. Activa **ACTIVAR SERVICIO**. Akky pone sus propios servidores de nombres; la pantalla "DNS 1 … DNS 5" se queda vacía.
+3. Con **Agregar registro**, agrega los registros de la tabla. Luego pulsa **GUARDAR** y **ACEPTAR**.
+
+**Con Hostinger** (donde ya está `youssefelkarmi.tech`):
+
+1. En hPanel → **Dominios → Agregar/Conectar dominio** → usar un dominio que ya tengo → `promofy.com.mx`.
+2. En Akky, en la pantalla de DNS del dominio, pon los servidores que muestra Hostinger. Son los mismos de tu otro dominio: **DNS 1** `nova.dns-parking.com` y **DNS 2** `cosmos.dns-parking.com`.
+3. En Hostinger → `promofy.com.mx` → **Registros DNS**, borra los A y CNAME que trae por defecto en `@` y `www`, y agrega los de la tabla.
+
+**Con Cloudflare** (gratis): agrega el sitio y copia sus 2 servidores de nombres en DNS 1 y DNS 2 de Akky. Crea los mismos registros con la nube **gris** ("DNS only").
 
 Antes, **borra los registros A, AAAA o CNAME que el registrador haya puesto por defecto en `@` y `www`** (página de "parking" o "próximamente"). Si quedan, se mezclan con los de GitHub.
 
@@ -65,6 +77,19 @@ Lo mismo con el idioma: el inglés va en `promofy.com.mx/en/`, con etiquetas `hr
 Por eso el único subdominio que hace falta es `app`. El panel es una aplicación privada y no debe competir con la landing en Google: tiene `robots.txt` que bloquea `/auth`, `/dashboard` y `/admin`.
 
 ## 3. El cambio, en orden
+
+**Ahora es automático.** Dos workflows revisan cada hora qué ya responde y hacen solo lo que falta:
+
+- `landing.yml` publica la landing en `promofy.com.mx` en cuanto su DNS apunta a GitHub Pages, y activa *Enforce HTTPS* cuando el certificado está listo.
+- `domain.yml` entra al VPS por SSH (con los mismos secretos del deploy) y corre `scripts/vps/new-domain.sh`. Primero publica `app.promofy.com.mx` con HTTPS. Luego hace que las páginas de `dashboardpro` redirijan con 301 al dominio nuevo; `/api` sigue igual, por los webhooks y las apps instaladas. Al final redirige `promofy.youssefelkarmi.tech` con 301.
+
+Lo único que te toca:
+
+1. Los registros de la sección 1 en Akky.
+2. Cuando `https://promofy.com.mx` abra: en la zona DNS de `youssefelkarmi.tech` (Hostinger), cambia `promofy` de CNAME `hweb25.github.io` a **A `187.4.215.92`**. Hazlo después, no antes, o la landing actual se cae.
+3. Los pasos 7 a 10 de la tabla de abajo: Supabase, Stripe, Google Maps y Search Console.
+
+La tabla de abajo es el detalle de cada paso, por si alguno hay que hacerlo a mano. El resumen de cada ejecución está en GitHub → Actions → *Domain switch*.
 
 | # | Quién | Qué |
 |---|---|---|

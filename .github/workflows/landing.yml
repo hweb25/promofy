@@ -27,10 +27,16 @@ on:
       - web-dashboard/tailwind.config.ts
       - scripts/build-landing.sh
       - .github/workflows/landing.yml
+  # Hourly check: the site moves to promofy.com.mx by itself as soon as its DNS
+  # points to GitHub Pages (and sign-in links to app.promofy.com.mx once that
+  # answers). Runs that find nothing new publish nothing.
+  schedule:
+    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: landing
@@ -39,18 +45,61 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      NEW_LANDING: promofy.com.mx
+      NEW_APP: https://app.promofy.com.mx
     steps:
       - uses: actions/checkout@v4
+
+      - name: Pick the domains
+        id: pick
+        run: |
+          landing=$(node -p 'new URL(require("./web-dashboard/site.config.json").landing).host')
+          app=$(node -p 'require("./web-dashboard/site.config.json").app.replace(/\/$/, "")')
+          # New addresses only once they really answer, so the site never goes dark.
+          if dig +short A "$NEW_LANDING" | grep -qE '^185\.199\.(108|109|110|111)\.153$'; then landing=$NEW_LANDING; fi
+          if curl -fsS -o /dev/null --max-time 15 "$NEW_APP/auth"; then app=$NEW_APP; fi
+          echo "LANDING_DOMAIN=$landing" >> "$GITHUB_ENV"
+          echo "DASHBOARD_URL=$app" >> "$GITHUB_ENV"
+          stamp="for $landing · $app"
+          echo "stamp=$stamp" >> "$GITHUB_OUTPUT"
+          last=""
+          if git fetch -q --depth=1 origin gh-pages 2>/dev/null; then last=$(git log -1 --format=%s FETCH_HEAD); fi
+          publish=yes
+          if [ "${{ github.event_name }}" = schedule ]; then
+            # Same source and same domains as what is online: nothing to do.
+            [ "$last" = "Landing page from ${GITHUB_SHA::7} $stamp" ] && publish=no
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "Landing: $landing · sign-in: $app · publish: $publish" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/setup-node@v4
+        if: steps.pick.outputs.publish == 'yes'
         with:
           node-version: 20
-      - run: ./scripts/build-landing.sh
+      - if: steps.pick.outputs.publish == 'yes'
+        run: ./scripts/build-landing.sh
       - name: Push to gh-pages
+        if: steps.pick.outputs.publish == 'yes'
         run: |
           cd landing-out
           git init -q -b gh-pages
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "Landing page from ${GITHUB_SHA::7}"
+          git commit -q -m "Landing page from ${GITHUB_SHA::7} ${{ steps.pick.outputs.stamp }}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
+
+      # Once GitHub has issued the certificate for promofy.com.mx, turn on
+      # "Enforce HTTPS" (http -> https). Until then GitHub refuses; try next hour.
+      - name: Enforce HTTPS
+        if: env.LANDING_DOMAIN == env.NEW_LANDING
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "$(gh api "repos/${{ github.repository }}/pages" --jq .https_enforced 2>/dev/null)" = true ]; then
+            echo "HTTPS already enforced."
+          else
+            gh api -X PUT "repos/${{ github.repository }}/pages" -F https_enforced=true && echo "HTTPS enforced." || echo "::notice::Certificate for $NEW_LANDING not ready yet; will try again next hour."
+          fi
