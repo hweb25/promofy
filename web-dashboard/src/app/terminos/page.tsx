@@ -61,8 +61,8 @@ const sections: LegalSection[] = [
     en: { h: "6. Liability", p: ["We do our best to keep Promofy working well, but the service is provided as is and may have interruptions. To the extent permitted by law, Promofy is not liable for indirect damages or for what businesses offer or fail to offer."] },
   },
   {
-    es: { h: "7. Privacidad", p: ["Tratamos tus datos según nuestro Aviso de privacidad (promofy.youssefelkarmi.tech/privacidad)."] },
-    en: { h: "7. Privacy", p: ["We handle your data as described in our Privacy policy (promofy.youssefelkarmi.tech/privacidad)."] },
+    es: { h: "7. Privacidad", p: ["Tratamos tus datos según nuestro Aviso de privacidad (promofy.com.mx/privacidad)."] },
+    en: { h: "7. Privacy", p: ["We handle your data as described in our Privacy policy (promofy.com.mx/privacidad)."] },
   },
   {
     es: { h: "8. Cambios y ley aplicable", p: ["Podemos actualizar estos términos; te avisaremos de cambios importantes. Se rigen por las leyes de México. Contacto: {email}."] },

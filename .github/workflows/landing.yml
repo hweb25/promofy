@@ -1,7 +1,8 @@
 name: Publish landing page
 
 # Rebuilds the public site (GitHub Pages, gh-pages branch) whenever the landing,
-# blog or legal pages change. Its domain comes from web-dashboard/site.config.json.
+# blog or legal pages change. Its domain comes from web-dashboard/site.config.json
+# (promofy.com.mx; sign-in links to app.promofy.com.mx).
 on:
   push:
     branches: [main]
@@ -29,7 +30,8 @@ on:
       - .github/workflows/landing.yml
   # Hourly check: the site moves to promofy.com.mx by itself as soon as its DNS
   # points to GitHub Pages (and sign-in links to app.promofy.com.mx once that
-  # answers). Runs that find nothing new publish nothing.
+  # answers); until then it stays where it is online now. Runs that find
+  # nothing new publish nothing.
   schedule:
     - cron: "23 * * * *"
   workflow_dispatch:
@@ -45,9 +47,6 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    env:
-      NEW_LANDING: promofy.com.mx
-      NEW_APP: https://app.promofy.com.mx
     steps:
       - uses: actions/checkout@v4
 
@@ -56,15 +55,27 @@ jobs:
         run: |
           landing=$(node -p 'new URL(require("./web-dashboard/site.config.json").landing).host')
           app=$(node -p 'require("./web-dashboard/site.config.json").app.replace(/\/$/, "")')
-          # New addresses only once they really answer, so the site never goes dark.
-          if dig +short A "$NEW_LANDING" | grep -qE '^185\.199\.(108|109|110|111)\.153$'; then landing=$NEW_LANDING; fi
-          if curl -fsS -o /dev/null --max-time 15 "$NEW_APP/auth"; then app=$NEW_APP; fi
+          last=""; live_landing=""; live_app=""
+          if git fetch -q --depth=1 origin gh-pages 2>/dev/null; then
+            last=$(git log -1 --format=%s FETCH_HEAD)
+            live_landing=$(git show FETCH_HEAD:CNAME 2>/dev/null | tr -d '[:space:]' || true)
+            live_app=$(git show FETCH_HEAD:dashboard/index.html 2>/dev/null | sed -n 's#.*rel="canonical" href="\(https://[^"/]*\)/dashboard".*#\1#p' | head -1 || true)
+          fi
+          # The addresses in site.config.json only once they really answer;
+          # until then keep what is online now, so the site never goes dark.
+          ips=$(dig +short A "$landing" || true)
+          if ! grep -qE '^185\.199\.(108|109|110|111)\.153$' <<<"$ips" && [ -n "$live_landing" ]; then
+            echo "::notice::$landing does not point to GitHub Pages yet; staying on $live_landing."
+            landing=$live_landing
+          fi
+          if ! curl -fsS -o /dev/null --max-time 15 "$app/auth" && [ -n "$live_app" ]; then
+            echo "::notice::$app does not answer yet; sign-in links stay on $live_app."
+            app=$live_app
+          fi
           echo "LANDING_DOMAIN=$landing" >> "$GITHUB_ENV"
           echo "DASHBOARD_URL=$app" >> "$GITHUB_ENV"
           stamp="for $landing · $app"
           echo "stamp=$stamp" >> "$GITHUB_OUTPUT"
-          last=""
-          if git fetch -q --depth=1 origin gh-pages 2>/dev/null; then last=$(git log -1 --format=%s FETCH_HEAD); fi
           publish=yes
           if [ "${{ github.event_name }}" = schedule ]; then
             # Same source and same domains as what is online: nothing to do.
@@ -93,7 +104,6 @@ jobs:
       # Once GitHub has issued the certificate for promofy.com.mx, turn on
       # "Enforce HTTPS" (http -> https). Until then GitHub refuses; try next hour.
       - name: Enforce HTTPS
-        if: env.LANDING_DOMAIN == env.NEW_LANDING
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -101,5 +111,5 @@ jobs:
           if [ "$(gh api "repos/${{ github.repository }}/pages" --jq .https_enforced 2>/dev/null)" = true ]; then
             echo "HTTPS already enforced."
           else
-            gh api -X PUT "repos/${{ github.repository }}/pages" -F https_enforced=true && echo "HTTPS enforced." || echo "::notice::Certificate for $NEW_LANDING not ready yet; will try again next hour."
+            gh api -X PUT "repos/${{ github.repository }}/pages" -F https_enforced=true && echo "HTTPS enforced." || echo "::notice::Certificate for $LANDING_DOMAIN not ready yet; will try again next hour."
           fi

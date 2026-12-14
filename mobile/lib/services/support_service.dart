@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'supabase_service.dart';
 
 /// Email people can always write to (also shown on the landing site).
-const supportEmail = 'soporte@youssefelkarmi.tech';
+const supportEmail = 'soporte@promofy.com.mx';
 
 /// App version sent with support messages (keep in step with pubspec.yaml).
 const appVersion = '1.0.0';

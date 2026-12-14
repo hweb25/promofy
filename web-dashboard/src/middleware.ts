@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 /**
- * Old dashboard addresses (OLD_APP_HOSTS, e.g. dashboardpro.youssefelkarmi.tech)
+ * Old dashboard addresses (OLD_APP_HOSTS, the retired .tech address)
  * send visitors to the current one (SITE_URL, e.g. https://app.promofy.com.mx),
  * same path and query. Both are set in the server's .env by
  * scripts/vps/new-domain.sh once the new address works, so nothing changes

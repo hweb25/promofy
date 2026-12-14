@@ -5,15 +5,18 @@
 #   sudo bash scripts/vps/new-domain.sh check        # what is serving the site, and is the DNS ready?
 #   sudo bash scripts/vps/new-domain.sh app          # serve app.promofy.com.mx (proxy + HTTPS certificate)
 #   sudo bash scripts/vps/new-domain.sh deploy       # git pull, SITE_URL -> new domain, old dashboard host redirects, rebuild
-#   sudo bash scripts/vps/new-domain.sh old-landing  # 301 the old landing domain to promofy.com.mx
+#   sudo bash scripts/vps/new-domain.sh old-landing  # 301 the retired landing domain to promofy.com.mx
 #
 # Each step can be run again safely. Steps and their order are in DOMINIO.md.
 # The domains can be changed with environment variables:
 #   APP_DOMAIN (app.promofy.com.mx)  LANDING_DOMAIN (promofy.com.mx)
-#   OLD_LANDING (promofy.youssefelkarmi.tech)  UPSTREAM (127.0.0.1:3002)
+#   OLD_LANDING, OLD_APP: the retired .tech addresses. Until that domain is
+#     deleted, visits there 301 to promofy.com.mx / APP_DOMAIN (same path).
+#   UPSTREAM (127.0.0.1:3002)
 #   CERTBOT_EMAIL (optional, only used if certbot has no account yet)
-#   OLD_APP (dashboardpro.youssefelkarmi.tech): pages there 301 to APP_DOMAIN after `deploy`.
-#   LANDING_LIVE=1 (deploy): the dashboard also links to https://LANDING_DOMAIN.
+#   LANDING_URL (deploy): the landing that is online now; the dashboard's home
+#     page, blog and legal links go there. LANDING_LIVE=1 means https://LANDING_DOMAIN,
+#     and then account emails are also sent from no-reply@LANDING_DOMAIN.
 #   FORCE=1 skips the DNS check.
 #
 # .github/workflows/domain.yml runs these steps over SSH by itself as soon as
@@ -173,7 +176,7 @@ cmd_check() {
   say "Web server on port 80: $(detect_proxy)"
   say "This server's addresses: $(server_ips | paste -sd' ' -)"
   local d
-  for d in "$APP_DOMAIN" "$OLD_LANDING" "dashboardpro.youssefelkarmi.tech"; do
+  for d in "$APP_DOMAIN" "$OLD_LANDING" "$OLD_APP"; do
     if dns_ok "$d"; then echo "   $d -> this server"; else echo "   $d -> $(resolve "$d")"; fi
   done
   for d in "$LANDING_DOMAIN" "www.$LANDING_DOMAIN"; do
@@ -182,7 +185,11 @@ cmd_check() {
   local dir; dir="$(compose_dir)"
   if [ -n "$dir" ]; then
     say "Dashboard container folder: $dir"
-    if [ -f "$dir/.env" ]; then echo "   $(grep -E '^SITE_URL=' "$dir/.env" || echo 'SITE_URL not set')"; fi
+    if [ -f "$dir/.env" ]; then
+      echo "   $(grep -E '^SITE_URL=' "$dir/.env" || echo 'SITE_URL not set')"
+      echo "   $(grep -E '^LANDING_URL=' "$dir/.env" || echo 'LANDING_URL not set')"
+      echo "   $(grep -E '^EMAIL_FROM=' "$dir/.env" || echo 'EMAIL_FROM not set')"
+    fi
   else
     warn "Container $CONTAINER not found."
   fi
@@ -263,11 +270,17 @@ cmd_deploy() {
     set_env "$dir/.env" SITE_URL "https://$APP_DOMAIN"
     # Pages on the old dashboard address 301 to the new one (src/middleware.ts).
     set_env "$dir/.env" OLD_APP_HOSTS "$OLD_APP"
-    if [ "${LANDING_LIVE:-0}" = 1 ]; then
-      # Blog/legal redirects and links in the dashboard point at the new landing.
-      set_env "$dir/.env" LANDING_URL "https://$LANDING_DOMAIN"
+    local landing="${LANDING_URL:-}"
+    [ "${LANDING_LIVE:-0}" = 1 ] && landing="https://$LANDING_DOMAIN"
+    if [ -n "$landing" ]; then
+      # Home page, blog and legal links in the dashboard go to the landing that is online.
+      set_env "$dir/.env" LANDING_URL "$landing"
     fi
-    say "SITE_URL=https://$APP_DOMAIN, OLD_APP_HOSTS=$OLD_APP$( [ "${LANDING_LIVE:-0}" = 1 ] && echo ", LANDING_URL=https://$LANDING_DOMAIN") (old .env saved as $(basename "$backup"))."
+    if [ "$landing" = "https://$LANDING_DOMAIN" ]; then
+      # Business application emails come from the new domain (verify it in Resend).
+      set_env "$dir/.env" EMAIL_FROM "Promofy <no-reply@$LANDING_DOMAIN>"
+    fi
+    say "SITE_URL=https://$APP_DOMAIN, OLD_APP_HOSTS=$OLD_APP${landing:+, LANDING_URL=$landing} (old .env saved as $(basename "$backup"))."
   else
     warn "$dir/.env not found; SITE_URL not changed."
   fi

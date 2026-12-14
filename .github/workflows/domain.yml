@@ -5,8 +5,10 @@
 #   app.promofy.com.mx -> VPS         : nginx site + HTTPS certificate (new-domain.sh app)
 #   app.promofy.com.mx has HTTPS      : dashboard .env (SITE_URL, old-host 301) + rebuild (deploy)
 #   promofy.com.mx is up              : dashboard links point at the new landing (deploy, LANDING_LIVE=1)
-#   promofy.youssefelkarmi.tech -> VPS: 301 to promofy.com.mx, same path (old-landing)
+#   old .tech landing -> VPS          : 301 to promofy.com.mx, same path (old-landing)
 #
+# The .tech addresses (OLD_*) are retired: they are only kept here so visitors
+# with old links land on promofy.com.mx until that domain is deleted.
 # The landing itself switches in landing.yml. Needs the same secrets as
 # deploy-dashboard.yml (VPS_HOST, VPS_USER, VPS_SSH_KEY, VPS_APP_DIR).
 name: Domain switch
@@ -116,10 +118,13 @@ jobs:
             remote bash scripts/vps/new-domain.sh app || { failed=1; echo "::warning::app.promofy.com.mx could not be set up (see the log above)."; }
           fi
           if [ "$STEP_DEPLOY" = yes ] && [ "$failed" = 0 ]; then
-            remote env LANDING_LIVE="$LANDING_FLAG" bash scripts/vps/new-domain.sh deploy || { failed=1; echo "::warning::The dashboard could not be switched to the new domain (see the log above)."; }
+            # Until promofy.com.mx is up, the dashboard keeps linking to the landing online now.
+            cname=$(curl -fsS --max-time 15 "https://raw.githubusercontent.com/${{ github.repository }}/gh-pages/CNAME" | tr -d '[:space:]' || true)
+            [[ "$cname" =~ ^[a-z0-9.-]+$ ]] || cname=$LANDING
+            remote env LANDING_LIVE="$LANDING_FLAG" LANDING_URL="https://$cname" bash scripts/vps/new-domain.sh deploy || { failed=1; echo "::warning::The dashboard could not be switched to the new domain (see the log above)."; }
           fi
           if [ "$STEP_OLD" = yes ]; then
-            remote bash scripts/vps/new-domain.sh old-landing || echo "::warning::The 301 for promofy.youssefelkarmi.tech could not be set up (see the log above)."
+            remote bash scripts/vps/new-domain.sh old-landing || echo "::warning::The 301 for $OLD_LANDING could not be set up (see the log above)."
           fi
 
       - name: Check

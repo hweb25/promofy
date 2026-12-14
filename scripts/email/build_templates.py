@@ -17,7 +17,7 @@ import os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'supabase', 'templates')
-WEB = 'https://dashboardpro.youssefelkarmi.tech'
+WEB = 'https://promofy.com.mx'
 ICON = 'https://raw.githubusercontent.com/hweb25/promofy/main/supabase/templates/assets/promofy-icon-96.png'
 
 INK = '#111215'

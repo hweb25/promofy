@@ -7,7 +7,7 @@
 #   SUPABASE_ACCESS_TOKEN  from supabase.com/dashboard/account/tokens
 # and, to send as "Promofy" instead of "Supabase Auth":
 #   RESEND_API_KEY         API key of the mail service (Resend)
-# Optional repository variable: SENDER_EMAIL (default no-reply@promofy.youssefelkarmi.tech)
+# Optional repository variable: SENDER_EMAIL (default no-reply@promofy.com.mx)
 name: Account emails
 
 on:

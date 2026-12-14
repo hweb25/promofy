@@ -1,35 +1,34 @@
 # Promofy en promofy.com.mx
 
-Cómo queda cada sitio:
+Promofy usa solo `promofy.com.mx`:
 
 | Dirección | Qué es | Dónde vive |
 |---|---|---|
 | `https://promofy.com.mx` | Landing, blog (`/blog`), soporte y páginas legales | GitHub Pages (rama `gh-pages`) |
 | `https://www.promofy.com.mx` | Redirige solo a `promofy.com.mx` | GitHub Pages |
 | `https://app.promofy.com.mx` | Panel para negocios y súper-admin | VPS (contenedor `promofy-dashboard`) |
+| `soporte@promofy.com.mx` | Correo de soporte (app, panel, Google Play) | Tu proveedor de correo |
+| `privacidad@promofy.com.mx` | Correo para temas de privacidad | Tu proveedor de correo |
+| `no-reply@promofy.com.mx` | Remitente de los correos automáticos | Resend |
 
-Las direcciones viejas siguen funcionando:
+## El dominio .tech se retira
 
-- `dashboardpro.youssefelkarmi.tech` sigue abriendo el panel. Lo usan las versiones de la app que ya están instaladas y los correos que ya se enviaron.
-- `promofy.youssefelkarmi.tech` redirige con 301 a la misma página en `promofy.com.mx` (paso 5). Google pasa el posicionamiento a la dirección nueva.
+La app, el panel, la landing, los correos y los textos legales ya no mencionan `youssefelkarmi.tech`.
 
-## 1. Registros DNS de promofy.com.mx
+Mientras `promofy.com.mx` no responde, nada se cae: la landing sigue publicada donde está ahora y el panel sigue enlazando a ella. En cuanto el DNS nuevo responde, todo pasa a `promofy.com.mx` solo (sección 3).
 
-El dominio está en **Akky**. Los registros se agregan en su servicio de DNS:
+Hasta que borres el `.tech`, sus direcciones redirigen con 301 a la misma página en `promofy.com.mx`. Así funcionan los enlaces viejos de Google, de los correos ya enviados y de las apps instaladas antes del cambio.
 
-1. Entra a **MIS DOMINIOS**. En la fila de `promofy.com.mx`, columna **Servicios**, haz clic en **DNS-C**.
-2. Activa **ACTIVAR SERVICIO**. Akky pone sus propios servidores de nombres; la pantalla "DNS 1 … DNS 5" se queda vacía.
-3. Con **Agregar registro**, agrega los registros de la tabla. Luego pulsa **GUARDAR** y **ACEPTAR**.
+**Bórralo solo cuando funcione todo lo de la sección 6.** Si lo borras antes, fallan el inicio de sesión desde los correos y el envío de correos.
 
-**Con Hostinger** (donde ya está `youssefelkarmi.tech`):
+## 1. Registros DNS en Hostinger
 
-1. En hPanel → **Dominios → Agregar/Conectar dominio** → usar un dominio que ya tengo → `promofy.com.mx`.
-2. En Akky, en la pantalla de DNS del dominio, pon los servidores que muestra Hostinger. Son los mismos de tu otro dominio: **DNS 1** `nova.dns-parking.com` y **DNS 2** `cosmos.dns-parking.com`.
-3. En Hostinger → `promofy.com.mx` → **Registros DNS**, borra los A y CNAME que trae por defecto en `@` y `www`, y agrega los de la tabla.
+En Akky ya pusiste los servidores de Hostinger (`nova.dns-parking.com` y `cosmos.dns-parking.com`). Falta crear la zona en Hostinger:
 
-**Con Cloudflare** (gratis): agrega el sitio y copia sus 2 servidores de nombres en DNS 1 y DNS 2 de Akky. Crea los mismos registros con la nube **gris** ("DNS only").
-
-Antes, **borra los registros A, AAAA o CNAME que el registrador haya puesto por defecto en `@` y `www`** (página de "parking" o "próximamente"). Si quedan, se mezclan con los de GitHub.
+1. hPanel → **Dominios → Agregar dominio** (o *Conectar dominio*) → "usar un dominio que ya tengo" → `promofy.com.mx`.
+2. hPanel → `promofy.com.mx` → **DNS / Nameservers → Registros DNS**.
+3. Borra los registros A, AAAA o CNAME que Hostinger pone por defecto en `@` y `www` (página de "parking"). Si quedan, se mezclan con los de GitHub.
+4. Agrega los registros de la tabla.
 
 | Tipo | Nombre / Host | Valor | Para qué |
 |---|---|---|---|
@@ -37,119 +36,115 @@ Antes, **borra los registros A, AAAA o CNAME que el registrador haya puesto por 
 | A | `@` | `185.199.109.153` | Landing (GitHub Pages) |
 | A | `@` | `185.199.110.153` | Landing (GitHub Pages) |
 | A | `@` | `185.199.111.153` | Landing (GitHub Pages) |
-| AAAA | `@` | `2606:50c0:8000::153` | Landing por IPv6 |
-| AAAA | `@` | `2606:50c0:8001::153` | Landing por IPv6 |
-| AAAA | `@` | `2606:50c0:8002::153` | Landing por IPv6 |
-| AAAA | `@` | `2606:50c0:8003::153` | Landing por IPv6 |
 | CNAME | `www` | `hweb25.github.io` | `www` → redirige a `promofy.com.mx` |
 | A | `app` | `187.4.215.92` | Panel en el VPS |
 
-- **TTL:** 3600 está bien. Si tu panel lo permite, usa 300 mientras haces el cambio.
-- **`@`** es el dominio sin nada delante. Algunos paneles piden dejar el campo vacío o escribir `promofy.com.mx.`.
-- **No agregues AAAA para `app`**, salvo que sepas que tu VPS sirve el sitio por IPv6. Un AAAA que no responde hace fallar el certificado HTTPS.
+- **TTL:** 3600 está bien; 300 si quieres que los cambios se noten antes.
+- **`@`** es el dominio sin nada delante. Algunos paneles piden dejar el campo vacío.
+- **No agregues AAAA para `app`**, salvo que tu VPS sirva el sitio por IPv6. Un AAAA que no responde hace fallar el certificado HTTPS.
 - **El CNAME de `www`** lleva solo `hweb25.github.io`, sin `/promofy` ni `https://`.
+- **Opcional, IPv6 de la landing:** AAAA en `@` con `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153` y `2606:50c0:8003::153`.
+
+**Comprobar:** cuando el DNS responde, <https://dnschecker.org> con `promofy.com.mx` muestra las IPs `185.199.x.153`. Si en vez de eso sale un error, la zona todavía no existe en Hostinger (paso 1).
 
 ### Registros opcionales (recomendados)
 
 | Tipo | Nombre / Host | Valor | Para qué |
 |---|---|---|---|
-| TXT | `@` | `google-site-verification=…` | Verificar el dominio en Google Search Console. El valor exacto te lo da Google (sección 4). |
-| TXT | `_github-pages-challenge-hweb25` | el código que te da GitHub | Verificar el dominio en GitHub. Así nadie más puede usar `promofy.com.mx` en GitHub Pages. Está en github.com → tu foto → Settings → Pages → *Add a domain*. |
+| TXT | `@` | `google-site-verification=…` | Verificar el dominio en Google Search Console. El valor te lo da Google (sección 4). |
+| TXT | `_github-pages-challenge-hweb25` | el código que te da GitHub | Verificar el dominio en GitHub, para que nadie más pueda usarlo en GitHub Pages. Está en github.com → tu foto → Settings → Pages → *Add a domain*. |
 
-### Correo en el dominio nuevo (solo si lo quieres)
+## 2. Correo en promofy.com.mx
 
-Los correos siguen saliendo desde `@youssefelkarmi.tech`, que ya está verificado en Resend, así que no hace falta tocar nada.
+### Enviar (Resend)
 
-Si quieres enviar desde `no-reply@promofy.com.mx`:
+Los correos de la app (confirmar cuenta, recuperar contraseña) y los del panel (solicitudes de negocios) salen desde `no-reply@promofy.com.mx`.
 
-1. En Resend: *Domains → Add domain → `promofy.com.mx`*.
-2. Copia los registros que te muestra: un TXT `resend._domainkey`, más un MX y un TXT en `send`. Copia los valores tal cual.
-3. Avísame cuando Resend lo marque como *Verified* y cambio el remitente.
+1. Resend → *Domains → Add domain* → `promofy.com.mx`.
+2. En Hostinger agrega los registros que muestra Resend: un TXT `resend._domainkey`, y un MX y un TXT en `send`. Copia los valores tal cual. Pulsa *Verify*.
+3. Cuando Resend lo marque **Verified**, en Supabase → Authentication → Emails → **SMTP Settings**, cambia *Sender email* a `no-reply@promofy.com.mx`. Nombre: `Promofy`.
 
-Si además quieres *recibir* correo (por ejemplo `soporte@promofy.com.mx`), necesitas los registros MX de tu proveedor de correo (Google Workspace, Zoho, el del registrador…).
+El panel ya usa `no-reply@promofy.com.mx` en cuanto `promofy.com.mx` responde (`EMAIL_FROM` en el `.env` del VPS).
 
-## 2. Por qué el blog va en `/blog` y no en `blog.promofy.com.mx`
+### Recibir
 
-Google trata un subdominio casi como un sitio aparte. Con el blog en `promofy.com.mx/blog`, la autoridad que ganan los artículos (enlaces, visitas, tiempo en página) suma directo a la landing y a la marca.
+`soporte@` y `privacidad@promofy.com.mx` aparecen en la app, en el panel, en las páginas legales y en Google Play. Tienen que existir:
 
-Lo mismo con el idioma: el inglés va en `promofy.com.mx/en/`, con etiquetas `hreflang` entre cada página y su versión en el otro idioma. Así Google muestra la versión correcta en México, España o Estados Unidos.
+- **Hostinger → Correo electrónico**: crea los dos buzones. Hostinger agrega solo sus registros MX.
+- **Reenvío gratis**: un servicio de reenvío (por ejemplo ImprovMX) manda los dos a tu correo personal. Agrega los MX que te indique.
 
-Por eso el único subdominio que hace falta es `app`. El panel es una aplicación privada y no debe competir con la landing en Google: tiene `robots.txt` que bloquea `/auth`, `/dashboard` y `/admin`.
+Los MX de recibir van en `@`; los de Resend van en `send`. No chocan.
 
-## 3. El cambio, en orden
+## 3. El cambio es automático
 
-**Ahora es automático.** Dos workflows revisan cada hora qué ya responde y hacen solo lo que falta:
+Dos workflows revisan cada hora qué ya responde y hacen solo lo que falta. El resumen de cada ejecución está en GitHub → Actions → *Domain switch* y *Publish landing page*.
 
-- `landing.yml` publica la landing en `promofy.com.mx` en cuanto su DNS apunta a GitHub Pages, y activa *Enforce HTTPS* cuando el certificado está listo.
-- `domain.yml` entra al VPS por SSH (con los mismos secretos del deploy) y corre `scripts/vps/new-domain.sh`. Primero publica `app.promofy.com.mx` con HTTPS. Luego hace que las páginas de `dashboardpro` redirijan con 301 al dominio nuevo; `/api` sigue igual, por los webhooks y las apps instaladas. Al final redirige `promofy.youssefelkarmi.tech` con 301.
+- **`landing.yml`**: publica la landing en `promofy.com.mx` en cuanto su DNS apunta a GitHub Pages, con los botones de iniciar sesión hacia `app.promofy.com.mx` en cuanto responde. Activa *Enforce HTTPS* cuando GitHub emite el certificado (de 15 minutos a 1 hora). Antes de eso deja la landing donde está publicada.
+- **`domain.yml`**: entra al VPS por SSH (con los secretos del deploy) y corre `scripts/vps/new-domain.sh`:
+  1. Publica `app.promofy.com.mx` con HTTPS.
+  2. Cambia el `.env` del panel (`SITE_URL`, `LANDING_URL`, `EMAIL_FROM`) y lo recompila.
+  3. Hace que las páginas del panel viejo redirijan con 301 a `app.promofy.com.mx`. `/api` sigue igual, por los webhooks y las apps instaladas.
+  4. Redirige la landing vieja con 301. Para eso, en la zona DNS de `youssefelkarmi.tech` (Hostinger), cambia `promofy` de CNAME `hweb25.github.io` a **A `187.4.215.92`**. Hazlo **después** de que `https://promofy.com.mx` abra, no antes.
+- **`deploy-dashboard.yml`**: en cada cambio del panel, recompila con los enlaces hacia la landing que está publicada en ese momento.
 
-Lo único que te toca:
+### Si hay que hacerlo a mano
 
-1. Los registros de la sección 1 en Akky.
-2. Cuando `https://promofy.com.mx` abra: en la zona DNS de `youssefelkarmi.tech` (Hostinger), cambia `promofy` de CNAME `hweb25.github.io` a **A `187.4.215.92`**. Hazlo después, no antes, o la landing actual se cae.
-3. Los pasos 7 a 10 de la tabla de abajo: Supabase, Stripe, Google Maps y Search Console.
-
-La tabla de abajo es el detalle de cada paso, por si alguno hay que hacerlo a mano. El resumen de cada ejecución está en GitHub → Actions → *Domain switch*.
-
-| # | Quién | Qué |
-|---|---|---|
-| 1 | Tú | Agregas los registros de la sección 1 y me avisas. |
-| 2 | Claude | Compruebo que el DNS ya responde. Luego cambio `web-dashboard/site.config.json` a `promofy.com.mx` / `app.promofy.com.mx`, y también los enlaces de la app móvil, los correos de Supabase y los textos legales. Subo el cambio. |
-| 3 | Automático | GitHub publica la landing con el dominio nuevo (archivo `CNAME`). GitHub tarda entre 15 minutos y 1 hora en emitir el certificado HTTPS. |
-| 4 | Tú | En github.com/hweb25/promofy → Settings → Pages, activa **Enforce HTTPS** cuando la casilla se habilite. |
-| 5 | Tú | Cambias `promofy.youssefelkarmi.tech` (en la zona DNS de `youssefelkarmi.tech`) de CNAME/GitHub a **A → `187.4.215.92`**. Hazlo **después** del paso 3, no antes, o la landing actual se cae. |
-| 6 | Tú, en el VPS | Corres el script (sección 3.1). |
-| 7 | Tú | Supabase → Authentication → URL Configuration: **Site URL** = `https://app.promofy.com.mx`. En **Redirect URLs** agrega `https://app.promofy.com.mx/**` y deja las de `dashboardpro` hasta que todos actualicen la app. |
-| 8 | Tú | Stripe → Developers → Webhooks: **edita** el endpoint que ya tienes y cambia la URL a `https://app.promofy.com.mx/api/stripe/webhook`. Edítalo, no crees uno nuevo: uno nuevo cambia el *signing secret* y tendrías que ponerlo otra vez en el `.env` del VPS. |
-| 9 | Tú | Si la llave de Google Maps del panel está restringida por sitio web, agrega `https://app.promofy.com.mx/*` en Google Cloud → Credenciales. |
-| 10 | Tú | Search Console (sección 4). |
-
-### 3.1 Script del VPS
-
-Entra al VPS por SSH. Ve a la carpeta del proyecto. Si no la recuerdas:
+Entra al VPS por SSH y ve a la carpeta del proyecto:
 
 ```bash
 cd "$(docker inspect promofy-dashboard --format '{{index .Config.Labels "com.docker.compose.project.working_dir"}}')/.."
 git pull
+sudo bash scripts/vps/new-domain.sh check                        # qué servidor web hay y si el DNS ya apunta bien
+sudo bash scripts/vps/new-domain.sh app                          # app.promofy.com.mx con HTTPS
+sudo LANDING_LIVE=1 bash scripts/vps/new-domain.sh deploy        # .env al dominio nuevo + recompilar
+sudo bash scripts/vps/new-domain.sh old-landing                  # 301 de la landing vieja
 ```
 
-Luego corre, en este orden:
-
-```bash
-sudo bash scripts/vps/new-domain.sh check        # qué servidor web hay y si el DNS ya apunta bien
-sudo bash scripts/vps/new-domain.sh app          # publica app.promofy.com.mx con HTTPS (después del paso 1)
-sudo bash scripts/vps/new-domain.sh deploy       # recompila el panel con el dominio nuevo (después del paso 2)
-sudo bash scripts/vps/new-domain.sh old-landing  # 301 del dominio viejo de la landing (después del paso 5)
-```
-
-- **Servidor web:** el script detecta si el VPS usa nginx o Caddy, escribe la configuración y saca el certificado con Let's Encrypt.
-- **Otro panel:** si usas Nginx Proxy Manager, Coolify u otro, te dice exactamente qué poner ahí.
-- **Seguridad:** no toca la configuración de `dashboardpro`. Antes de cambiar el `.env` guarda una copia.
-- **Repetir:** cada paso se puede repetir sin problema.
+El script detecta nginx o Caddy y saca el certificado con Let's Encrypt. Si usas otro panel (Nginx Proxy Manager, Coolify…), te dice qué poner ahí. Antes de cambiar el `.env` guarda una copia, y cada paso se puede repetir.
 
 ## 4. Google Search Console
 
-1. Entra a <https://search.google.com/search-console> → *Agregar propiedad* → **Dominio** → `promofy.com.mx`.
-2. Google te da un registro TXT. Agrégalo en el DNS (`@`, tipo TXT) y pulsa *Verificar*. Puede tardar unos minutos.
-3. *Sitemaps* → envía `https://promofy.com.mx/sitemap.xml`. Incluye la landing, el blog completo en español e inglés y las páginas legales, con sus imágenes.
-4. *Inspección de URLs* → pega `https://promofy.com.mx/` → **Solicitar indexación**. Haz lo mismo con `https://promofy.com.mx/en/` y `https://promofy.com.mx/blog/`.
-5. Si ya tenías `promofy.youssefelkarmi.tech` en Search Console, entra a esa propiedad → Configuración → **Cambio de dirección** → elige `promofy.com.mx`. Necesita el paso 5 hecho, para que Google vea el 301.
+1. <https://search.google.com/search-console> → *Agregar propiedad* → **Dominio** → `promofy.com.mx`.
+2. Google te da un registro TXT. Agrégalo en Hostinger (`@`, tipo TXT) y pulsa *Verificar*.
+3. *Sitemaps* → envía `https://promofy.com.mx/sitemap.xml` (landing, blog en español e inglés y páginas legales).
+4. *Inspección de URLs* → `https://promofy.com.mx/` → **Solicitar indexación**. Lo mismo con `/en/` y `/blog/`.
+5. Si tenías la propiedad del dominio viejo, entra a ella → Configuración → **Cambio de dirección** → `promofy.com.mx`. Necesita el 301 de la landing vieja (sección 3, punto 4). Hazlo antes de borrar el `.tech`.
 
-Bing Webmaster Tools (<https://www.bing.com/webmasters>) puede importar la propiedad desde Search Console con un clic. El índice de Bing también lo usan DuckDuckGo y varios buscadores con IA.
+Bing Webmaster Tools (<https://www.bing.com/webmasters>) importa la propiedad desde Search Console con un clic.
 
-## 5. Comprobar que todo quedó
+## 5. Por qué el blog va en `/blog`
+
+Google trata un subdominio casi como un sitio aparte. Con el blog en `promofy.com.mx/blog`, lo que ganan los artículos suma directo a la landing. El inglés va en `promofy.com.mx/en/`, con `hreflang` entre cada página y su versión en el otro idioma.
+
+El único subdominio es `app`: el panel es privado y no compite en Google (`robots.txt` bloquea `/auth`, `/dashboard` y `/admin`).
+
+## 6. Antes de borrar el .tech
+
+| ✓ | Qué | Dónde |
+|---|---|---|
+| ☐ | `https://promofy.com.mx` y `https://app.promofy.com.mx/auth` abren con candado | Navegador |
+| ☐ | **Site URL** = `https://app.promofy.com.mx`; en **Redirect URLs** está `https://app.promofy.com.mx/**` | Supabase → Authentication → URL Configuration |
+| ☐ | `promofy.com.mx` **Verified** y remitente `no-reply@promofy.com.mx` | Resend y Supabase → SMTP Settings (sección 2) |
+| ☐ | `soporte@` y `privacidad@promofy.com.mx` reciben correo | Mándales un correo de prueba |
+| ☐ | Webhook con URL `https://app.promofy.com.mx/api/stripe/webhook`. **Edita** el que ya tienes: uno nuevo cambia el *signing secret* | Stripe → Developers → Webhooks |
+| ☐ | Si la llave de Google Maps está restringida por sitio, agrega `https://app.promofy.com.mx/*` | Google Cloud → Credenciales |
+| ☐ | Cambio de dirección hecho | Search Console (sección 4) |
+| ☐ | Los usuarios ya tienen la app nueva. Las versiones de antes abren el panel viejo para confirmar el correo y recuperar la contraseña | Google Play / APK |
+
+Después de borrarlo, en Supabase quita de **Redirect URLs** las direcciones del `.tech`.
 
 ```bash
 curl -sI https://promofy.com.mx/ | head -1                 # 200
 curl -sI https://www.promofy.com.mx/ | grep -i location    # → https://promofy.com.mx/
 curl -sI https://app.promofy.com.mx/auth | head -1         # 200
-curl -sI https://promofy.youssefelkarmi.tech/blog/ | grep -i location   # → https://promofy.com.mx/blog/
-curl -sI https://dashboardpro.youssefelkarmi.tech/ | grep -i location   # → /auth (sigue funcionando)
+curl -sI https://app.promofy.com.mx/ | grep -i location    # → https://promofy.com.mx/
 ```
 
 ## Dónde está cada cosa en el código
 
 - **`web-dashboard/site.config.json`**: los dos dominios, en un solo lugar. Lo leen el build de la landing (`scripts/build-landing.sh`), el panel (`next.config.js`) y `src/lib/site.ts`.
+- **App móvil:** `mobile/lib/config/app_config.dart` (enlaces al panel), `mobile/lib/services/support_service.dart` (correo de soporte), `mobile/lib/widgets/account_actions.dart` (páginas legales).
+- **Correos:** `web-dashboard/src/lib/legal.ts` (soporte y privacidad), `supabase/templates/` (correos de la cuenta, generados con `scripts/email/build_templates.py`).
 - **El panel en producción:**
   - `/` abre la página de inicio (la landing); el inicio de sesión está en `/auth`. Si llega con `?code=` o un error de Supabase, va a `/auth`.
   - `/blog`, `/en`, `/soporte`, `/privacidad`, `/terminos`, `/eliminar-cuenta` y `/sitemap.xml` redirigen con 301 a la landing, para que no haya contenido duplicado.

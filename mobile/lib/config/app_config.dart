@@ -3,16 +3,16 @@ class AppConfig {
   static const String supabaseUrl = 'https://dgaspeqiaazcqaatjedr.supabase.co';
 
   /// Page the "Confirmar mi correo" button in the sign-up email opens.
-  static const String emailConfirmedUrl = 'https://dashboardpro.youssefelkarmi.tech/auth/confirmado?app=1';
+  static const String emailConfirmedUrl = 'https://app.promofy.com.mx/auth/confirmado?app=1';
 
   /// Page the "Cambiar mi contraseña" button in the reset email opens (the app uses the code instead).
-  static const String passwordResetUrl = 'https://dashboardpro.youssefelkarmi.tech/auth/nueva-contrasena?app=1';
+  static const String passwordResetUrl = 'https://app.promofy.com.mx/auth/nueva-contrasena?app=1';
 
   /// Business application form (fiscal data, documents, contract) on the web dashboard.
-  static const String businessApplicationUrl = 'https://dashboardpro.youssefelkarmi.tech/dashboard/solicitud';
+  static const String businessApplicationUrl = 'https://app.promofy.com.mx/dashboard/solicitud';
 
   /// Orders, appointments and their settings live in the web panel for now.
-  static const String businessOrdersUrl = 'https://dashboardpro.youssefelkarmi.tech/dashboard/orders';
+  static const String businessOrdersUrl = 'https://app.promofy.com.mx/dashboard/orders';
   static const String supabaseAnonKey =
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRnYXNwZXFpYWF6Y3FhYXRqZWRyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4MzgxODAsImV4cCI6MjExMjQxNDE4MH0.v3ZOu-WlFllF3lNUCF1H5NfyLgIZRJWd04AJLar7VUU';
 

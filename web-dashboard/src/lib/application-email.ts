@@ -186,7 +186,7 @@ export function reviewEmail(d: ReviewEmailData): { subject: string; html: string
 export async function sendEmail(to: string, mail: { subject: string; html: string; text: string }) {
   const key = process.env.RESEND_API_KEY;
   if (!key) return { sent: false as const, reason: "not_configured" as const };
-  const from = process.env.EMAIL_FROM || "Promofy <no-reply@promofy.youssefelkarmi.tech>";
+  const from = process.env.EMAIL_FROM || "Promofy <no-reply@promofy.com.mx>";
   const replyTo = process.env.EMAIL_REPLY_TO || SUPPORT_EMAIL;
   try {
     const res = await fetch("https://api.resend.com/emails", {
