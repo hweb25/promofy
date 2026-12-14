@@ -37,7 +37,7 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
     { href: "#precios", label: t("Precios", "Pricing") },
     { href: "#faq", label: t("Preguntas", "FAQ") },
     { href: lang === "es" ? "/blog/" : "/en/blog/", label: "Blog" },
-    { href: COMPARE_PATH[lang], label: t("Comparativa", "Compare") },
+    { href: COMPARE_PATH[lang], label: "Compare" },
   ];
 
   return (
