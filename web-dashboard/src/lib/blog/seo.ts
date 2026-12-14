@@ -29,7 +29,7 @@ const robots: Metadata["robots"] = {
 export const FEATURED_POST_ID = "atraer-clientes";
 const featured = () => POSTS.find((p) => p.id === FEATURED_POST_ID) ?? POSTS[0];
 
-const ogImage = (p: Post, lang: BlogLang) => ({ url: abs(image.og(p)), width: 1200, height: 630, alt: p[lang].imageAlt });
+const ogImage = (p: Post, lang: BlogLang) => ({ url: abs(image.og(p)), width: 1200, height: 630, alt: p[lang].imageAlt, type: "image/jpeg" });
 
 export function blogHomeMetadata(lang: BlogLang): Metadata {
   const title = lang === "es" ? "Blog de Promofy: marketing local, promociones y ahorro" : "Promofy blog: local marketing, promotions and saving";

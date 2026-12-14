@@ -46,7 +46,7 @@ export function landingMetadata(lang: LandingLang): Metadata {
       description,
       locale: LOCALE[lang],
       alternateLocale: [LOCALE[lang === "es" ? "en" : "es"]],
-      images: [{ url: ogImage(lang), width: 1200, height: 630, alt: OG_ALT[lang] }],
+      images: [{ url: ogImage(lang), width: 1200, height: 630, alt: OG_ALT[lang], type: "image/jpeg" }],
     },
     twitter: { card: "summary_large_image", title, description, images: [ogImage(lang)] },
     robots: {
@@ -182,7 +182,7 @@ export function publicPageMetadata(path: string, title: string, description: str
       title,
       description,
       locale: LOCALE.es,
-      images: [{ url: ogImage("es"), width: 1200, height: 630, alt: OG_ALT.es }],
+      images: [{ url: ogImage("es"), width: 1200, height: 630, alt: OG_ALT.es, type: "image/jpeg" }],
     },
     twitter: { card: "summary_large_image", title, description, images: [ogImage("es")] },
   };

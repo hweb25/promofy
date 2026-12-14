@@ -19,8 +19,10 @@ tar -C web-dashboard --exclude=node_modules --exclude=.next --exclude=out -cf - 
 rm -rf "$W/src/app/api" "$W/src/app/auth" "$W/src/app/dashboard" "$W/src/app/admin"
 # Sign-in / sign-up links use NEXT_PUBLIC_DASHBOARD_URL (set below).
 cat > "$W/next.config.js" <<'CFG'
-// inlineCss: the stylesheet ships inside each page, so nothing blocks the first paint.
-module.exports = { output: "export", trailingSlash: true, images: { unoptimized: true }, experimental: { inlineCss: true } };
+// No experimental.inlineCss: 50 KB of CSS in <head> pushes the og: tags past
+// what link-preview bots (WhatsApp, LinkedIn) read, and a shared stylesheet is
+// cached across pages anyway.
+module.exports = { output: "export", trailingSlash: true, images: { unoptimized: true } };
 CFG
 
 if [ -d web-dashboard/node_modules ]; then
