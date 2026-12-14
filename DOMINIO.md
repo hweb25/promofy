@@ -27,6 +27,8 @@ Hasta que borres el `.tech`, sus direcciones redirigen con 301 a la misma págin
 
 **Todos con la nube gris ("DNS only"), no naranja.** Con la nube naranja, GitHub no ve sus propias IPs y no emite el certificado de la landing, y la automatización no detecta que el DNS ya apunta bien.
 
+**O automático:** el workflow `cloudflare-dns.yml` (`scripts/cloudflare/dns.mjs`) deja estos registros tal cual con la API de Cloudflare. Solo toca los A, AAAA y CNAME de `@`, `www` y `app`; los MX y TXT no. Necesita el secreto de GitHub `CLOUDFLARE_API_TOKEN`: Cloudflare → My Profile → API Tokens → Create Token → plantilla *Edit zone DNS* → *Specific zone* `promofy.com.mx`.
+
 | Tipo | Nombre / Host | Valor | Para qué |
 |---|---|---|---|
 | A | `@` | `185.199.108.153` | Landing (GitHub Pages) |

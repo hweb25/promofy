@@ -1,0 +1,50 @@
+# Puts the promofy.com.mx DNS records in place on Cloudflare
+# (scripts/cloudflare/dns.mjs): landing on GitHub Pages, www, and app on the
+# VPS, all "DNS only". Records that are already right are left alone, and
+# MX/TXT records are never touched.
+#
+# Does nothing until this repository secret exists
+# (GitHub → Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN  Cloudflare → My Profile → API Tokens → Create Token →
+#                         "Edit zone DNS" template → Specific zone: promofy.com.mx
+name: Cloudflare DNS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/cloudflare/dns.mjs
+      - .github/workflows/cloudflare-dns.yml
+  schedule:
+    # Hourly, a few minutes before the landing and domain-switch checks.
+    - cron: "11 * * * *"
+  workflow_dispatch:
+
+concurrency: cloudflare-dns
+
+jobs:
+  records:
+    runs-on: ubuntu-latest
+    env:
+      READY: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - name: Not set up yet
+        if: env.READY != 'true'
+        run: echo "::notice::Add the CLOUDFLARE_API_TOKEN secret to set the promofy.com.mx DNS records."
+
+      - uses: actions/checkout@v4
+        if: env.READY == 'true'
+        with:
+          sparse-checkout: scripts/cloudflare
+      - uses: actions/setup-node@v4
+        if: env.READY == 'true'
+        with:
+          node-version: 20
+
+      - name: Set the records
+        if: env.READY == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -o pipefail
+          { echo '```'; rc=0; node scripts/cloudflare/dns.mjs 2>&1 || rc=$?; echo '```'; exit $rc; } | tee -a "$GITHUB_STEP_SUMMARY"
