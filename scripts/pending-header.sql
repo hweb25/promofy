@@ -2,22 +2,11 @@
 -- Promofy: everything the live database still needs, in one file.
 -- Paste it all into Supabase → SQL Editor → Run. Safe to run more than once.
 --
---   004  push a new deal to phones nearby, even with the app closed
---   005  packages: Local, Zona, Ciudad, Estado (+ city/state on profiles)
---   006  coupons that work offline, safer sign-up roles
---   007  security: private profiles, safer functions, account deletion
---   008  customer name on each coupon + live "applied" updates
---   009  Validar código: customer's name and login photo for the business
---   010  fixes "Upload failed: new row violates row-level security policy"
---   011  package reach: Local 2 km, Zona 5 km, Ciudad, Estado
---   012  more kinds of business: pastry, ice cream, supermarket, spa, dentist, fashion…
---   013  support messages, reports on promotions, super-admin panel
---   014  business finder: prospects saved from the admin panel
---   015  business page: menus, and a few words about the business on each deal
---   016  launch offer: every plan free to choose (switch in the admin panel)
---   017  promotions from the menu: 3x2 and birthday offers, customer birthdays
---   018  business applications: fiscal form, documents, admin approval, contract
---   019  stamp card (fidelización): sellos por visita, premios, QR del cliente
+--   020  pedidos para recoger y a domicilio, citas con profesionales,
+--        promociones por modalidad (en el local, recoger, domicilio, citas)
+--        y envío gratis
+--
+-- 004–019 are already on the live database (applied December 2026).
 --
 -- Generated from supabase/migrations/ by scripts/build-pending-sql.sh;
 -- edit the migrations, not this file.

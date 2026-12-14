@@ -14,6 +14,7 @@ import {
   Pencil,
   Plus,
   Tag,
+  Clock,
   Trash2,
   UtensilsCrossed,
   X,
@@ -236,7 +237,16 @@ export default function MenuPage() {
                     )}
                     <button onClick={() => setEditing(it)} className="min-w-0 flex-1 text-left">
                       <div className="font-semibold text-ink-900 text-sm truncate">{it.name}</div>
-                      {it.description && <div className="text-xs text-ink-400 truncate">{it.description}</div>}
+                      {(it.duration_minutes || it.description) && (
+                        <div className="text-xs text-ink-400 truncate">
+                          {it.duration_minutes ? (
+                            <span className="inline-flex items-center gap-1 font-semibold text-ink-600 mr-1.5">
+                              <Clock className="w-3 h-3" /> {it.duration_minutes} min
+                            </span>
+                          ) : null}
+                          {it.description}
+                        </div>
+                      )}
                     </button>
                     <div className="text-sm font-semibold text-ink-900 tabular-nums shrink-0">{money(business, it.price)}</div>
                     </div>
@@ -399,6 +409,7 @@ function ItemEditor({
   const [price, setPrice] = useState(item?.price != null ? String(item.price) : "");
   const [imageUrl, setImageUrl] = useState(item?.image_url ?? "");
   const [available, setAvailable] = useState(item?.is_available ?? true);
+  const [duration, setDuration] = useState(item?.duration_minutes ? String(item.duration_minutes) : "");
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -421,7 +432,9 @@ function ItemEditor({
     if (!n) return toast.error(tr("Write a name"));
     const p = price.trim() === "" ? null : Number(price.replace(",", "."));
     if (p !== null && (!Number.isFinite(p) || p < 0 || p > 99999999)) return toast.error(tr("Check the price"));
-    const row = {
+    const d = duration.trim() === "" ? null : Math.round(Number(duration));
+    if (d !== null && (!Number.isFinite(d) || d < 5 || d > 600)) return toast.error(tr("Duration must be between 5 and 600 minutes"));
+    const row: Record<string, unknown> = {
       section: section.trim().slice(0, 60) || null,
       name: n.slice(0, 120),
       description: description.trim().slice(0, 500) || null,
@@ -429,12 +442,15 @@ function ItemEditor({
       image_url: imageUrl || null,
       is_available: available,
     };
+    // Only databases with migration 020 have the column.
+    if (d !== null || (item && "duration_minutes" in item)) row.duration_minutes = d;
     setSaving(true);
     const { error } = item
       ? await supabase.from("menu_items").update(row).eq("id", item.id)
       : await supabase.from("menu_items").insert({ ...row, business_id: business.id, sort_order: nextOrder });
     setSaving(false);
     if (error) {
+      if (/duration_minutes/.test(error.message)) return toast.error(tr("Durations need the latest database update (020)."));
       return toast.error(/300/.test(error.message) ? tr("You can have up to 300 items.") : tr("Couldn't save. Try again."));
     }
     toast.success(tr(item ? "Saved" : "Added"));
@@ -469,6 +485,21 @@ function ItemEditor({
               placeholder={euro ? "3,50" : "45"}
             />
           </div>
+        </div>
+        <div>
+          <label className="label" htmlFor="mi-duration">{tr("Duration (services only)")}</label>
+          <div className="relative">
+            <input
+              id="mi-duration"
+              inputMode="numeric"
+              value={duration}
+              onChange={(e) => setDuration(e.target.value.replace(/[^0-9]/g, "").slice(0, 3))}
+              className="input pr-12"
+              placeholder={tr("e.g. 45")}
+            />
+            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-ink-400 pointer-events-none">min</span>
+          </div>
+          <p className="text-xs text-ink-400 mt-1">{tr("Haircut, massage, cleaning… With a duration, customers can book it as an appointment. Leave empty for food and products.")}</p>
         </div>
         <div>
           <label className="label" htmlFor="mi-desc">{tr("Description")}</label>

@@ -43,6 +43,8 @@ export function offerLabel(p: Pick<Promotion, "discount_type" | "discount_value"
       return tr("FREE");
     case "birthday":
       return tr("BIRTHDAY");
+    case "free_delivery":
+      return tr("FREE DELIVERY");
     default:
       return tr("DEAL");
   }

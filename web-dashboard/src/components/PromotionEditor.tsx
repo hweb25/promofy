@@ -5,10 +5,11 @@ import { tr } from "@/lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
 import toast from "react-hot-toast";
-import { Cake, Clock, ImagePlus, Loader2, MapPin, Trash2, UtensilsCrossed, X } from "lucide-react";
+import { Bike, CalendarClock, Cake, Clock, ImagePlus, Loader2, MapPin, ShoppingBag, Store, Trash2, UtensilsCrossed, X } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { cn, formatDistance, offerLabel } from "@/lib/utils";
-import type { Business, MenuItem, Promotion, Weekday } from "@/types";
+import type { Business, Channel, MenuItem, Promotion, Weekday } from "@/types";
+import { hasOrdering } from "@/lib/orders";
 import { statusOf } from "@/lib/application";
 
 const DAYS: { key: Weekday; short: string }[] = [
@@ -40,6 +41,14 @@ export const OFFER_KINDS: { v: DiscountType; l: string }[] = [
   { v: "three_for_two", l: "3x2" },
   { v: "free_item", l: "Free item" },
   { v: "birthday", l: "Birthday" },
+];
+
+/** Where a deal can be used (migration 020). */
+const CHANNELS: { v: Channel; l: string; icon: typeof Store; flag?: keyof Business }[] = [
+  { v: "in_store", l: "In store", icon: Store },
+  { v: "pickup", l: "Pickup", icon: ShoppingBag, flag: "offers_pickup" },
+  { v: "delivery", l: "Delivery", icon: Bike, flag: "offers_delivery" },
+  { v: "appointment", l: "Appointments", icon: CalendarClock, flag: "offers_appointments" },
 ];
 
 /** Title and description for a deal on one menu item. */
@@ -99,6 +108,15 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
   const [maxTotal, setMaxTotal] = useState(promo?.max_total_redemptions != null ? String(promo.max_total_redemptions) : "");
   const [maxPerUser, setMaxPerUser] = useState(String(promo?.max_per_user ?? 1));
   const [imageUrl, setImageUrl] = useState<string | null>(promo?.image_url ?? seed?.item.image_url ?? null);
+  const ordering = hasOrdering(business);
+  const [channels, setChannels] = useState<Channel[]>(
+    promo?.channels?.length
+      ? promo.channels
+      : seed?.item.duration_minutes && business.offers_appointments
+      ? ["appointment"]
+      : ["in_store"]
+  );
+  const [minOrder, setMinOrder] = useState(promo?.min_order != null ? String(promo.min_order) : "");
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState<"draft" | "publish" | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -132,6 +150,13 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
   /** Changing the kind of offer rewrites the text when it came from a dish. */
   function chooseType(t: DiscountType) {
     setDiscountType(t);
+    if (t === "free_delivery") {
+      setChannels(["delivery"]);
+      if (!title.trim()) setTitle(tr("Free delivery"));
+      if (!description.trim()) setDescription(tr("Order delivery in the app and we bring it to you at no delivery cost."));
+    } else if (discountType === "free_delivery") {
+      setChannels(["in_store"]);
+    }
     if (t === "birthday" && !promo) setEndsAt(format(new Date(Date.now() + 365 * 86400000), "yyyy-MM-dd'T'HH:mm"));
     if (linkedItem) {
       const x = itemDealText(t, linkedItem.name, discountValue);
@@ -177,6 +202,8 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
     if (!title.trim() || !description.trim()) return toast.error(tr("Add a title and description"));
     if (new Date(endsAt) <= new Date(startsAt)) return toast.error(tr("End date must be after the start date"));
     if (!days.length) return toast.error(tr("Pick at least one active day"));
+    if (ordering && !channels.length) return toast.error(tr("Choose where the deal can be used"));
+    if (minOrder && !(parseFloat(minOrder) >= 0)) return toast.error(tr("Check the minimum order"));
     if ((discountType === "percentage" || discountType === "fixed") && !(parseFloat(discountValue) > 0))
       return toast.error(tr("Enter the discount amount"));
     if ((discountType === "percentage" || discountType === "birthday") && parseFloat(discountValue) > 100)
@@ -204,6 +231,8 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
       image_url: imageUrl,
       // Only sent when set, so saving still works before migration 017.
       ...(menuItemId || promo?.menu_item_id ? { menu_item_id: menuItemId } : {}),
+      // Only on databases with migration 020.
+      ...(ordering ? { channels: discountType === "free_delivery" ? ["delivery"] : channels, min_order: minOrder ? parseFloat(minOrder) : null } : {}),
       status: mode === "publish" ? "active" : promo?.status === "active" ? "paused" : "draft",
     };
     const { error } = promo
@@ -213,6 +242,8 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
     if (error) {
       if (/business_not_live|aún no está aprobado/.test(error.message + ((error as { hint?: string }).hint ?? "")))
         return toast.error(tr("Your business isn't approved yet. Save it as a draft: you can publish once we approve your application and you accept the contract."), { duration: 6000 });
+      if (/channels|min_order/.test(error.message))
+        return toast.error(tr("Pickup, delivery and appointments need the latest database update (020)."));
       if (/menu_item_id|discount_type_check/.test(error.message))
         return toast.error(tr("3x2, birthday and menu deals need the latest database update (supabase/apply_pending.sql)."));
       return toast.error(error.message);
@@ -292,7 +323,7 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                       <img src={imageUrl} alt="" className="w-full h-full object-cover" />
                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                         <button type="button" onClick={() => fileRef.current?.click()} className="btn-secondary">
-                          Replace
+                          {tr("Replace")}
                         </button>
                         <button type="button" onClick={() => setImageUrl(null)} className="btn-secondary text-red-600">
                           <Trash2 className="w-4 h-4" />
@@ -320,8 +351,8 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
 
               <div className="card p-5 space-y-4">
                 <div className="label">{tr("Offer")}</div>
-                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                  {OFFER_KINDS.map((o) => (
+                <div className={cn("grid grid-cols-3 gap-2", ordering ? "sm:grid-cols-4" : "sm:grid-cols-6")}>
+                  {(ordering ? [...OFFER_KINDS, { v: "free_delivery" as DiscountType, l: "Free delivery" }] : OFFER_KINDS).map((o) => (
                     <button
                       key={o.v}
                       type="button"
@@ -341,6 +372,14 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                     {tr("Customers can claim it from 7 days before to 7 days after their birthday, once a year. You'll see the date when you scan it.")}
                   </p>
                 )}
+                {discountType === "free_delivery" && (
+                  <p className="flex gap-2 rounded-xl bg-primary-50 text-primary-700 text-sm p-3">
+                    <Bike className="w-4 h-4 mt-0.5 shrink-0" />
+                    {business.offers_delivery
+                      ? tr("Customers don't pay the delivery fee on their order. Add a minimum order below if you like.")
+                      : tr("Turn on delivery in Ordering & bookings so customers can use it.")}
+                  </p>
+                )}
                 {discountType === "three_for_two" && (
                   <p className="text-sm text-ink-500">{tr("They take three and pay for two. Put the price of one in Regular price.")}</p>
                 )}
@@ -353,12 +392,62 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                       <input type="number" min="0" step="0.5" value={discountValue} onChange={(e) => setDiscountValue(e.target.value)} className="input" />
                     </div>
                   )}
-                  <div>
-                    <label className="label">{tr("Regular price (optional)")}</label>
-                    <input type="number" min="0" step="0.5" value={originalPrice} onChange={(e) => setOriginalPrice(e.target.value)} className="input" placeholder="$" />
-                  </div>
+                  {discountType !== "free_delivery" && (
+                    <div>
+                      <label className="label">{tr("Regular price (optional)")}</label>
+                      <input type="number" min="0" step="0.5" value={originalPrice} onChange={(e) => setOriginalPrice(e.target.value)} className="input" placeholder="$" />
+                    </div>
+                  )}
                 </div>
               </div>
+
+              {ordering && (
+                <div className="card p-5 space-y-4">
+                  <div>
+                    <div className="label !mb-1">{tr("Where it can be used")}</div>
+                    <p className="text-xs text-ink-400">{tr("In store = a coupon they show at your counter. Pickup, delivery and appointments = applied to their order or booking in the app.")}</p>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {CHANNELS.map((c) => {
+                      const on = channels.includes(c.v);
+                      const offered = !c.flag || !!business[c.flag];
+                      const locked = discountType === "free_delivery";
+                      return (
+                        <button
+                          key={c.v}
+                          type="button"
+                          disabled={locked || (!offered && !on)}
+                          title={!offered ? tr("Turn it on in Ordering & bookings") : undefined}
+                          onClick={() => setChannels(on ? channels.filter((x) => x !== c.v) : [...channels, c.v])}
+                          className={cn(
+                            "flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold border transition-all disabled:cursor-not-allowed",
+                            on ? "bg-ink-900 text-white border-ink-900" : "bg-white border-ink-100 text-ink-600 hover:border-ink-300",
+                            !offered && !on && "opacity-40"
+                          )}
+                        >
+                          <c.icon className="w-4 h-4" /> {tr(c.l)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {CHANNELS.some((c) => c.flag && !business[c.flag]) && (
+                    <p className="text-xs text-ink-400">
+                      {tr("Greyed out: you don't offer it yet.")}{" "}
+                      <a href="/dashboard/ordering" className="font-semibold text-ink-700 underline">
+                        {tr("Ordering & bookings")}
+                      </a>
+                    </p>
+                  )}
+                  {(channels.some((c) => c !== "in_store") || discountType === "free_delivery") && (
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="label">{tr("Minimum order (optional)")}</label>
+                        <input type="number" min="0" step="1" value={minOrder} onChange={(e) => setMinOrder(e.target.value)} className="input" placeholder={tr("No minimum")} />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="card p-5 space-y-4">
                 <div className="label">{tr("Schedule")}</div>
@@ -392,7 +481,7 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                       );
                     })}
                     <button type="button" onClick={() => setDays(DAYS.map((d) => d.key))} className="text-xs font-semibold text-primary-600 px-2">
-                      Every day
+                      {tr("Every day")}
                     </button>
                   </div>
                 </div>
@@ -481,7 +570,24 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                             <Clock className="w-3 h-3" /> {timeStart} – {timeEnd}
                           </div>
                         )}
-                        <div className="mt-3 bg-secondary-500 text-white text-center text-sm font-semibold rounded-xl py-2">{tr("Claim offer")}</div>
+                        {ordering && channels.some((c) => c !== "in_store") && (
+                          <div className="mt-2 flex flex-wrap gap-1">
+                            {CHANNELS.filter((c) => channels.includes(c.v)).map((c) => (
+                              <span key={c.v} className="inline-flex items-center gap-1 rounded-full bg-ink-100 px-2 py-0.5 text-[10px] font-semibold text-ink-600">
+                                <c.icon className="w-3 h-3" /> {tr(c.l)}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <div className="mt-3 bg-secondary-500 text-white text-center text-sm font-semibold rounded-xl py-2">
+                          {tr(
+                            !ordering || channels.includes("in_store")
+                              ? "Claim offer"
+                              : channels.includes("appointment") && channels.length === 1
+                              ? "Book now"
+                              : "Order now"
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -494,7 +600,7 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
         {/* Footer */}
         <div className="flex items-center justify-end gap-2 px-6 h-20 bg-white border-t border-ink-100 flex-shrink-0">
           <button onClick={onClose} className="btn-ghost px-4 text-sm font-semibold">
-            Cancel
+            {tr("Cancel")}
           </button>
           <button onClick={() => save("draft")} disabled={!!saving || uploading} className="btn-secondary">
             {saving === "draft" && <Loader2 className="w-4 h-4 animate-spin" />} {tr(promo?.status === "active" ? "Save & pause" : "Save draft")}

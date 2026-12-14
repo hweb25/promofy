@@ -13,6 +13,7 @@ import { checkAdmin } from "@/lib/admin";
 import { cn } from "@/lib/utils";
 import {
   LayoutGrid, Megaphone, BarChart3, CreditCard, Settings, LogOut, QrCode, X, ArrowUpRight, ShieldCheck, UtensilsCrossed, FileSignature, Stamp,
+  ShoppingBag, CalendarClock, Store,
 } from "lucide-react";
 
 const sections = [
@@ -21,6 +22,8 @@ const sections = [
     items: [
       { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
       { href: "/dashboard/promotions", label: "Promotions", icon: Megaphone },
+      { href: "/dashboard/orders", label: "Orders", icon: ShoppingBag },
+      { href: "/dashboard/appointments", label: "Appointments", icon: CalendarClock },
       { href: "/dashboard/menu", label: "Menu & prices", icon: UtensilsCrossed },
       { href: "/dashboard/redeem", label: "Redeem codes", icon: QrCode },
       { href: "/dashboard/loyalty", label: "Stamp card", icon: Stamp },
@@ -30,6 +33,7 @@ const sections = [
   {
     title: "Account",
     items: [
+      { href: "/dashboard/ordering", label: "Ordering setup", icon: Store },
       { href: "/dashboard/subscription", label: "Subscription", icon: CreditCard },
       { href: "/dashboard/solicitud", label: "Application & contract", icon: FileSignature },
       { href: "/dashboard/settings", label: "Settings", icon: Settings },
