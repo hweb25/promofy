@@ -101,6 +101,26 @@ const config: Config = {
           "0%": { opacity: "0", transform: "translateY(-14px) scale(0.97)" },
           "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
         },
+        // Three notifications take turns, 4 s each, on a 12 s loop.
+        "note-cycle": {
+          "0%": { opacity: "0", transform: "translateY(-18px) scale(0.96)" },
+          "4%, 30%": { opacity: "1", transform: "translateY(0) scale(1)" },
+          "35%, 100%": { opacity: "0", transform: "translateY(-10px) scale(0.98)" },
+        },
+        // A wave leaving her phone each time a notification lands.
+        radar: {
+          "0%": { opacity: "0", transform: "translate(-50%, -50%) scale(0.18)" },
+          "8%": { opacity: "0.85" },
+          "60%, 100%": { opacity: "0", transform: "translate(-50%, -50%) scale(1)" },
+        },
+        "ken-burns": {
+          "0%": { transform: "scale(1)" },
+          "100%": { transform: "scale(1.08)" },
+        },
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-6px)" },
+        },
       },
       animation: {
         "fade-up": "fade-up 0.35s ease-out both",
@@ -110,6 +130,10 @@ const config: Config = {
         "slide-in": "slide-in 0.3s ease-out both",
         "ring-in": "ring-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both",
         "note-in": "note-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both",
+        "note-cycle": "note-cycle 12s cubic-bezier(0.2, 0.9, 0.3, 1) infinite both",
+        radar: "radar 4s cubic-bezier(0.1, 0.6, 0.3, 1) infinite both",
+        "ken-burns": "ken-burns 16s ease-in-out infinite alternate",
+        float: "float 5s ease-in-out infinite",
       },
     },
   },

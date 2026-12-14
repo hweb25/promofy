@@ -571,7 +571,7 @@ function StreetMoment({ t }: { t: (es: string, en: string) => string }) {
             "Una mujer camina por una calle de la Ciudad de México y sonríe al ver una oferta en su celular",
             "A woman walking down a street in Mexico City smiles at an offer on her phone"
           )}
-          className="absolute inset-0 w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover origin-[50%_52%] motion-safe:animate-ken-burns"
           fetchPriority="high"
         />
         {/* Reach rings, centred on her phone */}
@@ -587,32 +587,69 @@ function StreetMoment({ t }: { t: (es: string, en: string) => string }) {
               className={`absolute left-0 top-0 aspect-square rounded-full border-[1.5px] motion-safe:animate-ring-in -translate-x-1/2 -translate-y-1/2 ${size} ${look}`}
             />
           ))}
+          {/* Waves leaving the phone, in step with each new notification */}
+          {["100ms", "500ms"].map((delay) => (
+            <span
+              key={delay}
+              style={{ animationDelay: delay }}
+              className="absolute left-0 top-0 aspect-square w-[88vw] max-w-[440px] rounded-full border-2 border-white bg-white/[0.06] opacity-0 motion-safe:animate-radar motion-reduce:hidden"
+            />
+          ))}
         </div>
       </div>
 
-      {/* The notification she just got */}
-      <div
-        style={{ animationDelay: "650ms" }}
-        className="absolute left-3 right-3 -bottom-12 sm:left-6 sm:right-auto sm:w-[340px] lg:-left-16 lg:bottom-14 motion-safe:animate-note-in rounded-[22px] bg-white/95 backdrop-blur-xl p-3.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.45)] ring-1 ring-black/[0.06]"
-      >
-        <div className="flex items-center gap-2">
-          <span className="w-5 h-5 rounded-md bg-black flex items-center justify-center">
-            <img src="/brand/promofy-symbol-white-64.png" width={64} height={64} alt="" className="w-3.5 h-3.5 object-contain" />
-          </span>
-          <span className="text-[12px] font-semibold text-neutral-700">Promofy</span>
-          <span className="ml-auto text-[12px] text-neutral-500">{t("ahora", "now")}</span>
-        </div>
-        <div className="mt-2 flex items-start gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-bold text-black leading-snug">{t("2×1 en lattes en Café Aurora", "2-for-1 lattes at Café Aurora")}</p>
-            <p className="mt-0.5 text-[13px] text-neutral-600 leading-snug">{t("Estás a 80 m. Válido hoy hasta las 6 pm.", "You're 80 m away. Today until 6 pm.")}</p>
-          </div>
-          <img src="/landing/notif-latte.webp" width={144} height={144} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0" />
+      {/* The notifications she gets as she walks: they take turns */}
+      <div className="absolute left-3 right-3 -bottom-12 sm:left-6 sm:right-auto sm:w-[340px] lg:-left-16 lg:bottom-14 motion-safe:animate-float">
+        <div className="grid">
+          {HERO_NOTES.map((n, i) => (
+            <div
+              key={n.img}
+              aria-hidden={i > 0 || undefined}
+              style={{ animationDelay: `${650 + i * 4000}ms` }}
+              className={`[grid-area:1/1] self-start rounded-[22px] bg-white/95 backdrop-blur-xl p-3.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.45)] ring-1 ring-black/[0.06] motion-safe:animate-note-cycle ${
+                i > 0 ? "motion-reduce:hidden" : ""
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-md bg-black flex items-center justify-center">
+                  <img src="/brand/promofy-symbol-white-64.png" width={64} height={64} alt="" className="w-3.5 h-3.5 object-contain" />
+                </span>
+                <span className="text-[12px] font-semibold text-neutral-700">Promofy</span>
+                <span className="ml-auto text-[12px] text-neutral-500">{t("ahora", "now")}</span>
+              </div>
+              <div className="mt-2 flex items-start gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[14px] font-bold text-black leading-snug">{t(n.title[0], n.title[1])}</p>
+                  <p className="mt-0.5 text-[13px] text-neutral-600 leading-snug">{t(n.text[0], n.text[1])}</p>
+                </div>
+                <img src={n.img} width={144} height={144} alt="" loading={i > 0 ? "lazy" : undefined} className="w-12 h-12 rounded-xl object-cover shrink-0" />
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </figure>
   );
 }
+
+/** Demo deals from made-up places, shown one after another on the hero. */
+const HERO_NOTES: { title: [string, string]; text: [string, string]; img: string }[] = [
+  {
+    title: ["2×1 en lattes en Café Aurora", "2-for-1 lattes at Café Aurora"],
+    text: ["Estás a 80 m. Válido hoy hasta las 6 pm.", "You're 80 m away. Today until 6 pm."],
+    img: "/landing/notif-latte.webp",
+  },
+  {
+    title: ["Pizza + chela por $149", "Pizza + beer for $149"],
+    text: ["Cervecería Norte, a 2 cuadras de ti.", "Cervecería Norte, 2 blocks from you."],
+    img: "/landing/notif-pizza.webp",
+  },
+  {
+    title: ["Concha gratis con tu café", "Free concha with your coffee"],
+    text: ["Pastelería Dulce Miel, a 150 m de ti.", "Pastelería Dulce Miel, 150 m from you."],
+    img: "/landing/notif-concha.webp",
+  },
+];
 
 /** ES | EN as real links between the two versions of the page (crawlable, unlike a toggle). */
 function LangLinks({ lang, className = "" }: { lang: LandingLang; className?: string }) {
