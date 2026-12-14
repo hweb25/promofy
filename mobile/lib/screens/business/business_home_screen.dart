@@ -77,6 +77,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
         slivers: [
           SliverToBoxAdapter(child: _Hero(biz: biz, liveCount: liveCount)),
           if (!biz.isLive) SliverToBoxAdapter(child: _OnboardingBanner(status: biz.onboardingStatus)),
+          if (biz.isLive) const SliverToBoxAdapter(child: _OrdersCard()),
 
           // ── Stats ─────────────────────────────────────────────────────────
           SliverToBoxAdapter(
@@ -532,6 +533,45 @@ class _OnboardingBanner extends StatelessWidget {
             ),
           ),
         ]),
+      ),
+    );
+  }
+}
+
+/// Pickup / delivery orders and appointments: handled in the web panel.
+class _OrdersCard extends StatelessWidget {
+  const _OrdersCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+      child: PressableScale(
+        onTap: () async {
+          final ok = await launchUrl(Uri.parse(AppConfig.businessOrdersUrl), mode: LaunchMode.externalApplication);
+          if (!ok && context.mounted) {
+            showPromofySnack(context, 'Abre ${AppConfig.businessOrdersUrl} en tu navegador', error: true);
+          }
+        },
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+          decoration: BoxDecoration(color: const Color(0xFFEEF4FF), borderRadius: BorderRadius.circular(20)),
+          child: const Row(children: [
+            Icon(Icons.receipt_long_rounded, color: AppTheme.primaryColor, size: 22),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Pedidos y citas',
+                    style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w700, color: kInk)),
+                SizedBox(height: 2),
+                Text('Para recoger, a domicilio y citas, sin comisión. Actívalos y atiéndelos en tu panel.',
+                    style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, height: 1.35, color: AppTheme.textSecondary)),
+              ]),
+            ),
+            SizedBox(width: 8),
+            Icon(Icons.open_in_new_rounded, size: 18, color: kInk),
+          ]),
+        ),
       ),
     );
   }
