@@ -9,8 +9,9 @@ import 'prefs_provider.dart';
 final promotionServiceProvider = Provider<PromotionService>((ref) => PromotionService());
 final locationServiceProvider = Provider<LocationService>((ref) => LocationService());
 
-// Nearby promotions, only in the user's interests and around their city.
-final nearbyPromotionsProvider = FutureProvider<List<Promotion>>((ref) async {
+// Every nearby promotion around the user (or their city), whatever the
+// category. Invalidate this one to refresh the deals.
+final nearbyAllPromotionsProvider = FutureProvider<List<Promotion>>((ref) async {
   final locationService = ref.read(locationServiceProvider);
   final promotionService = ref.read(promotionServiceProvider);
   final prefs = ref.watch(userPrefsProvider);
@@ -35,13 +36,19 @@ final nearbyPromotionsProvider = FutureProvider<List<Promotion>>((ref) async {
     return [];
   }
 
-  final all = await promotionService.getNearbyPromotions(
+  return promotionService.getNearbyPromotions(
     latitude: lat,
     longitude: lng,
     radiusMeters: radius,
   );
-  if (prefs.interests.isEmpty) return all;
-  return all.where((p) => prefs.interests.contains(p.businessCategory)).toList();
+});
+
+// Nearby promotions, only in the user's interests and around their city.
+final nearbyPromotionsProvider = FutureProvider<List<Promotion>>((ref) async {
+  final interests = ref.watch(userPrefsProvider.select((p) => p.interests));
+  final all = await ref.watch(nearbyAllPromotionsProvider.future);
+  if (interests.isEmpty) return all;
+  return all.where((p) => interests.contains(p.businessCategory)).toList();
 });
 
 // Single promotion

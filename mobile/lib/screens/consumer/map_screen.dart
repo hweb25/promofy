@@ -130,7 +130,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     if (_area != null && _areaCenter != null) {
       _searchArea(_areaCenter!, _areaRadius);
     } else {
-      ref.invalidate(nearbyPromotionsProvider);
+      ref.invalidate(nearbyAllPromotionsProvider);
     }
   }
 

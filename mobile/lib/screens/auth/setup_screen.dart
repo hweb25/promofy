@@ -53,7 +53,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     try {
       await saveUserPrefs(city: _city!, interests: _interests.toList());
       ref.invalidate(userPrefsProvider);
-      ref.invalidate(nearbyPromotionsProvider);
+      ref.invalidate(nearbyAllPromotionsProvider);
       HapticFeedback.mediumImpact();
       if (!mounted) return;
       if (widget.editing && context.canPop()) {
@@ -67,7 +67,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       // The choice is kept on the phone; carry on unless even that failed.
       if (UserPrefs.current.setupDone) {
         ref.invalidate(userPrefsProvider);
-        ref.invalidate(nearbyPromotionsProvider);
+        ref.invalidate(nearbyAllPromotionsProvider);
         if (widget.editing && context.canPop()) {
           context.pop();
         } else {

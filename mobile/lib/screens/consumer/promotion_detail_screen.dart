@@ -19,6 +19,7 @@ import '../../providers/business_page_provider.dart';
 import '../../models/business_page.dart';
 import '../../widgets/report_sheet.dart';
 import '../../widgets/swipe_deck.dart';
+import '../../widgets/complete_plan.dart';
 
 /// Deal screen: a stack of cards, one per nearby deal. Swipe the card away
 /// (either way) for the next one, the rewind button brings the last one back;
@@ -476,6 +477,11 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
               },
             ),
           ),
+        ),
+        // "Completa tu plan": the best next stop near this business.
+        CompletePlanStrip(
+          deal: shown,
+          onOpen: (d) => context.push('/consumer/promotion/${d.id}'),
         ),
         // Same as swiping: left = another day, right = I like it.
         Padding(
@@ -1181,6 +1187,7 @@ class _DetailsSheet extends StatelessWidget {
           const _Term('Saca tu cupón y enseña el código en caja antes de pagar.'),
           const _Term('Se queda en Cupones y jala sin internet.'),
           _Term('${promo.maxPerUser} por persona. No acumulable con otras promociones.'),
+          CompletePlanSection(deal: promo, onOpen: onDeal),
           if (promo.businessId.isNotEmpty) ...[
             const SizedBox(height: 26),
             _SheetBusiness(promo: promo, onBusiness: onBusiness, onDeal: onDeal),

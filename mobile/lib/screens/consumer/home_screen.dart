@@ -39,7 +39,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       color: Colors.white,
       child: RefreshIndicator(
         color: Soft.brand,
-        onRefresh: () async => ref.invalidate(nearbyPromotionsProvider),
+        onRefresh: () async => ref.invalidate(nearbyAllPromotionsProvider),
         child: CustomScrollView(
           physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
           slivers: [
@@ -174,7 +174,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     title: 'No se pudieron cargar las ofertas',
                     body: 'Checa tu conexión y jala hacia abajo para actualizar.',
                     action: 'Reintentar',
-                    onAction: () => ref.invalidate(nearbyPromotionsProvider),
+                    onAction: () => ref.invalidate(nearbyAllPromotionsProvider),
                   ),
                 ),
               ],

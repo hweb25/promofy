@@ -9,6 +9,7 @@ import '../../models/promotion.dart';
 import '../../providers/promotion_provider.dart';
 import '../../widgets/deal_tiles.dart';
 import '../../widgets/soft_ui.dart';
+import '../../widgets/complete_plan.dart';
 
 enum _Sort { nearby, best, popular, ending }
 
@@ -117,7 +118,7 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
       color: Colors.white,
       child: RefreshIndicator(
         color: Soft.brand,
-        onRefresh: () async => ref.invalidate(nearbyPromotionsProvider),
+        onRefresh: () async => ref.invalidate(nearbyAllPromotionsProvider),
         child: CustomScrollView(
           physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
           slivers: [
@@ -238,7 +239,7 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
                     title: 'No se pudieron cargar las ofertas',
                     body: 'Checa tu conexión y vuelve a intentar.',
                     action: 'Reintentar',
-                    onAction: () => ref.invalidate(nearbyPromotionsProvider),
+                    onAction: () => ref.invalidate(nearbyAllPromotionsProvider),
                   ),
                 ),
               ],
@@ -268,6 +269,7 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
                     ),
                   ];
                 }
+                final split = list.length < 3 ? list.length : 3;
                 return [
                   SliverToBoxAdapter(
                     child: Padding(
@@ -313,18 +315,18 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
                       ),
                     ),
                   ),
-                  SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    sliver: SliverList.separated(
-                      itemCount: list.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 22),
-                      itemBuilder: (_, i) => DealCard(
-                        promo: list[i],
-                        imageHeight: 180,
-                        onTap: () => context.push('/consumer/promotion/${list[i].id}'),
-                      ).animate().fadeIn(delay: (30 * i.clamp(0, 6)).ms, duration: 300.ms),
+                  // Deals, with "Completa tu plan" after the first three.
+                  _deals(list, 0, split),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.only(top: split < list.length ? 22 : 26),
+                      child: CompletePlanCarousel(
+                        deals: list,
+                        onOpen: (d) => context.push('/consumer/promotion/${d.id}'),
+                      ),
                     ),
                   ),
+                  _deals(list, split, list.length),
                 ];
               },
             ),
@@ -334,6 +336,23 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
       ),
     );
   }
+
+  /// Deal cards [from] to [to] (not included) of [list].
+  Widget _deals(List<Promotion> list, int from, int to) => SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        sliver: SliverList.separated(
+          itemCount: to - from,
+          separatorBuilder: (_, __) => const SizedBox(height: 22),
+          itemBuilder: (_, j) {
+            final i = from + j;
+            return DealCard(
+              promo: list[i],
+              imageHeight: 180,
+              onTap: () => context.push('/consumer/promotion/${list[i].id}'),
+            ).animate().fadeIn(delay: (30 * i.clamp(0, 6)).ms, duration: 300.ms);
+          },
+        ),
+      );
 
   String _sortLabel() {
     switch (_sort) {
