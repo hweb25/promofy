@@ -151,5 +151,5 @@ curl -sI https://dashboardpro.youssefelkarmi.tech/ | grep -i location   # → /a
 
 - **`web-dashboard/site.config.json`**: los dos dominios, en un solo lugar. Lo leen el build de la landing (`scripts/build-landing.sh`), el panel (`next.config.js`) y `src/lib/site.ts`.
 - **El panel en producción:**
-  - `/` lleva a `/auth`.
+  - `/` abre la página de inicio (la landing); el inicio de sesión está en `/auth`. Si llega con `?code=` o un error de Supabase, va a `/auth`.
   - `/blog`, `/en`, `/soporte`, `/privacidad`, `/terminos`, `/eliminar-cuenta` y `/sitemap.xml` redirigen con 301 a la landing, para que no haya contenido duplicado.

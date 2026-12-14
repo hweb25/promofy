@@ -36,8 +36,16 @@ const nextConfig = {
     if (process.env.NODE_ENV !== "production") return [];
     const to = (path) => `${LANDING}${path}`;
     return [
-      // The dashboard's home is the sign-in (which forwards signed-in owners to their panel).
-      { source: "/", destination: "/auth", permanent: false },
+      // The dashboard's address on its own opens the Promofy home page (landing);
+      // sign-in is at /auth. Sign-in links that land on "/" with a code or an
+      // error (Supabase falls back to the Site URL) still go to /auth.
+      ...["code", "token_hash", "error", "error_description"].map((key) => ({
+        source: "/",
+        has: [{ type: "query", key }],
+        destination: "/auth",
+        permanent: false,
+      })),
+      { source: "/", destination: to("/"), permanent: false },
       { source: "/en", destination: to("/en/"), permanent: true },
       { source: "/en/:path+", destination: to("/en/:path+/"), permanent: true },
       { source: "/blog", destination: to("/blog/"), permanent: true },

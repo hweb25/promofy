@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BarChart3, Check, ChevronDown, Footprints, Gift, Lock, Menu, QrCode, Ticket, X } from "lucide-react";
 import { rememberLang } from "@/lib/i18n";
@@ -27,6 +27,15 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
   const tl = (en: string) => (lang === "es" ? esText[en] ?? en : en);
   const [menu, setMenu] = useState(false);
   const plansFree = usePlansFreePublic();
+
+  // A Supabase email link that falls back to the home page (session in the
+  // #fragment) is passed on to the dashboard's sign-in, which finishes it.
+  useEffect(() => {
+    const h = window.location.hash;
+    if (!/access_token=|error_description=/.test(h)) return;
+    const to = /type=recovery/.test(h) ? `${SIGNIN_URL}/nueva-contrasena` : SIGNIN_URL;
+    window.location.replace(to + h);
+  }, []);
   const home = lang === "es" ? "/" : "/en/";
 
   const nav = [
