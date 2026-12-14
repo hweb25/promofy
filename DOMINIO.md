@@ -21,14 +21,11 @@ Hasta que borres el `.tech`, sus direcciones redirigen con 301 a la misma págin
 
 **Bórralo solo cuando funcione todo lo de la sección 6.** Si lo borras antes, fallan el inicio de sesión desde los correos y el envío de correos.
 
-## 1. Registros DNS en Hostinger
+## 1. Registros DNS en Cloudflare
 
-En Akky ya pusiste los servidores de Hostinger (`nova.dns-parking.com` y `cosmos.dns-parking.com`). Falta crear la zona en Hostinger:
+`promofy.com.mx` usa los servidores de nombres de Cloudflare (`koa.ns.cloudflare.com` y `alla.ns.cloudflare.com`, puestos en Akky). Los registros se agregan en Cloudflare → `promofy.com.mx` → **DNS → Records → Add record**.
 
-1. hPanel → **Dominios → Agregar dominio** (o *Conectar dominio*) → "usar un dominio que ya tengo" → `promofy.com.mx`.
-2. hPanel → `promofy.com.mx` → **DNS / Nameservers → Registros DNS**.
-3. Borra los registros A, AAAA o CNAME que Hostinger pone por defecto en `@` y `www` (página de "parking"). Si quedan, se mezclan con los de GitHub.
-4. Agrega los registros de la tabla.
+**Todos con la nube gris ("DNS only"), no naranja.** Con la nube naranja, GitHub no ve sus propias IPs y no emite el certificado de la landing, y la automatización no detecta que el DNS ya apunta bien.
 
 | Tipo | Nombre / Host | Valor | Para qué |
 |---|---|---|---|
@@ -39,13 +36,13 @@ En Akky ya pusiste los servidores de Hostinger (`nova.dns-parking.com` y `cosmos
 | CNAME | `www` | `hweb25.github.io` | `www` → redirige a `promofy.com.mx` |
 | A | `app` | `187.4.215.92` | Panel en el VPS |
 
-- **TTL:** 3600 está bien; 300 si quieres que los cambios se noten antes.
-- **`@`** es el dominio sin nada delante. Algunos paneles piden dejar el campo vacío.
+- **TTL:** *Auto*.
+- **`@`** es el dominio sin nada delante.
 - **No agregues AAAA para `app`**, salvo que tu VPS sirva el sitio por IPv6. Un AAAA que no responde hace fallar el certificado HTTPS.
 - **El CNAME de `www`** lleva solo `hweb25.github.io`, sin `/promofy` ni `https://`.
 - **Opcional, IPv6 de la landing:** AAAA en `@` con `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153` y `2606:50c0:8003::153`.
 
-**Comprobar:** cuando el DNS responde, <https://dnschecker.org> con `promofy.com.mx` muestra las IPs `185.199.x.153`. Si en vez de eso sale un error, la zona todavía no existe en Hostinger (paso 1).
+**Comprobar:** <https://dnschecker.org> con `promofy.com.mx` debe mostrar las IPs `185.199.x.153`. Si muestra IPs de Cloudflare (`104.x` o `172.x`), el registro tiene la nube naranja.
 
 ### Registros opcionales (recomendados)
 
@@ -61,7 +58,7 @@ En Akky ya pusiste los servidores de Hostinger (`nova.dns-parking.com` y `cosmos
 Los correos de la app (confirmar cuenta, recuperar contraseña) y los del panel (solicitudes de negocios) salen desde `no-reply@promofy.com.mx`.
 
 1. Resend → *Domains → Add domain* → `promofy.com.mx`.
-2. En Hostinger agrega los registros que muestra Resend: un TXT `resend._domainkey`, y un MX y un TXT en `send`. Copia los valores tal cual. Pulsa *Verify*.
+2. En Cloudflare agrega los registros que muestra Resend: un TXT `resend._domainkey`, y un MX y un TXT en `send`. Copia los valores tal cual. Pulsa *Verify*.
 3. Cuando Resend lo marque **Verified**, en Supabase → Authentication → Emails → **SMTP Settings**, cambia *Sender email* a `no-reply@promofy.com.mx`. Nombre: `Promofy`.
 
 El panel ya usa `no-reply@promofy.com.mx` en cuanto `promofy.com.mx` responde (`EMAIL_FROM` en el `.env` del VPS).
@@ -70,8 +67,7 @@ El panel ya usa `no-reply@promofy.com.mx` en cuanto `promofy.com.mx` responde (`
 
 `soporte@` y `privacidad@promofy.com.mx` aparecen en la app, en el panel, en las páginas legales y en Google Play. Tienen que existir:
 
-- **Hostinger → Correo electrónico**: crea los dos buzones. Hostinger agrega solo sus registros MX.
-- **Reenvío gratis**: un servicio de reenvío (por ejemplo ImprovMX) manda los dos a tu correo personal. Agrega los MX que te indique.
+- **Cloudflare → Email → Email Routing** (gratis): crea `soporte` y `privacidad` y que se reenvíen a tu correo personal. Cloudflare agrega solo sus registros MX y TXT. Para contestar desde esas direcciones necesitas un buzón de verdad (Hostinger Correo, Zoho, Google Workspace).
 
 Los MX de recibir van en `@`; los de Resend van en `send`. No chocan.
 
@@ -105,7 +101,7 @@ El script detecta nginx o Caddy y saca el certificado con Let's Encrypt. Si usas
 ## 4. Google Search Console
 
 1. <https://search.google.com/search-console> → *Agregar propiedad* → **Dominio** → `promofy.com.mx`.
-2. Google te da un registro TXT. Agrégalo en Hostinger (`@`, tipo TXT) y pulsa *Verificar*.
+2. Google te da un registro TXT. Agrégalo en Cloudflare (`@`, tipo TXT) y pulsa *Verificar*.
 3. *Sitemaps* → envía `https://promofy.com.mx/sitemap.xml` (landing, blog en español e inglés y páginas legales).
 4. *Inspección de URLs* → `https://promofy.com.mx/` → **Solicitar indexación**. Lo mismo con `/en/` y `/blog/`.
 5. Si tenías la propiedad del dominio viejo, entra a ella → Configuración → **Cambio de dirección** → `promofy.com.mx`. Necesita el 301 de la landing vieja (sección 3, punto 4). Hazlo antes de borrar el `.tech`.
