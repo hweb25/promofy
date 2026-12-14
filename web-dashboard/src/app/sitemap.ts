@@ -4,6 +4,9 @@ import { abs, blogPath, CATEGORIES, categoryPath, image, POSTS, postPath, postsI
 export const dynamic = "force-static";
 
 const LANGS: BlogLang[] = ["es", "en"];
+/** Bump when the landing or the legal pages change. */
+const LANDING_UPDATED = new Date("2026-12-14T12:00:00Z");
+const LEGAL_PAGES_UPDATED = new Date("2026-12-12T12:00:00Z");
 
 function pair(paths: Record<BlogLang, string>, extra: Omit<MetadataRoute.Sitemap[number], "url" | "alternates"> = {}): MetadataRoute.Sitemap {
   const languages = { es: abs(paths.es), en: abs(paths.en), "x-default": abs(paths.es) };
@@ -14,8 +17,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const latest = POSTS.reduce((d, p) => (p.date > d ? p.date : d), "2026-01-01");
   const lastModified = new Date(latest + "T12:00:00Z");
   return [
-    { url: abs("/"), lastModified, changeFrequency: "weekly", priority: 1 },
-    ...["/soporte/", "/privacidad/", "/terminos/", "/eliminar-cuenta/"].map((p) => ({ url: abs(p), changeFrequency: "yearly" as const, priority: 0.3 })),
+    ...pair({ es: "/", en: "/en/" }, { lastModified: LANDING_UPDATED, changeFrequency: "weekly", priority: 1, images: [abs("/og/promofy-es.jpg")] }),
+    ...["/soporte/", "/privacidad/", "/terminos/", "/eliminar-cuenta/"].map((p) => ({
+      url: abs(p),
+      lastModified: LEGAL_PAGES_UPDATED,
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    })),
     ...pair({ es: blogPath("es"), en: blogPath("en") }, { lastModified, changeFrequency: "weekly", priority: 0.9 }),
     ...CATEGORIES.flatMap((c) =>
       pair(

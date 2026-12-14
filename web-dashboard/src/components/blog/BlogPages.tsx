@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
+import { JsonLd } from "@/components/JsonLd";
 import { BrandLogo } from "@/components/ui";
 import { Markdown, headings } from "./Markdown";
 import { SyncLang } from "./SyncLang";
@@ -27,10 +28,6 @@ import { blogHomeJsonLd, categoryJsonLd, FEATURED_POST_ID, postJsonLd } from "@/
 
 type Paths = Record<BlogLang, string>;
 
-function JsonLd({ data }: { data: unknown }) {
-  // JSON-LD for search engines. "<" is escaped so the data can never close the tag.
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
-}
 
 /* ---------- Header and footer ---------- */
 
@@ -43,8 +40,9 @@ function LangLinks({ lang, paths }: { lang: BlogLang; paths: Paths }) {
             {l.toUpperCase()}
           </span>
         ) : (
-          <Link key={l} href={paths[l]} hrefLang={l} className="rounded-full px-3 py-1.5 text-neutral-500 hover:text-black" aria-label={l === "es" ? "Leer en español" : "Read in English"}>
+          <Link key={l} href={paths[l]} hrefLang={l} className="rounded-full px-3 py-1.5 text-neutral-500 hover:text-black" title={l === "es" ? "Leer en español" : "Read in English"}>
             {l.toUpperCase()}
+            <span className="sr-only">{l === "es" ? " (leer en español)" : " (read in English)"}</span>
           </Link>
         )
       )}
@@ -369,7 +367,7 @@ export function PostView({ p, lang }: { p: Post; lang: BlogLang }) {
             <p className="mt-5 text-lg leading-relaxed text-neutral-600 md:text-xl">{t.description}</p>
             <div className="mt-7 flex items-center gap-3 text-sm text-neutral-500">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black">
-                <img src="/brand/promofy-symbol-white.png" alt="" className="h-4 w-4 object-contain" />
+                <img src="/brand/promofy-symbol-white-64.png" width={64} height={64} alt="" className="h-4 w-4 object-contain" />
               </span>
               <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
                 <span className="font-semibold text-black">{T.by[lang]}</span>

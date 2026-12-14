@@ -1,7 +1,7 @@
 name: Publish landing page
 
-# Rebuilds https://promofy.youssefelkarmi.tech (GitHub Pages, gh-pages branch)
-# whenever the landing page or its pieces change.
+# Rebuilds the public site (GitHub Pages, gh-pages branch) whenever the landing,
+# blog or legal pages change. Its domain comes from web-dashboard/site.config.json.
 on:
   push:
     branches: [main]
@@ -18,6 +18,9 @@ on:
       - web-dashboard/src/app/en/**
       - web-dashboard/src/app/sitemap.ts
       - web-dashboard/src/app/robots.ts
+      - web-dashboard/src/app/manifest.ts
+      - web-dashboard/src/app/fonts/**
+      - web-dashboard/site.config.json
       - web-dashboard/src/lib/**
       - web-dashboard/public/**
       - web-dashboard/tailwind.config.ts

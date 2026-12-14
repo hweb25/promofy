@@ -10,12 +10,8 @@ import type { BlogLang, Category, CategoryId, Post } from "./types";
 export type { BlogLang, Category, CategoryId, Post } from "./types";
 export { CATEGORIES };
 
-/** The public site the blog lives on (canonical URLs, sitemap, Open Graph). */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://promofy.youssefelkarmi.tech").replace(/\/$/, "");
-/** Sign-in and sign-up live on the dashboard; empty means the same site. */
-export const APP_URL = (process.env.NEXT_PUBLIC_DASHBOARD_URL || "").replace(/\/$/, "");
-export const SIGNUP_URL = `${APP_URL}/auth?mode=signup`;
-export const APK_URL = "https://github.com/hweb25/promofy/releases/latest/download/app-release.apk";
+import { abs } from "@/lib/site";
+export { SITE_URL, APP_URL, SIGNUP_URL, APK_URL, abs } from "@/lib/site";
 
 export const POSTS: Post[] = [...MARKETING_LOCAL, ...PROMOCIONES, ...RESTAURANTES, ...FIDELIZACION, ...AHORRO, ...GUIAS];
 
@@ -23,7 +19,6 @@ export const LANGS: BlogLang[] = ["es", "en"];
 const HREFLANG: Record<BlogLang, string> = { es: "es", en: "en" };
 export const OG_LOCALE: Record<BlogLang, string> = { es: "es_MX", en: "en_US" };
 
-export const abs = (path: string) => SITE_URL + path;
 
 export const blogPath = (lang: BlogLang) => (lang === "es" ? "/blog/" : "/en/blog/");
 export const categoryById = (id: CategoryId) => CATEGORIES.find((c) => c.id === id)!;

@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 import { Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { BrandLogo, LogoMark } from "@/components/ui";
+import { SITE_URL } from "@/lib/site";
 
 const photo = (id: string, w = 800) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=80&w=${w}`;
 
@@ -110,7 +111,7 @@ export default function AuthPage() {
       {/* Brand panel */}
       <div className="hidden lg:flex lg:w-[52%] relative overflow-hidden bg-ink-900 text-white p-12 flex-col justify-between">
         <div className="relative flex items-center gap-3">
-          <Link href="/" aria-label="Promofy">
+          <Link href={`${SITE_URL}/`} aria-label="Promofy">
             <BrandLogo dark size="lg" />
           </Link>
           <span className="chip bg-white/10 text-white/80 ml-1">{tr("Business")}</span>
@@ -153,7 +154,7 @@ export default function AuthPage() {
         <Headline className="hidden md:max-lg:block [@media(max-height:900px)]:!hidden relative text-white text-[34px] text-center max-w-lg mb-8 [text-wrap:balance]" />
         <div className="relative w-full max-w-md animate-fade-up md:max-lg:bg-white md:max-lg:rounded-[32px] md:max-lg:p-10 md:max-lg:shadow-lift">
           <div className="lg:hidden flex items-center gap-3 mb-6 [@media(max-height:760px)]:mb-4">
-            <Link href="/" aria-label="Promofy">
+            <Link href={`${SITE_URL}/`} aria-label="Promofy">
               <BrandLogo size="lg" />
             </Link>
             <LangSwitch className="ml-auto" />

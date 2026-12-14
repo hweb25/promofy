@@ -70,6 +70,15 @@ export function useLang() {
   return useContext(Ctx);
 }
 
+/** Saves the language choice without re-rendering, for links that open the other language's page. */
+export function rememberLang(l: Lang) {
+  try {
+    window.localStorage.setItem(KEY, l);
+  } catch {
+    /* storage off: the URL still decides the language */
+  }
+}
+
 /** Small ES | EN switch. */
 export function LangSwitch({ className = "", dark = false }: { className?: string; dark?: boolean }) {
   const { lang, setLang } = useLang();

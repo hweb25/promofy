@@ -1,22 +1,26 @@
 #!/usr/bin/env bash
-# Builds the public landing page (web-dashboard/src/app/page.tsx) as a static
+# Builds the public site (landing /, /en/, blog, legal pages) as a static
 # site in landing-out/, ready for GitHub Pages at $LANDING_DOMAIN.
 # Sign-in / sign-up buttons point to the dashboard at $DASHBOARD_URL.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
-DOMAIN=${LANDING_DOMAIN:-promofy.youssefelkarmi.tech}
-APP=${DASHBOARD_URL:-https://dashboardpro.youssefelkarmi.tech}
+# Both addresses come from web-dashboard/site.config.json (see DOMINIO.md);
+# LANDING_DOMAIN / DASHBOARD_URL override them for a one-off build.
+CFG_LANDING=$(node -p 'new URL(require("./web-dashboard/site.config.json").landing).host')
+CFG_APP=$(node -p 'require("./web-dashboard/site.config.json").app.replace(/\/$/, "")')
+DOMAIN=${LANDING_DOMAIN:-$CFG_LANDING}
+APP=${DASHBOARD_URL:-$CFG_APP}
 
 W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 tar -C web-dashboard --exclude=node_modules --exclude=.next --exclude=out -cf - . | tar -xf - -C "$W"
 # Only the landing page: the dashboard, sign-in and API stay on $APP.
 rm -rf "$W/src/app/api" "$W/src/app/auth" "$W/src/app/dashboard" "$W/src/app/admin"
-sed -i "s#\"/auth#\"$APP/auth#g; s#\"/dashboard#\"$APP/dashboard#g" "$W/src/app/page.tsx"
-sed -i "s#images: \[\"/brand/#images: [\"https://$DOMAIN/brand/#" "$W/src/app/layout.tsx"
+# Sign-in / sign-up links use NEXT_PUBLIC_DASHBOARD_URL (set below).
 cat > "$W/next.config.js" <<'CFG'
-module.exports = { output: "export", trailingSlash: true, images: { unoptimized: true } };
+// inlineCss: the stylesheet ships inside each page, so nothing blocks the first paint.
+module.exports = { output: "export", trailingSlash: true, images: { unoptimized: true }, experimental: { inlineCss: true } };
 CFG
 
 if [ -d web-dashboard/node_modules ]; then
@@ -39,7 +43,7 @@ export NEXT_TELEMETRY_DISABLED=1
 rm -rf landing-out
 cp -r "$W/out" landing-out
 # The root layout renders <html lang="es">; the English blog lives under /en/.
-find landing-out/en -name '*.html' -exec sed -i 's/<html lang="es">/<html lang="en">/' {} +
+find landing-out/en -name '*.html' -exec sed -i 's/<html lang="es"/<html lang="en"/' {} +
 # /auth and /dashboard live on the dashboard site: send anyone who types them here.
 for path in auth dashboard admin; do
   mkdir -p "landing-out/$path"

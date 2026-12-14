@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 import { ArrowRight, Check, Eye, EyeOff, KeyRound, Link2Off, Loader2, Smartphone } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { BrandLogo } from "@/components/ui";
+import { SITE_URL } from "@/lib/site";
 
 /**
  * Where the "Cambiar mi contraseña" button in the reset email lands.
@@ -97,7 +98,7 @@ export default function NewPasswordPage() {
   return (
     <div className="min-h-screen bg-[#f3f5f9] flex flex-col">
       <header className="w-full max-w-5xl mx-auto px-6 pt-7 flex items-center justify-between">
-        <Link href="/" aria-label="Promofy">
+        <Link href={`${SITE_URL}/`} aria-label="Promofy">
           <BrandLogo />
         </Link>
         <LangSwitch />

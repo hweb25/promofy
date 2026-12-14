@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 import { ArrowRight, Check, Link2Off, Loader2, Smartphone } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { BrandLogo } from "@/components/ui";
+import { SITE_URL } from "@/lib/site";
 
 /**
  * Where the "Confirmar mi correo" button in the sign-up email lands.
@@ -71,7 +72,7 @@ export default function EmailConfirmedPage() {
   return (
     <div className="min-h-screen bg-[#f3f5f9] flex flex-col">
       <header className="w-full max-w-5xl mx-auto px-6 pt-7 flex items-center justify-between">
-        <Link href="/" aria-label="Promofy">
+        <Link href={`${SITE_URL}/`} aria-label="Promofy">
           <BrandLogo />
         </Link>
         <LangSwitch />

@@ -19,6 +19,10 @@ export function BrandLogo({ dark = false, mono = false, size = "md", className }
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={dark ? "/brand/promofy-symbol-white.png" : "/brand/promofy-symbol-blue.png"}
+        srcSet={dark ? "/brand/promofy-symbol-white-64.png 64w, /brand/promofy-symbol-white.png 160w" : "/brand/promofy-symbol-blue-64.png 64w, /brand/promofy-symbol-blue.png 160w"}
+        sizes={{ sm: "28px", md: "36px", lg: "44px" }[size]}
+        width={160}
+        height={160}
         alt=""
         className={cn(sym, "object-contain shrink-0", mono && !dark && "brightness-0")}
       />
