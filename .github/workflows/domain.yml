@@ -106,11 +106,15 @@ jobs:
         run: |
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
-          if [ -n "$KNOWN" ]; then printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts; else ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null; fi
+          if [ -n "$KNOWN" ]; then printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          else
+            for i in 1 2 3; do ssh-keyscan -T 20 -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null && break; sleep 10; done
+            [ -s ~/.ssh/known_hosts ] || { echo "::error::The server does not answer on SSH (port 22). Check the VPS firewall and that SSH is running."; exit 1; }
+          fi
           # Root runs the script directly; another user needs passwordless sudo.
           ROOT='if [ "$(id -u)" = 0 ]; then S=""; else S="sudo -n"; fi'
           remote() {
-            ssh -i ~/.ssh/deploy_key -o BatchMode=yes "${SSH_USER:-root}@$HOST" \
+            ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=30 "${SSH_USER:-root}@$HOST" \
               "set -e; cd '${APP_DIR:-/opt/promofy}'; git pull --ff-only -q; $ROOT; \$S $*"
           }
           failed=0
