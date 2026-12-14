@@ -29,7 +29,7 @@ export const PLANS: {
     reach: "2 km",
     radiusMeters: 2_000,
     maxLive: 1,
-    features: ["Notifications within 2 km", "1 live promotion", "Basic analytics", "QR code redemption"],
+    features: ["Notifications within 2 km", "1 live promotion", "Basic analytics", "QR code redemption", "Stamp card for regulars"],
   },
   {
     tier: "premium",
@@ -40,7 +40,7 @@ export const PLANS: {
     radiusMeters: 5_000,
     maxLive: 3,
     popular: true,
-    features: ["Notifications within 5 km", "Up to 3 live promotions", "Advanced analytics & ROI", "QR code redemption", "Priority support"],
+    features: ["Notifications within 5 km", "Up to 3 live promotions", "Advanced analytics & ROI", "QR code redemption", "Stamp card for regulars", "Priority support"],
   },
   {
     tier: "gold",
@@ -50,7 +50,7 @@ export const PLANS: {
     reach: "Whole city",
     radiusMeters: 30_000,
     maxLive: Infinity,
-    features: ["Notifications to your whole city", "Unlimited promotions", "Full analytics suite", "Priority listing in the feed", "QR code redemption"],
+    features: ["Notifications to your whole city", "Unlimited promotions", "Full analytics suite", "Priority listing in the feed", "QR code redemption", "Stamp card for regulars"],
   },
   {
     tier: "state",
@@ -60,7 +60,7 @@ export const PLANS: {
     reach: "Whole state",
     radiusMeters: 250_000,
     maxLive: Infinity,
-    features: ["Notifications to your whole state", "Unlimited promotions", "Full analytics suite", "Top placement in the feed", "Dedicated account manager"],
+    features: ["Notifications to your whole state", "Unlimited promotions", "Full analytics suite", "Top placement in the feed", "Stamp card for regulars", "Dedicated account manager"],
   },
 ];
 

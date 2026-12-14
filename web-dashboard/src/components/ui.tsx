@@ -472,6 +472,7 @@ export function Segmented<T extends string | number>({
       {options.map((o) => (
         <button
           key={String(o.value)}
+          type="button"
           onClick={() => onChange(o.value)}
           className={value === o.value ? "pill-tab-active" : "pill-tab bg-white"}
         >
