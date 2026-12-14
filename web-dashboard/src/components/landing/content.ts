@@ -34,6 +34,20 @@ export const FAQ: { q: L; a: L }[] = [
     },
   },
   {
+    q: { es: "¿Cómo funciona la tarjeta de sellos?", en: "How does the stamp card work?" },
+    a: {
+      es: "Tú eliges cuántas visitas llenan la tarjeta (por ejemplo 8) y el premio. Tu cliente suma un sello cada vez que canjea un cupón o le escaneas su QR de cliente, máximo uno cada 4 horas. Al llenarla recibe un código de premio que escaneas en su siguiente visita. Está incluida en todos los planes.",
+      en: "You choose how many visits fill the card (for example 8) and the reward. Your customer gets a stamp each time they redeem a coupon or you scan their customer QR, at most one every 4 hours. A full card gives them a reward code you scan on their next visit. It's included in every plan.",
+    },
+  },
+  {
+    q: { es: "¿Qué es «Completa tu plan»?", en: "What is “Complete the plan”?" },
+    a: {
+      es: "Cuando alguien ve una oferta, la app le sugiere otra que combina en un negocio cercano: después del café, un pan dulce; después de comer, el postre. Así los negocios de la zona se mandan clientes entre sí, sin costo extra.",
+      en: "When someone looks at an offer, the app suggests one that goes with it at a business nearby: coffee, then a pastry; lunch, then dessert. Local businesses send each other customers, at no extra cost.",
+    },
+  },
+  {
     q: { es: "¿Puedo cancelar en cualquier momento?", en: "Can I cancel any time?" },
     a: {
       es: "Sí. Los planes son mensuales y puedes cambiar o cancelar desde el panel.",

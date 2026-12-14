@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BarChart3, ChevronDown, Lock, Menu, QrCode, Ticket, X } from "lucide-react";
+import { ArrowRight, BarChart3, Check, ChevronDown, Footprints, Gift, Lock, Menu, QrCode, Ticket, X } from "lucide-react";
 import { rememberLang } from "@/lib/i18n";
 import { es as esText } from "@/lib/i18n-es";
 import { BrandLogo } from "@/components/ui";
@@ -187,6 +187,28 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
             <Feature className="md:col-span-2" title={t("Analítica en vivo", "Live analytics")} text={t("Vistas, clics, canjes y retorno de inversión por oferta y por día.", "Views, clicks, redemptions and ROI per offer and per day.")} />
             <Feature className="md:col-span-2" title={t("Plantillas listas", "Ready templates")} text={t("2×1, happy hour, descuento de apertura… publica en segundos.", "2-for-1, happy hour, grand-opening discount… publish in seconds.")} />
             <Feature className="md:col-span-2" title={t("Español e inglés", "Spanish & English")} text={t("El panel y la app hablan tu idioma y el de tus clientes.", "The dashboard and app speak your language and your customers'.")} />
+            <StampCardFeature t={t} />
+            <div className="md:col-span-2 rounded-[28px] bg-neutral-100 p-8 hover:bg-neutral-200/70 transition flex flex-col">
+              <h3 className="text-xl">{t("Completa tu plan", "Complete the plan")}</h3>
+              <p className="mt-2 text-neutral-600 leading-relaxed">
+                {t(
+                  "Tus vecinos te mandan clientes: a quien saca un cupón en el café de al lado, la app le sugiere tu pan dulce a unos pasos.",
+                  "Your neighbors send you customers: whoever grabs a coupon at the café next door sees your pastry a few steps away."
+                )}
+              </p>
+              <div className="mt-auto pt-6">
+                <div className="rounded-2xl bg-white border border-neutral-200 p-3 flex items-center gap-3">
+                  <img src="/landing/notif-concha.webp" width={96} height={96} loading="lazy" alt="" className="w-11 h-11 rounded-xl object-cover" />
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-neutral-500">{t("Completa tu plan", "Complete the plan")}</p>
+                    <p className="text-sm font-semibold truncate">{t("Concha gratis con tu café", "Free concha with your coffee")}</p>
+                    <p className="text-xs text-neutral-500 flex items-center gap-1">
+                      <Footprints className="w-3.5 h-3.5" aria-hidden /> {t("150 m · 2 min a pie", "150 m · 2 min walk")}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -217,6 +239,7 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
                 t("Ofertas filtradas por ciudad e intereses", "Deals filtered by city and interests"),
                 t("Mapa abierto con todos los negocios cercanos", "Open map with every nearby business"),
                 t("Canje con un toque, sin imprimir cupones", "One-tap redemption, no printed coupons"),
+                t("Tarjeta de sellos con premios por volver", "Stamp cards that reward coming back"),
               ].map((x) => (
                 <li key={x} className="border-l-2 border-black pl-4 font-medium">
                   {x}
@@ -428,6 +451,54 @@ function SectionHead({ title, text }: { eyebrow?: string; title: string; text?: 
     <div className="text-center max-w-2xl mx-auto">
       <h2 className="text-4xl md:text-5xl tracking-[-0.035em] text-black [text-wrap:balance]">{title}</h2>
       {text && <p className="mt-4 text-lg text-neutral-600 [text-wrap:balance]">{text}</p>}
+    </div>
+  );
+}
+
+/** Bento card: the stamp card, as customers see it in the app. */
+function StampCardFeature({ t }: { t: T }) {
+  const stamps = 8;
+  const have = 5;
+  return (
+    <div className="md:col-span-4 rounded-[28px] bg-neutral-100 p-8 md:p-10 grid sm:grid-cols-2 gap-8 items-center">
+      <div>
+        <h3 className="text-2xl md:text-3xl">{t("Tarjeta de sellos, sin papel", "Stamp cards, no paper")}</h3>
+        <p className="mt-3 text-neutral-600 leading-relaxed">
+          {t(
+            "Cada visita suma un sello: al canjear un cupón o al escanear el QR del cliente. Al llenarla, gana el premio que tú eliges. Incluida en todos los planes.",
+            "Every visit adds a stamp: when a coupon is redeemed or you scan the customer's QR. A full card wins the reward you choose. Included in every plan."
+          )}
+        </p>
+      </div>
+      <div className="rounded-3xl bg-black text-white p-5 shadow-xl shadow-black/10" aria-hidden>
+        <div className="flex items-center gap-3">
+          <span className="w-10 h-10 rounded-xl bg-white text-black grid place-items-center font-bold">CA</span>
+          <div className="min-w-0 flex-1">
+            <p className="font-bold leading-tight">Café Aurora</p>
+            <p className="text-xs text-white/55">{t("Tarjeta de sellos", "Stamp card")}</p>
+          </div>
+          <span className="font-bold">
+            {have}/{stamps}
+          </span>
+        </div>
+        <div className="mt-5 grid grid-cols-4 gap-2.5">
+          {Array.from({ length: stamps }, (_, i) => (
+            <span
+              key={i}
+              className={
+                "aspect-square rounded-full grid place-items-center " +
+                (i < have ? "bg-white text-black" : "border-2 border-white/25 text-white/80")
+              }
+            >
+              {i === stamps - 1 ? <Gift className="w-1/2 h-1/2" /> : i < have ? <Check className="w-1/2 h-1/2" strokeWidth={3} /> : null}
+            </span>
+          ))}
+        </div>
+        <p className="mt-4 rounded-xl bg-white/10 px-3 py-2 text-[13px]">
+          <span className="text-white/60">{t("Te faltan 3 sellos: ", "3 stamps to go: ")}</span>
+          <b>{t("un café gratis", "a free coffee")}</b>
+        </p>
+      </div>
     </div>
   );
 }
