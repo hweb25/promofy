@@ -196,6 +196,12 @@ class ProfileScreen extends ConsumerWidget {
             _Group(
               children: [
                 _Row(
+                  icon: Icons.receipt_long_outlined,
+                  label: 'Mis pedidos y citas',
+                  caption: 'Para recoger, a domicilio y citas agendadas',
+                  onTap: () => context.push('/consumer/orders'),
+                ),
+                _Row(
                   icon: Icons.manage_accounts_outlined,
                   label: 'Tu cuenta',
                   caption: 'Nombre, teléfono, correo y contraseña',

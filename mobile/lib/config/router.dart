@@ -17,6 +17,9 @@ import '../screens/consumer/business_page_screen.dart';
 import '../screens/consumer/profile_screen.dart';
 import '../screens/consumer/redemption_screen.dart';
 import '../screens/consumer/coupons_screen.dart';
+import '../screens/consumer/order_screen.dart';
+import '../screens/consumer/booking_screen.dart';
+import '../screens/consumer/order_status_screen.dart';
 import '../screens/business/business_shell.dart';
 import '../screens/business/business_home_screen.dart';
 import '../screens/business/create_promotion_screen.dart';
@@ -136,6 +139,41 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/consumer/redemption/:id',
         builder: (_, state) => RedemptionScreen(
           redemptionId: state.pathParameters['id']!,
+        ),
+      ),
+      // Pickup / delivery orders and appointments (migration 020).
+      GoRoute(
+        path: '/consumer/order/:businessId',
+        builder: (_, state) => OrderScreen(
+          businessId: state.pathParameters['businessId']!,
+          mode: state.uri.queryParameters['mode'] == 'delivery' ? 'delivery' : 'pickup',
+          promotionId: state.uri.queryParameters['promo'],
+        ),
+      ),
+      GoRoute(
+        path: '/consumer/book/:businessId',
+        builder: (_, state) => BookingScreen(
+          businessId: state.pathParameters['businessId']!,
+          serviceId: state.uri.queryParameters['service'],
+          promotionId: state.uri.queryParameters['promo'],
+        ),
+      ),
+      GoRoute(
+        path: '/consumer/orders',
+        builder: (_, __) => const MyOrdersScreen(),
+      ),
+      GoRoute(
+        path: '/consumer/orders/:id',
+        builder: (_, state) => OrderStatusScreen(
+          orderId: state.pathParameters['id']!,
+          justPlaced: state.uri.queryParameters['new'] == '1',
+        ),
+      ),
+      GoRoute(
+        path: '/consumer/appointments/:id',
+        builder: (_, state) => AppointmentStatusScreen(
+          appointmentId: state.pathParameters['id']!,
+          justBooked: state.uri.queryParameters['new'] == '1',
         ),
       ),
 

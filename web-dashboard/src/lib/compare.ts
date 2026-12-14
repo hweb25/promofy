@@ -56,7 +56,7 @@ export const ROWS: Row[] = [
   },
   {
     label: { es: "Quién le cobra al cliente", en: "Who takes the payment" },
-    promofy: { tone: "good", text: { es: "Tú, en tu caja, como siempre", en: "You, at your till, as usual" } },
+    promofy: { tone: "good", text: { es: "Tú, directo: en tu caja, al entregar el pedido o en la cita", en: "You, directly: at your till, on delivery or at the appointment" } },
     others: same({ tone: "neutral", text: { es: "La app cobra y te deposita después", en: "The app collects and pays you later" } }),
   },
   {
@@ -76,7 +76,7 @@ export const ROWS: Row[] = [
   },
   {
     label: { es: "Negocios de servicios (estética, gimnasio, spa, dentista)", en: "Service businesses (salon, gym, spa, dentist)" },
-    promofy: { tone: "good", text: { es: "Sí, cualquier negocio con local", en: "Yes, any business with a storefront" } },
+    promofy: { tone: "good", text: { es: "Sí, cualquier negocio con local, y pueden recibir citas", en: "Yes, any business with a storefront, and they can take bookings" } },
     others: same({ tone: "bad", text: { es: "No: solo lo que se puede enviar", en: "No: only what can be delivered" } }),
   },
   {
@@ -85,9 +85,19 @@ export const ROWS: Row[] = [
     others: same({ tone: "good", text: { es: "Panel con pedidos y ventas", en: "Dashboard with orders and sales" } }),
   },
   {
+    label: { es: "Pedidos para recoger", en: "Pickup orders" },
+    promofy: { tone: "good", text: { es: "Sí, sin comisión: el cliente pide en la app y te paga al recoger", en: "Yes, no fee: customers order in the app and pay you at pickup" } },
+    others: same({ tone: "neutral", text: { es: "Sí, con su propia comisión", en: "Yes, with their own fee" } }),
+  },
+  {
     label: { es: "Entrega a domicilio", en: "Home delivery" },
-    promofy: { tone: "bad", text: { es: "No: Promofy no hace envíos", en: "No: Promofy doesn't deliver" } },
-    others: same({ tone: "good", text: { es: "Sí, con sus repartidores", en: "Yes, with their couriers" } }),
+    promofy: { tone: "good", text: { es: "Sí, con tu propio repartidor y sin comisión: te pagan al recibir", en: "Yes, with your own courier and no fee: you're paid on delivery" } },
+    others: same({ tone: "good", text: { es: "Sí, con sus repartidores (y su comisión)", en: "Yes, with their couriers (and their fee)" } }),
+  },
+  {
+    label: { es: "Citas con profesionales", en: "Appointments with your staff" },
+    promofy: { tone: "good", text: { es: "Sí: el cliente elige servicio, profesional y horario; tú confirmas", en: "Yes: customers pick the service, the person and the time; you confirm" } },
+    others: same({ tone: "bad", text: { es: "No", en: "No" } }),
   },
 ];
 
@@ -158,8 +168,8 @@ export const COMPARE_FAQ: { q: L; a: L }[] = [
   {
     q: { es: "¿Promofy es una app de delivery como Rappi, Uber Eats o DiDi Food?", en: "Is Promofy a delivery app like Rappi, Uber Eats or DiDi Food?" },
     a: {
-      es: "No. Promofy no hace envíos. Publicas una promoción y Promofy avisa a la gente que está cerca de tu negocio; el cliente va a tu local, canjea su cupón con QR y te paga a ti en caja.",
-      en: "No. Promofy doesn't deliver. You post a deal and Promofy alerts people near your business; the customer comes in, redeems the coupon with a QR and pays you at the till.",
+      es: "No. Promofy no tiene repartidores ni cobra comisión. Publicas una promoción y Promofy avisa a la gente que está cerca de tu negocio. El cliente va a tu local y canjea su cupón con QR, o te pide desde la app para recoger o a domicilio. Siempre te paga a ti directo; si haces envíos, los llevas con tu propio repartidor.",
+      en: "No. Promofy has no couriers and takes no fee. You post a deal and Promofy alerts people near your business. The customer comes in and redeems the coupon with a QR, or orders from the app for pickup or delivery. They always pay you directly; if you deliver, your own courier takes it.",
     },
   },
   {

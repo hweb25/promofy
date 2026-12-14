@@ -13,6 +13,7 @@ import '../../widgets/deal_tiles.dart';
 import '../../widgets/soft_ui.dart';
 import '../../services/loyalty_service.dart';
 import 'loyalty_cards_tab.dart';
+import 'order_status_screen.dart';
 
 /// "Mis cupones": every claimed deal, kept on the phone so it can be shown
 /// at the business even without internet, and the deals they liked.
@@ -125,6 +126,8 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
               ),
             ),
             const SizedBox(height: 14),
+            // Orders and appointments in progress (hidden when there are none).
+            const ActiveOrdersBanner(),
             _Tabs(
               labels: ['Activos ${active.length}', 'Tarjetas', 'Me laten ${liked.length}', 'Usados ${past.length}'],
               selected: _tab,

@@ -1,3 +1,4 @@
+import 'ordering.dart';
 import 'promotion.dart';
 
 /// What a customer sees about a business: its public details, the deals it
@@ -24,6 +25,9 @@ class BusinessPage {
   /// False when the menu table isn't there yet (database not updated).
   final bool menuAvailable;
 
+  /// Pickup, delivery and appointments; null before the database update.
+  final Fulfillment? fulfillment;
+
   const BusinessPage({
     required this.id,
     required this.name,
@@ -43,6 +47,7 @@ class BusinessPage {
     this.deals = const [],
     this.menu = const [],
     this.menuAvailable = true,
+    this.fulfillment,
   });
 
   factory BusinessPage.fromJson(
@@ -50,6 +55,7 @@ class BusinessPage {
     required List<Promotion> deals,
     required List<MenuItem> menu,
     required bool menuAvailable,
+    Fulfillment? fulfillment,
     double? lat,
     double? lng,
   }) {
@@ -79,6 +85,7 @@ class BusinessPage {
       deals: deals,
       menu: menu,
       menuAvailable: menuAvailable,
+      fulfillment: fulfillment,
     );
   }
 
@@ -97,6 +104,17 @@ class BusinessPage {
     }
     return whole ? '\$${v.round()}' : '\$${v.toStringAsFixed(2)}';
   }
+
+  /// Things that can be ordered: a price and no duration.
+  List<MenuItem> get orderable => menu.where((m) => m.orderable).toList();
+
+  /// Services that can be booked: a duration.
+  List<MenuItem> get services => menu.where((m) => m.bookable).toList();
+
+  bool get canOrder => (fulfillment?.ordering ?? false) && orderable.isNotEmpty;
+  bool get canPickup => canOrder && fulfillment!.pickup;
+  bool get canDeliver => canOrder && fulfillment!.delivery;
+  bool get canBook => (fulfillment?.appointments ?? false) && services.isNotEmpty;
 
   /// The menu grouped by section, in the business's order.
   List<(String, List<MenuItem>)> get menuSections {
@@ -220,6 +238,9 @@ class MenuItem {
   final double? price;
   final String? imageUrl;
 
+  /// Minutes, for services that can be booked (migration 020).
+  final int? durationMinutes;
+
   const MenuItem({
     required this.id,
     required this.section,
@@ -227,7 +248,11 @@ class MenuItem {
     this.description,
     this.price,
     this.imageUrl,
+    this.durationMinutes,
   });
+
+  bool get bookable => durationMinutes != null;
+  bool get orderable => durationMinutes == null && price != null;
 
   factory MenuItem.fromJson(Map<String, dynamic> j) {
     final d = j['description']?.toString().trim();
@@ -239,6 +264,7 @@ class MenuItem {
       description: (d == null || d.isEmpty) ? null : d,
       price: (j['price'] as num?)?.toDouble() ?? double.tryParse(j['price']?.toString() ?? ''),
       imageUrl: (img == null || img.isEmpty) ? null : img,
+      durationMinutes: (j['duration_minutes'] as num?)?.toInt(),
     );
   }
 }

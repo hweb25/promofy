@@ -29,6 +29,18 @@ class Promotion {
   final String? businessAddress;
   final String? businessCity;
 
+  /// Where the deal can be used (migration 020): in_store (a coupon shown at
+  /// the counter), pickup, delivery, appointment. Older data = in store only.
+  final List<String> channels;
+  final double? minOrder;
+  final String? menuItemId;
+
+  /// What the business offers right now (from the deals view; false when
+  /// paused or before 020).
+  final bool businessOffersPickup;
+  final bool businessOffersDelivery;
+  final bool businessOffersAppointments;
+
   Promotion({
     required this.id,
     required this.businessId,
@@ -57,6 +69,12 @@ class Promotion {
     this.businessDescription,
     this.businessAddress,
     this.businessCity,
+    this.channels = const ['in_store'],
+    this.minOrder,
+    this.menuItemId,
+    this.businessOffersPickup = false,
+    this.businessOffersDelivery = false,
+    this.businessOffersAppointments = false,
   });
 
   /// Same deal with another distance (e.g. measured from the user rather than
@@ -89,6 +107,12 @@ class Promotion {
         businessDescription: businessDescription,
         businessAddress: businessAddress,
         businessCity: businessCity,
+        channels: channels,
+        minOrder: minOrder,
+        menuItemId: menuItemId,
+        businessOffersPickup: businessOffersPickup,
+        businessOffersDelivery: businessOffersDelivery,
+        businessOffersAppointments: businessOffersAppointments,
       );
 
   factory Promotion.fromJson(Map<String, dynamic> json) {
@@ -120,6 +144,12 @@ class Promotion {
       businessDescription: _clean(json['business_description']),
       businessAddress: _clean(json['business_address']),
       businessCity: _clean(json['business_city']),
+      channels: (json['channels'] as List?)?.map((e) => e.toString()).toList() ?? const ['in_store'],
+      minOrder: (json['min_order'] as num?)?.toDouble(),
+      menuItemId: json['menu_item_id'] as String?,
+      businessOffersPickup: json['business_offers_pickup'] == true,
+      businessOffersDelivery: json['business_offers_delivery'] == true,
+      businessOffersAppointments: json['business_offers_appointments'] == true,
     );
   }
 
@@ -161,6 +191,9 @@ class Promotion {
         'business_description': businessDescription,
         'business_address': businessAddress,
         'business_city': businessCity,
+        'channels': channels,
+        'min_order': minOrder,
+        'menu_item_id': menuItemId,
       };
 
   String get formattedDistance {
@@ -181,8 +214,18 @@ class Promotion {
     if (discountType == 'free_item') return 'GRATIS';
     if (discountType == 'three_for_two') return '3x2';
     if (discountType == 'birthday') return 'CUMPLE';
+    if (discountType == 'free_delivery') return 'ENVÍO GRATIS';
     return title;
   }
+
+  /// A coupon to show at the counter (the classic Promofy deal).
+  bool get inStore => channels.contains('in_store');
+
+  /// Usable on a pickup / delivery order or an appointment the business offers now.
+  bool get forPickup => channels.contains('pickup') && businessOffersPickup;
+  bool get forDelivery => channels.contains('delivery') && businessOffersDelivery;
+  bool get forAppointment => channels.contains('appointment') && businessOffersAppointments;
+  bool get orderable => forPickup || forDelivery || forAppointment;
 
   /// Birthday deals: only claimable in the week around the customer's birthday.
   bool get isBirthday => discountType == 'birthday';

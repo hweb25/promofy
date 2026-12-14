@@ -17,6 +17,7 @@ import '../../models/promotion.dart';
 import '../../providers/business_page_provider.dart';
 import '../../widgets/deal_tiles.dart';
 import '../../widgets/loyalty_ui.dart';
+import '../../widgets/ordering_ui.dart';
 import '../../widgets/soft_ui.dart';
 
 const _mapTone = ColorFilter.matrix(<double>[
@@ -362,6 +363,15 @@ class _BusinessPageScreenState extends ConsumerState<BusinessPageScreen> {
                       Expanded(child: _Action(icon: Icons.adaptive.share, label: 'Compartir', onTap: () => _share(b))),
                     ],
                   ),
+                  if (b.canOrder || b.canBook) ...[
+                    const SizedBox(height: 12),
+                    OrderButtons(
+                      onPickup: b.canPickup ? () => context.push('/consumer/order/${b.id}?mode=pickup') : null,
+                      onDelivery: b.canDeliver ? () => context.push('/consumer/order/${b.id}?mode=delivery') : null,
+                      onBook: b.canBook ? () => context.push('/consumer/book/${b.id}') : null,
+                      caption: 'Le pagas directo al negocio · sin comisiones',
+                    ),
+                  ],
                   LoyaltyBanner(businessId: widget.businessId),
                 ],
               ),
@@ -861,6 +871,15 @@ class _MenuRow extends StatelessWidget {
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, height: 1.4, color: AppTheme.textSecondary)),
+        ],
+        if (item.durationMinutes != null) ...[
+          const SizedBox(height: 3),
+          Row(children: [
+            const Icon(Icons.schedule_rounded, size: 13, color: AppTheme.textSecondary),
+            const SizedBox(width: 4),
+            Text('${item.durationMinutes} min',
+                style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),
+          ]),
         ],
         if (item.imageUrl != null && price.isNotEmpty) ...[const SizedBox(height: 4), priceText],
       ],

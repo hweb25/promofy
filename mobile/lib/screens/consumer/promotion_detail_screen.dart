@@ -20,6 +20,7 @@ import '../../models/business_page.dart';
 import '../../widgets/report_sheet.dart';
 import '../../widgets/swipe_deck.dart';
 import '../../widgets/complete_plan.dart';
+import '../../widgets/ordering_ui.dart';
 
 /// Deal screen: a stack of cards, one per nearby deal. Swipe the card away
 /// (either way) for the next one, the rewind button brings the last one back;
@@ -49,6 +50,12 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
       });
     }
   }
+
+  void _orderWith(Promotion p, String mode) =>
+      context.push('/consumer/order/${p.businessId}?mode=$mode&promo=${p.id}');
+
+  void _bookWith(Promotion p) => context.push(
+      '/consumer/book/${p.businessId}?promo=${p.id}${p.menuItemId != null ? '&service=${p.menuItemId}' : ''}');
 
   Future<void> _claim(String id) async {
     HapticFeedback.mediumImpact();
@@ -279,7 +286,20 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                 top: false,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                  child: Row(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                  // Also usable on a pickup / delivery order or an appointment.
+                  if (active && shown.inStore && shown.orderable) ...[
+                    OrderButtons(
+                      onPickup: shown.forPickup ? () => _orderWith(shown, 'pickup') : null,
+                      onDelivery: shown.forDelivery ? () => _orderWith(shown, 'delivery') : null,
+                      onBook: shown.forAppointment ? () => _bookWith(shown) : null,
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  Row(
                     children: [
                       Column(
                         mainAxisSize: MainAxisSize.min,
@@ -296,7 +316,11 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                             shown.originalPriceLabel != null && shown.discountedPriceLabel != null
                                 ? 'antes ${shown.originalPriceLabel}'
                                 : active
-                                    ? (shown.isBirthday ? 'En tu semana de cumple' : 'Cupón gratis')
+                                    ? (!shown.inStore
+                                        ? 'Al pedir en la app'
+                                        : shown.isBirthday
+                                            ? 'En tu semana de cumple'
+                                            : 'Cupón gratis')
                                     : 'Ahorita no está disponible',
                             style: TextStyle(
                               fontFamily: 'Jakarta',
@@ -314,7 +338,15 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                         child: SizedBox(
                           height: 52,
                           child: ElevatedButton(
-                            onPressed: active && !_isClaiming ? () => _claim(shown.id) : null,
+                            onPressed: !active || _isClaiming
+                                ? null
+                                : shown.inStore
+                                    ? () => _claim(shown.id)
+                                    : shown.forPickup || shown.forDelivery
+                                        ? () => _orderWith(shown, shown.forPickup ? 'pickup' : 'delivery')
+                                        : shown.forAppointment
+                                            ? () => _bookWith(shown)
+                                            : null,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppTheme.primaryColor,
                               foregroundColor: Colors.white,
@@ -328,12 +360,23 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                                     width: 22,
                                     height: 22,
                                     child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                                : Text(active ? '¡Quiero mi cupón!' : 'No disponible',
+                                : Text(
+                                    !active
+                                        ? 'No disponible'
+                                        : shown.inStore
+                                            ? '¡Quiero mi cupón!'
+                                            : shown.forPickup || shown.forDelivery
+                                                ? 'Pedir con esta promo'
+                                                : shown.forAppointment
+                                                    ? 'Agendar con esta promo'
+                                                    : 'No disponible',
                                     style: const TextStyle(
                                         fontFamily: 'Jakarta', fontSize: 15.5, fontWeight: FontWeight.w600)),
                           ),
                         ),
                       ),
+                    ],
+                  ),
                     ],
                   ),
                 ),

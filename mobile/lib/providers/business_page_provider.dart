@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/business_page.dart';
+import '../models/ordering.dart';
 import '../models/promotion.dart';
 import '../services/supabase_service.dart';
 
@@ -25,26 +26,46 @@ final businessPageProvider = FutureProvider.autoDispose.family<BusinessPage, Str
       .order('created_at', ascending: false)
       .limit(50);
   Future<(List<MenuItem>, bool)> menuF() async {
-    try {
+    Future<List<MenuItem>> load(String cols) async {
       final rows = await c
           .from('menu_items')
-          .select('id, section, name, description, price, image_url, sort_order')
+          .select(cols)
           .eq('business_id', id)
           .order('sort_order')
           .order('created_at')
           .limit(300);
-      return ((rows as List).map((r) => MenuItem.fromJson(r as Map<String, dynamic>)).toList(), true);
+      return (rows as List).map((r) => MenuItem.fromJson(r as Map<String, dynamic>)).toList();
+    }
+
+    const cols = 'id, section, name, description, price, image_url, sort_order';
+    try {
+      return (await load('$cols, duration_minutes'), true);
     } catch (_) {
-      return (const <MenuItem>[], false);
+      // Before the database update (no durations yet).
+      try {
+        return (await load(cols), true);
+      } catch (_) {
+        return (const <MenuItem>[], false);
+      }
     }
   }
 
-  final results = await Future.wait<Object?>([businessF, dealsF, menuF()]);
+  Future<Fulfillment?> fulfillmentF() async {
+    try {
+      final row = await c.from('businesses').select(Fulfillment.columns).eq('id', id).maybeSingle();
+      return row == null ? null : Fulfillment.fromJson(row);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  final results = await Future.wait<Object?>([businessF, dealsF, menuF(), fulfillmentF()]);
   final b = results[0] as Map<String, dynamic>?;
   if (b == null) throw const BusinessGone();
 
   final deals = (results[1] as List).map((r) => Promotion.fromJson(r as Map<String, dynamic>)).toList();
   final (menu, menuOk) = results[2] as (List<MenuItem>, bool);
 
-  return BusinessPage.fromJson(b, deals: deals, menu: menu, menuAvailable: menuOk);
+  return BusinessPage.fromJson(b,
+      deals: deals, menu: menu, menuAvailable: menuOk, fulfillment: results[3] as Fulfillment?);
 });
