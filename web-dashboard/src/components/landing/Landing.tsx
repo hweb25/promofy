@@ -10,7 +10,7 @@ import { BrandLogo } from "@/components/ui";
 import { PLANS } from "@/lib/plans";
 import { usePlansFreePublic } from "@/lib/free-plans-public";
 import { APK_URL, SIGNIN_URL, SIGNUP_URL } from "@/lib/site";
-import { COMPARE_PATH } from "@/lib/compare-path";
+import { COMPARE_PATH, COMPETITOR_LOGOS } from "@/lib/compare-path";
 import { AppShowcase, PhoneShot } from "@/components/AppShowcase";
 import { SyncLang } from "@/components/blog/SyncLang";
 import { FAQ, type LandingLang, type LandingPost } from "./content";
@@ -674,7 +674,16 @@ function CompareTeaser({ t, lang }: { t: T; lang: LandingLang }) {
               {bars.map((b) => (
                 <div key={b.name}>
                   <div className="flex items-baseline justify-between gap-4">
-                    <span className="text-sm font-semibold text-neutral-700">{b.name}</span>
+                    {b.dark ? (
+                      <span className="text-sm font-semibold text-neutral-700">{b.name}</span>
+                    ) : (
+                      <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        {COMPETITOR_LOGOS.map((c) => (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img key={c.name} src={c.src} alt={c.name} width={c.width} height={c.height} style={{ height: Math.round(c.h * 0.75), width: "auto" }} loading="lazy" decoding="async" />
+                        ))}
+                      </span>
+                    )}
                     <span className="text-3xl font-semibold tracking-[-0.03em] text-black tabular-nums">{b.dark ? "$200" : "~$130"}</span>
                   </div>
                   <div className="mt-2 h-4 rounded-full bg-neutral-100 overflow-hidden">

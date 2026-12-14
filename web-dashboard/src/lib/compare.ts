@@ -18,7 +18,7 @@ export { COMPARE_PATH, COMPARE_SLUG } from "./compare-path";
 /** When the delivery apps' fees were last checked against SOURCES. */
 export const CHECKED = "2026-12-14";
 
-export const COMPETITORS = ["Rappi", "Uber Eats", "DiDi Food"] as const;
+export { COMPETITOR_LOGOS } from "./compare-path";
 
 export type Tone = "good" | "bad" | "neutral";
 export type Cell = { tone: Tone; text: L };
@@ -243,8 +243,8 @@ export const COPY = {
   faqTitle: { es: "Preguntas frecuentes", en: "Frequently asked questions" },
   sourcesTitle: { es: "Fuentes", en: "Sources" },
   disclaimer: {
-    es: "Rappi, Uber Eats y DiDi Food son marcas de sus respectivos dueños. Promofy no está afiliado a ellas ni cuenta con su patrocinio. Las comisiones vienen de las fuentes públicas de arriba, consultadas el 14 de diciembre de 2026, y pueden cambiar: confirma la tarifa vigente con cada plataforma.",
-    en: "Rappi, Uber Eats and DiDi Food are trademarks of their respective owners. Promofy is not affiliated with or sponsored by them. Fees come from the public sources above, checked on 14 December 2026, and may change: confirm the current rate with each platform.",
+    es: "Rappi, Uber Eats y DiDi Food, sus nombres y logotipos, son marcas de sus respectivos dueños y se muestran solo para identificar a cada plataforma. Promofy no está afiliado a ellas ni cuenta con su patrocinio. Las comisiones vienen de las fuentes públicas de arriba, consultadas el 14 de diciembre de 2026, y pueden cambiar: confirma la tarifa vigente con cada plataforma.",
+    en: "Rappi, Uber Eats and DiDi Food, their names and logos, are trademarks of their respective owners, shown only to identify each platform. Promofy is not affiliated with or sponsored by them. Fees come from the public sources above, checked on 14 December 2026, and may change: confirm the current rate with each platform.",
   },
   updated: { es: "Actualizado el 14 de diciembre de 2026", en: "Updated 14 December 2026" },
   ctaTitle: { es: "Llena tu local sin pagar comisión", en: "Fill your place without paying commission" },

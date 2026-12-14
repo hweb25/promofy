@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { ArrowRight, Check, ChevronDown, ChevronRight, Clock, Minus, Percent, QrCode, Radar, Scissors, Store, X } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
+import { BrandLogo } from "@/components/ui";
 import { Shell } from "@/components/blog/BlogPages";
 import { CommissionCalculator } from "./CommissionCalculator";
 import {
   CHECKED,
   COMPARE_FAQ,
   COMPARE_PATH,
-  COMPETITORS,
+  COMPETITOR_LOGOS,
   compareJsonLd,
   COPY,
   ROWS,
@@ -40,7 +41,14 @@ export function ComparePage({ lang }: { lang: CompareLang }) {
               <li aria-current="page" className="text-neutral-700">{COPY.breadcrumb[lang]}</li>
             </ol>
           </nav>
-          <p className="mt-10 text-sm font-medium text-neutral-500">{COPY.eyebrow[lang]}</p>
+          <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3" aria-hidden>
+            <BrandLogo size="sm" mono />
+            <span className="text-sm font-semibold uppercase tracking-[0.14em] text-neutral-400">vs</span>
+            {COMPETITOR_LOGOS.map((c) => (
+              <CompetitorLogo key={c.name} c={c} eager />
+            ))}
+          </div>
+          <p className="mt-8 text-sm font-medium text-neutral-500">{COPY.eyebrow[lang]}</p>
           <h1 className="mt-3 max-w-4xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.045em] text-black [text-wrap:balance] md:text-7xl">
             {COPY.h1[lang]}
           </h1>
@@ -85,11 +93,15 @@ export function ComparePage({ lang }: { lang: CompareLang }) {
                     {lang === "es" ? "Concepto" : "Feature"}
                   </th>
                   <th scope="col" className="w-[24%] rounded-t-2xl bg-black px-5 pb-4 pt-5 align-bottom text-base font-semibold text-white">
-                    Promofy
+                    <BrandLogo size="sm" dark mono />
+                    <span className="sr-only">Promofy</span>
                   </th>
-                  {COMPETITORS.map((c) => (
-                    <th key={c} scope="col" className="w-[19%] px-5 pb-4 align-bottom text-base font-semibold text-black">
-                      {c}
+                  {COMPETITOR_LOGOS.map((c) => (
+                    <th key={c.name} scope="col" className="w-[19%] px-5 pb-4 align-bottom text-black">
+                      <span className="flex h-8 items-end">
+                        <CompetitorLogo c={c} />
+                      </span>
+                      <span className="mt-2 block text-xs font-semibold text-neutral-500">{c.name}</span>
                     </th>
                   ))}
                 </tr>
@@ -208,6 +220,13 @@ export function ComparePage({ lang }: { lang: CompareLang }) {
         </section>
       </main>
     </Shell>
+  );
+}
+
+function CompetitorLogo({ c, eager = false }: { c: (typeof COMPETITOR_LOGOS)[number]; eager?: boolean }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={c.src} alt={c.name} width={c.width} height={c.height} style={{ height: c.h, width: "auto" }} loading={eager ? "eager" : "lazy"} decoding="async" />
   );
 }
 
