@@ -343,17 +343,6 @@ class _MapScreenState extends ConsumerState<MapScreen>
                   .where((p) => p.latitude != null && p.longitude != null)
                   .toList();
 
-              final circles = located
-                  .map((p) => CircleMarker(
-                        point: LatLng(p.latitude!, p.longitude!),
-                        radius: (p.geofenceRadius ?? 200).toDouble(),
-                        useRadiusInMeter: true,
-                        color: Soft.brand.withOpacity(0.06),
-                        borderColor: Soft.brand.withOpacity(0.18),
-                        borderStrokeWidth: 1.5,
-                      ))
-                  .toList();
-
               final markers = located.map((p) {
                 final selected = _selectedPromotion?.id == p.id;
                 return Marker(
@@ -407,7 +396,6 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     tileBuilder: (context, tile, _) =>
                         ColorFiltered(colorFilter: _mapTone, child: tile),
                   ),
-                  CircleLayer(circles: circles),
                   if (_myLocation != null)
                     MarkerLayer(markers: [
                       Marker(
