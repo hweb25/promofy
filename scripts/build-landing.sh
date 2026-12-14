@@ -30,11 +30,16 @@ export NEXT_PUBLIC_SUPABASE_URL=https://dgaspeqiaazcqaatjedr.supabase.co
 # (the formatter may put the key on the line after its name, so join lines first)
 export NEXT_PUBLIC_SUPABASE_ANON_KEY=$(tr -d '\n' < mobile/lib/config/app_config.dart | sed -n "s/.*supabaseAnonKey = *'\([^']*\)'.*/\1/p")
 if [ -z "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ]; then echo "✗ supabaseAnonKey not found in app_config.dart" >&2; exit 1; fi
+# Blog canonical URLs and sitemap use the landing domain; sign-up links go to the dashboard.
+export NEXT_PUBLIC_SITE_URL="https://$DOMAIN"
+export NEXT_PUBLIC_DASHBOARD_URL="$APP"
 export NEXT_TELEMETRY_DISABLED=1
 (cd "$W" && npx next build)
 
 rm -rf landing-out
 cp -r "$W/out" landing-out
+# The root layout renders <html lang="es">; the English blog lives under /en/.
+find landing-out/en -name '*.html' -exec sed -i 's/<html lang="es">/<html lang="en">/' {} +
 # /auth and /dashboard live on the dashboard site: send anyone who types them here.
 for path in auth dashboard admin; do
   mkdir -p "landing-out/$path"

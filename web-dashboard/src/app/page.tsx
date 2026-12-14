@@ -31,6 +31,7 @@ export default function Landing() {
     { href: "#app", label: t("La app", "The app") },
     { href: "#precios", label: t("Precios", "Pricing") },
     { href: "#faq", label: t("Preguntas", "FAQ") },
+    { href: lang === "es" ? "/blog/" : "/en/blog/", label: "Blog" },
   ];
 
   return (
@@ -41,14 +42,14 @@ export default function Landing() {
           <Link href="/" aria-label="Promofy">
             <BrandLogo size="sm" mono />
           </Link>
-          <nav className="hidden lg:flex items-center gap-1 mx-auto">
+          <nav className="hidden xl:flex items-center gap-1 mx-auto">
             {nav.map((n) => (
               <a key={n.href} href={n.href} className="px-3.5 py-2 rounded-full text-sm font-medium text-neutral-600 hover:text-black hover:bg-black/[0.04] transition-colors">
                 {n.label}
               </a>
             ))}
           </nav>
-          <div className="ml-auto lg:ml-0 flex items-center gap-2">
+          <div className="ml-auto xl:ml-0 flex items-center gap-2">
             <LangSwitch className="hidden sm:inline-flex border border-black/10" />
             {signedIn ? (
               <Link href="/dashboard" className="rounded-full bg-black hover:bg-neutral-800 text-white text-sm font-semibold px-4 py-2.5 transition-colors">
@@ -65,7 +66,7 @@ export default function Landing() {
               </>
             )}
             <button
-              className="lg:hidden w-10 h-10 rounded-full border border-black/10 text-black flex items-center justify-center"
+              className="xl:hidden w-10 h-10 rounded-full border border-black/10 text-black flex items-center justify-center"
               onClick={() => setMenu(!menu)}
               aria-label={menu ? t("Cerrar menú", "Close menu") : t("Abrir menú", "Open menu")}
               aria-expanded={menu}
@@ -75,7 +76,7 @@ export default function Landing() {
           </div>
         </div>
         {menu && (
-          <div className="lg:hidden border-t border-black/[0.06] bg-white px-5 pb-5 pt-2">
+          <div className="xl:hidden border-t border-black/[0.06] bg-white px-5 pb-5 pt-2">
             {nav.map((n) => (
               <a key={n.href} href={n.href} onClick={() => setMenu(false)} className="block py-3 text-lg font-semibold text-black border-b border-black/[0.06]">
                 {n.label}

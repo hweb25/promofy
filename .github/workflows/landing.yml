@@ -14,6 +14,10 @@ on:
       - web-dashboard/src/app/terminos/**
       - web-dashboard/src/app/eliminar-cuenta/**
       - web-dashboard/src/app/soporte/**
+      - web-dashboard/src/app/blog/**
+      - web-dashboard/src/app/en/**
+      - web-dashboard/src/app/sitemap.ts
+      - web-dashboard/src/app/robots.ts
       - web-dashboard/src/lib/**
       - web-dashboard/public/**
       - web-dashboard/tailwind.config.ts
