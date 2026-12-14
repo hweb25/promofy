@@ -15,6 +15,7 @@ on:
       - web-dashboard/src/app/eliminar-cuenta/**
       - web-dashboard/src/app/soporte/**
       - web-dashboard/src/app/blog/**
+      - web-dashboard/src/app/promofy-vs-rappi-uber-eats-didi-food/**
       - web-dashboard/src/app/en/**
       - web-dashboard/src/app/sitemap.ts
       - web-dashboard/src/app/robots.ts

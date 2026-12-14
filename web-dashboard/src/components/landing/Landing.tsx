@@ -10,6 +10,7 @@ import { BrandLogo } from "@/components/ui";
 import { PLANS } from "@/lib/plans";
 import { usePlansFreePublic } from "@/lib/free-plans-public";
 import { APK_URL, SIGNIN_URL, SIGNUP_URL } from "@/lib/site";
+import { COMPARE_PATH } from "@/lib/compare-path";
 import { AppShowcase, PhoneShot } from "@/components/AppShowcase";
 import { SyncLang } from "@/components/blog/SyncLang";
 import { FAQ, type LandingLang, type LandingPost } from "./content";
@@ -388,6 +389,7 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
               <a href={SIGNIN_URL} className="hover:text-black">{t("Iniciar sesión", "Sign in")}</a>
               <a href={SIGNUP_URL} className="hover:text-black">{t("Crear cuenta", "Create account")}</a>
               <a href="#precios" className="hover:text-black">{t("Planes", "Plans")}</a>
+              <Link href={COMPARE_PATH[lang]} className="hover:text-black">{t("Promofy vs apps de delivery", "Promofy vs delivery apps")}</Link>
             </FooterColumn>
 
             <FooterColumn title={t("Ayuda", "Help")}>

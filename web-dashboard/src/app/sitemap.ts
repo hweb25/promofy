@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { abs, blogPath, CATEGORIES, categoryPath, image, POSTS, postPath, postsIn, type BlogLang } from "@/lib/blog";
+import { CHECKED, COMPARE_PATH } from "@/lib/compare";
 
 export const dynamic = "force-static";
 
@@ -24,6 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly" as const,
       priority: 0.3,
     })),
+    ...pair(COMPARE_PATH, { lastModified: new Date(CHECKED + "T12:00:00Z"), changeFrequency: "monthly", priority: 0.8, images: [abs("/og/compare-es.jpg")] }),
     ...pair({ es: blogPath("es"), en: blogPath("en") }, { lastModified, changeFrequency: "weekly", priority: 0.9 }),
     ...CATEGORIES.flatMap((c) =>
       pair(

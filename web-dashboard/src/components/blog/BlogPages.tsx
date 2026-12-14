@@ -25,9 +25,9 @@ import {
   type Post,
 } from "@/lib/blog";
 import { blogHomeJsonLd, categoryJsonLd, FEATURED_POST_ID, postJsonLd } from "@/lib/blog/seo";
+import { COMPARE_PATH } from "@/lib/compare-path";
 
 type Paths = Record<BlogLang, string>;
-
 
 /* ---------- Header and footer ---------- */
 
@@ -50,16 +50,19 @@ function LangLinks({ lang, paths }: { lang: BlogLang; paths: Paths }) {
   );
 }
 
-function Header({ lang, paths }: { lang: BlogLang; paths: Paths }) {
+type Section = { label: string; href: string };
+
+function Header({ lang, paths, section }: { lang: BlogLang; paths: Paths; section?: Section }) {
+  const current = section ?? { label: T.blog[lang], href: blogPath(lang) };
   return (
     <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-white/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-5 md:h-[72px] md:px-6">
-        <Link href="/" aria-label="Promofy">
+        <Link href={lang === "en" ? "/en/" : "/"} aria-label="Promofy">
           <BrandLogo size="sm" mono />
         </Link>
         <span className="h-5 w-px bg-black/10" aria-hidden />
-        <Link href={blogPath(lang)} className="text-[15px] font-semibold text-black">
-          {T.blog[lang]}
+        <Link href={current.href} className="truncate text-[15px] font-semibold text-black">
+          {current.label}
         </Link>
         <div className="ml-auto flex items-center gap-2">
           <LangLinks lang={lang} paths={paths} />
@@ -74,6 +77,7 @@ function Header({ lang, paths }: { lang: BlogLang; paths: Paths }) {
 
 function Footer({ lang }: { lang: BlogLang }) {
   const es = lang === "es";
+  const home = es ? "/" : "/en/";
   return (
     <footer className="border-t border-neutral-200 bg-neutral-50">
       <div className="mx-auto max-w-6xl px-6 pb-8 pt-14">
@@ -92,10 +96,11 @@ function Footer({ lang }: { lang: BlogLang }) {
             ))}
           </FooterCol>
           <FooterCol title={es ? "Producto" : "Product"}>
-            <Link href="/" className="hover:text-black">{T.home[lang]}</Link>
-            <Link href="/#como-funciona" className="hover:text-black">{es ? "Cómo funciona" : "How it works"}</Link>
-            <Link href="/#app" className="hover:text-black">{es ? "La app" : "The app"}</Link>
-            <Link href="/#precios" className="hover:text-black">{es ? "Precios" : "Pricing"}</Link>
+            <Link href={home} className="hover:text-black">{T.home[lang]}</Link>
+            <Link href={`${home}#como-funciona`} className="hover:text-black">{es ? "Cómo funciona" : "How it works"}</Link>
+            <Link href={`${home}#app`} className="hover:text-black">{es ? "La app" : "The app"}</Link>
+            <Link href={`${home}#precios`} className="hover:text-black">{es ? "Precios" : "Pricing"}</Link>
+            <Link href={COMPARE_PATH[lang]} className="hover:text-black">{es ? "Promofy vs apps de delivery" : "Promofy vs delivery apps"}</Link>
           </FooterCol>
           <FooterCol title={es ? "Ayuda" : "Help"}>
             <Link href="/soporte/" className="hover:text-black">{es ? "Soporte" : "Support"}</Link>
@@ -120,11 +125,12 @@ function FooterCol({ title, children }: { title: string; children: React.ReactNo
   );
 }
 
-function Shell({ lang, paths, children }: { lang: BlogLang; paths: Paths; children: React.ReactNode }) {
+/** Page frame shared by the blog and other public pages (header with ES/EN links, footer). */
+export function Shell({ lang, paths, section, children }: { lang: BlogLang; paths: Paths; section?: Section; children: React.ReactNode }) {
   return (
     <div lang={lang} className="min-h-screen bg-white text-black selection:bg-neutral-200">
       <SyncLang lang={lang} />
-      <Header lang={lang} paths={paths} />
+      <Header lang={lang} paths={paths} section={section} />
       {children}
       <Footer lang={lang} />
     </div>

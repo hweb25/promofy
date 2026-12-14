@@ -42,7 +42,7 @@ const nextConfig = {
       { source: "/en/:path+", destination: to("/en/:path+/"), permanent: true },
       { source: "/blog", destination: to("/blog/"), permanent: true },
       { source: "/blog/:path+", destination: to("/blog/:path+/"), permanent: true },
-      ...["soporte", "privacidad", "terminos", "eliminar-cuenta"].map((p) => ({
+      ...["soporte", "privacidad", "terminos", "eliminar-cuenta", "promofy-vs-rappi-uber-eats-didi-food"].map((p) => ({
         source: `/${p}`,
         destination: to(`/${p}/`),
         permanent: true,
