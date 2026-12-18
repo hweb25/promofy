@@ -141,10 +141,10 @@ const moroccanCities = <City>[
 
 /// Casablanca neighbourhoods: deals a few streets around, not the whole city.
 const casablancaZones = <City>[
-  City('Casablanca Finance City (CFC)', 'Casablanca', 33.5660, -7.6620, 'MA', 2500),
-  City('Maârif', 'Casablanca', 33.5822, -7.6368, 'MA', 2500),
-  City('Bourgogne', 'Casablanca', 33.5985, -7.6395, 'MA', 2500),
-  City('Avenue Tantan', 'Casablanca', 33.5735, -7.6280, 'MA', 2500),
+  City('Casablanca Finance City (CFC)', 'Casablanca', 33.5632, -7.6604, 'MA', 2500),
+  City('Maârif', 'Casablanca', 33.5836, -7.6367, 'MA', 2500),
+  City('Bourgogne', 'Casablanca', 33.5986, -7.6419, 'MA', 2500),
+  City('Avenue Tantan', 'Casablanca', 33.6001, -7.6493, 'MA', 2500),
 ];
 
 const allCities = <City>[...mexicanCities, ...europeanCities, ...moroccanCities, ...casablancaZones];

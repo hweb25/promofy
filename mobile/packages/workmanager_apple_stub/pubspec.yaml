@@ -1,0 +1,16 @@
+name: workmanager_apple
+description: >-
+  Dart-only stand-in for workmanager_apple (iOS/macOS). Promofy schedules
+  background deal checks on Android only, and the real package's iOS code
+  needs Xcode 26, so iOS builds use this copy of its Dart API without the
+  native plugin.
+version: 0.9.6
+publish_to: none
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  workmanager_platform_interface: ^0.9.4
