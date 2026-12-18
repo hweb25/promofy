@@ -31,7 +31,7 @@ export function LegalPage({
       <header className="border-b border-ink-100">
         <div className="mx-auto max-w-3xl px-6 py-4 flex items-center justify-between gap-4">
           <Link href="/" aria-label="Promofy"><BrandLogo size="sm" mono /></Link>
-          <LangSwitch />
+          <LangSwitch only={["es", "en"]} />
         </div>
       </header>
 

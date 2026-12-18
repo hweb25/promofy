@@ -2,17 +2,25 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { es } from "./i18n-es";
+import { fr } from "./i18n-fr";
+import { ar } from "./i18n-ar";
 import { format as dfFormat, formatDistanceToNow } from "date-fns";
-import { es as dfEs } from "date-fns/locale";
+import { arMA as dfAr, es as dfEs, fr as dfFr } from "date-fns/locale";
 
 
 /**
- * Two languages: Spanish (default) and English.
+ * Four languages: Spanish (default), English, French and Arabic (right to left).
  * Text is written in English in the code and wrapped in tr("…");
- * the Spanish version comes from the dictionary in i18n-es.ts.
+ * the other versions come from i18n-es.ts, i18n-fr.ts and i18n-ar.ts
+ * (a text missing there is shown in English).
  * Placeholders: tr("{n} deals", { n: 3 }).
  */
-export type Lang = "es" | "en";
+export type Lang = "es" | "en" | "fr" | "ar";
+export const LANGS: Lang[] = ["es", "en", "fr", "ar"];
+const DICT: Record<Lang, Record<string, string> | null> = { es, en: null, fr, ar };
+const isLang = (v: unknown): v is Lang => LANGS.includes(v as Lang);
+/** Arabic is written right to left. */
+export const dirOf = (l: Lang) => (l === "ar" ? "rtl" : "ltr");
 
 let current: Lang = "es";
 const KEY = "promofy.lang";
@@ -22,14 +30,14 @@ export function getLang(): Lang {
 }
 
 export function tr(en: string, vars?: Record<string, string | number>): string {
-  let s = current === "es" ? es[en] ?? en : en;
+  let s = DICT[current]?.[en] ?? en;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
   return s;
 }
 
 /** Locale for dates and numbers. */
 export function locale(): string {
-  return current === "es" ? "es-MX" : "en-US";
+  return { es: "es-MX", en: "en-US", fr: "fr-MA", ar: "ar-MA" }[current];
 }
 
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: "es", setLang: () => {} });
@@ -39,7 +47,7 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const saved = (typeof window !== "undefined" && window.localStorage.getItem(KEY)) as Lang | null;
-    const initial: Lang = saved === "en" || saved === "es" ? saved : "es";
+    const initial: Lang = isLang(saved) ? saved : "es";
     current = initial;
     setLangState(initial);
   }, []);
@@ -48,11 +56,13 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
     current = l;
     window.localStorage.setItem(KEY, l);
     document.documentElement.lang = l;
+    document.documentElement.dir = dirOf(l);
     setLangState(l);
   };
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.documentElement.dir = dirOf(lang);
   }, [lang]);
 
   current = lang;
@@ -79,19 +89,19 @@ export function rememberLang(l: Lang) {
   }
 }
 
-/** Small ES | EN switch. */
-export function LangSwitch({ className = "", dark = false }: { className?: string; dark?: boolean }) {
+/** Small ES | EN | FR | AR switch (only: the languages a page has, e.g. legal pages). */
+export function LangSwitch({ className = "", dark = false, only = LANGS }: { className?: string; dark?: boolean; only?: Lang[] }) {
   const { lang, setLang } = useLang();
   const base = dark ? "bg-white/10 text-white/60" : "bg-white text-ink-400";
   const on = dark ? "bg-white text-ink-900" : "bg-ink-900 text-white";
   return (
     <div className={`inline-flex items-center rounded-full p-1 text-xs font-bold ${base} ${className}`}>
-      {(["es", "en"] as Lang[]).map((l) => (
+      {only.map((l) => (
         <button
           key={l}
           type="button"
           onClick={() => setLang(l)}
-          className={`rounded-full px-3 py-1.5 transition ${lang === l ? on : "hover:opacity-80"}`}
+          className={`rounded-full ${only.length > 2 ? "px-2.5" : "px-3"} py-1.5 transition ${lang === l ? on : "hover:opacity-80"}`}
           aria-pressed={lang === l}
         >
           {l.toUpperCase()}
@@ -101,8 +111,9 @@ export function LangSwitch({ className = "", dark = false }: { className?: strin
   );
 }
 
-// Dates: same patterns as date-fns, shown the Spanish way when needed.
+// Dates: same patterns as date-fns, day first in Spanish, French and Arabic.
 
+const DF_LOCALE = { es: dfEs, fr: dfFr, ar: dfAr, en: undefined } as const;
 const ES_PATTERNS: Record<string, string> = {
   "MMM d": "d MMM",
   "MMMM d": "d 'de' MMMM",
@@ -113,11 +124,11 @@ const ES_PATTERNS: Record<string, string> = {
 };
 
 export function fmt(date: Date | number, pattern: string): string {
-  if (current === "es") return dfFormat(date, ES_PATTERNS[pattern] ?? pattern, { locale: dfEs });
+  if (current !== "en") return dfFormat(date, ES_PATTERNS[pattern] ?? pattern, { locale: DF_LOCALE[current] });
   return dfFormat(date, pattern);
 }
 
 /** "in 20 minutes" / "en 20 minutos", "2 hours ago" / "hace 2 horas". */
 export function fromNow(date: Date): string {
-  return formatDistanceToNow(date, { addSuffix: true, locale: current === "es" ? dfEs : undefined });
+  return formatDistanceToNow(date, { addSuffix: true, locale: DF_LOCALE[current] });
 }
