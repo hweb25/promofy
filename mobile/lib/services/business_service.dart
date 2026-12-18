@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 import 'supabase_service.dart';
 import '../models/business.dart';
+import 'package:promofy/config/i18n.dart';
 
 class BusinessService {
   final _client = SupabaseService.client;

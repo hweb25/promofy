@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../providers/auth_provider.dart';
 import '../services/supabase_service.dart';
 import 'soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Public legal pages (landing site).
 const legalSite = 'https://promofy.com.mx';
@@ -14,7 +15,7 @@ Future<void> openLegal(BuildContext context, String page) async {
   final ok = await launchUrl(Uri.parse('$legalSite/$page/'), mode: LaunchMode.externalApplication);
   if (!ok && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text('Abre $legalSite/$page en tu navegador', style: const TextStyle(fontFamily: 'Jakarta')),
+      content: Text(tr('Abre {0} en tu navegador', ['$legalSite/$page']), style: const TextStyle(fontFamily: 'Jakarta')),
       behavior: SnackBarBehavior.floating,
     ));
   }
@@ -35,9 +36,9 @@ class LegalLinks extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        link('Privacidad', 'privacidad'),
+        link(tr('Privacidad'), 'privacidad'),
         Text('·', style: TextStyle(color: color)),
-        link('Términos', 'terminos'),
+        link(tr('Términos'), 'terminos'),
       ],
     );
   }
@@ -64,8 +65,8 @@ Future<void> showEditNameSheet(BuildContext context, WidgetRef ref, String curre
           } catch (_) {
             setState(() => busy = false);
             if (ctx.mounted) {
-              ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(
-                content: Text('No se pudo guardar. Vuelve a intentarlo.', style: TextStyle(fontFamily: 'Jakarta')),
+              ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
+                content: Text(tr('No se pudo guardar. Vuelve a intentarlo.'), style: TextStyle(fontFamily: 'Jakarta')),
               ));
             }
           }
@@ -77,9 +78,9 @@ Future<void> showEditNameSheet(BuildContext context, WidgetRef ref, String curre
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Tu nombre', style: Soft.section),
+              Text(tr('Tu nombre'), style: Soft.section),
               const SizedBox(height: 6),
-              const Text('Así te saludamos en la app.', style: Soft.label),
+              Text(tr('Así te saludamos en la app.'), style: Soft.label),
               const SizedBox(height: 16),
               TextField(
                 controller: controller,
@@ -89,7 +90,7 @@ Future<void> showEditNameSheet(BuildContext context, WidgetRef ref, String curre
                 onSubmitted: (_) => save(),
                 style: const TextStyle(fontFamily: 'Jakarta', fontSize: 16),
                 decoration: InputDecoration(
-                  hintText: 'Ej. Youssef',
+                  hintText: tr('Ej. Ana'),
                   filled: true,
                   fillColor: Soft.grey,
                   counterText: '',
@@ -140,10 +141,10 @@ Future<void> confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
             child: const Icon(Icons.delete_outline_rounded, color: Color(0xFFE5484D), size: 30),
           ),
           const SizedBox(height: 16),
-          const Text('¿Eliminar tu cuenta?', style: Soft.section, textAlign: TextAlign.center),
+          Text(tr('¿Eliminar tu cuenta?'), style: Soft.section, textAlign: TextAlign.center),
           const SizedBox(height: 8),
-          const Text(
-            'Se borran tu perfil, tus cupones y, si tienes un negocio, el negocio y sus ofertas. No se puede deshacer.',
+          Text(
+            tr('Se borran tu perfil, tus cupones y, si tienes un negocio, el negocio y sus ofertas. No se puede deshacer.'),
             style: Soft.label,
             textAlign: TextAlign.center,
           ),
@@ -158,7 +159,7 @@ Future<void> confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
               ),
-              child: const Text('Eliminar para siempre',
+              child: Text(tr('Eliminar para siempre'),
                   style: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w600)),
             ),
           ),
@@ -186,14 +187,14 @@ Future<void> confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
     try {
       await ref.read(authServiceProvider).signOut();
     } catch (_) {}
-    messenger.showSnackBar(const SnackBar(
-      content: Text('Tu cuenta se eliminó.', style: TextStyle(fontFamily: 'Jakarta')),
+    messenger.showSnackBar(SnackBar(
+      content: Text(tr('Tu cuenta se eliminó.'), style: TextStyle(fontFamily: 'Jakarta')),
       behavior: SnackBarBehavior.floating,
     ));
     if (context.mounted) context.go('/auth/login');
   } catch (_) {
-    messenger.showSnackBar(const SnackBar(
-      content: Text('No se pudo eliminar la cuenta. Checa tu conexión y vuelve a intentar.',
+    messenger.showSnackBar(SnackBar(
+      content: Text(tr('No se pudo eliminar la cuenta. Checa tu conexión y vuelve a intentar.'),
           style: TextStyle(fontFamily: 'Jakarta')),
       behavior: SnackBarBehavior.floating,
     ));

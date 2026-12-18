@@ -17,6 +17,7 @@ import '../../services/insights_service.dart';
 import '../../widgets/business_ui.dart';
 import '../../widgets/effects.dart';
 import '../../widgets/soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 const _kDays = 14;
 
@@ -33,7 +34,7 @@ class BusinessHomeScreen extends ConsumerWidget {
         data: (biz) => biz == null ? const _BusinessSetupPrompt() : _Dashboard(biz: biz),
         loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
         error: (e, _) => _ErrorState(
-          message: 'No se pudo cargar tu negocio',
+          message: tr('No se pudo cargar tu negocio'),
           onRetry: () => ref.invalidate(myBusinessProvider),
         ),
       ),
@@ -84,7 +85,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('ÚLTIMOS 14 DÍAS',
+                Text(tr('ÚLTIMOS 14 DÍAS'),
                     style: TextStyle(
                         fontFamily: 'Jakarta',
                         fontSize: 11,
@@ -108,7 +109,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 20, 8, 4),
               child:
-                  SectionTitle('Últimos códigos', action: 'Validar', onAction: () => context.go('/business/scanner')),
+                  SectionTitle(tr('Últimos códigos'), action: tr('Validar'), onAction: () => context.go('/business/scanner')),
             ),
           ),
           SliverToBoxAdapter(
@@ -126,7 +127,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 22, 8, 8),
-              child: SectionTitle('Tus promociones',
+              child: SectionTitle(tr('Tus promociones'),
                   action: '+ Nueva', onAction: () => context.push('/business/promotions/create')),
             ),
           ),
@@ -177,11 +178,11 @@ class _DashboardState extends ConsumerState<_Dashboard> {
                     child: _EmptyPromotions(onCreate: () => context.push('/business/promotions/create')));
               }
               if (list.isEmpty) {
-                return const SliverToBoxAdapter(
+                return SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.all(32),
                     child: Center(
-                      child: Text('Todavía no hay nada aquí',
+                      child: Text(tr('Todavía no hay nada aquí'),
                           style: TextStyle(fontFamily: 'Jakarta', color: AppTheme.textLight)),
                     ),
                   ),
@@ -261,7 +262,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
             const SizedBox(height: 12),
             _ActionTile(
               icon: Icons.edit_rounded,
-              label: 'Editar promoción',
+              label: tr('Editar promoción'),
               onTap: () {
                 Navigator.pop(ctx);
                 context.push('/business/promotions/create', extra: p);
@@ -270,7 +271,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
             if (status != 'expired')
               _ActionTile(
                 icon: p.status == 'active' ? Icons.pause_circle_rounded : Icons.play_circle_rounded,
-                label: p.status == 'active' ? 'Pausar' : 'Activar',
+                label: p.status == 'active' ? tr('Pausar') : tr('Activar'),
                 color: p.status == 'active' ? AppTheme.warningColor : AppTheme.secondaryColor,
                 onTap: () {
                   Navigator.pop(ctx);
@@ -279,7 +280,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
               ),
             _ActionTile(
               icon: Icons.copy_rounded,
-              label: 'Duplicar como borrador',
+              label: tr('Duplicar como borrador'),
               onTap: () {
                 Navigator.pop(ctx);
                 _duplicate(p);
@@ -287,7 +288,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
             ),
             _ActionTile(
               icon: Icons.delete_rounded,
-              label: 'Eliminar',
+              label: tr('Eliminar'),
               color: AppTheme.errorColor,
               onTap: () {
                 Navigator.pop(ctx);
@@ -303,24 +304,24 @@ class _DashboardState extends ConsumerState<_Dashboard> {
   Future<void> _toggle(Promotion p, int liveCount) async {
     final goingLive = p.status != 'active';
     if (goingLive && !biz.isLive) {
-      showPromofySnack(context, 'Tu negocio aún no está aprobado: podrás activar promociones cuando aprobemos tu solicitud.',
+      showPromofySnack(context, tr('Tu negocio aún no está aprobado: podrás activar promociones cuando aprobemos tu solicitud.'),
           error: true);
       return;
     }
     final limit = AppConfig.tierPromotionLimits[biz.subscriptionTier] ?? 1;
     if (goingLive && liveCount >= limit) {
       showPromofySnack(context,
-          'Tu plan ${AppConfig.tierName(biz.subscriptionTier)} permite $limit promocion${limit == 1 ? '' : 'es'} activa${limit == 1 ? '' : 's'}. Pausa una o mejora tu plan.',
+          tr('Tu plan {0} permite {1} promocion{2} activa{3}. Pausa una o mejora tu plan.', [AppConfig.tierName(biz.subscriptionTier), limit, limit == 1 ? '' : 'es', limit == 1 ? '' : 's']),
           error: true);
       return;
     }
     try {
       await ref.read(promotionServiceProvider).updatePromotion(p.id, {'status': goingLive ? 'active' : 'paused'});
       HapticFeedback.mediumImpact();
-      if (mounted) showPromofySnack(context, goingLive ? 'La promoción está activa' : 'Promoción pausada');
+      if (mounted) showPromofySnack(context, goingLive ? tr('La promoción está activa') : tr('Promoción pausada'));
       ref.invalidate(businessPromotionsProvider(biz.id));
     } catch (_) {
-      if (mounted) showPromofySnack(context, 'No se pudo actualizar la promoción', error: true);
+      if (mounted) showPromofySnack(context, tr('No se pudo actualizar la promoción'), error: true);
     }
   }
 
@@ -334,10 +335,10 @@ class _DashboardState extends ConsumerState<_Dashboard> {
           DateTime.now().add(length.inHours < 24 ? const Duration(days: 1) : length).toUtc().toIso8601String();
     try {
       await ref.read(promotionServiceProvider).createPromotion(data);
-      if (mounted) showPromofySnack(context, 'Duplicada como borrador');
+      if (mounted) showPromofySnack(context, tr('Duplicada como borrador'));
       ref.invalidate(businessPromotionsProvider(biz.id));
     } catch (_) {
-      if (mounted) showPromofySnack(context, 'No se pudo duplicar', error: true);
+      if (mounted) showPromofySnack(context, tr('No se pudo duplicar'), error: true);
     }
   }
 
@@ -345,14 +346,14 @@ class _DashboardState extends ConsumerState<_Dashboard> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('¿Eliminar promoción?'),
-        content: Text('"${p.title}" se eliminará para siempre.', style: const TextStyle(fontFamily: 'Jakarta')),
+        title: Text(tr('¿Eliminar promoción?')),
+        content: Text(tr('"{0}" se eliminará para siempre.', [p.title]), style: const TextStyle(fontFamily: 'Jakarta')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(tr('Cancelar'))),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
-            child: const Text('Eliminar'),
+            child: Text(tr('Eliminar')),
           ),
         ],
       ),
@@ -360,10 +361,10 @@ class _DashboardState extends ConsumerState<_Dashboard> {
     if (ok != true) return;
     try {
       await ref.read(promotionServiceProvider).deletePromotion(p.id);
-      if (mounted) showPromofySnack(context, 'Promoción eliminada');
+      if (mounted) showPromofySnack(context, tr('Promoción eliminada'));
       ref.invalidate(businessPromotionsProvider(biz.id));
     } catch (_) {
-      if (mounted) showPromofySnack(context, 'No se pudo eliminar', error: true);
+      if (mounted) showPromofySnack(context, tr('No se pudo eliminar'), error: true);
     }
   }
 }
@@ -376,9 +377,9 @@ class _Hero extends StatelessWidget {
 
   String get _greeting {
     final h = DateTime.now().hour;
-    if (h < 12) return 'Buenos días,';
-    if (h < 18) return 'Buenas tardes,';
-    return 'Buenas noches,';
+    if (h < 12) return tr('Buenos días,');
+    if (h < 18) return tr('Buenas tardes,');
+    return tr('Buenas noches,');
   }
 
   @override
@@ -426,18 +427,18 @@ class _Hero extends StatelessWidget {
             Wrap(spacing: 8, runSpacing: 8, children: [
               _HeroChip(
                 icon: Icons.workspace_premium_outlined,
-                label: 'Plan ${AppConfig.tierName(biz.subscriptionTier)}',
+                label: tr('Plan {0}', [AppConfig.tierName(biz.subscriptionTier)]),
               ),
-              _HeroChip(icon: Icons.radar_rounded, label: 'Radio $radius'),
+              _HeroChip(icon: Icons.radar_rounded, label: tr('Radio {0}', [radius])),
               _HeroChip(icon: Icons.circle, label: '$liveCount activas', dot: liveCount > 0),
             ]),
             const SizedBox(height: 22),
             DarkCta(
               title: liveCount == 0
-                  ? 'Publica una oferta y llega a quien pasa frente a tu puerta'
-                  : 'Sigue así: lanza otra oferta hoy',
-              secondary: 'Validar',
-              primary: 'Nueva promo',
+                  ? tr('Publica una oferta y llega a quien pasa frente a tu puerta')
+                  : tr('Sigue así: lanza otra oferta hoy'),
+              secondary: tr('Validar'),
+              primary: tr('Nueva promo'),
               onSecondary: () => context.go('/business/scanner'),
               onPrimary: () => context.push('/business/promotions/create'),
             ),
@@ -459,33 +460,33 @@ class _OnboardingBanner extends StatelessWidget {
     final (IconData icon, String title, String text, String cta) = switch (status) {
       'pending' => (
           Icons.hourglass_top_rounded,
-          'Estamos revisando tu solicitud',
-          'Te escribimos por correo en 1 a 2 días hábiles. Mientras, puedes preparar promociones como borrador.',
-          'Ver solicitud',
+          tr('Estamos revisando tu solicitud'),
+          tr('Te escribimos por correo en 1 a 2 días hábiles. Mientras, puedes preparar promociones como borrador.'),
+          tr('Ver solicitud'),
         ),
       'changes' => (
           Icons.edit_note_rounded,
-          'Necesitamos un cambio',
-          'Revisa lo que falta en tu solicitud y envíala de nuevo.',
-          'Ver qué falta',
+          tr('Necesitamos un cambio'),
+          tr('Revisa lo que falta en tu solicitud y envíala de nuevo.'),
+          tr('Ver qué falta'),
         ),
       'approved' => (
           Icons.verified_rounded,
-          '¡Aprobado! Falta el contrato',
-          'Descarga la guía, acepta el contrato y tu negocio aparece en la app.',
-          'Aceptar contrato',
+          tr('¡Aprobado! Falta el contrato'),
+          tr('Descarga la guía, acepta el contrato y tu negocio aparece en la app.'),
+          tr('Aceptar contrato'),
         ),
       'rejected' => (
           Icons.info_outline_rounded,
-          'Tu solicitud no fue aprobada',
-          'Mira el motivo en tu panel web o escríbenos a soporte.',
-          'Ver detalles',
+          tr('Tu solicitud no fue aprobada'),
+          tr('Mira el motivo en tu panel web o escríbenos a soporte.'),
+          tr('Ver detalles'),
         ),
       _ => (
           Icons.assignment_outlined,
-          'Tu negocio aún no aparece en la app',
-          'Completa tu solicitud con tus datos fiscales y documentos para activarlo.',
-          'Completar solicitud',
+          tr('Tu negocio aún no aparece en la app'),
+          tr('Completa tu solicitud con tus datos fiscales y documentos para activarlo.'),
+          tr('Completar solicitud'),
         ),
     };
     final strong = status == 'approved' || status == 'draft';
@@ -514,7 +515,7 @@ class _OnboardingBanner extends StatelessWidget {
             onTap: () async {
               final ok = await launchUrl(Uri.parse(AppConfig.businessApplicationUrl), mode: LaunchMode.externalApplication);
               if (!ok && context.mounted) {
-                showPromofySnack(context, 'Abre ${AppConfig.businessApplicationUrl} en tu navegador', error: true);
+                showPromofySnack(context, tr('Abre {0} en tu navegador', [AppConfig.businessApplicationUrl]), error: true);
               }
             },
             child: Container(
@@ -550,21 +551,21 @@ class _OrdersCard extends StatelessWidget {
         onTap: () async {
           final ok = await launchUrl(Uri.parse(AppConfig.businessOrdersUrl), mode: LaunchMode.externalApplication);
           if (!ok && context.mounted) {
-            showPromofySnack(context, 'Abre ${AppConfig.businessOrdersUrl} en tu navegador', error: true);
+            showPromofySnack(context, tr('Abre {0} en tu navegador', [AppConfig.businessOrdersUrl]), error: true);
           }
         },
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
           decoration: BoxDecoration(color: const Color(0xFFEEF4FF), borderRadius: BorderRadius.circular(20)),
-          child: const Row(children: [
+          child: Row(children: [
             Icon(Icons.receipt_long_rounded, color: AppTheme.primaryColor, size: 22),
             SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Pedidos y citas',
+                Text(tr('Pedidos y citas'),
                     style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w700, color: kInk)),
                 SizedBox(height: 2),
-                Text('Para recoger, a domicilio y citas, sin comisión. Actívalos y atiéndelos en tu panel.',
+                Text(tr('Para recoger, a domicilio y citas, sin comisión. Actívalos y atiéndelos en tu panel.'),
                     style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, height: 1.35, color: AppTheme.textSecondary)),
               ]),
             ),
@@ -611,7 +612,7 @@ class _StatsGrid extends StatelessWidget {
     final redeemed = series.total('offer_redeemed');
     final cards = [
       TrendStatCard(
-        label: 'Alcanzados',
+        label: tr('Alcanzados'),
         value: NumberFormat.compact().format(sent),
         icon: Icons.campaign_rounded,
         color: const Color(0xFF8FB5FF),
@@ -619,15 +620,15 @@ class _StatsGrid extends StatelessWidget {
         trend: series.trend('notification_sent'),
       ),
       TrendStatCard(
-        label: 'Abiertas',
+        label: tr('Abiertas'),
         value: NumberFormat.compact().format(opened),
         icon: Icons.visibility_rounded,
         color: const Color(0xFF5C8FFF),
         series: series.series['notification_opened'],
-        hint: '${pctLabel(opened, sent)} de apertura',
+        hint: tr('{0} de apertura', [pctLabel(opened, sent)]),
       ),
       TrendStatCard(
-        label: 'Usadas',
+        label: tr('Usadas'),
         value: NumberFormat.compact().format(redeemed),
         icon: Icons.check_circle_rounded,
         color: AppTheme.secondaryColor,
@@ -635,11 +636,11 @@ class _StatsGrid extends StatelessWidget {
         trend: series.trend('offer_redeemed'),
       ),
       TrendStatCard(
-        label: 'Conversión',
+        label: tr('Conversión'),
         value: pctLabel(redeemed, sent),
         icon: Icons.trending_up_rounded,
         color: AppTheme.primaryColor,
-        hint: '$claimed canjeadas',
+        hint: tr('{0} canjeadas', [claimed]),
       ),
     ];
     return GridView.count(
@@ -666,13 +667,13 @@ class _RedemptionsCard extends StatelessWidget {
       decoration: BoxDecoration(
           color: AppTheme.surfaceColor, borderRadius: BorderRadius.circular(20), boxShadow: AppTheme.softShadow),
       child: list.isEmpty
-          ? const Padding(
+          ? Padding(
               padding: EdgeInsets.all(22),
               child: Row(children: [
                 Icon(Icons.confirmation_number_outlined, color: AppTheme.textLight),
                 SizedBox(width: 12),
                 Expanded(
-                  child: Text('Aquí aparecerán los códigos que canjeen tus clientes.',
+                  child: Text(tr('Aquí aparecerán los códigos que canjeen tus clientes.'),
                       style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
                 ),
               ]),
@@ -716,7 +717,7 @@ class _RedemptionsCard extends StatelessWidget {
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: AppTheme.textSecondary)),
-                        Text(s == 'claimed' ? 'Toca para validar' : s,
+                        Text(s == 'claimed' ? tr('Toca para validar') : s,
                             style:
                                 TextStyle(fontFamily: 'Jakarta', fontSize: 10, fontWeight: FontWeight.w700, color: c)),
                       ]),
@@ -773,7 +774,7 @@ class _PromoCard extends StatelessWidget {
                   ]),
                   const SizedBox(height: 8),
                   Row(children: [
-                    Text('${promo.currentRedemptions}${cap != null ? ' / $cap' : ''} usadas',
+                    Text(tr('{0}{1} usadas', [promo.currentRedemptions, cap != null ? ' / $cap' : '']),
                         style: const TextStyle(
                             fontFamily: 'Jakarta',
                             fontSize: 12,
@@ -883,10 +884,10 @@ class _EmptyPromotions extends StatelessWidget {
           child: const Icon(Icons.campaign_rounded, size: 38, color: AppTheme.primaryColor),
         ),
         const SizedBox(height: 16),
-        Text('Todavía no tienes promociones', style: Theme.of(context).textTheme.titleMedium),
+        Text(tr('Todavía no tienes promociones'), style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
-        const Text(
-          'Crea tu primera promoción para atraer clientes cercanos.',
+        Text(
+          tr('Crea tu primera promoción para atraer clientes cercanos.'),
           textAlign: TextAlign.center,
           style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary, height: 1.5),
         ),
@@ -897,7 +898,7 @@ class _EmptyPromotions extends StatelessWidget {
           child: ElevatedButton.icon(
               onPressed: onCreate,
               icon: const Icon(Icons.add_rounded, size: 20),
-              label: const Text('Crear una promoción')),
+              label: Text(tr('Crear una promoción'))),
         ),
       ]),
     );
@@ -928,7 +929,7 @@ class _BusinessSetupPrompt extends StatelessWidget {
               child: const Icon(Icons.storefront_rounded, size: 36, color: Colors.white),
             ).animate().scale(begin: const Offset(0.6, 0.6), duration: 500.ms, curve: Curves.easeOutBack),
             const SizedBox(height: 28),
-            const Text('Configura tu negocio',
+            Text(tr('Configura tu negocio'),
                 style: TextStyle(
                     fontFamily: 'Jakarta',
                     fontSize: 30,
@@ -936,14 +937,14 @@ class _BusinessSetupPrompt extends StatelessWidget {
                     color: Colors.white,
                     height: 1.15)),
             const SizedBox(height: 10),
-            Text('Agrega nombre, categoría y dirección, y empieza a enviar ofertas a quien pase cerca.',
+            Text(tr('Agrega nombre, categoría y dirección, y empieza a enviar ofertas a quien pase cerca.'),
                 style:
                     TextStyle(fontFamily: 'Jakarta', fontSize: 15, color: Colors.white.withOpacity(0.65), height: 1.5)),
             const SizedBox(height: 28),
-            for (final s in const [
-              (Icons.storefront_rounded, 'Agrega tu negocio'),
-              (Icons.campaign_rounded, 'Crear una promoción'),
-              (Icons.qr_code_scanner_rounded, 'Valida códigos de clientes'),
+            for (final s in [
+              (Icons.storefront_rounded, tr('Agrega tu negocio')),
+              (Icons.campaign_rounded, tr('Crear una promoción')),
+              (Icons.qr_code_scanner_rounded, tr('Valida códigos de clientes')),
             ])
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
@@ -991,7 +992,7 @@ class _ErrorState extends StatelessWidget {
           Text(message, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 14),
           ElevatedButton.icon(
-              onPressed: onRetry, icon: const Icon(Icons.refresh_rounded, size: 18), label: const Text('Reintentar')),
+              onPressed: onRetry, icon: const Icon(Icons.refresh_rounded, size: 18), label: Text(tr('Reintentar'))),
         ]),
       ),
     );
@@ -1010,11 +1011,11 @@ class _InlineError extends StatelessWidget {
       child: Row(children: [
         const Icon(Icons.error_outline_rounded, color: AppTheme.errorColor, size: 20),
         const SizedBox(width: 10),
-        const Expanded(
-          child: Text('No se pudo cargar. Toca para reintentar.',
+        Expanded(
+          child: Text(tr('No se pudo cargar. Toca para reintentar.'),
               style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
         ),
-        TextButton(onPressed: onRetry, child: const Text('Reintentar')),
+        TextButton(onPressed: onRetry, child: Text(tr('Reintentar'))),
       ]),
     );
   }

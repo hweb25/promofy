@@ -18,6 +18,7 @@ import '../../services/location_service.dart';
 import '../../services/ordering_service.dart';
 import '../../widgets/ordering_ui.dart';
 import '../../widgets/soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 const _mapTone = ColorFilter.matrix(<double>[
   0.3405, 0.5264, 0.0531, 0, 20,
@@ -149,7 +150,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
       }
     });
     if (p == null) {
-      showFlowError(context, 'No pudimos obtener tu ubicación. Elígela en el mapa.');
+      showFlowError(context, tr('No pudimos obtener tu ubicación. Elígela en el mapa.'));
     }
     _requote();
   }
@@ -175,18 +176,18 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
       initialDate: _when ?? first,
       firstDate: DateTime(now.year, now.month, now.day),
       lastDate: now.add(const Duration(days: 6)),
-      helpText: 'Elige el día',
+      helpText: tr('Elige el día'),
     );
     if (day == null || !mounted) return;
     final t = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.fromDateTime(_when ?? first),
-      helpText: 'Elige la hora',
+      helpText: tr('Elige la hora'),
     );
     if (t == null || !mounted) return;
     final at = DateTime(day.year, day.month, day.day, t.hour, t.minute);
     if (at.isBefore(now.add(const Duration(minutes: 10)))) {
-      showFlowError(context, 'Elige una hora a partir de dentro de 10 minutos.');
+      showFlowError(context, tr('Elige una hora a partir de dentro de 10 minutos.'));
       return;
     }
     setState(() {
@@ -199,13 +200,13 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
     final f = b.fulfillment!;
     final name = _name.text.trim();
     final phone = _phone.text.trim();
-    if (name.length < 2) return showFlowError(context, 'Escribe tu nombre');
+    if (name.length < 2) return showFlowError(context, tr('Escribe tu nombre'));
     if (_mode == 'delivery') {
-      if (phone.length < 7) return showFlowError(context, 'Escribe tu teléfono para la entrega');
-      if (_address.text.trim().length < 5) return showFlowError(context, 'Escribe tu dirección (calle, número, colonia)');
-      if (_lat == null) return showFlowError(context, 'Marca tu ubicación para la entrega');
+      if (phone.length < 7) return showFlowError(context, tr('Escribe tu teléfono para la entrega'));
+      if (_address.text.trim().length < 5) return showFlowError(context, tr('Escribe tu dirección (calle, número, colonia)'));
+      if (_lat == null) return showFlowError(context, tr('Marca tu ubicación para la entrega'));
     }
-    if (_later && _when == null) return showFlowError(context, 'Elige a qué hora lo quieres');
+    if (_later && _when == null) return showFlowError(context, tr('Elige a qué hora lo quieres'));
     final payment = _payment ?? f.payments.first;
     final payWith = payment == 'cash' ? double.tryParse(_payWith.text.replaceAll(',', '.').trim()) : null;
 
@@ -230,7 +231,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
     setState(() => _placing = false);
     if (!r.ok) {
       if (r.closed) setState(() => _later = true);
-      showFlowError(context, r.error ?? 'No se pudo hacer el pedido');
+      showFlowError(context, r.error ?? tr('No se pudo hacer el pedido'));
       _requote();
       return;
     }
@@ -258,7 +259,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
         body: async.when(
           loading: () => const Center(child: CircularProgressIndicator(strokeWidth: 2.5, color: Soft.ink)),
           error: (e, _) => _Unavailable(
-            text: e is BusinessGone ? 'Este negocio ya no está disponible.' : 'No pudimos cargar el menú. Revisa tu conexión.',
+            text: e is BusinessGone ? tr('Este negocio ya no está disponible.') : tr('No pudimos cargar el menú. Revisa tu conexión.'),
             onBack: () => context.pop(),
             onRetry: e is BusinessGone ? null : () => ref.invalidate(businessPageProvider(widget.businessId)),
           ),
@@ -266,8 +267,8 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
             if (!b.canOrder) {
               return _Unavailable(
                 text: b.fulfillment?.paused == true
-                    ? '${b.name} no está recibiendo pedidos en este momento. Inténtalo más tarde.'
-                    : '${b.name} todavía no recibe pedidos en la app.',
+                    ? tr('{0} no está recibiendo pedidos en este momento. Inténtalo más tarde.', [b.name])
+                    : tr('{0} todavía no recibe pedidos en la app.', [b.name]),
                 onBack: () => context.pop(),
               );
             }
@@ -285,9 +286,9 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
 
   Widget _modeSwitch(BusinessPage b) => ModeSwitch(
         value: _mode,
-        options: const [
-          ('pickup', 'Para recoger', Icons.shopping_bag_outlined),
-          ('delivery', 'A domicilio', Icons.delivery_dining_outlined),
+        options: [
+          ('pickup', tr('Para recoger'), Icons.shopping_bag_outlined),
+          ('delivery', tr('A domicilio'), Icons.delivery_dining_outlined),
         ],
         onChanged: (v) {
           setState(() {
@@ -301,17 +302,17 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
 
   String _modeLine(BusinessPage b) {
     final f = b.fulfillment!;
-    final cur = b.euro ? 'EUR' : 'MXN';
+    final cur = b.currency;
     if (_mode == 'delivery') {
-      final fee = f.deliveryFee > 0 ? 'envío ${formatMoney(f.deliveryFee, cur)}' : 'envío gratis';
-      return 'Entrega en ~${f.deliveryMinutes} min · $fee';
+      final fee = f.deliveryFee > 0 ? tr('envío {0}', [formatMoney(f.deliveryFee, cur)]) : tr('envío gratis');
+      return tr('Entrega en ~{0} min · {1}', [f.deliveryMinutes, fee]);
     }
-    return 'Listo en ~${f.pickupMinutes} min';
+    return tr('Listo en ~{0} min', [f.pickupMinutes]);
   }
 
   Widget _menuView(BusinessPage b) {
     final f = b.fulfillment!;
-    final cur = b.euro ? 'EUR' : 'MXN';
+    final cur = b.currency;
     final open = b.openAt(DateTime.now());
     final promo = b.deals.where((d) => d.id == _promoId).firstOrNull;
     final deals = _dealsFor(b);
@@ -331,16 +332,16 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
             children: [
               if (b.canPickup && b.canDeliver) ...[_modeSwitch(b), const SizedBox(height: 14)],
               if (open == false) ...[
-                const InfoNote(
+                InfoNote(
                   icon: Icons.schedule_rounded,
-                  text: 'Ahora está cerrado. Arma tu pedido y prográmalo para cuando abra.',
+                  text: tr('Ahora está cerrado. Arma tu pedido y prográmalo para cuando abra.'),
                 ),
                 const SizedBox(height: 12),
               ],
               if (_mode == 'delivery' && f.deliveryMinOrder > 0) ...[
                 InfoNote(
                   icon: Icons.info_outline_rounded,
-                  text: 'Pedido mínimo a domicilio: ${formatMoney(f.deliveryMinOrder, cur)} · zona de ${f.radiusKm.toStringAsFixed(f.radiusKm == f.radiusKm.roundToDouble() ? 0 : 1)} km',
+                  text: tr('Pedido mínimo a domicilio: {0} · zona de {1} km', [formatMoney(f.deliveryMinOrder, cur), f.radiusKm.toStringAsFixed(f.radiusKm == f.radiusKm.roundToDouble() ? 0 : 1)]),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -350,7 +351,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                 _PromoPicker(deals: deals, onPick: (d) => setState(() => _promoId = d.id)),
               for (final (section, items) in sections) ...[
                 const SizedBox(height: 18),
-                Text(section.isEmpty ? 'Menú' : section, style: Soft.section),
+                Text(section.isEmpty ? tr('Menú') : section, style: Soft.section),
                 const SizedBox(height: 4),
                 for (final m in items)
                   _MenuLine(
@@ -365,7 +366,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
           ),
         ),
         BottomCta(
-          label: _count == 0 ? 'Agrega algo a tu pedido' : 'Ver mi pedido · $_count',
+          label: _count == 0 ? tr('Agrega algo a tu pedido') : tr('Ver mi pedido · {0}', [_count]),
           trailing: _count == 0 ? null : formatMoney(subtotal, cur),
           onTap: _count == 0
               ? null
@@ -382,17 +383,17 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
 
   Widget _checkoutView(BusinessPage b) {
     final f = b.fulfillment!;
-    final cur = b.euro ? 'EUR' : 'MXN';
+    final cur = b.currency;
     final q = _quote;
     final deals = _dealsFor(b);
     final byId = {for (final m in b.orderable) m.id: m};
     final total = q?.ok == true ? q!.total : null;
-    final df = DateFormat("EEE d 'de' MMM, HH:mm", 'es');
+    final df = DateFormat(dpat("EEE d 'de' MMM, HH:mm"), dateLocale);
 
     return Column(
       children: [
         FlowTopBar(
-          title: 'Tu pedido',
+          title: tr('Tu pedido'),
           subtitle: '${b.name} · ${_mode == 'delivery' ? 'A domicilio' : 'Para recoger'}',
           onBack: () => setState(() => _checkout = false),
         ),
@@ -431,19 +432,19 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                 child: TextButton.icon(
                   onPressed: () => setState(() => _checkout = false),
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text('Agregar más'),
+                  label: Text(tr('Agregar más')),
                   style: TextButton.styleFrom(foregroundColor: Soft.ink, padding: EdgeInsets.zero),
                 ),
               ),
               const Divider(height: 28, color: Soft.line),
 
               // When
-              FormLabel(_mode == 'delivery' ? '¿Cuándo te lo llevamos?' : '¿Cuándo pasas por él?'),
+              FormLabel(_mode == 'delivery' ? tr('¿Cuándo te lo llevamos?') : tr('¿Cuándo pasas por él?')),
               PillChoice<bool>(
                 value: _later,
                 options: [
-                  (false, 'Lo antes posible', Icons.bolt_rounded),
-                  (true, _when == null ? 'Programar' : df.format(_when!), Icons.event_outlined),
+                  (false, tr('Lo antes posible'), Icons.bolt_rounded),
+                  (true, _when == null ? tr('Programar') : df.format(_when!), Icons.event_outlined),
                 ],
                 onChanged: (v) {
                   if (v) {
@@ -456,29 +457,29 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
               const SizedBox(height: 6),
               Text(
                 _later
-                    ? 'Puedes programar hasta 7 días antes, en el horario del negocio.'
+                    ? tr('Puedes programar hasta 7 días antes, en el horario del negocio.')
                     : _mode == 'delivery'
-                        ? 'Llega en ~${f.deliveryMinutes} min desde que el negocio lo acepta.'
-                        : 'Listo en ~${f.pickupMinutes} min desde que el negocio lo acepta.',
+                        ? tr('Llega en ~{0} min desde que el negocio lo acepta.', [f.deliveryMinutes])
+                        : tr('Listo en ~{0} min desde que el negocio lo acepta.', [f.pickupMinutes]),
                 style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary),
               ),
               const SizedBox(height: 22),
 
               // Where
               if (_mode == 'delivery') ...[
-                const FormLabel('¿A dónde?'),
+                FormLabel(tr('¿A dónde?')),
                 TextField(
                   controller: _address,
                   textCapitalization: TextCapitalization.sentences,
                   maxLength: 200,
-                  decoration: const InputDecoration(hintText: 'Calle, número, colonia', counterText: ''),
+                  decoration: InputDecoration(hintText: tr('Calle, número, colonia'), counterText: ''),
                 ),
                 const SizedBox(height: 10),
                 TextField(
                   controller: _ref,
                   textCapitalization: TextCapitalization.sentences,
                   maxLength: 200,
-                  decoration: const InputDecoration(hintText: 'Referencias (portón negro, depto 3…)', counterText: ''),
+                  decoration: InputDecoration(hintText: tr('Referencias (portón negro, depto 3…)'), counterText: ''),
                 ),
                 const SizedBox(height: 10),
                 _LocationBox(
@@ -493,12 +494,12 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
               ],
 
               // Contact
-              const FormLabel('Tus datos'),
+              FormLabel(tr('Tus datos')),
               TextField(
                 controller: _name,
                 textCapitalization: TextCapitalization.words,
                 maxLength: 80,
-                decoration: const InputDecoration(hintText: 'Tu nombre', counterText: ''),
+                decoration: InputDecoration(hintText: tr('Tu nombre'), counterText: ''),
               ),
               const SizedBox(height: 10),
               TextField(
@@ -507,14 +508,14 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                 maxLength: 20,
                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9 +()-]'))],
                 decoration: InputDecoration(
-                  hintText: _mode == 'delivery' ? 'Teléfono (para la entrega)' : 'Teléfono (opcional)',
+                  hintText: _mode == 'delivery' ? tr('Teléfono (para la entrega)') : tr('Teléfono (opcional)'),
                   counterText: '',
                 ),
               ),
               const SizedBox(height: 22),
 
               // Payment
-              FormLabel('¿Cómo pagas?', hint: _mode == 'delivery' ? 'Al recibir' : 'Al recoger'),
+              FormLabel(tr('¿Cómo pagas?'), hint: _mode == 'delivery' ? tr('Al recibir') : tr('Al recoger')),
               PillChoice<String>(
                 value: _payment,
                 options: [
@@ -537,18 +538,18 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                   controller: _payWith,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-                  decoration: const InputDecoration(hintText: '¿Con cuánto pagas? (para tu cambio, opcional)'),
+                  decoration: InputDecoration(hintText: tr('¿Con cuánto pagas? (para tu cambio, opcional)')),
                 ),
               ],
               const SizedBox(height: 22),
 
               // Promotion
               if (deals.isNotEmpty) ...[
-                const FormLabel('Promoción'),
+                FormLabel(tr('Promoción')),
                 PillChoice<String?>(
                   value: _promoId,
                   options: [
-                    (null, 'Sin promo', null),
+                    (null, tr('Sin promo'), null),
                     for (final d in deals) (d.id, d.title.length > 28 ? '${d.title.substring(0, 27)}…' : d.title, Icons.local_offer_outlined),
                   ],
                   onChanged: (v) {
@@ -560,14 +561,14 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
               ],
 
               // Notes
-              const FormLabel('Nota para el negocio', hint: 'Opcional'),
+              FormLabel(tr('Nota para el negocio'), hint: tr('Opcional')),
               TextField(
                 controller: _notes,
                 maxLength: 500,
                 maxLines: 3,
                 minLines: 2,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(hintText: 'Sin cebolla, salsa aparte…', counterText: ''),
+                decoration: InputDecoration(hintText: tr('Sin cebolla, salsa aparte…'), counterText: ''),
               ),
               const SizedBox(height: 20),
 
@@ -586,20 +587,20 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                         child: q.ok
                             ? Column(
                                 children: [
-                                  MoneyRow('Subtotal', formatMoney(q.subtotal, q.currency)),
+                                  MoneyRow(tr('Subtotal'), formatMoney(q.subtotal, q.currency)),
                                   if (q.discount > 0)
-                                    MoneyRow(q.promotionTitle ?? 'Promoción', '−${formatMoney(q.discount, q.currency)}',
+                                    MoneyRow(q.promotionTitle ?? tr('Promoción'), '−${formatMoney(q.discount, q.currency)}',
                                         icon: Icons.local_offer_outlined, color: AppTheme.successColor),
                                   if (q.promotionManual && q.promotionTitle != null)
-                                    MoneyRow(q.promotionTitle!, 'Al pagar', icon: Icons.local_offer_outlined),
+                                    MoneyRow(q.promotionTitle!, tr('Al pagar'), icon: Icons.local_offer_outlined),
                                   if (_mode == 'delivery')
                                     MoneyRow(
-                                      'Envío',
-                                      q.deliveryFee > 0 ? formatMoney(q.deliveryFee, q.currency) : 'Gratis',
+                                      tr('Envío'),
+                                      q.deliveryFee > 0 ? formatMoney(q.deliveryFee, q.currency) : tr('Gratis'),
                                       struck: q.deliveryFeeWaived > 0 ? formatMoney(q.deliveryFeeWaived, q.currency) : null,
                                     ),
                                   const Divider(height: 16, color: Color(0xFFDDE0E6)),
-                                  MoneyRow('Total', formatMoney(q.total, q.currency), strong: true),
+                                  MoneyRow(tr('Total'), formatMoney(q.total, q.currency), strong: true),
                                 ],
                               )
                             : Row(
@@ -608,7 +609,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                                   const Icon(Icons.error_outline_rounded, size: 19, color: AppTheme.errorColor),
                                   const SizedBox(width: 10),
                                   Expanded(
-                                    child: Text(q.error ?? 'Revisa tu pedido',
+                                    child: Text(q.error ?? tr('Revisa tu pedido'),
                                         style: const TextStyle(
                                             fontFamily: 'Jakarta', fontSize: 14, height: 1.4, color: Soft.ink)),
                                   ),
@@ -618,7 +619,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                                         setState(() => _promoId = null);
                                         _requote();
                                       },
-                                      child: const Text('Quitar promo'),
+                                      child: Text(tr('Quitar promo')),
                                     ),
                                 ],
                               ),
@@ -628,12 +629,12 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
           ),
         ),
         BottomCta(
-          label: 'Hacer pedido',
+          label: tr('Hacer pedido'),
           trailing: total == null ? null : formatMoney(total, cur),
           loading: _placing,
           note: _mode == 'delivery'
-              ? 'Pagas al recibir, directo al negocio. Sin comisiones.'
-              : 'Pagas al recoger, directo al negocio. Sin comisiones.',
+              ? tr('Pagas al recibir, directo al negocio. Sin comisiones.')
+              : tr('Pagas al recoger, directo al negocio. Sin comisiones.'),
           onTap: q == null || _quoting ? null : () => _place(b),
         ),
       ],
@@ -689,7 +690,7 @@ class _MenuLine extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                           decoration: BoxDecoration(color: Soft.accent, borderRadius: BorderRadius.circular(999)),
-                          child: const Text('Con promo',
+                          child: Text(tr('Con promo'),
                               style: TextStyle(fontFamily: 'Jakarta', fontSize: 10.5, fontWeight: FontWeight.w700, color: Colors.white)),
                         ),
                       ],
@@ -715,10 +716,10 @@ class _PromoBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hint = promo.menuItemId != null
-        ? 'Agrega el producto de la promo a tu pedido.'
+        ? tr('Agrega el producto de la promo a tu pedido.')
         : promo.minOrder != null
-            ? 'En pedidos desde \$${promo.minOrder!.round()}.'
-            : 'Se aplica al confirmar tu pedido.';
+            ? tr('En pedidos desde \${0}.', [promo.minOrder!.round()])
+            : tr('Se aplica al confirmar tu pedido.');
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
       decoration: BoxDecoration(color: Soft.blueTile, borderRadius: BorderRadius.circular(16)),
@@ -745,7 +746,7 @@ class _PromoBanner extends StatelessWidget {
           ),
           IconButton(
             onPressed: onRemove,
-            tooltip: 'Quitar promo',
+            tooltip: tr('Quitar promo'),
             icon: const Icon(Icons.close_rounded, size: 18, color: Soft.accentDeep),
           ),
         ],
@@ -764,7 +765,7 @@ class _PromoPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Usa una promo', style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
+        Text(tr('Usa una promo'), style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
         const SizedBox(height: 8),
         SizedBox(
           height: 44,
@@ -815,7 +816,7 @@ class _LocationBox extends StatelessWidget {
               icon: locating
                   ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Soft.ink))
                   : const Icon(Icons.my_location_rounded, size: 18),
-              label: const Text('Usar mi ubicación'),
+              label: Text(tr('Usar mi ubicación')),
               style: OutlinedButton.styleFrom(
                 foregroundColor: Soft.ink,
                 minimumSize: const Size.fromHeight(48),
@@ -829,7 +830,7 @@ class _LocationBox extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: onPick,
               icon: const Icon(Icons.map_outlined, size: 18),
-              label: const Text('Elegir en el mapa'),
+              label: Text(tr('Elegir en el mapa')),
               style: OutlinedButton.styleFrom(
                 foregroundColor: Soft.ink,
                 minimumSize: const Size.fromHeight(48),
@@ -878,8 +879,8 @@ class _LocationBox extends StatelessWidget {
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999), boxShadow: Soft.float),
                 child: Text(
                   distanceM == null
-                      ? 'Toca para ajustar'
-                      : 'A ${distanceM! < 1000 ? '$distanceM m' : '${(distanceM! / 1000).toStringAsFixed(1)} km'} · toca para ajustar',
+                      ? tr('Toca para ajustar')
+                      : tr('A {0} · toca para ajustar', [distanceM! < 1000 ? '$distanceM m' : '${(distanceM! / 1000).toStringAsFixed(1)} km']),
                   style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w600, color: Soft.ink),
                 ),
               ),
@@ -954,7 +955,7 @@ class _LocationPickerState extends State<_LocationPicker> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), boxShadow: Soft.float),
-                    child: const Text('Mueve el mapa hasta tu puerta',
+                    child: Text(tr('Mueve el mapa hasta tu puerta'),
                         style: TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600, color: Soft.ink)),
                   ),
                 ),
@@ -974,7 +975,7 @@ class _LocationPickerState extends State<_LocationPicker> {
             left: 0,
             right: 0,
             bottom: 0,
-            child: BottomCta(label: 'Confirmar ubicación', onTap: () => Navigator.pop(context, _center)),
+            child: BottomCta(label: tr('Confirmar ubicación'), onTap: () => Navigator.pop(context, _center)),
           ),
         ],
       ),
@@ -992,7 +993,7 @@ class _Unavailable extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        FlowTopBar(title: 'Pedido', onBack: onBack),
+        FlowTopBar(title: tr('Pedido'), onBack: onBack),
         Expanded(
           child: Center(
             child: Padding(
@@ -1012,7 +1013,7 @@ class _Unavailable extends StatelessWidget {
                       style: const TextStyle(fontFamily: 'Jakarta', fontSize: 15, height: 1.5, color: Soft.ink)),
                   if (onRetry != null) ...[
                     const SizedBox(height: 16),
-                    WhitePillButton(label: 'Reintentar', icon: Icons.refresh_rounded, onTap: onRetry),
+                    WhitePillButton(label: tr('Reintentar'), icon: Icons.refresh_rounded, onTap: onRetry),
                   ],
                 ],
               ),

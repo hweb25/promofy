@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../config/theme.dart';
 import '../services/auth_service.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// "Confirma tu correo" sheet, shown after sign-up when the account still has
 /// to be confirmed, or when signing in to an unconfirmed account.
@@ -70,7 +71,7 @@ class _ConfirmEmailSheetState extends State<_ConfirmEmailSheet> {
     try {
       await AuthService().resendConfirmation(widget.email);
       _code.clear();
-      _note = 'Listo, te enviamos otro correo con un código nuevo.';
+      _note = tr('Listo, te enviamos otro correo con un código nuevo.');
     } catch (e) {
       _error = authErrorEs(e);
     }
@@ -101,19 +102,19 @@ class _ConfirmEmailSheetState extends State<_ConfirmEmailSheet> {
                 child: const Icon(Icons.mark_email_unread_rounded, size: 34, color: AppTheme.accentDeep),
               ),
               const SizedBox(height: 18),
-              const Text(
-                'Confirma tu correo',
+              Text(
+                tr('Confirma tu correo'),
                 style: TextStyle(fontFamily: 'Jakarta', fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
               ),
               const SizedBox(height: 8),
               Text.rich(
                 TextSpan(children: [
-                  const TextSpan(text: 'Te enviamos un correo de Promofy a '),
+                  TextSpan(text: tr('Te enviamos un correo de Promofy a ')),
                   TextSpan(
                     text: widget.email,
                     style: const TextStyle(fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
                   ),
-                  const TextSpan(text: '. Escribe aquí el código de 6 cifras o pulsa el botón del correo.'),
+                  TextSpan(text: tr('. Escribe aquí el código de 6 cifras o pulsa el botón del correo.')),
                 ]),
                 textAlign: TextAlign.center,
                 style: body,
@@ -182,7 +183,7 @@ class _ConfirmEmailSheetState extends State<_ConfirmEmailSheet> {
                   child: _verifying
                       ? const SizedBox(
                           width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                      : const Text('Confirmar'),
+                      : Text(tr('Confirmar')),
                 ),
               ),
               const SizedBox(height: 4),
@@ -191,19 +192,19 @@ class _ConfirmEmailSheetState extends State<_ConfirmEmailSheet> {
                 children: [
                   TextButton(
                     onPressed: _sending ? null : _resend,
-                    child: Text(_sending ? 'Enviando…' : 'Reenviar correo',
+                    child: Text(_sending ? tr('Enviando…') : tr('Reenviar correo'),
                         style: const TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600)),
                   ),
                   const Text('·', style: TextStyle(color: AppTheme.textLight)),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(false),
-                    child: const Text('Lo haré luego',
+                    child: Text(tr('Lo haré luego'),
                         style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
                   ),
                 ],
               ),
-              const Text(
-                '¿No llega? Revisa spam o promociones.',
+              Text(
+                tr('¿No llega? Revisa spam o promociones.'),
                 style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textLight),
               ),
             ],

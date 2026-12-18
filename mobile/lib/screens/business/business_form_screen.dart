@@ -8,6 +8,7 @@ import '../../config/theme.dart';
 import '../../models/business.dart';
 import '../../providers/business_provider.dart';
 import '../../services/location_service.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Edit a store ([business] given) or add a new one ([business] null).
 class BusinessFormScreen extends ConsumerStatefulWidget {
@@ -82,7 +83,7 @@ class _BusinessFormScreenState extends ConsumerState<BusinessFormScreen> {
         data['longitude'] = spot.lng;
         if (spot.country != null) data['country'] = spot.country;
       } else if (editing == null) {
-        _showError('No encontramos esa dirección. Revisa la dirección y la ciudad, o activa la ubicación.');
+        _showError(tr('No encontramos esa dirección. Revisa la dirección y la ciudad, o activa la ubicación.'));
         return;
       }
 
@@ -100,7 +101,7 @@ class _BusinessFormScreenState extends ConsumerState<BusinessFormScreen> {
         HapticFeedback.heavyImpact();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(editing != null ? 'Cambios guardados' : 'Local creado',
+            content: Text(editing != null ? tr('Cambios guardados') : tr('Local creado'),
                 style: const TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600)),
             backgroundColor: AppTheme.successColor,
             behavior: SnackBarBehavior.floating,
@@ -116,7 +117,7 @@ class _BusinessFormScreenState extends ConsumerState<BusinessFormScreen> {
         }
       }
     } catch (e) {
-      _showError('No se pudo guardar. Vuelve a intentarlo.');
+      _showError(tr('No se pudo guardar. Vuelve a intentarlo.'));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -142,10 +143,9 @@ class _BusinessFormScreenState extends ConsumerState<BusinessFormScreen> {
     try {
       final marks = await placemarkFromCoordinates(lat, lng);
       final code = marks.isEmpty ? null : marks.first.isoCountryCode;
-      return (code == null || code.length != 2) ? null : code.toUpperCase();
-    } catch (_) {
-      return null;
-    }
+      if (code != null && code.length == 2) return code.toUpperCase();
+    } catch (_) {}
+    return countryAt(lat, lng);
   }
 
   void _showError(String message) {
@@ -177,8 +177,8 @@ class _BusinessFormScreenState extends ConsumerState<BusinessFormScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_isExisting
-            ? 'Editar negocio'
-            : (ref.watch(myBusinessesProvider).valueOrNull?.isNotEmpty == true ? 'Nuevo local' : 'Configurar negocio')),
+            ? tr('Editar negocio')
+            : (ref.watch(myBusinessesProvider).valueOrNull?.isNotEmpty == true ? tr('Nuevo local') : tr('Configurar negocio'))),
       ),
       body: Form(
         key: _formKey,
@@ -215,20 +215,20 @@ class _BusinessFormScreenState extends ConsumerState<BusinessFormScreen> {
 
               TextFormField(
                 controller: _nameController,
-                decoration: const InputDecoration(hintText: 'Nombre del negocio', prefixIcon: Icon(Icons.store)),
-                validator: (v) => v == null || v.isEmpty ? 'Obligatorio' : null,
+                decoration: InputDecoration(hintText: tr('Nombre del negocio'), prefixIcon: Icon(Icons.store)),
+                validator: (v) => v == null || v.isEmpty ? tr('Obligatorio') : null,
               ),
               const SizedBox(height: 16),
 
               TextFormField(
                 controller: _descriptionController,
                 maxLines: 3,
-                decoration: const InputDecoration(hintText: 'Descripción', prefixIcon: Icon(Icons.description)),
+                decoration: InputDecoration(hintText: tr('Descripción'), prefixIcon: Icon(Icons.description)),
               ),
               const SizedBox(height: 16),
 
               // Category
-              const Text('Categoría', style: TextStyle(fontWeight: FontWeight.w600)),
+              Text(tr('Categoría'), style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               for (final g in Es.categoryGroups) ...[
                 Padding(
@@ -243,7 +243,7 @@ class _BusinessFormScreenState extends ConsumerState<BusinessFormScreen> {
                     for (final k in g.$2)
                       ChoiceChip(
                         avatar: Icon(Es.categoryIcons[k], size: 18),
-                        label: Text(Es.category(k) == 'Negocio' ? 'Otro' : Es.category(k)),
+                        label: Text(Es.category(k) == tr('Negocio') ? tr('Otro') : Es.category(k)),
                         selected: _category == k,
                         onSelected: (_) => setState(() => _category = k),
                         selectedColor: AppTheme.primaryColor.withValues(alpha: 0.2),
@@ -255,22 +255,22 @@ class _BusinessFormScreenState extends ConsumerState<BusinessFormScreen> {
 
               TextFormField(
                 controller: _addressController,
-                decoration: const InputDecoration(hintText: 'Dirección', prefixIcon: Icon(Icons.location_on)),
-                validator: (v) => v == null || v.isEmpty ? 'Obligatorio' : null,
+                decoration: InputDecoration(hintText: tr('Dirección'), prefixIcon: Icon(Icons.location_on)),
+                validator: (v) => v == null || v.isEmpty ? tr('Obligatorio') : null,
               ),
               const SizedBox(height: 16),
 
               TextFormField(
                 controller: _cityController,
-                decoration: const InputDecoration(hintText: 'Ciudad', prefixIcon: Icon(Icons.location_city)),
-                validator: (v) => v == null || v.isEmpty ? 'Obligatorio' : null,
+                decoration: InputDecoration(hintText: tr('Ciudad'), prefixIcon: Icon(Icons.location_city)),
+                validator: (v) => v == null || v.isEmpty ? tr('Obligatorio') : null,
               ),
               const SizedBox(height: 16),
 
               TextFormField(
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(hintText: 'Teléfono', prefixIcon: Icon(Icons.phone)),
+                decoration: InputDecoration(hintText: tr('Teléfono'), prefixIcon: Icon(Icons.phone)),
               ),
               const SizedBox(height: 32),
 
@@ -309,7 +309,7 @@ class _BusinessFormScreenState extends ConsumerState<BusinessFormScreen> {
                     ? const SizedBox(
                         width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
                     : Text(
-                        _isExisting ? 'Guardar cambios' : 'Crear local',
+                        _isExisting ? tr('Guardar cambios') : tr('Crear local'),
                         style: const TextStyle(
                           fontFamily: 'Jakarta',
                           fontSize: 16,

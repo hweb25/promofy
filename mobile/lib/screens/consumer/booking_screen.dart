@@ -12,6 +12,7 @@ import '../../providers/business_page_provider.dart';
 import '../../services/ordering_service.dart';
 import '../../widgets/ordering_ui.dart';
 import '../../widgets/soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Book an appointment: a service, a professional (or anyone), a day and a
 /// free time. The business confirms it (or it's confirmed at once).
@@ -101,10 +102,10 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
   Future<void> _book(BusinessPage b) async {
     final name = _name.text.trim();
     final phone = _phone.text.trim();
-    if (_serviceId == null) return showFlowError(context, 'Elige un servicio');
-    if (_slot == null) return showFlowError(context, 'Elige una hora');
-    if (name.length < 2) return showFlowError(context, 'Escribe tu nombre');
-    if (phone.length < 7) return showFlowError(context, 'Escribe tu teléfono para confirmar la cita');
+    if (_serviceId == null) return showFlowError(context, tr('Elige un servicio'));
+    if (_slot == null) return showFlowError(context, tr('Elige una hora'));
+    if (name.length < 2) return showFlowError(context, tr('Escribe tu nombre'));
+    if (phone.length < 7) return showFlowError(context, tr('Escribe tu teléfono para confirmar la cita'));
     setState(() => _booking = true);
     final r = await OrderingService.book(
       businessId: b.id,
@@ -119,7 +120,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
     if (!mounted) return;
     setState(() => _booking = false);
     if (!r.ok) {
-      showFlowError(context, r.error ?? 'No se pudo agendar');
+      showFlowError(context, r.error ?? tr('No se pudo agendar'));
       if (r.closed) _loadSlots(); // that time was just taken
       return;
     }
@@ -137,12 +138,12 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator(strokeWidth: 2.5, color: Soft.ink)),
         error: (e, _) => _Message(
-          text: e is BusinessGone ? 'Este negocio ya no está disponible.' : 'No pudimos cargar los servicios. Revisa tu conexión.',
+          text: e is BusinessGone ? tr('Este negocio ya no está disponible.') : tr('No pudimos cargar los servicios. Revisa tu conexión.'),
           onBack: () => context.pop(),
         ),
         data: (b) {
           if (!b.canBook) {
-            return _Message(text: '${b.name} todavía no tiene citas en la app.', onBack: () => context.pop());
+            return _Message(text: tr('{0} todavía no tiene citas en la app.', [b.name]), onBack: () => context.pop());
           }
           final services = b.services;
           if (_serviceId == null || !services.any((s) => s.id == _serviceId)) {
@@ -158,18 +159,18 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
   }
 
   Widget _view(BusinessPage b, List<MenuItem> services) {
-    final cur = b.euro ? 'EUR' : 'MXN';
+    final cur = b.currency;
     final service = services.where((s) => s.id == _serviceId).firstOrNull;
     final pros = service == null ? const <StaffMember>[] : _staff.where((s) => s.does(service.id)).toList();
     final deals = b.deals.where((d) => d.channels.contains('appointment') && d.isCurrentlyActive).toList();
     final promo = deals.where((d) => d.id == _promoId).firstOrNull;
     final autoConfirm = b.fulfillment?.autoConfirm ?? false;
-    final dayFmt = DateFormat('EEE', 'es');
-    final when = _slot == null ? null : DateFormat("EEE d MMM · HH:mm", 'es').format(_slot!.startsAt);
+    final dayFmt = DateFormat('EEE', dateLocale);
+    final when = _slot == null ? null : DateFormat('EEE d MMM · HH:mm', dateLocale).format(_slot!.startsAt);
 
     return Column(
       children: [
-        FlowTopBar(title: 'Agendar cita', subtitle: b.name, onBack: () => context.pop()),
+        FlowTopBar(title: tr('Agendar cita'), subtitle: b.name, onBack: () => context.pop()),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -186,7 +187,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
               ],
 
               // Service
-              const FormLabel('Servicio'),
+              FormLabel(tr('Servicio')),
               for (final s in services)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -209,15 +210,15 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
               // Professional
               if (pros.isNotEmpty) ...[
                 const SizedBox(height: 14),
-                const FormLabel('¿Con quién?'),
+                FormLabel(tr('¿Con quién?')),
                 SizedBox(
                   height: 96,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     children: [
                       _ProChip(
-                        name: 'Cualquiera',
-                        subtitle: 'El primero libre',
+                        name: tr('Cualquiera'),
+                        subtitle: tr('El primero libre'),
                         selected: _staffId == null,
                         onTap: () {
                           setState(() => _staffId = null);
@@ -243,7 +244,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
               // Day
               if (service != null) ...[
                 const SizedBox(height: 14),
-                const FormLabel('Día'),
+                FormLabel(tr('Día')),
                 SizedBox(
                   height: 72,
                   child: ListView.separated(
@@ -270,7 +271,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(i == 0 ? 'Hoy' : i == 1 ? 'Mañ.' : _cap(dayFmt.format(d).replaceAll('.', '')),
+                              Text(i == 0 ? tr('Hoy') : i == 1 ? tr('Mañ.') : _cap(dayFmt.format(d).replaceAll('.', '')),
                                   style: TextStyle(
                                       fontFamily: 'Jakarta',
                                       fontSize: 12,
@@ -293,7 +294,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
 
                 // Time
                 const SizedBox(height: 18),
-                FormLabel('Hora', hint: '${service.durationMinutes} min'),
+                FormLabel(tr('Hora'), hint: '${service.durationMinutes} min'),
                 if (_loadingSlots)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 18),
@@ -302,7 +303,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                 else if ((_slots ?? const []).isEmpty)
                   InfoNote(
                     icon: Icons.event_busy_outlined,
-                    text: _slotsError ?? 'No hay horarios libres este día. Prueba otro día${pros.isNotEmpty && _staffId != null ? ' u otra persona' : ''}.',
+                    text: _slotsError ?? tr('No hay horarios libres este día. Prueba otro día{0}.', [pros.isNotEmpty && _staffId != null ? tr(' u otra persona') : '']),
                   )
                 else
                   Wrap(
@@ -339,12 +340,12 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
 
               // Contact
               const SizedBox(height: 24),
-              const FormLabel('Tus datos'),
+              FormLabel(tr('Tus datos')),
               TextField(
                 controller: _name,
                 textCapitalization: TextCapitalization.words,
                 maxLength: 80,
-                decoration: const InputDecoration(hintText: 'Tu nombre', counterText: ''),
+                decoration: InputDecoration(hintText: tr('Tu nombre'), counterText: ''),
               ),
               const SizedBox(height: 10),
               TextField(
@@ -352,7 +353,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                 keyboardType: TextInputType.phone,
                 maxLength: 20,
                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9 +()-]'))],
-                decoration: const InputDecoration(hintText: 'Teléfono', counterText: ''),
+                decoration: InputDecoration(hintText: tr('Teléfono'), counterText: ''),
               ),
               const SizedBox(height: 10),
               TextField(
@@ -361,16 +362,16 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                 maxLines: 3,
                 minLines: 2,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(hintText: 'Algo que deba saber el negocio (opcional)', counterText: ''),
+                decoration: InputDecoration(hintText: tr('Algo que deba saber el negocio (opcional)'), counterText: ''),
               ),
 
               if (deals.isNotEmpty) ...[
                 const SizedBox(height: 22),
-                const FormLabel('Promoción'),
+                FormLabel(tr('Promoción')),
                 PillChoice<String?>(
                   value: _promoId,
                   options: [
-                    (null, 'Sin promo', null),
+                    (null, tr('Sin promo'), null),
                     for (final d in deals)
                       (d.id, d.title.length > 28 ? '${d.title.substring(0, 27)}…' : d.title, Icons.local_offer_outlined),
                   ],
@@ -386,7 +387,7 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                     children: [
                       MoneyRow(service!.name, formatMoney(service.price, cur), strong: true),
                       if (promo != null)
-                        MoneyRow(promo.title, 'Se aplica al confirmar', icon: Icons.local_offer_outlined, color: AppTheme.successColor),
+                        MoneyRow(promo.title, tr('Se aplica al confirmar'), icon: Icons.local_offer_outlined, color: AppTheme.successColor),
                     ],
                   ),
                 ),
@@ -395,11 +396,11 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
           ),
         ),
         BottomCta(
-          label: when == null ? 'Elige una hora' : 'Agendar · ${_cap(when)}',
+          label: when == null ? tr('Elige una hora') : tr('Agendar · {0}', [_cap(when)]),
           loading: _booking,
           note: autoConfirm
-              ? 'Tu cita queda confirmada al instante. Pagas en el negocio.'
-              : 'El negocio confirma tu cita y te avisamos. Pagas en el negocio.',
+              ? tr('Tu cita queda confirmada al instante. Pagas en el negocio.')
+              : tr('El negocio confirma tu cita y te avisamos. Pagas en el negocio.'),
           onTap: _slot == null ? null : () => _book(b),
         ),
       ],
@@ -512,9 +513,9 @@ class _ProChip extends StatelessWidget {
                   child: photo != null
                       ? Photo(photo, width: 48, height: 48, fallbackIcon: Icons.person_rounded)
                       : Container(
-                          color: subtitle == 'El primero libre' ? Soft.grey : Soft.blueTile,
+                          color: subtitle == tr('El primero libre') ? Soft.grey : Soft.blueTile,
                           alignment: Alignment.center,
-                          child: subtitle == 'El primero libre'
+                          child: subtitle == tr('El primero libre')
                               ? const Icon(Icons.groups_2_outlined, color: Soft.ink, size: 24)
                               : Text(name.characters.first.toUpperCase(),
                                   style: const TextStyle(
@@ -553,7 +554,7 @@ class _Message extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        FlowTopBar(title: 'Agendar cita', onBack: onBack),
+        FlowTopBar(title: tr('Agendar cita'), onBack: onBack),
         Expanded(
           child: Center(
             child: Padding(

@@ -7,6 +7,7 @@ import '../models/promotion.dart';
 import '../providers/promotion_provider.dart';
 import '../services/plan_pairing.dart';
 import 'soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// "Completa tu plan": deals at nearby businesses that go with the one the
 /// user is looking at (café → pan dulce, comida → postre o bar…).
@@ -68,7 +69,7 @@ class _StripTile extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                const Text('Completa tu plan',
+                Text(tr('Completa tu plan'),
                     style: TextStyle(
                         fontFamily: 'Jakarta',
                         fontSize: 11.5,
@@ -76,7 +77,7 @@ class _StripTile extends StatelessWidget {
                         letterSpacing: 0.2,
                         color: Soft.accentDeep)),
                 Text(
-                  '${d.title} en ${d.businessName ?? 'un lugar cercano'} · a ${pick.distance}',
+                  tr('{0} en {1} · a {2}', [d.title, d.businessName ?? tr('un lugar cercano'), pick.distance]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w600, color: Soft.ink),
@@ -105,10 +106,10 @@ class CompletePlanSection extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 26),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Completa tu plan', style: Soft.section),
+        Text(tr('Completa tu plan'), style: Soft.section),
         const SizedBox(height: 2),
         Text(
-          'Ofertas a unos pasos de ${deal.businessName ?? 'aquí'} que combinan con esta.',
+          tr('Ofertas a unos pasos de {0} que combinan con esta.', [deal.businessName ?? tr('aquí')]),
           style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, height: 1.4, color: AppTheme.textSecondary),
         ),
         const SizedBox(height: 12),
@@ -186,17 +187,17 @@ class CompletePlanCarousel extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 4, bottom: 26),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(horizontal: 20),
           child: Row(children: [
             Icon(Icons.route_rounded, size: 20, color: Soft.accent),
             SizedBox(width: 8),
-            Text('Completa tu plan', style: Soft.section),
+            Text(tr('Completa tu plan'), style: Soft.section),
           ]),
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(20, 2, 20, 12),
-          child: Text('Dos ofertas que combinan, a unos pasos una de otra.',
+          child: Text(tr('Dos ofertas que combinan, a unos pasos una de otra.'),
               style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
         ),
         SizedBox(
@@ -276,7 +277,7 @@ class _PairCard extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  '${pair.next.distance} entre ellos · ${pair.next.walk}',
+                  tr('{0} entre ellos · {1}', [pair.next.distance, pair.next.walk]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -311,7 +312,7 @@ class _Half extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
               decoration: BoxDecoration(color: Soft.ink, borderRadius: BorderRadius.circular(8)),
-              child: Text(deal.discountLabel.length > 10 ? 'Oferta' : deal.discountLabel,
+              child: Text(deal.discountLabel.length > 10 ? tr('Oferta') : deal.discountLabel,
                   style: const TextStyle(fontFamily: 'Jakarta', fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
             ),
           ),

@@ -10,6 +10,7 @@ import '../../providers/promotion_provider.dart';
 import '../../widgets/deal_tiles.dart';
 import '../../widgets/soft_ui.dart';
 import '../../widgets/complete_plan.dart';
+import 'package:promofy/config/i18n.dart';
 
 enum _Sort { nearby, best, popular, ending }
 
@@ -56,8 +57,8 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
     }
   }
 
-  static final _categories = [
-    ('all', 'Todas', Icons.apps_rounded),
+  static List<(String, String, IconData)> get _categories => [
+    ('all', tr('Todas'), Icons.apps_rounded),
     for (final k in Es.categories.keys) (k, Es.categoryShort(k), Es.categoryIcons[k]!),
   ];
 
@@ -129,9 +130,9 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
                   child: Row(
                     children: [
-                      const Expanded(child: Text('Ofertas', style: Soft.display)),
+                      Expanded(child: Text(tr('Ofertas'), style: Soft.display)),
                       IconButton(
-                        tooltip: 'Ver en el mapa',
+                        tooltip: tr('Ver en el mapa'),
                         icon: const Icon(Icons.map_outlined, color: Soft.ink),
                         onPressed: () => context.go('/consumer/map'),
                       ),
@@ -152,7 +153,7 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
                     textInputAction: TextInputAction.search,
                     style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, color: Soft.ink),
                     decoration: InputDecoration(
-                      hintText: 'Busca tacos, café, bares…',
+                      hintText: tr('Busca tacos, café, bares…'),
                       hintStyle: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, color: AppTheme.textSecondary),
                       prefixIcon: const Icon(Icons.search_rounded, color: AppTheme.textSecondary, size: 22),
                       suffixIcon: _query.isEmpty
@@ -236,9 +237,9 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
                 SliverToBoxAdapter(
                   child: EmptyState(
                     icon: Icons.wifi_off_rounded,
-                    title: 'No se pudieron cargar las ofertas',
-                    body: 'Checa tu conexión y vuelve a intentar.',
-                    action: 'Reintentar',
+                    title: tr('No se pudieron cargar las ofertas'),
+                    body: tr('Checa tu conexión y vuelve a intentar.'),
+                    action: tr('Reintentar'),
                     onAction: () => ref.invalidate(nearbyAllPromotionsProvider),
                   ),
                 ),
@@ -251,11 +252,11 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
                     SliverToBoxAdapter(
                       child: EmptyState(
                         icon: filtered ? Icons.search_off_rounded : Icons.near_me_rounded,
-                        title: filtered ? 'No encontramos nada así' : 'Todavía no hay ofertas por aquí',
+                        title: filtered ? tr('No encontramos nada así') : tr('Todavía no hay ofertas por aquí'),
                         body: filtered
-                            ? 'Prueba con otra palabra o categoría.'
-                            : 'Prende la ubicación o explora el mapa.',
-                        action: filtered ? 'Quitar filtros' : 'Abrir mapa',
+                            ? tr('Prueba con otra palabra o categoría.')
+                            : tr('Prende la ubicación o explora el mapa.'),
+                        action: filtered ? tr('Quitar filtros') : tr('Abrir mapa'),
                         onAction: filtered
                             ? () {
                                 _search.clear();
@@ -288,11 +289,11 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
                             onSelected: (s) => setState(() => _sort = s),
                             color: Colors.white,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            itemBuilder: (_) => const [
-                              PopupMenuItem(value: _Sort.nearby, child: Text('Más cerca')),
-                              PopupMenuItem(value: _Sort.best, child: Text('Mayor descuento')),
-                              PopupMenuItem(value: _Sort.popular, child: Text('Más canjeadas')),
-                              PopupMenuItem(value: _Sort.ending, child: Text('Se acaban pronto')),
+                            itemBuilder: (_) => [
+                              PopupMenuItem(value: _Sort.nearby, child: Text(tr('Más cerca'))),
+                              PopupMenuItem(value: _Sort.best, child: Text(tr('Mayor descuento'))),
+                              PopupMenuItem(value: _Sort.popular, child: Text(tr('Más canjeadas'))),
+                              PopupMenuItem(value: _Sort.ending, child: Text(tr('Se acaban pronto'))),
                             ],
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -357,13 +358,13 @@ class _PromotionsScreenState extends ConsumerState<PromotionsScreen> {
   String _sortLabel() {
     switch (_sort) {
       case _Sort.nearby:
-        return 'Más cerca';
+        return tr('Más cerca');
       case _Sort.best:
-        return 'Mayor descuento';
+        return tr('Mayor descuento');
       case _Sort.popular:
-        return 'Más canjeadas';
+        return tr('Más canjeadas');
       case _Sort.ending:
-        return 'Se acaban pronto';
+        return tr('Se acaban pronto');
     }
   }
 }

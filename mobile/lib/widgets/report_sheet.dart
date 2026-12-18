@@ -3,6 +3,7 @@ import '../config/theme.dart';
 import '../models/promotion.dart';
 import '../services/support_service.dart';
 import 'soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// "Reportar esta promoción": pick a reason, add details, send. The Promofy
 /// team sees it in the admin panel and can pause the promotion.
@@ -25,12 +26,12 @@ class _ReportSheet extends StatefulWidget {
 }
 
 class _ReportSheetState extends State<_ReportSheet> {
-  static const _reasons = <String, String>{
-    'enganosa': 'Engañosa o falsa (precio, oferta o condiciones)',
-    'ofensiva': 'Ofensiva o inapropiada',
-    'ilegal': 'Ilegal o peligrosa',
-    'spam': 'Spam o repetida',
-    'otro': 'Otro motivo',
+  static Map<String, String> get _reasons => <String, String>{
+    'enganosa': tr('Engañosa o falsa (precio, oferta o condiciones)'),
+    'ofensiva': tr('Ofensiva o inapropiada'),
+    'ilegal': tr('Ilegal o peligrosa'),
+    'spam': tr('Spam o repetida'),
+    'otro': tr('Otro motivo'),
   };
   String? _reason;
   final _details = TextEditingController();
@@ -53,8 +54,8 @@ class _ReportSheetState extends State<_ReportSheet> {
       await SupportService.reportPromotion(promotionId: widget.promo.id, reason: _reason!, details: _details.text);
       if (!mounted) return;
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Gracias por avisarnos. Vamos a revisar esta promoción.', style: TextStyle(fontFamily: 'Jakarta')),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(tr('Gracias por avisarnos. Vamos a revisar esta promoción.'), style: TextStyle(fontFamily: 'Jakarta')),
         behavior: SnackBarBehavior.floating,
       ));
     } catch (e) {
@@ -80,7 +81,7 @@ class _ReportSheetState extends State<_ReportSheet> {
                     width: 40, height: 4, decoration: BoxDecoration(color: Soft.line, borderRadius: BorderRadius.circular(2))),
               ),
               const SizedBox(height: 16),
-              const Text('Reportar promoción',
+              Text(tr('Reportar promoción'),
                   style: TextStyle(fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: Soft.ink)),
               const SizedBox(height: 4),
               Text('“${widget.promo.title}” · ${widget.promo.businessName ?? ''}',
@@ -115,7 +116,7 @@ class _ReportSheetState extends State<_ReportSheet> {
                 controller: _details,
                 maxLines: 3,
                 maxLength: 2000,
-                decoration: const InputDecoration(hintText: 'Cuéntanos qué pasó (opcional)'),
+                decoration: InputDecoration(hintText: tr('Cuéntanos qué pasó (opcional)')),
               ),
               if (_error != null)
                 Padding(
@@ -130,7 +131,7 @@ class _ReportSheetState extends State<_ReportSheet> {
                   child: _sending
                       ? const SizedBox(
                           width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                      : const Text('Enviar reporte'),
+                      : Text(tr('Enviar reporte')),
                 ),
               ),
             ],

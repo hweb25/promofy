@@ -1,5 +1,6 @@
 import 'package:geolocator/geolocator.dart';
 import '../models/promotion.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// "Completa tu plan": after one deal, a deal at another nearby business
 /// that goes well with it (café → pan dulce, comida → postre o bar…).
@@ -32,24 +33,24 @@ const Map<String, List<String>> _goesWith = {
 };
 
 /// Why the second stop fits, by its kind of business.
-const Map<String, String> _why = {
-  'bakery': 'Algo dulce para acompañar',
-  'pastry': 'Para el postre',
-  'ice_cream': 'Para el postre',
-  'cafe': 'Un cafecito después',
-  'bar': 'Para seguirla',
-  'restaurant': 'Para comer después',
-  'food_truck': 'Algo para picar',
-  'spa': 'Para relajarte',
-  'massage': 'Para relajarte',
-  'beauty': 'Para verte bien',
-  'womens_fashion': 'De compras',
-  'mens_fashion': 'De compras',
-  'perfumery': 'Un detalle',
-  'pharmacy': 'De pasada',
-  'grocery': 'De pasada',
-  'supermarket': 'De pasada',
-  'attraction': 'Plan para después',
+Map<String, String> get _why => {
+  'bakery': tr('Algo dulce para acompañar'),
+  'pastry': tr('Para el postre'),
+  'ice_cream': tr('Para el postre'),
+  'cafe': tr('Un cafecito después'),
+  'bar': tr('Para seguirla'),
+  'restaurant': tr('Para comer después'),
+  'food_truck': tr('Algo para picar'),
+  'spa': tr('Para relajarte'),
+  'massage': tr('Para relajarte'),
+  'beauty': tr('Para verte bien'),
+  'womens_fashion': tr('De compras'),
+  'mens_fashion': tr('De compras'),
+  'perfumery': tr('Un detalle'),
+  'pharmacy': tr('De pasada'),
+  'grocery': tr('De pasada'),
+  'supermarket': tr('De pasada'),
+  'attraction': tr('Plan para después'),
 };
 
 /// Stops further than this from the first business aren't suggested.
@@ -66,7 +67,7 @@ class PlanPick {
   /// Walking time at ~80 m a minute ("2 min a pie").
   String get walk {
     final min = (meters / 80).ceil().clamp(1, 99);
-    return '$min min a pie';
+    return tr('{0} min a pie', [min]);
   }
 
   String get distance => meters < 1000 ? '${(meters / 10).round() * 10} m' : '${(meters / 1000).toStringAsFixed(1)} km';
@@ -100,7 +101,7 @@ List<PlanPick> completeThePlan(Promotion base, Iterable<Promotion> pool, {int ma
     if (rank < 0) continue;
     final m = Geolocator.distanceBetween(lat, lng, p.latitude!, p.longitude!);
     if (m > kPlanMaxMeters) continue;
-    picks.add((pick: PlanPick(deal: p, meters: m, why: _why[p.businessCategory] ?? 'Muy cerca'), rank: rank));
+    picks.add((pick: PlanPick(deal: p, meters: m, why: _why[p.businessCategory] ?? tr('Muy cerca')), rank: rank));
   }
   // Closest first, with a nudge toward the best-matching kind: each step
   // down the list counts as 250 m further away.

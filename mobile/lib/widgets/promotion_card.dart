@@ -6,6 +6,7 @@ import '../config/es.dart';
 import '../config/theme.dart';
 import '../models/promotion.dart';
 import 'effects.dart';
+import 'package:promofy/config/i18n.dart';
 
 class PromotionCard extends StatelessWidget {
   final Promotion promotion;
@@ -197,7 +198,7 @@ class _FullCard extends StatelessWidget {
                         Row(
                           children: [
                             Text(
-                              promotion.businessName ?? 'Negocio local',
+                              promotion.businessName ?? tr('Negocio local'),
                               style: const TextStyle(
                                 fontFamily: 'Jakarta',
                                 fontSize: 12,
@@ -249,8 +250,8 @@ class _FullCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: const Text(
-                      'Canjear',
+                    child: Text(
+                      tr('Canjear'),
                       style: TextStyle(
                         fontFamily: 'Jakarta',
                         fontSize: 13,
@@ -351,8 +352,8 @@ class _CompactCard extends StatelessWidget {
                     child: GestureDetector(
                       onTap: () => ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: const Text(
-                              'Favoritos llega muy pronto',
+                          content: Text(
+                              tr('Favoritos llega muy pronto'),
                               style: TextStyle(
                                   fontFamily: 'Jakarta',
                                   fontWeight: FontWeight.w500)),
@@ -436,7 +437,7 @@ class _CompactCard extends StatelessWidget {
                                 ],
                               )
                             : Text(
-                                promotion.businessName ?? 'Negocio local',
+                                promotion.businessName ?? tr('Negocio local'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
@@ -546,10 +547,10 @@ class _TimerBadgeState extends State<_TimerBadge> {
   }
 
   String get _label {
-    if (_remaining.isNegative) return 'Expirada';
-    if (_remaining.inDays >= 1) return 'Quedan ${_remaining.inDays} d';
-    if (_remaining.inHours >= 1) return 'Quedan ${_remaining.inHours} h';
-    return 'Quedan ${_remaining.inMinutes} min';
+    if (_remaining.isNegative) return tr('Expirada');
+    if (_remaining.inDays >= 1) return tr('Quedan {0} d', [_remaining.inDays]);
+    if (_remaining.inHours >= 1) return tr('Quedan {0} h', [_remaining.inHours]);
+    return tr('Quedan {0} min', [_remaining.inMinutes]);
   }
 
   bool get _isUrgent => !_remaining.isNegative && _remaining.inHours < 3;
@@ -634,13 +635,13 @@ class _MetaRow extends StatelessWidget {
           if (lowStock)
             _MetaChip(
               icon: Icons.local_fire_department_rounded,
-              label: 'Solo quedan ${promotion.remainingRedemptions}',
+              label: tr('Solo quedan {0}', [promotion.remainingRedemptions]),
               color: AppTheme.accentColor,
             )
           else if (claimed > 0)
             _MetaChip(
               icon: Icons.people_alt_rounded,
-              label: '$claimed canjeadas',
+              label: tr('{0} canjeadas', [claimed]),
               color: AppTheme.textSecondary,
             ),
         ],

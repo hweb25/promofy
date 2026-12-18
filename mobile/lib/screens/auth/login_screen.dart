@@ -10,6 +10,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/auth_service.dart';
 import '../../widgets/confirm_email_sheet.dart';
 import '../../widgets/forgot_password_sheet.dart';
+import 'package:promofy/config/i18n.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   final String? initialEmail;
@@ -61,7 +62,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref.read(authServiceProvider).ensureProfile();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('¡Listo! Ya cambiaste tu contraseña.')),
+          SnackBar(content: Text(tr('¡Listo! Ya cambiaste tu contraseña.'))),
         );
       }
       _goHome();
@@ -102,7 +103,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final authService = ref.read(authServiceProvider);
       await authService.signInWithGoogle();
     } catch (e) {
-      setState(() => _error = 'No se pudo iniciar sesión con Google. Vuelve a intentarlo.');
+      setState(() => _error = tr('No se pudo iniciar sesión con Google. Vuelve a intentarlo.'));
     }
   }
 
@@ -110,7 +111,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     try {
       await ref.read(authServiceProvider).signInWithFacebook();
     } catch (e) {
-      setState(() => _error = 'No se pudo iniciar sesión con Facebook.');
+      setState(() => _error = tr('No se pudo iniciar sesión con Facebook.'));
     }
   }
 
@@ -120,10 +121,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final tight = AuthScaffold.compact(context) && !AuthScaffold.wide(context);
     final fieldPadding = tight ? const EdgeInsets.symmetric(horizontal: 16, vertical: 13) : null;
     return AuthScaffold(
-      title: 'Las ofertas de tu colonia, ',
-      highlight: 'te esperan',
-      sheetTitle: 'Inicia sesión',
-      sheetSubtitle: 'Entra y checa las ofertas que tienes cerquita.',
+      title: tr('Las ofertas de tu colonia, '),
+      highlight: tr('te esperan'),
+      sheetTitle: tr('Inicia sesión'),
+      sheetSubtitle: tr('Entra y checa las ofertas que tienes cerquita.'),
       child: Column(
         children: [
           // ── Form ──────────────────────────────────────────────────────
@@ -173,9 +174,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       if (!context.mounted) return;
                                       await showConfirmEmailSheet(context, email: email);
                                     },
-                                    child: const Padding(
+                                    child: Padding(
                                       padding: EdgeInsets.only(top: 6),
-                                      child: Text('Reenviar correo de confirmación',
+                                      child: Text(tr('Reenviar correo de confirmación'),
                                           style: TextStyle(
                                             fontFamily: 'Jakarta',
                                             color: AppTheme.primaryColor,
@@ -196,13 +197,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     decoration: InputDecoration(
-                      hintText: 'Correo electrónico',
+                      hintText: tr('Correo electrónico'),
                       contentPadding: fieldPadding,
                       prefixIcon: Icon(Icons.email_outlined, color: AppTheme.textLight, size: 20),
                     ),
                     validator: (v) {
-                      if (v == null || v.isEmpty) return 'El correo es obligatorio';
-                      if (!v.contains('@')) return 'Escribe un correo válido';
+                      if (v == null || v.isEmpty) return tr('El correo es obligatorio');
+                      if (!v.contains('@')) return tr('Escribe un correo válido');
                       return null;
                     },
                   )
@@ -217,7 +218,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     controller: _passwordController,
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
-                      hintText: 'Contraseña',
+                      hintText: tr('Contraseña'),
                       contentPadding: fieldPadding,
                       prefixIcon: Icon(Icons.lock_outline_rounded, color: AppTheme.textLight, size: 20),
                       suffixIcon: IconButton(
@@ -230,8 +231,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                     validator: (v) {
-                      if (v == null || v.isEmpty) return 'La contraseña es obligatoria';
-                      if (v.length < 6) return 'Mínimo 6 caracteres';
+                      if (v == null || v.isEmpty) return tr('La contraseña es obligatoria');
+                      if (v.length < 6) return tr('Mínimo 6 caracteres');
                       return null;
                     },
                   )
@@ -249,8 +250,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         minimumSize: const Size(0, 36),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text(
-                        '¿Olvidaste tu contraseña?',
+                      child: Text(
+                        tr('¿Olvidaste tu contraseña?'),
                         style: TextStyle(
                           fontFamily: 'Jakarta',
                           fontSize: 13,
@@ -291,8 +292,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                   strokeWidth: 2.5,
                                 ),
                               )
-                            : const Text(
-                                'Iniciar sesión',
+                            : Text(
+                                tr('Iniciar sesión'),
                                 style: TextStyle(
                                   fontFamily: 'Jakarta',
                                   fontSize: 16,
@@ -310,7 +311,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   SizedBox(height: tight ? 14 : 20),
 
                   // Divider
-                  const OrDivider('o entra con').animate().fadeIn(delay: 320.ms, duration: 400.ms),
+                  OrDivider(tr('o entra con')).animate().fadeIn(delay: 320.ms, duration: 400.ms),
 
                   SizedBox(height: tight ? 12 : 16),
 
@@ -331,7 +332,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        '¿No tienes cuenta? ',
+                        tr('¿No tienes cuenta? '),
                         style: TextStyle(
                           fontFamily: 'Jakarta',
                           color: AppTheme.textSecondary,
@@ -340,8 +341,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       GestureDetector(
                         onTap: () => context.go('/auth/register'),
-                        child: const Text(
-                          'Regístrate',
+                        child: Text(
+                          tr('Regístrate'),
                           style: TextStyle(
                             fontFamily: 'Jakarta',
                             color: AppTheme.primaryColor,

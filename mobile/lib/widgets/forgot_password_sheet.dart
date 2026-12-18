@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../config/theme.dart';
 import '../services/auth_service.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// "¿Olvidaste tu contraseña?" sheet.
 ///
@@ -51,7 +52,7 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
 
   Future<void> _send() async {
     if (!_emailOk || _busy) {
-      if (!_emailOk) setState(() => _error = 'Escribe el correo con el que te registraste.');
+      if (!_emailOk) setState(() => _error = tr('Escribe el correo con el que te registraste.'));
       return;
     }
     FocusScope.of(context).unfocus();
@@ -73,7 +74,7 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
   Future<void> _save() async {
     if (_busy) return;
     if (_password.text.length < _min) {
-      setState(() => _error = 'La contraseña necesita al menos $_min caracteres.');
+      setState(() => _error = tr('La contraseña necesita al menos {0} caracteres.', [_min]));
       return;
     }
     FocusScope.of(context).unfocus();
@@ -101,7 +102,7 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
     try {
       await AuthService().sendPasswordReset(_email.text);
       _code.clear();
-      _note = 'Listo, te mandamos otro correo con un código nuevo.';
+      _note = tr('Listo, te mandamos otro correo con un código nuevo.');
     } catch (e) {
       _error = authErrorEs(e);
     }
@@ -155,23 +156,23 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
               ),
               const SizedBox(height: 18),
               Text(
-                _codeStep ? 'Nueva contraseña' : '¿Olvidaste tu contraseña?',
+                _codeStep ? tr('Nueva contraseña') : tr('¿Olvidaste tu contraseña?'),
                 style: const TextStyle(
                     fontFamily: 'Jakarta', fontSize: 22, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
               ),
               const SizedBox(height: 8),
               if (!_codeStep)
-                const Text(
-                  'No pasa nada. Escribe tu correo y te mandamos un código para elegir una nueva.',
+                Text(
+                  tr('No pasa nada. Escribe tu correo y te mandamos un código para elegir una nueva.'),
                   textAlign: TextAlign.center,
                   style: body,
                 )
               else
                 Text.rich(
                   TextSpan(children: [
-                    const TextSpan(text: 'Te mandamos un correo a '),
+                    TextSpan(text: tr('Te mandamos un correo a ')),
                     TextSpan(text: _email.text.trim(), style: strong),
-                    const TextSpan(text: '. Escribe el código de 6 dígitos y tu contraseña nueva.'),
+                    TextSpan(text: tr('. Escribe el código de 6 dígitos y tu contraseña nueva.')),
                   ]),
                   textAlign: TextAlign.center,
                   style: body,
@@ -187,7 +188,7 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
                   onChanged: (_) => setState(() => _error = null),
                   onSubmitted: (_) => _send(),
                   style: const TextStyle(fontFamily: 'Jakarta', fontSize: 16),
-                  decoration: _field('tu@correo.com'),
+                  decoration: _field(tr('tu@correo.com')),
                 )
               else ...[
                 TextField(
@@ -224,9 +225,9 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
                   onSubmitted: (_) => _ready ? _save() : null,
                   style: const TextStyle(fontFamily: 'Jakarta', fontSize: 16),
                   decoration: _field(
-                    'Contraseña nueva (mínimo $_min)',
+                    tr('Contraseña nueva (mínimo {0})', [_min]),
                     suffix: IconButton(
-                      tooltip: _hide ? 'Mostrar contraseña' : 'Ocultar contraseña',
+                      tooltip: _hide ? tr('Mostrar contraseña') : tr('Ocultar contraseña'),
                       icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined,
                           color: AppTheme.textSecondary),
                       onPressed: () => setState(() => _hide = !_hide),
@@ -256,7 +257,7 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
                   child: _busy
                       ? const SizedBox(
                           width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                      : Text(_codeStep ? 'Guardar y entrar' : 'Mandarme el código'),
+                      : Text(_codeStep ? tr('Guardar y entrar') : tr('Mandarme el código')),
                 ),
               ),
               const SizedBox(height: 4),
@@ -266,7 +267,7 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
                   children: [
                     TextButton(
                       onPressed: _busy ? null : _resend,
-                      child: const Text('Mandar otro código', style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600)),
+                      child: Text(tr('Mandar otro código'), style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600)),
                     ),
                     TextButton(
                       onPressed: _busy
@@ -276,19 +277,19 @@ class _ForgotPasswordSheetState extends State<_ForgotPasswordSheet> {
                                 _error = null;
                                 _note = null;
                               }),
-                      child: const Text('Cambiar correo',
+                      child: Text(tr('Cambiar correo'),
                           style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
                     ),
                   ],
                 ),
-                const Text(
-                  '¿No llega? Checa spam o promociones.',
+                Text(
+                  tr('¿No llega? Checa spam o promociones.'),
                   style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textLight),
                 ),
               ] else
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
-                  child: const Text('Mejor no',
+                  child: Text(tr('Mejor no'),
                       style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600, color: AppTheme.textSecondary)),
                 ),
             ],

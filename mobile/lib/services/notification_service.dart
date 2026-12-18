@@ -1,3 +1,4 @@
+import 'deal_alerts.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -7,8 +8,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 import 'auth_service.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Deal notifications with a custom chime and a rich preview card
 /// (deal photo + business logo + business name + discount).
@@ -21,14 +22,14 @@ class NotificationService {
   static GoRouter? router;
 
   static const _channelId = 'promofy_deals_v2';
-  static const _channelName = 'Ofertas cerca de ti';
-  static const _channelDesc = 'Alertas cuando tienes una oferta cerca';
+  static String get _channelName => tr('Ofertas cerca de ti');
+  static String get _channelDesc => tr('Alertas cuando tienes una oferta cerca');
   static const _sound = RawResourceAndroidNotificationSound('promofy_chime');
   static final _vibration = Int64List.fromList([0, 90, 70, 140]);
 
   /// Button under the deal picture: opens the deal and claims the coupon.
   static const claimAction = 'claim';
-  static const claimLabel = 'Quiero mi cupón';
+  static String get claimLabel => tr('Quiero mi cupón');
   static const _iosCategory = 'PROMOFY_DEAL';
 
   final FlutterLocalNotificationsPlugin _local = FlutterLocalNotificationsPlugin();
@@ -128,16 +129,15 @@ class NotificationService {
   Future<void> showFromPush(Map<String, dynamic> d) async {
     final id = d['promotion_id']?.toString();
     if (id != null) {
-      // Don't alert again for the same deal when walking past it later today.
+      // Each deal is announced once, whether by push or by the app.
       try {
-        final prefs = await SharedPreferences.getInstance();
-        final list = prefs.getStringList('notified_promotions') ?? [];
-        if (!list.contains(id)) await prefs.setStringList('notified_promotions', [...list, id]);
+        if (await DealSeen.seen(id)) return;
+        await DealSeen.mark(id);
       } catch (_) {}
     }
     await showPromotionNotification(
-      title: d['title']?.toString() ?? 'Hay una oferta cerca',
-      body: d['body']?.toString() ?? 'Tócale para verla.',
+      title: d['title']?.toString() ?? tr('Hay una oferta cerca'),
+      body: d['body']?.toString() ?? tr('Tócale para verla.'),
       promotionId: id,
       imageUrl: d['image_url']?.toString(),
       logoUrl: d['business_logo']?.toString(),
@@ -154,8 +154,8 @@ class NotificationService {
       return;
     }
     showPromotionNotification(
-      title: n?.title ?? d['title']?.toString() ?? 'Hay una oferta cerca',
-      body: n?.body ?? d['body']?.toString() ?? 'Tócale para verla.',
+      title: n?.title ?? d['title']?.toString() ?? tr('Hay una oferta cerca'),
+      body: n?.body ?? d['body']?.toString() ?? tr('Tócale para verla.'),
       promotionId: d['promotion_id']?.toString(),
       imageUrl: d['image_url']?.toString() ?? n?.android?.imageUrl,
       logoUrl: d['business_logo']?.toString(),
@@ -229,7 +229,7 @@ class NotificationService {
           category: AndroidNotificationCategory.promo,
           actions: promotionId == null
               ? null
-              : const [
+              : [
                   AndroidNotificationAction(claimAction, claimLabel,
                       showsUserInterface: true, cancelNotification: true),
                 ],

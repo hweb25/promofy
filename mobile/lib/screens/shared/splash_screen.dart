@@ -8,6 +8,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/app_mode.dart';
 import '../../services/supabase_service.dart';
 import '../../widgets/promofy_logo.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Launch screen: white, the Promofy mark, under a second. The same look as
 /// the phone's own launch screen and the web dashboard, so opening the app is
@@ -71,8 +72,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
               left: 0,
               right: 0,
               bottom: 28,
-              child: const Text(
-                'Ofertas chidas cerca de ti',
+              child: Text(
+                tr('Ofertas chidas cerca de ti'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: 'InstrumentSerif',

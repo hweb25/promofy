@@ -1,3 +1,5 @@
+import 'dart:async';
+import '../config/i18n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/promotion_service.dart';
 import '../services/location_service.dart';
@@ -18,6 +20,11 @@ final nearbyAllPromotionsProvider = FutureProvider<List<Promotion>>((ref) async 
   final city = prefs.cityInfo;
 
   final position = await locationService.getCurrentPosition();
+  // No city chosen yet: the language follows where the phone is (Morocco →
+  // French), unless the person picked a language themselves.
+  if (city == null && position != null) {
+    unawaited(followZoneLang(countryAt(position.latitude, position.longitude)));
+  }
 
   // Use the phone's position when it's in the chosen city; otherwise show
   // the chosen city's deals (e.g. planning a visit, or GPS is off).
@@ -31,7 +38,7 @@ final nearbyAllPromotionsProvider = FutureProvider<List<Promotion>>((ref) async 
   } else if (city != null) {
     lat = city.lat;
     lng = city.lng;
-    radius = 20000;
+    radius = city.radiusMeters;
   } else {
     return [];
   }

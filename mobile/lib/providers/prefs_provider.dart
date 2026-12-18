@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config/es.dart';
+import '../config/i18n.dart';
 import '../services/supabase_service.dart';
 import 'auth_provider.dart';
 
@@ -97,6 +98,9 @@ final userPrefsProvider = Provider<UserPrefs>((ref) {
 Future<void> saveUserPrefs({required String city, required List<String> interests}) async {
   final id = SupabaseService.currentUserId;
   final local = UserPrefs(city: city, interests: interests, setupDone: true);
+  // The language follows the chosen zone (Casablanca → French) unless the
+  // person picked one themselves.
+  unawaited(followZoneLang(cityByName(city)?.country));
   // Always kept on the phone, so the choice sticks even without a session.
   await PrefsStore.write('device', local);
   if (id != null) await PrefsStore.write(id, local);

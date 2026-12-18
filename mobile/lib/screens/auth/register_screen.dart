@@ -9,6 +9,7 @@ import '../../services/auth_service.dart';
 import '../../widgets/confirm_email_sheet.dart';
 import '../../widgets/account_actions.dart';
 import '../../widgets/social_sign_in.dart';
+import 'package:promofy/config/i18n.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -75,7 +76,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     try {
       await ref.read(authServiceProvider).signInWithGoogle();
     } catch (e) {
-      if (mounted) setState(() => _error = 'No se pudo crear la cuenta con Google. Vuelve a intentarlo.');
+      if (mounted) setState(() => _error = tr('No se pudo crear la cuenta con Google. Vuelve a intentarlo.'));
     }
   }
 
@@ -84,7 +85,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     try {
       await ref.read(authServiceProvider).signInWithFacebook();
     } catch (e) {
-      if (mounted) setState(() => _error = 'No se pudo crear la cuenta con Facebook. Vuelve a intentarlo.');
+      if (mounted) setState(() => _error = tr('No se pudo crear la cuenta con Facebook. Vuelve a intentarlo.'));
     }
   }
 
@@ -95,10 +96,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final fieldPadding = tight ? const EdgeInsets.symmetric(horizontal: 16, vertical: 13) : null;
     const small = TextStyle(fontFamily: 'Jakarta', fontSize: 11.5, color: AppTheme.textLight, height: 1.4);
     return AuthScaffold(
-      title: 'Ahorra lana ',
-      highlight: 'desde hoy',
-      sheetTitle: 'Crea tu cuenta',
-      sheetSubtitle: 'Es gratis y de volada: te toma un minuto.',
+      title: tr('Ahorra lana '),
+      highlight: tr('desde hoy'),
+      sheetTitle: tr('Crea tu cuenta'),
+      sheetSubtitle: tr('Es gratis y de volada: te toma un minuto.'),
       clip: 5,
       onBack: () => context.go('/auth/login'),
       child: Column(
@@ -150,7 +151,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ).animate().fadeIn(delay: 40.ms, duration: 400.ms),
 
                   SizedBox(height: tight ? 12 : 16),
-                  const OrDivider('o con tu correo').animate().fadeIn(delay: 60.ms, duration: 400.ms),
+                  OrDivider(tr('o con tu correo')).animate().fadeIn(delay: 60.ms, duration: 400.ms),
                   SizedBox(height: tight ? 12 : 16),
 
                   // Full Name
@@ -158,11 +159,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     controller: _nameController,
                     textCapitalization: TextCapitalization.words,
                     decoration: InputDecoration(
-                      hintText: 'Nombre completo',
+                      hintText: tr('Nombre completo'),
                       contentPadding: fieldPadding,
                       prefixIcon: Icon(Icons.person_outline_rounded, color: AppTheme.textLight, size: 20),
                     ),
-                    validator: (v) => v == null || v.isEmpty ? 'El nombre es obligatorio' : null,
+                    validator: (v) => v == null || v.isEmpty ? tr('El nombre es obligatorio') : null,
                   )
                       .animate()
                       .fadeIn(delay: 80.ms, duration: 400.ms)
@@ -175,13 +176,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     decoration: InputDecoration(
-                      hintText: 'Correo electrónico',
+                      hintText: tr('Correo electrónico'),
                       contentPadding: fieldPadding,
                       prefixIcon: Icon(Icons.email_outlined, color: AppTheme.textLight, size: 20),
                     ),
                     validator: (v) {
-                      if (v == null || v.isEmpty) return 'El correo es obligatorio';
-                      if (!v.contains('@')) return 'Escribe un correo válido';
+                      if (v == null || v.isEmpty) return tr('El correo es obligatorio');
+                      if (!v.contains('@')) return tr('Escribe un correo válido');
                       return null;
                     },
                   )
@@ -196,7 +197,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     controller: _passwordController,
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
-                      hintText: 'Contraseña',
+                      hintText: tr('Contraseña'),
                       contentPadding: fieldPadding,
                       prefixIcon: const Icon(Icons.lock_outline_rounded, color: AppTheme.textLight, size: 20),
                       suffixIcon: IconButton(
@@ -209,8 +210,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                     ),
                     validator: (v) {
-                      if (v == null || v.isEmpty) return 'La contraseña es obligatoria';
-                      if (v.length < 6) return 'Mínimo 6 caracteres';
+                      if (v == null || v.isEmpty) return tr('La contraseña es obligatoria');
+                      if (v.length < 6) return tr('Mínimo 6 caracteres');
                       return null;
                     },
                   )
@@ -225,7 +226,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     controller: _confirmPasswordController,
                     obscureText: _obscureConfirm,
                     decoration: InputDecoration(
-                      hintText: 'Confirmar contraseña',
+                      hintText: tr('Confirmar contraseña'),
                       contentPadding: fieldPadding,
                       prefixIcon: const Icon(Icons.lock_outline_rounded, color: AppTheme.textLight, size: 20),
                       suffixIcon: IconButton(
@@ -239,7 +240,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                     validator: (v) {
                       if (v != _passwordController.text) {
-                        return 'Las contraseñas no coinciden';
+                        return tr('Las contraseñas no coinciden');
                       }
                       return null;
                     },
@@ -278,8 +279,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                   strokeWidth: 2.5,
                                 ),
                               )
-                            : const Text(
-                                'Crear cuenta',
+                            : Text(
+                                tr('Crear cuenta'),
                                 style: TextStyle(
                                   fontFamily: 'Jakarta',
                                   fontSize: 16,
@@ -301,10 +302,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Text('Al crear una cuenta aceptas los ', style: small),
-                      _InlineLink(label: 'Términos', onTap: () => openLegal(context, 'terminos')),
-                      const Text(' y el ', style: small),
-                      _InlineLink(label: 'Aviso de privacidad', onTap: () => openLegal(context, 'privacidad')),
+                      Text(tr('Al crear una cuenta aceptas los '), style: small),
+                      _InlineLink(label: tr('Términos'), onTap: () => openLegal(context, 'terminos')),
+                      Text(tr(' y el '), style: small),
+                      _InlineLink(label: tr('Aviso de privacidad'), onTap: () => openLegal(context, 'privacidad')),
                     ],
                   ).animate().fadeIn(delay: 380.ms, duration: 400.ms),
 
@@ -315,7 +316,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        '¿Ya tienes cuenta? ',
+                        tr('¿Ya tienes cuenta? '),
                         style: TextStyle(
                           fontFamily: 'Jakarta',
                           color: AppTheme.textSecondary,
@@ -324,8 +325,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                       GestureDetector(
                         onTap: () => context.go('/auth/login'),
-                        child: const Text(
-                          'Iniciar sesión',
+                        child: Text(
+                          tr('Iniciar sesión'),
                           style: TextStyle(
                             fontFamily: 'Jakarta',
                             color: AppTheme.primaryColor,

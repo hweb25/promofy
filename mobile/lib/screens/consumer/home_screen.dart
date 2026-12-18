@@ -10,6 +10,7 @@ import '../../providers/promotion_provider.dart';
 import '../../providers/prefs_provider.dart';
 import '../../widgets/deal_tiles.dart';
 import '../../widgets/soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -60,7 +61,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(name.isEmpty ? 'Ofertas cerca de' : '¡Qué onda, $name! · ofertas cerca de',
+                                Text(name.isEmpty ? tr('Ofertas cerca de') : tr('¡Qué onda, {0}! · ofertas cerca de', [name]),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -70,7 +71,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     const Icon(Icons.location_on_rounded, size: 18, color: AppTheme.primaryColor),
                                     const SizedBox(width: 3),
                                     Flexible(
-                                      child: Text(city ?? 'Tu ubicación',
+                                      child: Text(city ?? tr('Tu ubicación'),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
@@ -107,14 +108,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   child: InkWell(
                     borderRadius: BorderRadius.circular(12),
                     onTap: () => context.go('/consumer/promotions?search=1'),
-                    child: const SizedBox(
+                    child: SizedBox(
                       height: 48,
                       child: Row(
                         children: [
                           SizedBox(width: 14),
                           Icon(Icons.search_rounded, size: 22, color: AppTheme.textSecondary),
                           SizedBox(width: 10),
-                          Text('Busca tacos, café, bares…',
+                          Text(tr('Busca tacos, café, bares…'),
                               style: TextStyle(fontFamily: 'Jakarta', fontSize: 14, color: AppTheme.textSecondary)),
                         ],
                       ),
@@ -171,9 +172,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 SliverToBoxAdapter(
                   child: EmptyState(
                     icon: Icons.wifi_off_rounded,
-                    title: 'No se pudieron cargar las ofertas',
-                    body: 'Checa tu conexión y jala hacia abajo para actualizar.',
-                    action: 'Reintentar',
+                    title: tr('No se pudieron cargar las ofertas'),
+                    body: tr('Checa tu conexión y jala hacia abajo para actualizar.'),
+                    action: tr('Reintentar'),
                     onAction: () => ref.invalidate(nearbyAllPromotionsProvider),
                   ),
                 ),
@@ -192,9 +193,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         SliverToBoxAdapter(
           child: EmptyState(
             icon: Icons.near_me_rounded,
-            title: 'Todavía no hay ofertas por aquí',
-            body: 'Prende tu ubicación, cambia lo que se te antoja o abre el mapa para explorar otras zonas.',
-            action: 'Abrir mapa',
+            title: tr('Todavía no hay ofertas por aquí'),
+            body: tr('Prende tu ubicación, cambia lo que se te antoja o abre el mapa para explorar otras zonas.'),
+            action: tr('Abrir mapa'),
             onAction: () => context.go('/consumer/map'),
           ),
         ),
@@ -218,8 +219,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // ── Nearby carousel ─────────────────────────────────────────────
       SliverToBoxAdapter(
         child: SectionHeader(
-          title: 'Cerquita de ti',
-          action: 'Ver mapa',
+          title: tr('Cerquita de ti'),
+          action: tr('Ver mapa'),
           onAction: () => context.go('/consumer/map'),
         ),
       ),
@@ -245,8 +246,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // ── Everything, best value first ────────────────────────────────
       SliverToBoxAdapter(
         child: SectionHeader(
-          title: 'Los descuentos más chidos',
-          action: 'Ver todo',
+          title: tr('Los descuentos más chidos'),
+          action: tr('Ver todo'),
           onAction: () => context.go('/consumer/promotions'),
         ),
       ),
@@ -317,7 +318,7 @@ class _Featured extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
-                  child: const Text('DESTACADA',
+                  child: Text(tr('DESTACADA'),
                       style: TextStyle(
                           fontFamily: 'Jakarta',
                           fontSize: 10.5,

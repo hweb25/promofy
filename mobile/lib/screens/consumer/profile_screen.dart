@@ -10,6 +10,7 @@ import '../../services/supabase_service.dart';
 import '../../widgets/soft_ui.dart';
 import '../../widgets/account_actions.dart';
 import '../../services/coupon_wallet.dart';
+import 'package:promofy/config/i18n.dart';
 
 const _buildNumber = String.fromEnvironment('BUILD_NUMBER', defaultValue: 'dev');
 
@@ -26,18 +27,18 @@ Future<void> _testServerPush(BuildContext context) async {
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 3),
       ));
-  say('Pidiendo al servidor que te envíe una oferta…');
+  say(tr('Pidiendo al servidor que te envíe una oferta…'));
   try {
     await SupabaseService.client.functions.invoke('send-notification');
-    say('¡Enviada! Llegará en unos segundos.');
+    say(tr('¡Enviada! Llegará en unos segundos.'));
   } catch (e) {
     final m = e.toString();
     if (m.contains('push_not_configured')) {
-      say('Las notificaciones del servidor todavía no están activas.');
+      say(tr('Las notificaciones del servidor todavía no están activas.'));
     } else if (m.contains('no_push_token') || m.contains('push_token_expired')) {
-      say('Este teléfono todavía no está registrado. Cierra y abre la app, y vuelve a intentarlo.');
+      say(tr('Este teléfono todavía no está registrado. Cierra y abre la app, y vuelve a intentarlo.'));
     } else {
-      say('No se pudo enviar. Intenta en un minuto.');
+      say(tr('No se pudo enviar. Intenta en un minuto.'));
     }
   }
 }
@@ -45,8 +46,8 @@ Future<void> _testServerPush(BuildContext context) async {
 /// Fires a real deal alert (sound + rich preview) using the nearest deal.
 Future<void> _testAlert(BuildContext context, WidgetRef ref) async {
   final messenger = ScaffoldMessenger.of(context);
-  messenger.showSnackBar(const SnackBar(
-    content: Text('Enviando una alerta de prueba…', style: TextStyle(fontFamily: 'Jakarta')),
+  messenger.showSnackBar(SnackBar(
+    content: Text(tr('Enviando una alerta de prueba…'), style: TextStyle(fontFamily: 'Jakarta')),
     behavior: SnackBarBehavior.floating,
     duration: Duration(seconds: 2),
   ));
@@ -55,8 +56,8 @@ Future<void> _testAlert(BuildContext context, WidgetRef ref) async {
     if (promos.isNotEmpty) {
       final p = promos.first;
       await NotificationService().showPromotionNotification(
-        title: '${p.discountLabel} en ${p.businessName ?? 'un lugar cerca'}',
-        body: '${p.title}${p.formattedDistance.isEmpty ? '' : ' · a ${p.formattedDistance}'}. Toca para canjear.',
+        title: tr('{0} en {1}', [p.discountLabel, p.businessName ?? tr('un lugar cerca')]),
+        body: tr('{0}{1}. Toca para canjear.', [p.title, p.formattedDistance.isEmpty ? '' : ' · a ${p.formattedDistance}']),
         promotionId: p.id,
         imageUrl: p.imageUrl,
         logoUrl: p.businessLogo,
@@ -67,11 +68,11 @@ Future<void> _testAlert(BuildContext context, WidgetRef ref) async {
     }
   } catch (_) {}
   await NotificationService().showPromotionNotification(
-    title: '2x1 en Taquería Masaryk',
-    body: '2x1 en tacos al pastor · a 250 m. Toca para canjear.',
+    title: tr('2x1 en Café Aurora'),
+    body: tr('2x1 en capuchino · a 250 m. Toca para canjear.'),
     imageUrl: 'https://images.unsplash.com/photo-1582234372722-50d7ccc30ebd?auto=format&fit=crop&q=80&w=1000',
     logoUrl: 'https://images.unsplash.com/photo-1660180750968-4fbc84789a96?auto=format&fit=crop&q=80&w=240&h=240',
-    businessName: 'Taquería Masaryk',
+    businessName: 'Café Aurora',
     discountLabel: '2x1',
   );
 }
@@ -87,7 +88,7 @@ class ProfileScreen extends ConsumerWidget {
     final isOwner = ref.watch(isBusinessOwnerProvider);
 
     final fullName = profile?['full_name']?.toString().trim() ?? '';
-    final name = fullName.isEmpty ? 'Miembro' : fullName;
+    final name = fullName.isEmpty ? tr('Miembro') : fullName;
     final email = profile?['email']?.toString() ?? ref.watch(currentUserProvider)?.email ?? '';
     final list = redemptions.valueOrNull ?? const [];
     final claimed = list.length;
@@ -104,7 +105,7 @@ class ProfileScreen extends ConsumerWidget {
           physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
           padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 12, 20, 32),
           children: [
-            const Text('Perfil', style: Soft.display),
+            Text(tr('Perfil'), style: Soft.display),
             const SizedBox(height: 18),
             // ── Identity ─────────────────────────────────────────────────
             Row(
@@ -153,11 +154,11 @@ class ProfileScreen extends ConsumerWidget {
               child: IntrinsicHeight(
                 child: Row(
                   children: [
-                    _Stat(value: n(claimed), label: 'Canjeadas'),
+                    _Stat(value: n(claimed), label: tr('Canjeadas')),
                     const VerticalDivider(width: 1, color: Soft.line),
-                    _Stat(value: n(redeemed), label: 'Usadas'),
+                    _Stat(value: n(redeemed), label: tr('Usadas')),
                     const VerticalDivider(width: 1, color: Soft.line),
-                    _Stat(value: '${coupons.length}', label: 'Activas', highlight: coupons.isNotEmpty),
+                    _Stat(value: '${coupons.length}', label: tr('Activas'), highlight: coupons.isNotEmpty),
                   ],
                 ),
               ),
@@ -166,14 +167,14 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: 26),
               Row(
                 children: [
-                  const Expanded(child: Text('Cupones activos', style: Soft.section)),
+                  Expanded(child: Text(tr('Cupones activos'), style: Soft.section)),
                   TextButton(
                     onPressed: () => context.go('/consumer/coupons'),
                     style: TextButton.styleFrom(
                       foregroundColor: AppTheme.primaryColor,
                       textStyle: const TextStyle(fontFamily: 'Jakarta', fontSize: 13.5, fontWeight: FontWeight.w600),
                     ),
-                    child: const Text('Ver todos'),
+                    child: Text(tr('Ver todos')),
                   ),
                 ],
               ),
@@ -191,58 +192,64 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ],
             const SizedBox(height: 26),
-            const Text('Ajustes', style: Soft.section),
+            Text(tr('Ajustes'), style: Soft.section),
             const SizedBox(height: 10),
             _Group(
               children: [
                 _Row(
                   icon: Icons.receipt_long_outlined,
-                  label: 'Mis pedidos y citas',
-                  caption: 'Para recoger, a domicilio y citas agendadas',
+                  label: tr('Mis pedidos y citas'),
+                  caption: tr('Para recoger, a domicilio y citas agendadas'),
                   onTap: () => context.push('/consumer/orders'),
                 ),
                 _Row(
                   icon: Icons.manage_accounts_outlined,
-                  label: 'Tu cuenta',
-                  caption: 'Nombre, teléfono, correo y contraseña',
+                  label: tr('Tu cuenta'),
+                  caption: tr('Nombre, teléfono, correo y contraseña'),
                   onTap: () => context.push('/account'),
                 ),
                 _Row(
                   icon: Icons.tune_rounded,
-                  label: 'Mi ciudad e intereses',
-                  caption: 'Elige qué ofertas quieres ver',
+                  label: tr('Mi ciudad e intereses'),
+                  caption: tr('Elige qué ofertas quieres ver'),
                   onTap: () => context.push('/setup?edit=1'),
                 ),
                 _Row(
+                  icon: Icons.translate_rounded,
+                  label: tr('Idioma'),
+                  caption: appLang.name,
+                  onTap: () => showLanguagePicker(context),
+                ),
+                _Row(
                   icon: Icons.map_outlined,
-                  label: 'Explorar el mapa',
-                  caption: 'Todas las ofertas a tu alrededor',
+                  label: tr('Explorar el mapa'),
+                  caption: tr('Todas las ofertas a tu alrededor'),
                   onTap: () => context.go('/consumer/map'),
                 ),
                 _Row(
                   icon: Icons.storefront_outlined,
-                  label: isOwner ? 'Modo negocio' : 'Registra tu negocio',
-                  caption: isOwner ? 'Gestiona tus ofertas y valida códigos' : 'Publica ofertas para la gente de tu colonia',
+                  label: isOwner ? tr('Modo negocio') : tr('Registra tu negocio'),
+                  caption: isOwner ? tr('Gestiona tus ofertas y valida códigos') : tr('Publica ofertas para la gente de tu colonia'),
                   onTap: () => context.go(isOwner ? '/business' : '/auth/role-select'),
                 ),
               ],
             ),
             if (ref.watch(_devToolsProvider)) ...[
             const SizedBox(height: 22),
-            const Text('Herramientas de prueba', style: Soft.section),
+            Text(tr('Herramientas de prueba'), style: Soft.section),
             const SizedBox(height: 10),
             _Group(
               children: [
                 _Row(
                   icon: Icons.notifications_active_outlined,
-                  label: 'Probar una alerta',
-                  caption: 'Escucha el sonido y mira la vista previa',
+                  label: tr('Probar una alerta'),
+                  caption: tr('Escucha el sonido y mira la vista previa'),
                   onTap: () => _testAlert(context, ref),
                 ),
                 _Row(
                   icon: Icons.cloud_upload_outlined,
-                  label: 'Probar notificación del servidor',
-                  caption: 'Una oferta real enviada a este teléfono',
+                  label: tr('Probar notificación del servidor'),
+                  caption: tr('Una oferta real enviada a este teléfono'),
                   onTap: () => _testServerPush(context),
                 ),
               ],
@@ -254,7 +261,7 @@ class ProfileScreen extends ConsumerWidget {
                 _Row(
                   icon: Icons.logout_rounded,
                   iconColor: AppTheme.errorColor,
-                  label: 'Cerrar sesión',
+                  label: tr('Cerrar sesión'),
                   labelColor: AppTheme.errorColor,
                   chevron: false,
                   onTap: () async {
@@ -265,7 +272,7 @@ class ProfileScreen extends ConsumerWidget {
                 _Row(
                   icon: Icons.delete_outline_rounded,
                   iconColor: AppTheme.errorColor,
-                  label: 'Eliminar cuenta',
+                  label: tr('Eliminar cuenta'),
                   labelColor: AppTheme.errorColor,
                   chevron: false,
                   onTap: () => confirmDeleteAccount(context, ref),
@@ -280,15 +287,15 @@ class ProfileScreen extends ConsumerWidget {
                 onTap: () {
                   if (++_versionTaps >= 7 && !ref.read(_devToolsProvider)) {
                     ref.read(_devToolsProvider.notifier).state = true;
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                      content: Text('Herramientas de prueba activadas'),
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      content: Text(tr('Herramientas de prueba activadas')),
                       behavior: SnackBarBehavior.floating,
                     ));
                   }
                 },
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.all(8),
-                  child: Text('Promofy · versión $_buildNumber',
+                  child: Text(tr('Promofy · versión {0}', [_buildNumber]),
                       style: TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: Soft.muted)),
                 ),
               ),

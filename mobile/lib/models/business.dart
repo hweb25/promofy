@@ -1,3 +1,4 @@
+import 'package:promofy/config/i18n.dart';
 class Business {
   final String id;
   final String ownerId;

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'supabase_service.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Event types written to `analytics_events`, in funnel order.
 const kFunnelEvents = <String>[
@@ -62,11 +63,11 @@ class BusinessRedemption {
       claimedAt: DateTime.parse(j['claimed_at']).toLocal(),
       redeemedAt: j['redeemed_at'] == null ? null : DateTime.parse(j['redeemed_at']).toLocal(),
       expiresAt: DateTime.parse(j['expires_at']).toLocal(),
-      promotionTitle: promo?['title'] ?? 'Promoción',
+      promotionTitle: promo?['title'] ?? tr('Promoción'),
       customerName: [j['customer_name'], profile?['full_name']]
               .whereType<String>()
               .map((s) => s.trim())
-              .firstWhere((s) => s.isNotEmpty, orElse: () => 'Cliente Promofy'),
+              .firstWhere((s) => s.isNotEmpty, orElse: () => tr('Cliente Promofy')),
       customerAvatarUrl: j['customer_avatar_url'] as String?,
     );
   }
@@ -155,7 +156,7 @@ class InsightsService {
     return out;
   }
 
-  static const _redemptionSelect = '*, promotions(title)';
+  static final _redemptionSelect = '*, promotions(title)';
 
   Future<List<BusinessRedemption>> fetchRedemptions(String businessId, {int limit = 20}) async {
     final rows = await _client

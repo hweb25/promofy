@@ -1,3 +1,4 @@
+import 'package:promofy/config/i18n.dart';
 class AppConfig {
   // Public client values (the anon key is safe to ship; access is enforced by RLS).
   static const String supabaseUrl = 'https://dgaspeqiaazcqaatjedr.supabase.co';
@@ -42,9 +43,9 @@ class AppConfig {
 
   /// Plan name shown to the business, same as the web: Local, Zona, Ciudad, Estado.
   static String tierName(String tier) => switch (tier) {
-        'premium' => 'Zona',
-        'gold' => 'Ciudad',
-        'state' => 'Estado',
-        _ => 'Local',
+        'premium' => tr('Zona'),
+        'gold' => tr('Ciudad'),
+        'state' => tr('Estado'),
+        _ => tr('Local'),
       };
 }

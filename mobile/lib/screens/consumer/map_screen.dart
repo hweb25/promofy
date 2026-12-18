@@ -16,6 +16,7 @@ import '../../services/search_service.dart';
 import '../../widgets/business_ui.dart' show showPromofySnack;
 import '../../widgets/effects.dart';
 import '../../widgets/soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 
 /// Desaturates the OSM tiles (about 20 % colour left) and lifts them a
@@ -226,7 +227,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     setState(() => _placeLoading = false);
     if (place == null) {
       if (fallback != null) return _openBusiness(fallback);
-      showPromofySnack(context, 'No encontramos «$q». Prueba con una colonia, ciudad o código postal.');
+      showPromofySnack(context, tr('No encontramos «{0}». Prueba con una colonia, ciudad o código postal.', [q]));
       return;
     }
     _closeSearch();
@@ -416,11 +417,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       ),
                     ]),
                   MarkerLayer(markers: markers),
-                  const RichAttributionWidget(
+                  RichAttributionWidget(
                     alignment: AttributionAlignment.bottomLeft,
                     showFlutterMapAttribution: false,
                     attributions: [
-                      TextSourceAttribution('Colaboradores de OpenStreetMap'),
+                      TextSourceAttribution(tr('Colaboradores de OpenStreetMap')),
                     ],
                   ),
                 ],
@@ -438,8 +439,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
                     const Icon(Icons.cloud_off_rounded,
                         size: 48, color: AppTheme.textLight),
                     const SizedBox(height: 12),
-                    const Text(
-                      'No se pudieron cargar las ofertas cercanas',
+                    Text(
+                      tr('No se pudieron cargar las ofertas cercanas'),
                       style: TextStyle(
                         fontFamily: 'Jakarta',
                         fontSize: 15,
@@ -452,7 +453,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       onPressed: () =>
                           _reload(),
                       icon: const Icon(Icons.refresh_rounded, size: 18),
-                      label: const Text('Reintentar'),
+                      label: Text(tr('Reintentar')),
                     ),
                   ],
                 ),
@@ -491,8 +492,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                   onChanged: _onQuery,
                                   onSubmitted: (_) => _submitSearch(),
                                   style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, color: AppTheme.textPrimary),
-                                  decoration: const InputDecoration(
-                                    hintText: 'Busca un negocio, platillo, colonia o ciudad',
+                                  decoration: InputDecoration(
+                                    hintText: tr('Busca un negocio, platillo, colonia o ciudad'),
                                     hintStyle: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textLight),
                                     border: InputBorder.none,
                                     enabledBorder: InputBorder.none,
@@ -513,7 +514,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                 IconButton(
                                   onPressed: _closeSearch,
                                   icon: const Icon(Icons.close_rounded, size: 18, color: AppTheme.textSecondary),
-                                  tooltip: 'Borrar',
+                                  tooltip: tr('Borrar'),
                                 )
                               else
                                 const SizedBox(width: 14),
@@ -558,12 +559,12 @@ class _MapScreenState extends ConsumerState<MapScreen>
                           borderRadius: BorderRadius.circular(999),
                           boxShadow: AppTheme.softShadow,
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.refresh_rounded, color: Colors.white, size: 16),
                             SizedBox(width: 6),
-                            Text('Buscar en esta zona',
+                            Text(tr('Buscar en esta zona'),
                                 style: TextStyle(
                                     fontFamily: 'Jakarta',
                                     color: Colors.white,
@@ -648,7 +649,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       child: Row(
                         children: [
                           Text(
-                            _area != null ? 'Ofertas en esta zona' : 'Ofertas cercanas',
+                            _area != null ? tr('Ofertas en esta zona') : tr('Ofertas cercanas'),
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                           const Spacer(),
@@ -704,8 +705,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                     const SizedBox(height: 14),
                                     Text(
                                       all.isEmpty
-                                          ? (_area != null ? 'No hay ofertas en esta zona' : 'No hay ofertas cerca')
-                                          : 'No hay ofertas de ${(Es.categories[_selectedCategory] ?? _selectedCategory).toLowerCase()} cerca',
+                                          ? (_area != null ? tr('No hay ofertas en esta zona') : tr('No hay ofertas cerca'))
+                                          : tr('No hay ofertas de {0} cerca', [(Es.categories[_selectedCategory] ?? _selectedCategory).toLowerCase()]),
                                       style: TextStyle(
                                         fontFamily: 'Jakarta',
                                         fontSize: 15,
@@ -717,11 +718,11 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                     if (all.isNotEmpty)
                                       TextButton(
                                         onPressed: () => _selectCategory('all'),
-                                        child: Text('Ver las ${all.length} ofertas'),
+                                        child: Text(tr('Ver las {0} ofertas', [all.length])),
                                       )
                                     else
-                                    const Text(
-                                      'Busca una ciudad arriba, o mueve el mapa y toca «Buscar en esta zona».',
+                                    Text(
+                                      tr('Busca una ciudad arriba, o mueve el mapa y toca «Buscar en esta zona».'),
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontFamily: 'Jakarta',
@@ -779,8 +780,8 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                 const Icon(Icons.cloud_off_rounded,
                                     size: 40, color: AppTheme.textLight),
                                 const SizedBox(height: 10),
-                                const Text(
-                                  'No se pudieron cargar las ofertas',
+                                Text(
+                                  tr('No se pudieron cargar las ofertas'),
                                   style: TextStyle(
                                     fontFamily: 'Jakarta',
                                     fontSize: 14,
@@ -791,7 +792,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                                 const SizedBox(height: 10),
                                 TextButton(
                                   onPressed: _reload,
-                                  child: const Text('Reintentar'),
+                                  child: Text(tr('Reintentar')),
                                 ),
                               ],
                             ),
@@ -822,7 +823,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
     final position = await ref.read(locationServiceProvider).getCurrentPosition();
     if (!mounted) return;
     if (position == null) {
-      showPromofySnack(context, 'Prende la ubicación para ver las ofertas que tienes cerquita.');
+      showPromofySnack(context, tr('Prende la ubicación para ver las ofertas que tienes cerquita.'));
       return;
     }
     final here = LatLng(position.latitude, position.longitude);
@@ -1062,7 +1063,7 @@ class _BottomSheetPromoTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    promotion.businessName ?? 'Negocio local',
+                    promotion.businessName ?? tr('Negocio local'),
                     style: const TextStyle(
                       fontFamily: 'Jakarta',
                       fontSize: 11,
@@ -1184,7 +1185,7 @@ class _CategoryChips extends StatelessWidget {
     required this.onSelect,
   });
 
-  static String _shortLabel(String c) => c == 'all' ? 'Todas' : Es.categoryShort(c);
+  static String _shortLabel(String c) => c == 'all' ? tr('Todas') : Es.categoryShort(c);
 
   static IconData _icon(String c) =>
       c == 'all' ? Icons.apps_rounded : (Es.categoryIcons[c] ?? Icons.storefront_rounded);
@@ -1256,7 +1257,7 @@ class _Chip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: count == null ? label : '$label, $count ofertas',
+      label: count == null ? label : tr('{0}, {1} ofertas', [label, count]),
       child: PressableScale(
         onTap: onTap,
         pressedScale: 0.94,
@@ -1360,12 +1361,12 @@ class _SearchResults extends StatelessWidget {
     final m = b.matched;
     switch (b.matchKind) {
       case 'deal':
-        return m != null ? 'Oferta: $m' : 'Tiene una oferta';
+        return m != null ? tr('Oferta: {0}', [m]) : tr('Tiene una oferta');
       case 'menu':
-        return m != null ? 'En el menú: $m' : 'En su menú';
+        return m != null ? tr('En el menú: {0}', [m]) : tr('En su menú');
       default:
-        if (b.activeDeals == 1) return '1 oferta activa';
-        if (b.activeDeals > 1) return '${b.activeDeals} ofertas activas';
+        if (b.activeDeals == 1) return tr('1 oferta activa');
+        if (b.activeDeals > 1) return tr('{0} ofertas activas', [b.activeDeals]);
         return b.city;
     }
   }
@@ -1424,7 +1425,7 @@ class _SearchResults extends StatelessWidget {
 
     final children = <Widget>[
       if (businesses.isNotEmpty) ...[
-        label('Negocios'),
+        label(tr('Negocios')),
         for (final b in businesses)
           row(
             leading: b.logoUrl != null
@@ -1436,19 +1437,19 @@ class _SearchResults extends StatelessWidget {
             onTap: () => onBusiness(b),
           ),
       ] else if (loading)
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(14, 14, 14, 6),
           child: Row(
             children: [
               SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
               SizedBox(width: 10),
-              Text('Buscando negocios…',
+              Text(tr('Buscando negocios…'),
                   style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
             ],
           ),
         ),
       if (cities.isNotEmpty) ...[
-        label('Ciudades'),
+        label(tr('Ciudades')),
         for (final c in cities)
           row(
             leading: iconBox(Icons.location_city_rounded),
@@ -1458,12 +1459,12 @@ class _SearchResults extends StatelessWidget {
           ),
       ],
       if (deals.isNotEmpty) ...[
-        label('Ofertas en el mapa'),
+        label(tr('Ofertas en el mapa')),
         for (final p in deals)
           row(
             leading: iconBox(Icons.local_offer_rounded),
             title: p.title,
-            subtitle: p.businessName ?? 'Oferta',
+            subtitle: p.businessName ?? tr('Oferta'),
             onTap: () => onDeal(p),
           ),
       ],
@@ -1471,8 +1472,8 @@ class _SearchResults extends StatelessWidget {
         const Divider(height: 12, color: Soft.line),
         row(
           leading: iconBox(Icons.travel_explore_rounded),
-          title: 'Buscar «$query» en el mapa',
-          subtitle: 'Una colonia, calle, ciudad o código postal',
+          title: tr('Buscar «{0}» en el mapa', [query]),
+          subtitle: tr('Una colonia, calle, ciudad o código postal'),
           onTap: onPlace,
         ),
       ],

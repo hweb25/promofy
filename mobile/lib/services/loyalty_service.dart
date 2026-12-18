@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import '../providers/auth_provider.dart';
 import 'supabase_service.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Stamp card (migration 019). A business sets how many stamps fill the card
 /// and the reward; customers get a stamp when a coupon is validated or the
@@ -86,7 +87,7 @@ class LoyaltyReward {
   factory LoyaltyReward.fromJson(Map<String, dynamic> j, {String? businessId, String? businessName}) => LoyaltyReward(
         id: j['id'] as String,
         code: j['code'] as String,
-        title: (j['title'] as String?) ?? 'Premio',
+        title: (j['title'] as String?) ?? tr('Premio'),
         description: j['description'] as String?,
         status: (j['status'] as String?) ?? 'available',
         expiresAt: _date(j['expires_at']),
@@ -127,7 +128,7 @@ class LoyaltyCard {
   int get left => (required - stamps).clamp(0, required);
 
   factory LoyaltyCard.fromJson(Map<String, dynamic> j) {
-    final name = (j['business_name'] as String?) ?? 'Negocio';
+    final name = (j['business_name'] as String?) ?? tr('Negocio');
     final id = j['business_id'] as String;
     return LoyaltyCard(
       businessId: id,
@@ -174,7 +175,7 @@ class StampOutcome {
           ? LoyaltyReward(
               id: '',
               code: rw['code'] as String,
-              title: (rw['title'] as String?) ?? 'Premio',
+              title: (rw['title'] as String?) ?? tr('Premio'),
               expiresAt: _date(rw['expires_at']),
             )
           : null,

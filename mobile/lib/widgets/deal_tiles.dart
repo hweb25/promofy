@@ -3,6 +3,7 @@ import '../config/es.dart';
 import '../config/theme.dart';
 import '../models/promotion.dart';
 import 'soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Discount tag: Promofy blue with white bold text ("-30%", "2x1").
 class DiscountTag extends StatelessWidget {
@@ -84,7 +85,7 @@ class DealCard extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
-                          child: Text('Quedan ${p.remainingRedemptions}',
+                          child: Text(tr('Quedan {0}', [p.remainingRedemptions]),
                               style: const TextStyle(
                                   fontFamily: 'Jakarta',
                                   fontSize: 11.5,

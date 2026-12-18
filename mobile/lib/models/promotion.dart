@@ -1,3 +1,5 @@
+import 'ordering.dart';
+import 'package:promofy/config/i18n.dart';
 class Promotion {
   final String id;
   final String businessId;
@@ -208,13 +210,13 @@ class Promotion {
   }
 
   String get discountLabel {
-    if (discountType == 'percentage') return discountValue == null ? '% OFF' : '-${discountValue!.round()}%';
+    if (discountType == 'percentage') return discountValue == null ? tr('% OFF') : '-${discountValue!.round()}%';
     if (discountType == 'bogo') return '2x1';
-    if (discountType == 'fixed') return discountValue == null ? '\$ OFF' : '-\$${discountValue!.round()}';
-    if (discountType == 'free_item') return 'GRATIS';
+    if (discountType == 'fixed') return discountValue == null ? tr('\$ OFF') : '-${formatMoney(discountValue!.roundToDouble(), currency)}';
+    if (discountType == 'free_item') return tr('GRATIS');
     if (discountType == 'three_for_two') return '3x2';
-    if (discountType == 'birthday') return 'CUMPLE';
-    if (discountType == 'free_delivery') return 'ENVÍO GRATIS';
+    if (discountType == 'birthday') return tr('CUMPLE');
+    if (discountType == 'free_delivery') return tr('ENVÍO GRATIS');
     return title;
   }
 
@@ -238,8 +240,12 @@ class Promotion {
   // ── Value & scarcity helpers ────────────────────────────────────────────────
   // Centralized so savings/scarcity read identically on every screen.
 
-  static String _money(double v) =>
-      v == v.roundToDouble() ? '\$${v.round()}' : '\$${v.toStringAsFixed(2)}';
+  /// The business's currency, from where it is (promotions don't carry the
+  /// country): Morocco → DH, Spain/France → €, Mexico → $.
+  String get currency =>
+      currencyFor(latitude == null || longitude == null ? null : countryAt(latitude!, longitude!));
+
+  String _money(double v) => formatMoney(v, currency);
 
   /// The post-discount price, when an [originalPrice] and a computable discount
   /// are available. Null for discount types we can't price (e.g. bogo).

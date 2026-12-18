@@ -12,6 +12,7 @@ import '../../services/supabase_service.dart';
 import '../../widgets/account_actions.dart';
 import '../../widgets/birthday_sheet.dart';
 import '../../widgets/soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// "Tu cuenta": personal details, city and interests, password, notifications,
 /// legal and account deletion — everything a person can change about themselves.
@@ -59,9 +60,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   Future<void> _save() async {
     final name = _name.text.trim();
     final phone = _phone.text.trim();
-    if (name.isEmpty) return _toast('Escribe tu nombre');
+    if (name.isEmpty) return _toast(tr('Escribe tu nombre'));
     if (phone.isNotEmpty && !RegExp(r'^\+?[0-9 ()-]{7,20}$').hasMatch(phone)) {
-      return _toast('Revisa tu teléfono (solo números, puede empezar con +)');
+      return _toast(tr('Revisa tu teléfono (solo números, puede empezar con +)'));
     }
     setState(() => _saving = true);
     try {
@@ -70,9 +71,9 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       _savedPhone = phone;
       ref.invalidate(profileProvider);
       HapticFeedback.lightImpact();
-      _toast('Cambios guardados');
+      _toast(tr('Cambios guardados'));
     } catch (_) {
-      _toast('No se pudo guardar. Checa tu conexión.');
+      _toast(tr('No se pudo guardar. Checa tu conexión.'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -81,18 +82,18 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   Future<void> _changeEmail(String current) async {
     final ctrl = TextEditingController(text: current);
     final email = await _askText(
-      title: 'Cambiar correo',
-      hint: 'tu@correo.com',
-      helper: 'Te enviaremos un enlace a la nueva dirección para confirmarla.',
+      title: tr('Cambiar correo'),
+      hint: tr('tu@correo.com'),
+      helper: tr('Te enviaremos un enlace a la nueva dirección para confirmarla.'),
       controller: ctrl,
       keyboard: TextInputType.emailAddress,
-      action: 'Enviar enlace',
+      action: tr('Enviar enlace'),
     );
     if (email == null || email == current) return;
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) return _toast('Ese correo no es válido');
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) return _toast(tr('Ese correo no es válido'));
     try {
       await SupabaseService.auth.updateUser(UserAttributes(email: email));
-      _toast('Revisa $email para confirmar el cambio');
+      _toast(tr('Revisa {0} para confirmar el cambio', [email]));
     } catch (e) {
       _toast(authErrorEs(e));
     }
@@ -101,18 +102,18 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   Future<void> _changePassword() async {
     final ctrl = TextEditingController();
     final pw = await _askText(
-      title: 'Nueva contraseña',
-      hint: 'Mínimo 8 caracteres',
-      helper: 'Usa una contraseña que no uses en otras apps o páginas.',
+      title: tr('Nueva contraseña'),
+      hint: tr('Mínimo 8 caracteres'),
+      helper: tr('Usa una contraseña que no uses en otras apps o páginas.'),
       controller: ctrl,
       obscure: true,
-      action: 'Guardar contraseña',
+      action: tr('Guardar contraseña'),
     );
     if (pw == null) return;
-    if (pw.length < 8) return _toast('La contraseña necesita al menos 8 caracteres');
+    if (pw.length < 8) return _toast(tr('La contraseña necesita al menos 8 caracteres'));
     try {
       await SupabaseService.auth.updateUser(UserAttributes(password: pw));
-      _toast('Contraseña actualizada');
+      _toast(tr('Contraseña actualizada'));
     } catch (e) {
       _toast(authErrorEs(e));
     }
@@ -178,8 +179,8 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          const Text('Ajustes de', style: Soft.hello),
-          const Text('Tu cuenta', style: Soft.display),
+          Text(tr('Ajustes de'), style: Soft.hello),
+          Text(tr('Tu cuenta'), style: Soft.display),
           const SizedBox(height: 18),
 
           // ── Identity ─────────────────────────────────────────────────
@@ -198,7 +199,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(_savedName.isEmpty ? 'Sin nombre' : _savedName,
+                    Text(_savedName.isEmpty ? tr('Sin nombre') : _savedName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -212,12 +213,12 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           ),
 
           const SizedBox(height: 26),
-          const Text('Información personal', style: Soft.section),
+          Text(tr('Información personal'), style: Soft.section),
           const SizedBox(height: 12),
-          _Label('Nombre'),
-          _Field(controller: _name, hint: 'Tu nombre', onChanged: (_) => setState(() {}), caps: true),
+          _Label(tr('Nombre')),
+          _Field(controller: _name, hint: tr('Tu nombre'), onChanged: (_) => setState(() {}), caps: true),
           const SizedBox(height: 12),
-          _Label('Teléfono (opcional)'),
+          _Label(tr('Teléfono (opcional)')),
           _Field(
             controller: _phone,
             hint: '+52 55 1234 5678',
@@ -230,77 +231,83 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             child: _dirty
                 ? Padding(
                     padding: const EdgeInsets.only(top: 14),
-                    child: _PrimaryButton(label: 'Guardar cambios', busy: _saving, onTap: _save),
+                    child: _PrimaryButton(label: tr('Guardar cambios'), busy: _saving, onTap: _save),
                   )
                 : const SizedBox(width: double.infinity),
           ),
           const SizedBox(height: 14),
           _Group(children: [
-            _Row(icon: Icons.alternate_email_rounded, label: 'Correo', caption: email, onTap: () => _changeEmail(email)),
-            _Row(icon: Icons.lock_outline_rounded, label: 'Contraseña', caption: 'Cambiar contraseña', onTap: _changePassword),
+            _Row(icon: Icons.alternate_email_rounded, label: tr('Correo'), caption: email, onTap: () => _changeEmail(email)),
+            _Row(icon: Icons.lock_outline_rounded, label: tr('Contraseña'), caption: tr('Cambiar contraseña'), onTap: _changePassword),
           ]),
 
           const SizedBox(height: 26),
-          const Text('Tus ofertas', style: Soft.section),
+          Text(tr('Tus ofertas'), style: Soft.section),
           const SizedBox(height: 10),
           _Group(children: [
             _Row(
               icon: Icons.cake_outlined,
-              label: 'Cumpleaños',
-              caption: birthdayLabel(profile) ?? 'Agrégalo y recibe regalos en tu cumple',
+              label: tr('Cumpleaños'),
+              caption: birthdayLabel(profile) ?? tr('Agrégalo y recibe regalos en tu cumple'),
               onTap: () async {
                 if (birthdayLocked(profile)) {
-                  _toast('Solo puedes cambiar tu cumpleaños una vez al año');
+                  _toast(tr('Solo puedes cambiar tu cumpleaños una vez al año'));
                   return;
                 }
-                if (await askBirthday(context, ref) && mounted) _toast('Cumpleaños guardado');
+                if (await askBirthday(context, ref) && mounted) _toast(tr('Cumpleaños guardado'));
               },
             ),
             _Row(
               icon: Icons.location_on_outlined,
-              label: 'Ciudad',
-              caption: city == null ? 'Elige tu ciudad' : '${city.name} · ${city.countryName}',
+              label: tr('Ciudad'),
+              caption: city == null ? tr('Elige tu ciudad') : '${city.name} · ${city.countryName}',
               onTap: () => context.push('/setup?edit=1'),
             ),
             _Row(
+              icon: Icons.translate_rounded,
+              label: tr('Idioma'),
+              caption: appLang.name,
+              onTap: () => showLanguagePicker(context),
+            ),
+            _Row(
               icon: Icons.favorite_border_rounded,
-              label: 'Intereses',
-              caption: interests.isEmpty ? 'Todas las ofertas' : interests.join(', '),
+              label: tr('Intereses'),
+              caption: interests.isEmpty ? tr('Todas las ofertas') : interests.join(', '),
               onTap: () => context.push('/setup?edit=1&step=1'),
             ),
             _Row(
               icon: Icons.notifications_none_rounded,
-              label: 'Notificaciones y ubicación',
-              caption: 'Cámbialo en los ajustes de tu cel',
+              label: tr('Notificaciones y ubicación'),
+              caption: tr('Cámbialo en los ajustes de tu cel'),
               onTap: () => openAppSettings(),
             ),
           ]),
 
           const SizedBox(height: 26),
-          const Text('Ayuda', style: Soft.section),
+          Text(tr('Ayuda'), style: Soft.section),
           const SizedBox(height: 10),
           _Group(children: [
             _Row(
               icon: Icons.support_agent_rounded,
-              label: 'Ayuda y soporte',
-              caption: 'Preguntas frecuentes y contacto',
+              label: tr('Ayuda y soporte'),
+              caption: tr('Preguntas frecuentes y contacto'),
               onTap: () => context.push('/support'),
             ),
           ]),
 
           const SizedBox(height: 26),
-          const Text('Legal', style: Soft.section),
+          Text(tr('Legal'), style: Soft.section),
           const SizedBox(height: 10),
           _Group(children: [
             _Row(
                 icon: Icons.privacy_tip_outlined,
-                label: 'Aviso de privacidad',
-                caption: 'Cómo cuidamos tus datos',
+                label: tr('Aviso de privacidad'),
+                caption: tr('Cómo cuidamos tus datos'),
                 onTap: () => openLegal(context, 'privacidad')),
             _Row(
                 icon: Icons.description_outlined,
-                label: 'Términos y condiciones',
-                caption: 'Reglas del servicio',
+                label: tr('Términos y condiciones'),
+                caption: tr('Reglas del servicio'),
                 onTap: () => openLegal(context, 'terminos')),
           ]),
 
@@ -308,7 +315,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
           _Group(children: [
             _Row(
               icon: Icons.logout_rounded,
-              label: 'Cerrar sesión',
+              label: tr('Cerrar sesión'),
               chevron: false,
               onTap: () async {
                 await ref.read(authServiceProvider).signOut();
@@ -317,7 +324,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             ),
             _Row(
               icon: Icons.delete_outline_rounded,
-              label: 'Eliminar cuenta',
+              label: tr('Eliminar cuenta'),
               color: const Color(0xFFE5484D),
               chevron: false,
               onTap: () => confirmDeleteAccount(context, ref),

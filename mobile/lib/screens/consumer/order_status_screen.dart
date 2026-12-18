@@ -12,9 +12,10 @@ import '../../models/ordering.dart';
 import '../../services/ordering_service.dart';
 import '../../widgets/ordering_ui.dart';
 import '../../widgets/soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 String _cap(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
-final _hm = DateFormat('HH:mm', 'es');
+DateFormat get _hm => DateFormat('HH:mm');
 
 void _back(BuildContext context) => context.canPop() ? context.pop() : context.go('/consumer/orders');
 
@@ -27,7 +28,7 @@ Future<bool> _confirm(BuildContext context, String title, String body, String ye
       title: Text(title),
       content: Text(body),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('No')),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('No'))),
         TextButton(
           onPressed: () => Navigator.pop(context, true),
           style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
@@ -91,7 +92,7 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
   }
 
   Future<void> _cancel() async {
-    if (!await _confirm(context, '¿Cancelar tu pedido?', 'Solo puedes cancelarlo mientras el negocio no lo acepta.', 'Cancelar pedido')) {
+    if (!await _confirm(context, tr('¿Cancelar tu pedido?'), tr('Solo puedes cancelarlo mientras el negocio no lo acepta.'), tr('Cancelar pedido'))) {
       return;
     }
     setState(() => _cancelling = true);
@@ -112,7 +113,7 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
       body: Column(
         children: [
           FlowTopBar(
-            title: o == null ? 'Tu pedido' : 'Pedido #${o.number}',
+            title: o == null ? tr('Tu pedido') : tr('Pedido #{0}', [o.number]),
             subtitle: o?.businessName,
             onBack: () => _back(context),
           ),
@@ -120,8 +121,8 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
             child: _loading
                 ? const Center(child: CircularProgressIndicator(strokeWidth: 2.5, color: Soft.ink))
                 : o == null
-                    ? const Center(
-                        child: Text('No encontramos este pedido.', style: TextStyle(fontFamily: 'Jakarta', fontSize: 15)))
+                    ? Center(
+                        child: Text(tr('No encontramos este pedido.'), style: TextStyle(fontFamily: 'Jakarta', fontSize: 15)))
                     : RefreshIndicator(
                         color: Soft.ink,
                         onRefresh: _load,
@@ -140,10 +141,10 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
   List<Widget> _body(CustomerOrder o) {
     final failed = o.status == 'rejected' || o.status == 'cancelled';
     final steps = <(String, String?)>[
-      ('Pedido enviado', _hm.format(o.createdAt)),
-      ('Preparando', o.acceptedAt == null ? null : _hm.format(o.acceptedAt!)),
-      (o.delivery ? 'En camino' : 'Listo para recoger', o.readyAt == null ? null : _hm.format(o.readyAt!)),
-      (o.delivery ? 'Entregado' : 'Recogido', o.completedAt == null ? null : _hm.format(o.completedAt!)),
+      (tr('Pedido enviado'), _hm.format(o.createdAt)),
+      (tr('Preparando'), o.acceptedAt == null ? null : _hm.format(o.acceptedAt!)),
+      (o.delivery ? tr('En camino') : tr('Listo para recoger'), o.readyAt == null ? null : _hm.format(o.readyAt!)),
+      (o.delivery ? tr('Entregado') : tr('Recogido'), o.completedAt == null ? null : _hm.format(o.completedAt!)),
     ];
     final current = switch (o.status) {
       'pending' => 0,
@@ -155,25 +156,25 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
     };
     final eta = o.eta;
     final headline = switch (o.status) {
-      'pending' => widget.justPlaced ? '¡Pedido enviado!' : 'Esperando al negocio',
-      'accepted' => 'Están preparando tu pedido',
-      'ready' => o.delivery ? 'Tu pedido está listo y sale en un momento' : '¡Listo! Pasa por él',
-      'on_the_way' => 'Tu pedido va en camino',
-      'completed' => o.delivery ? 'Pedido entregado' : 'Pedido recogido',
-      'rejected' => 'El negocio no pudo aceptar tu pedido',
-      'cancelled' => 'Pedido cancelado',
+      'pending' => widget.justPlaced ? tr('¡Pedido enviado!') : tr('Esperando al negocio'),
+      'accepted' => tr('Están preparando tu pedido'),
+      'ready' => o.delivery ? tr('Tu pedido está listo y sale en un momento') : tr('¡Listo! Pasa por él'),
+      'on_the_way' => tr('Tu pedido va en camino'),
+      'completed' => o.delivery ? tr('Pedido entregado') : tr('Pedido recogido'),
+      'rejected' => tr('El negocio no pudo aceptar tu pedido'),
+      'cancelled' => tr('Pedido cancelado'),
       _ => o.statusLabel,
     };
     final sub = failed
-        ? (o.statusNote ?? 'No se te cobra nada.')
+        ? (o.statusNote ?? tr('No se te cobra nada.'))
         : o.status == 'pending'
             ? (o.scheduledFor != null
-                ? 'Programado para ${_cap(DateFormat("EEE d MMM, HH:mm", 'es').format(o.scheduledFor!))}. El negocio lo confirma en un momento.'
-                : 'El negocio lo confirma en un momento. Te avisamos aquí.')
+                ? tr('Programado para {0}. El negocio lo confirma en un momento.', [_cap(DateFormat('EEE d MMM, HH:mm', dateLocale).format(o.scheduledFor!))])
+                : tr('El negocio lo confirma en un momento. Te avisamos aquí.'))
             : o.status == 'completed'
-                ? '¡Buen provecho!'
+                ? tr('¡Buen provecho!')
                 : eta != null
-                    ? (o.delivery ? 'Llega como a las ${_hm.format(eta)}' : 'Listo como a las ${_hm.format(eta)}')
+                    ? (o.delivery ? tr('Llega como a las {0}', [_hm.format(eta)]) : tr('Listo como a las {0}', [_hm.format(eta)]))
                     : null;
 
     return [
@@ -226,7 +227,7 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
       ],
       const SizedBox(height: 22),
       _BusinessRow(
-        name: o.businessName ?? 'Negocio',
+        name: o.businessName ?? tr('Negocio'),
         logo: o.businessLogo,
         phone: o.businessPhone,
         onOpen: () => context.push('/consumer/business/${o.businessId}'),
@@ -251,21 +252,21 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
           ),
         ),
       const Divider(height: 22, color: Soft.line),
-      MoneyRow('Subtotal', formatMoney(o.subtotal, o.currency)),
+      MoneyRow(tr('Subtotal'), formatMoney(o.subtotal, o.currency)),
       if (o.discount > 0)
-        MoneyRow(o.promotionTitle ?? 'Promoción', '−${formatMoney(o.discount, o.currency)}',
+        MoneyRow(o.promotionTitle ?? tr('Promoción'), '−${formatMoney(o.discount, o.currency)}',
             icon: Icons.local_offer_outlined, color: AppTheme.successColor),
       if (o.promotionManual && o.promotionTitle != null)
-        MoneyRow(o.promotionTitle!, 'Al pagar', icon: Icons.local_offer_outlined),
-      if (o.delivery) MoneyRow('Envío', o.deliveryFee > 0 ? formatMoney(o.deliveryFee, o.currency) : 'Gratis'),
-      MoneyRow('Total', formatMoney(o.total, o.currency), strong: true),
+        MoneyRow(o.promotionTitle!, tr('Al pagar'), icon: Icons.local_offer_outlined),
+      if (o.delivery) MoneyRow(tr('Envío'), o.deliveryFee > 0 ? formatMoney(o.deliveryFee, o.currency) : tr('Gratis')),
+      MoneyRow(tr('Total'), formatMoney(o.total, o.currency), strong: true),
       const SizedBox(height: 12),
       InfoNote(
         icon: o.paymentMethod == 'cash' ? Icons.payments_outlined : Icons.credit_card_rounded,
         text: [
-          'Pagas ${o.delivery ? 'al recibir' : 'al recoger'} con ${(paymentLabels[o.paymentMethod] ?? o.paymentMethod).toLowerCase()}',
+          tr('Pagas {0} con {1}', [o.delivery ? tr('al recibir') : tr('al recoger'), (paymentLabels[o.paymentMethod] ?? o.paymentMethod).toLowerCase()]),
           if (o.payWith != null && o.payWith! > o.total)
-            'llevan cambio de ${formatMoney(o.payWith! - o.total, o.currency)}',
+            tr('llevan cambio de {0}', [formatMoney(o.payWith! - o.total, o.currency)]),
         ].join(', ') +
             '.',
       ),
@@ -286,7 +287,7 @@ class _OrderStatusScreenState extends State<OrderStatusScreen> {
           child: TextButton(
             onPressed: _cancelling ? null : _cancel,
             style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
-            child: Text(_cancelling ? 'Cancelando…' : 'Cancelar pedido'),
+            child: Text(_cancelling ? tr('Cancelando…') : tr('Cancelar pedido')),
           ),
         ),
       ],
@@ -341,7 +342,7 @@ class _AppointmentStatusScreenState extends State<AppointmentStatusScreen> {
   }
 
   Future<void> _cancel() async {
-    if (!await _confirm(context, '¿Cancelar tu cita?', 'Avísale al negocio con tiempo si puedes.', 'Cancelar cita')) return;
+    if (!await _confirm(context, tr('¿Cancelar tu cita?'), tr('Avísale al negocio con tiempo si puedes.'), tr('Cancelar cita'))) return;
     setState(() => _cancelling = true);
     final err = await OrderingService.cancelAppointment(widget.appointmentId);
     if (!mounted) return;
@@ -357,12 +358,12 @@ class _AppointmentStatusScreenState extends State<AppointmentStatusScreen> {
       backgroundColor: Colors.white,
       body: Column(
         children: [
-          FlowTopBar(title: 'Tu cita', subtitle: a?.businessName, onBack: () => _back(context)),
+          FlowTopBar(title: tr('Tu cita'), subtitle: a?.businessName, onBack: () => _back(context)),
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator(strokeWidth: 2.5, color: Soft.ink))
                 : a == null
-                    ? const Center(child: Text('No encontramos esta cita.', style: TextStyle(fontFamily: 'Jakarta', fontSize: 15)))
+                    ? Center(child: Text(tr('No encontramos esta cita.'), style: TextStyle(fontFamily: 'Jakarta', fontSize: 15)))
                     : RefreshIndicator(
                         color: Soft.ink,
                         onRefresh: _load,
@@ -383,18 +384,18 @@ class _AppointmentStatusScreenState extends State<AppointmentStatusScreen> {
     final confirmed = a.status == 'confirmed' || a.status == 'completed';
     final tone = failed ? AppTheme.errorColor : confirmed ? AppTheme.successColor : Soft.accent;
     final headline = switch (a.status) {
-      'requested' => widget.justBooked ? '¡Cita solicitada!' : 'Esperando confirmación',
-      'confirmed' => widget.justBooked ? '¡Cita confirmada!' : 'Cita confirmada',
-      'completed' => 'Cita atendida',
-      'no_show' => 'No asististe a esta cita',
-      'declined' => 'El negocio no puede atenderte a esa hora',
-      'cancelled' => 'Cita cancelada',
+      'requested' => widget.justBooked ? tr('¡Cita solicitada!') : tr('Esperando confirmación'),
+      'confirmed' => widget.justBooked ? tr('¡Cita confirmada!') : tr('Cita confirmada'),
+      'completed' => tr('Cita atendida'),
+      'no_show' => tr('No asististe a esta cita'),
+      'declined' => tr('El negocio no puede atenderte a esa hora'),
+      'cancelled' => tr('Cita cancelada'),
       _ => a.statusLabel,
     };
     final sub = switch (a.status) {
-      'requested' => 'El negocio la confirma en un rato. Te avisamos aquí.',
-      'confirmed' => 'Te esperamos. Llega unos minutos antes.',
-      'declined' => a.statusNote ?? 'Elige otro horario.',
+      'requested' => tr('El negocio la confirma en un rato. Te avisamos aquí.'),
+      'confirmed' => tr('Te esperamos. Llega unos minutos antes.'),
+      'declined' => a.statusNote ?? tr('Elige otro horario.'),
       'cancelled' => a.statusNote,
       _ => null,
     };
@@ -420,14 +421,14 @@ class _AppointmentStatusScreenState extends State<AppointmentStatusScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            Text(_cap(DateFormat("EEEE d 'de' MMMM", 'es').format(a.startsAt)),
+            Text(_cap(DateFormat(dpat("EEEE d 'de' MMMM"), dateLocale).format(a.startsAt)),
                 style: const TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white70)),
             Text('${_hm.format(a.startsAt)} – ${_hm.format(a.endsAt)}',
                 style: const TextStyle(
                     fontFamily: 'Jakarta', fontSize: 34, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -1)),
             const SizedBox(height: 6),
             Text(
-              [a.serviceName, if (a.staffName != null) 'con ${a.staffName}'].join(' · '),
+              [a.serviceName, if (a.staffName != null) tr('con {0}', [a.staffName])].join(' · '),
               style: const TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white),
             ),
           ],
@@ -441,7 +442,7 @@ class _AppointmentStatusScreenState extends State<AppointmentStatusScreen> {
       ],
       const SizedBox(height: 18),
       _BusinessRow(
-        name: a.businessName ?? 'Negocio',
+        name: a.businessName ?? tr('Negocio'),
         logo: a.businessLogo,
         phone: a.businessPhone,
         onOpen: () => context.push('/consumer/business/${a.businessId}'),
@@ -467,7 +468,7 @@ class _AppointmentStatusScreenState extends State<AppointmentStatusScreen> {
                     child: Text(a.businessAddress!,
                         style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13.5, height: 1.4, color: Soft.ink)),
                   ),
-                  const Text('Cómo llegar',
+                  Text(tr('Cómo llegar'),
                       style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: Soft.accent)),
                 ],
               ),
@@ -479,9 +480,9 @@ class _AppointmentStatusScreenState extends State<AppointmentStatusScreen> {
         const SizedBox(height: 18),
         MoneyRow(a.serviceName, formatMoney(a.price, a.currency)),
         if (a.discount > 0)
-          MoneyRow(a.promotionTitle ?? 'Promoción', '−${formatMoney(a.discount, a.currency)}',
+          MoneyRow(a.promotionTitle ?? tr('Promoción'), '−${formatMoney(a.discount, a.currency)}',
               icon: Icons.local_offer_outlined, color: AppTheme.successColor),
-        MoneyRow('Pagas en el negocio', formatMoney(a.total ?? a.price, a.currency), strong: true),
+        MoneyRow(tr('Pagas en el negocio'), formatMoney(a.total ?? a.price, a.currency), strong: true),
       ],
       if (a.notes != null) ...[
         const SizedBox(height: 12),
@@ -493,7 +494,7 @@ class _AppointmentStatusScreenState extends State<AppointmentStatusScreen> {
           child: TextButton(
             onPressed: _cancelling ? null : _cancel,
             style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
-            child: Text(_cancelling ? 'Cancelando…' : 'Cancelar cita'),
+            child: Text(_cancelling ? tr('Cancelando…') : tr('Cancelar cita')),
           ),
         ),
       ],
@@ -501,7 +502,7 @@ class _AppointmentStatusScreenState extends State<AppointmentStatusScreen> {
         const SizedBox(height: 16),
         Center(
           child: WhitePillButton(
-            label: 'Agendar otra vez',
+            label: tr('Agendar otra vez'),
             icon: Icons.event_available_rounded,
             onTap: () => context.pushReplacement('/consumer/book/${a.businessId}'),
           ),
@@ -538,7 +539,7 @@ class _BusinessRow extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w700, color: Soft.ink)),
-                      const Text('Ver negocio', style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary)),
+                      Text(tr('Ver negocio'), style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary)),
                     ],
                   ),
                 ),
@@ -606,30 +607,30 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                       padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
                       children: [
                         if (openOrders.isEmpty && upcoming.isEmpty && past.isEmpty)
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.only(top: 60),
                             child: Column(
                               children: [
                                 Icon(Icons.receipt_long_outlined, size: 44, color: AppTheme.textLight),
                                 SizedBox(height: 12),
-                                Text('Aún no tienes pedidos ni citas',
+                                Text(tr('Aún no tienes pedidos ni citas'),
                                     style: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: Soft.ink)),
                                 SizedBox(height: 6),
-                                Text('Pide para recoger, a domicilio o agenda una cita desde la página de un negocio.',
+                                Text(tr('Pide para recoger, a domicilio o agenda una cita desde la página de un negocio.'),
                                     textAlign: TextAlign.center,
                                     style: TextStyle(fontFamily: 'Jakarta', fontSize: 13.5, height: 1.45, color: AppTheme.textSecondary)),
                               ],
                             ),
                           ),
                         if (openOrders.isNotEmpty || upcoming.isNotEmpty) ...[
-                          const Text('En curso', style: Soft.section),
+                          Text(tr('En curso'), style: Soft.section),
                           const SizedBox(height: 8),
                           for (final o in openOrders) _OrderTile(order: o),
                           for (final a in upcoming) _AppointmentTile(apt: a),
                           const SizedBox(height: 18),
                         ],
                         if (past.isNotEmpty) ...[
-                          const Text('Anteriores', style: Soft.section),
+                          Text(tr('Anteriores'), style: Soft.section),
                           const SizedBox(height: 8),
                           for (final p in past) p.$2,
                         ],
@@ -652,8 +653,8 @@ class _OrderTile extends StatelessWidget {
     final o = order;
     return _Tile(
       icon: o.delivery ? Icons.delivery_dining_outlined : Icons.shopping_bag_outlined,
-      title: o.businessName ?? 'Pedido',
-      subtitle: '#${o.number} · ${o.itemCount} ${o.itemCount == 1 ? 'producto' : 'productos'} · ${formatMoney(o.total, o.currency)}',
+      title: o.businessName ?? tr('Pedido'),
+      subtitle: '#${o.number} · ${o.itemCount == 1 ? tr('1 producto') : tr('{0} productos', [o.itemCount])} · ${formatMoney(o.total, o.currency)}',
       status: o.statusLabel,
       live: o.open,
       bad: o.status == 'rejected' || o.status == 'cancelled',
@@ -671,8 +672,8 @@ class _AppointmentTile extends StatelessWidget {
     final a = apt;
     return _Tile(
       icon: Icons.event_available_outlined,
-      title: a.businessName ?? 'Cita',
-      subtitle: '${a.serviceName} · ${_cap(DateFormat("EEE d MMM, HH:mm", 'es').format(a.startsAt))}',
+      title: a.businessName ?? tr('Cita'),
+      subtitle: '${a.serviceName} · ${_cap(DateFormat('EEE d MMM, HH:mm', dateLocale).format(a.startsAt))}',
       status: a.statusLabel,
       live: a.upcoming,
       bad: const {'declined', 'cancelled', 'no_show'}.contains(a.status),
@@ -797,7 +798,7 @@ class _ActiveOrdersBannerState extends State<ActiveOrdersBanner> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    _live > 0 ? 'Pedidos y citas · $_live en curso' : 'Mis pedidos y citas',
+                    _live > 0 ? tr('Pedidos y citas · {0} en curso', [_live]) : tr('Mis pedidos y citas'),
                     style: TextStyle(
                         fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w700, color: _live > 0 ? Colors.white : Soft.ink),
                   ),

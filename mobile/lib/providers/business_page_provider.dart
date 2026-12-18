@@ -3,14 +3,14 @@ import '../models/business_page.dart';
 import '../models/ordering.dart';
 import '../models/promotion.dart';
 import '../services/supabase_service.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Thrown when the business is gone or no longer active.
 class BusinessGone implements Exception {
   const BusinessGone();
 }
 
-const _publicColumns = 'id, name, description, category, logo_url, cover_image_url, phone, website, '
-    'address_line1, address_line2, city, state, postal_code, country, operating_hours, is_verified';
+final _publicColumns = 'id, name, description, category, logo_url, cover_image_url, phone, website, address_line1, address_line2, city, state, postal_code, country, operating_hours, is_verified';
 
 /// A business's public page: details, the deals it has running now and its
 /// menu. Loaded in parallel; a missing menu table (database not updated yet)
@@ -37,7 +37,7 @@ final businessPageProvider = FutureProvider.autoDispose.family<BusinessPage, Str
       return (rows as List).map((r) => MenuItem.fromJson(r as Map<String, dynamic>)).toList();
     }
 
-    const cols = 'id, section, name, description, price, image_url, sort_order';
+    final cols = 'id, section, name, description, price, image_url, sort_order';
     try {
       return (await load('$cols, duration_minutes'), true);
     } catch (_) {

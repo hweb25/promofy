@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../config/theme.dart';
 import 'soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Shared pieces for ordering, booking and tracking screens.
 
@@ -366,9 +367,9 @@ class OrderButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <(IconData, String, VoidCallback)>[
-      if (onPickup != null) (Icons.shopping_bag_outlined, 'Pedir para recoger', onPickup!),
-      if (onDelivery != null) (Icons.delivery_dining_outlined, 'Pedir a domicilio', onDelivery!),
-      if (onBook != null) (Icons.event_available_outlined, 'Agendar cita', onBook!),
+      if (onPickup != null) (Icons.shopping_bag_outlined, tr('Pedir para recoger'), onPickup!),
+      if (onDelivery != null) (Icons.delivery_dining_outlined, tr('Pedir a domicilio'), onDelivery!),
+      if (onBook != null) (Icons.event_available_outlined, tr('Agendar cita'), onBook!),
     ];
     if (items.isEmpty) return const SizedBox.shrink();
     return Column(

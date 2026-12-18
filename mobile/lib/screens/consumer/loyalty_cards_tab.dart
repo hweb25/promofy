@@ -6,6 +6,7 @@ import '../../config/theme.dart';
 import '../../services/loyalty_service.dart';
 import '../../widgets/loyalty_ui.dart';
 import '../../widgets/soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// "Tarjetas" in Mis cupones: the customer's QR, rewards ready to use and
 /// a stamp card per business.
@@ -24,7 +25,7 @@ class LoyaltyCardsTab extends ConsumerWidget {
         _MemberQrButton(onTap: () => showMemberQrSheet(context, ref)),
         if (rewards.isNotEmpty) ...[
           const SizedBox(height: 22),
-          Text(rewards.length == 1 ? 'Tienes un premio' : 'Tienes ${rewards.length} premios', style: Soft.section),
+          Text(rewards.length == 1 ? tr('Tienes un premio') : tr('Tienes {0} premios', [rewards.length]), style: Soft.section),
           const SizedBox(height: 10),
           for (final r in rewards)
             Padding(
@@ -41,7 +42,7 @@ class LoyaltyCardsTab extends ConsumerWidget {
         else if (list.isEmpty)
           const _NoCards()
         else ...[
-          const Text('Tus tarjetas', style: Soft.section),
+          Text(tr('Tus tarjetas'), style: Soft.section),
           const SizedBox(height: 10),
           for (final e in list.asMap().entries)
             Padding(
@@ -51,10 +52,10 @@ class LoyaltyCardsTab extends ConsumerWidget {
                   .fadeIn(delay: (60 * e.key).ms, duration: 250.ms)
                   .slideY(begin: 0.06, end: 0),
             ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 2),
             child: Text(
-              'Un sello por visita: al canjear un cupón o al enseñar tu QR en caja.',
+              tr('Un sello por visita: al canjear un cupón o al enseñar tu QR en caja.'),
               textAlign: TextAlign.center,
               style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, height: 1.5, color: AppTheme.textSecondary),
             ),
@@ -87,12 +88,12 @@ class _MemberQrButton extends StatelessWidget {
               child: const Icon(Icons.qr_code_2_rounded, size: 34, color: Soft.ink),
             ),
             const SizedBox(width: 14),
-            const Expanded(
+            Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Mi QR de cliente',
+                Text(tr('Mi QR de cliente'),
                     style: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
                 SizedBox(height: 2),
-                Text('Enséñalo en caja y junta sellos',
+                Text(tr('Enséñalo en caja y junta sellos'),
                     style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: Colors.white70)),
               ]),
             ),
@@ -119,11 +120,11 @@ class _NoCards extends StatelessWidget {
           child: const Icon(Icons.loyalty_outlined, size: 28, color: Soft.accent),
         ),
         const SizedBox(height: 18),
-        const Text('Todavía no tienes tarjetas',
+        Text(tr('Todavía no tienes tarjetas'),
             style: TextStyle(fontFamily: 'Jakarta', fontSize: 17, fontWeight: FontWeight.w700, color: Soft.ink)),
         const SizedBox(height: 6),
         Text(
-          'En los negocios con tarjeta de sellos te ponen un sello cada vez que canjeas un cupón o enseñas tu QR. Al llenarla, te llevas un premio.',
+          tr('En los negocios con tarjeta de sellos te ponen un sello cada vez que canjeas un cupón o enseñas tu QR. Al llenarla, te llevas un premio.'),
           textAlign: TextAlign.center,
           style: Soft.label.copyWith(fontSize: 13.5, height: 1.5),
         ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/theme.dart';
 import '../../providers/business_provider.dart';
 import '../../services/supabase_service.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Launch offer (supabase/migrations/016_free_plans.sql): while it is on,
 /// every plan is free to choose. Falls back to false if the database
@@ -30,43 +31,43 @@ class SubscriptionScreen extends ConsumerStatefulWidget {
 class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
   // Same packages and reach as web-dashboard/src/lib/plans.ts.
   static const _order = ['free', 'premium', 'gold', 'state'];
-  static const _plans = {
+  static Map<String, (String, String, List<String>)> get _plans => {
     'free': (
-      'Local',
-      '2 km a la redonda',
-      ['Avisos a 2 km de tu negocio', '1 promoción activa', 'Estadísticas básicas', 'Validación con código QR'],
+      tr('Local'),
+      tr('2 km a la redonda'),
+      [tr('Avisos a 2 km de tu negocio'), tr('1 promoción activa'), tr('Estadísticas básicas'), tr('Validación con código QR')],
     ),
     'premium': (
-      'Zona',
-      '5 km a la redonda',
+      tr('Zona'),
+      tr('5 km a la redonda'),
       [
-        'Avisos a 5 km de tu negocio',
-        'Hasta 3 promociones activas',
-        'Estadísticas avanzadas',
-        'Validación con código QR',
-        'Soporte prioritario',
+        tr('Avisos a 5 km de tu negocio'),
+        tr('Hasta 3 promociones activas'),
+        tr('Estadísticas avanzadas'),
+        tr('Validación con código QR'),
+        tr('Soporte prioritario'),
       ],
     ),
     'gold': (
-      'Ciudad',
-      'Toda tu ciudad',
+      tr('Ciudad'),
+      tr('Toda tu ciudad'),
       [
-        'Avisos en toda tu ciudad',
-        'Promociones ilimitadas',
-        'Estadísticas completas',
-        'Mejor posición en el listado',
-        'Validación con código QR',
+        tr('Avisos en toda tu ciudad'),
+        tr('Promociones ilimitadas'),
+        tr('Estadísticas completas'),
+        tr('Mejor posición en el listado'),
+        tr('Validación con código QR'),
       ],
     ),
     'state': (
-      'Estado',
-      'Todo tu estado',
+      tr('Estado'),
+      tr('Todo tu estado'),
       [
-        'Avisos en todo tu estado',
-        'Promociones ilimitadas',
-        'Estadísticas completas',
-        'Primer lugar en el listado',
-        'Asesor dedicado',
+        tr('Avisos en todo tu estado'),
+        tr('Promociones ilimitadas'),
+        tr('Estadísticas completas'),
+        tr('Primer lugar en el listado'),
+        tr('Asesor dedicado'),
       ],
     ),
   };
@@ -83,15 +84,15 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
       final ok = res is Map && res['success'] == true;
       if (!ok) {
         final msg = res is Map ? res['error']?.toString() : null;
-        throw Exception(msg ?? 'No se pudo cambiar el plan');
+        throw Exception(msg ?? tr('No se pudo cambiar el plan'));
       }
       ref.invalidate(myBusinessProvider);
       ref.invalidate(myBusinessesProvider);
-      messenger.showSnackBar(SnackBar(content: Text('¡Listo! Ya tienes el plan ${_plans[tier]!.$1}.')));
+      messenger.showSnackBar(SnackBar(content: Text(tr('¡Listo! Ya tienes el plan {0}.', [_plans[tier]!.$1]))));
     } catch (e) {
       final text = e.toString().replaceFirst('Exception: ', '');
       messenger.showSnackBar(SnackBar(
-        content: Text(text.contains('TimeoutException') ? 'Checa tu conexión y vuelve a intentar' : text),
+        content: Text(text.contains('TimeoutException') ? tr('Checa tu conexión y vuelve a intentar') : text),
       ));
     } finally {
       if (mounted) setState(() => _saving = null);
@@ -106,7 +107,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     final (name, reach, features) = _plans[tier] ?? _plans['free']!;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Tu plan')),
+      appBar: AppBar(title: Text(tr('Tu plan'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
@@ -123,7 +124,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('PLAN ACTUAL',
+                Text(tr('PLAN ACTUAL'),
                     style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.75),
                         fontSize: 11,
@@ -134,7 +135,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                     style: const TextStyle(
                         fontFamily: 'Jakarta', color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 4),
-                Text('Alcance: $reach',
+                Text(tr('Alcance: {0}', [reach]),
                     style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
               ],
             ),
@@ -144,18 +145,18 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(color: AppTheme.accentSoft, borderRadius: BorderRadius.circular(16)),
-              child: const Text.rich(
+              child: Text.rich(
                 TextSpan(children: [
                   TextSpan(
-                      text: 'Oferta de lanzamiento: todos los planes son gratis. ',
+                      text: tr('Oferta de lanzamiento: todos los planes son gratis. '),
                       style: TextStyle(fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
-                  TextSpan(text: 'Elige hasta dónde llegan tus avisos. Lo cambias cuando quieras.'),
+                  TextSpan(text: tr('Elige hasta dónde llegan tus avisos. Lo cambias cuando quieras.')),
                 ]),
                 style: TextStyle(fontSize: 14, height: 1.45, color: AppTheme.textSecondary),
               ),
             ),
             const SizedBox(height: 24),
-            const Text('Elige tu plan', style: TextStyle(fontFamily: 'Jakarta', fontSize: 18, fontWeight: FontWeight.w700)),
+            Text(tr('Elige tu plan'), style: TextStyle(fontFamily: 'Jakarta', fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 12),
             for (final t in _order)
               Padding(
@@ -176,9 +177,8 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
             _FeatureList(features: features),
           ],
           const SizedBox(height: 20),
-          const Text(
-            'El alcance es la distancia desde tu negocio a la que las personas reciben el aviso de tus '
-            'ofertas. Se aplica a todas tus promociones activas.',
+          Text(
+            tr('El alcance es la distancia desde tu negocio a la que las personas reciben el aviso de tus ofertas. Se aplica a todas tus promociones activas.'),
             style: TextStyle(color: AppTheme.textSecondary, fontSize: 13, height: 1.45),
           ),
         ],
@@ -247,7 +247,7 @@ class _PlanOption extends StatelessWidget {
                         style: const TextStyle(
                             fontFamily: 'Jakarta', fontSize: 17, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
                     const SizedBox(height: 2),
-                    Text('$reach · Gratis',
+                    Text(tr('{0} · Gratis', [reach]),
                         style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.accentDeep)),
                   ],
                 ),
@@ -256,7 +256,7 @@ class _PlanOption extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                   decoration: BoxDecoration(color: AppTheme.accentSoft, borderRadius: BorderRadius.circular(999)),
-                  child: const Text('Tu plan',
+                  child: Text(tr('Tu plan'),
                       style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppTheme.accentDeep)),
                 )
               else
@@ -271,7 +271,7 @@ class _PlanOption extends StatelessWidget {
                     child: saving
                         ? const SizedBox(
                             width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
-                        : const Text('Elegir'),
+                        : Text(tr('Elegir')),
                   ),
                 ),
             ],

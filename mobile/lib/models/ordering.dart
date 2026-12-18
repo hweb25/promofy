@@ -1,16 +1,24 @@
+import 'package:promofy/config/i18n.dart';
 // Pickup, delivery and appointments (database migration 020).
 
 double? _d(Object? v) => v == null ? null : (v as num).toDouble();
 DateTime? _t(Object? v) => v == null ? null : DateTime.parse(v.toString()).toLocal();
 
-/// "$120", "$45.50", "3,80 €".
+/// Currency of a country: Morocco → MAD, Spain/France → EUR, else MXN.
+String currencyFor(String? country) => switch (country) {
+      'MA' => 'MAD',
+      'ES' || 'FR' => 'EUR',
+      _ => 'MXN',
+    };
+
+/// "$120", "$45.50", "3,80 €", "45 DH".
 String formatMoney(num? v, String currency) {
   if (v == null) return '';
   final x = v.toDouble();
   final whole = x == x.roundToDouble();
-  if (currency == 'EUR') {
+  if (currency == 'EUR' || currency == 'MAD') {
     final n = whole ? x.round().toString() : x.toStringAsFixed(2).replaceAll('.', ',');
-    return '$n €';
+    return currency == 'EUR' ? '$n €' : '$n DH';
   }
   return whole ? '\$${x.round()}' : '\$${x.toStringAsFixed(2)}';
 }
@@ -43,8 +51,7 @@ class Fulfillment {
     this.autoConfirm = false,
   });
 
-  static const columns = 'offers_pickup, offers_delivery, offers_appointments, orders_paused, delivery_radius_km, '
-      'delivery_fee, delivery_min_order, pickup_minutes, delivery_minutes, payment_methods, auto_confirm_appointments';
+  static final columns = 'offers_pickup, offers_delivery, offers_appointments, orders_paused, delivery_radius_km, delivery_fee, delivery_min_order, pickup_minutes, delivery_minutes, payment_methods, auto_confirm_appointments';
 
   factory Fulfillment.fromJson(Map<String, dynamic> j) => Fulfillment(
         pickup: j['offers_pickup'] == true,
@@ -64,7 +71,7 @@ class Fulfillment {
   bool get any => pickup || delivery || appointments;
 }
 
-const paymentLabels = {'cash': 'Efectivo', 'card': 'Tarjeta', 'transfer': 'Transferencia'};
+final paymentLabels = {'cash': tr('Efectivo'), 'card': tr('Tarjeta'), 'transfer': tr('Transferencia')};
 
 /// Server-side totals for a cart (quote_order).
 class OrderQuote {
@@ -194,7 +201,7 @@ class CustomerOrder {
     this.completedAt,
   });
 
-  static const select = '*, businesses(name, logo_url, phone)';
+  static final select = '*, businesses(name, logo_url, phone)';
 
   /// [old] keeps the business fields when a realtime update (orders row only) arrives.
   factory CustomerOrder.fromJson(Map<String, dynamic> j, {CustomerOrder? old}) {
@@ -236,16 +243,16 @@ class CustomerOrder {
   bool get cancellable => status == 'pending';
   int get itemCount => items.fold(0, (a, l) => a + l.qty);
 
-  String get modeLabel => delivery ? 'A domicilio' : 'Para recoger';
+  String get modeLabel => delivery ? tr('A domicilio') : tr('Para recoger');
 
   String get statusLabel => switch (status) {
-        'pending' => 'Esperando al negocio',
-        'accepted' => 'Preparando tu pedido',
-        'ready' => delivery ? 'Listo, sale en un momento' : 'Listo para recoger',
-        'on_the_way' => 'En camino',
-        'completed' => delivery ? 'Entregado' : 'Recogido',
-        'rejected' => 'Rechazado',
-        'cancelled' => 'Cancelado',
+        'pending' => tr('Esperando al negocio'),
+        'accepted' => tr('Preparando tu pedido'),
+        'ready' => delivery ? tr('Listo, sale en un momento') : tr('Listo para recoger'),
+        'on_the_way' => tr('En camino'),
+        'completed' => delivery ? tr('Entregado') : tr('Recogido'),
+        'rejected' => tr('Rechazado'),
+        'cancelled' => tr('Cancelado'),
         _ => status,
       };
 }
@@ -296,7 +303,7 @@ class CustomerAppointment {
     required this.createdAt,
   });
 
-  static const select = '*, businesses(name, logo_url, phone, address_line1, city)';
+  static final select = '*, businesses(name, logo_url, phone, address_line1, city)';
 
   factory CustomerAppointment.fromJson(Map<String, dynamic> j, {CustomerAppointment? old}) {
     final b = j['businesses'] as Map<String, dynamic>?;
@@ -329,12 +336,12 @@ class CustomerAppointment {
   bool get cancellable => upcoming && startsAt.isAfter(DateTime.now());
 
   String get statusLabel => switch (status) {
-        'requested' => 'Esperando confirmación',
-        'confirmed' => 'Confirmada',
-        'completed' => 'Atendida',
-        'no_show' => 'No asististe',
-        'declined' => 'No disponible',
-        'cancelled' => 'Cancelada',
+        'requested' => tr('Esperando confirmación'),
+        'confirmed' => tr('Confirmada'),
+        'completed' => tr('Atendida'),
+        'no_show' => tr('No asististe'),
+        'declined' => tr('No disponible'),
+        'cancelled' => tr('Cancelada'),
         _ => status,
       };
 }

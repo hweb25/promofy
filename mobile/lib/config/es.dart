@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'i18n.dart';
 
-/// Spanish labels shared across the app (categories, cities, distances).
+/// Labels shared across the app (categories, cities, distances), written in
+/// Spanish and shown in the app's language through tr().
 class Es {
   Es._();
 
@@ -33,41 +35,41 @@ class Es {
   ];
 
   /// Groups for pickers (business form, interests).
-  static const categoryGroups = <(String, List<String>)>[
-    ('Comida y bebida', ['restaurant', 'cafe', 'bar', 'bakery', 'pastry', 'ice_cream', 'food_truck']),
-    ('Súper y tiendas', ['supermarket', 'grocery', 'pharmacy']),
-    ('Salud y belleza', ['spa', 'massage', 'beauty', 'chiropractor', 'dentist', 'gym']),
-    ('Moda y compras', ['womens_fashion', 'mens_fashion', 'perfumery', 'retail']),
-    ('Ocio', ['attraction', 'hotel', 'other']),
+  static List<(String, List<String>)> get categoryGroups => [
+    (tr('Comida y bebida'), ['restaurant', 'cafe', 'bar', 'bakery', 'pastry', 'ice_cream', 'food_truck']),
+    (tr('Súper y tiendas'), ['supermarket', 'grocery', 'pharmacy']),
+    (tr('Salud y belleza'), ['spa', 'massage', 'beauty', 'chiropractor', 'dentist', 'gym']),
+    (tr('Moda y compras'), ['womens_fashion', 'mens_fashion', 'perfumery', 'retail']),
+    (tr('Ocio'), ['attraction', 'hotel', 'other']),
   ];
 
   /// Plural labels ("Cafeterías"), in display order.
-  static final categories = <String, String>{for (final c in _cats) c.$1: c.$3};
+  static Map<String, String> get categories => {for (final c in _cats) c.$1: tr(c.$3)};
 
   static final categoryIcons = <String, IconData>{for (final c in _cats) c.$1: c.$5};
 
   /// Short label for chips ("Café", "Súper").
   static String categoryShort(String c) =>
-      _cats.firstWhere((x) => x.$1 == c, orElse: () => (c, c, c, c, Icons.storefront_rounded)).$4;
+      tr(_cats.firstWhere((x) => x.$1 == c, orElse: () => (c, c, c, c, Icons.storefront_rounded)).$4);
 
   /// Singular label for one business ("Restaurante", "Cafetería"…).
   static String category(String? c) {
     if (c == null || c.isEmpty) return '';
     for (final x in _cats) {
-      if (x.$1 == c) return x.$2;
+      if (x.$1 == c) return tr(x.$2);
     }
-    return 'Negocio';
+    return tr('Negocio');
   }
 
-  static const days = <String, String>{
-    'monday': 'Lun',
-    'tuesday': 'Mar',
-    'wednesday': 'Mié',
-    'thursday': 'Jue',
-    'friday': 'Vie',
-    'saturday': 'Sáb',
-    'sunday': 'Dom',
-  };
+  static Map<String, String> get days => {
+        'monday': tr('Lun'),
+        'tuesday': tr('Mar'),
+        'wednesday': tr('Mié'),
+        'thursday': tr('Jue'),
+        'friday': tr('Vie'),
+        'saturday': tr('Sáb'),
+        'sunday': tr('Dom'),
+      };
 
   static String distance(double? meters) {
     if (meters == null) return '';
@@ -81,10 +83,18 @@ class City {
   final String state;
   final double lat;
   final double lng;
-  final String country; // MX, ES, FR
-  const City(this.name, this.state, this.lat, this.lng, [this.country = 'MX']);
+  final String country; // MX, ES, FR, MA
+  /// How far around it to look for deals when the phone is elsewhere: a whole
+  /// city, or a few streets for a neighbourhood (Maârif, CFC…).
+  final int radiusMeters;
+  const City(this.name, this.state, this.lat, this.lng, [this.country = 'MX', this.radiusMeters = 20000]);
 
-  String get countryName => switch (country) { 'ES' => 'España', 'FR' => 'Francia', _ => 'México' };
+  String get countryName => switch (country) {
+        'ES' => tr('España'),
+        'FR' => tr('Francia'),
+        'MA' => tr('Marruecos'),
+        _ => tr('México'),
+      };
 }
 
 const mexicanCities = <City>[
@@ -113,7 +123,31 @@ const europeanCities = <City>[
   City('Perpiñán', 'Occitania', 42.6887, 2.8948, 'FR'),
 ];
 
-const allCities = <City>[...mexicanCities, ...europeanCities];
+/// Morocco: the main cities.
+const moroccanCities = <City>[
+  City('Casablanca', 'Casablanca-Settat', 33.5731, -7.5898, 'MA'),
+  City('Rabat', 'Rabat-Salé-Kénitra', 34.0209, -6.8416, 'MA'),
+  City('Marrakech', 'Marrakech-Safi', 31.6295, -7.9811, 'MA'),
+  City('Tanger', 'Tanger-Tétouan-Al Hoceïma', 35.7595, -5.8340, 'MA'),
+  City('Fès', 'Fès-Meknès', 34.0181, -5.0078, 'MA'),
+  City('Meknès', 'Fès-Meknès', 33.8935, -5.5473, 'MA'),
+  City('Agadir', 'Souss-Massa', 30.4278, -9.5981, 'MA'),
+  City('Tétouan', 'Tanger-Tétouan-Al Hoceïma', 35.5785, -5.3684, 'MA'),
+  City('Kénitra', 'Rabat-Salé-Kénitra', 34.2610, -6.5802, 'MA'),
+  City('El Jadida', 'Casablanca-Settat', 33.2316, -8.5007, 'MA'),
+  City('Oujda', "L'Oriental", 34.6814, -1.9086, 'MA'),
+  City('Essaouira', 'Marrakech-Safi', 31.5085, -9.7595, 'MA'),
+];
+
+/// Casablanca neighbourhoods: deals a few streets around, not the whole city.
+const casablancaZones = <City>[
+  City('Casablanca Finance City (CFC)', 'Casablanca', 33.5660, -7.6620, 'MA', 2500),
+  City('Maârif', 'Casablanca', 33.5822, -7.6368, 'MA', 2500),
+  City('Bourgogne', 'Casablanca', 33.5985, -7.6395, 'MA', 2500),
+  City('Avenue Tantan', 'Casablanca', 33.5735, -7.6280, 'MA', 2500),
+];
+
+const allCities = <City>[...mexicanCities, ...europeanCities, ...moroccanCities, ...casablancaZones];
 
 City? cityByName(String? name) {
   for (final c in allCities) {

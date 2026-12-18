@@ -1,6 +1,8 @@
+import 'package:intl/intl.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../config/theme.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Soft, airy UI kit: white sheets, ink-black actions, Promofy-blue highlights.
 /// Type: Plus Jakarta Sans, with Instrument Serif italic for greetings.
@@ -386,7 +388,15 @@ class DayBars extends StatelessWidget {
   final int highlight;
   const DayBars({super.key, required this.values, required this.highlight});
 
-  static const _days = ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'];
+  /// Two-letter weekday names, Monday first ("lu ma mi…", "mo tu we…").
+  static List<String> get _days => appLang == AppLang.es
+      ? const ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do']
+      : [
+          for (var i = 0; i < 7; i++)
+            appLang == AppLang.ar
+                ? DateFormat('EEEEE', dateLocale).format(DateTime(2024, 1, 1 + i))
+                : DateFormat('E', dateLocale).format(DateTime(2024, 1, 1 + i)).substring(0, 2).toLowerCase()
+        ];
 
   @override
   Widget build(BuildContext context) {

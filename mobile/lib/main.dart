@@ -2,8 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:intl/date_symbol_data_local.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -14,8 +12,10 @@ import 'services/supabase_service.dart';
 import 'services/notification_service.dart';
 import 'providers/prefs_provider.dart';
 import 'services/proximity_service.dart';
+import 'services/deal_alerts.dart';
 import 'services/welcome_gate.dart';
 import 'services/app_mode.dart';
+import 'package:promofy/config/i18n.dart';
 
 // Background message handler - must be top-level function
 @pragma('vm:entry-point')
@@ -36,9 +36,8 @@ void main() async {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
 
-    // Dates in Spanish everywhere ("12 dic", "lunes"…).
-    await initializeDateFormatting('es');
-    Intl.defaultLocale = 'es';
+    // The saved language (or the phone's on first launch). Dates follow it.
+    await initAppLang();
 
     // Lock orientation
     await SystemChrome.setPreferredOrientations([
@@ -86,6 +85,9 @@ void main() async {
 
     runApp(const ProviderScope(child: PromofyApp()));
 
+    // Hourly check for new nearby deals while the app is closed (Android).
+    unawaited(scheduleDealAlerts());
+
     // Initialize notifications AFTER app is running (non-blocking)
     try {
       final notificationService = NotificationService();
@@ -107,13 +109,45 @@ void main() async {
   });
 }
 
-class PromofyApp extends ConsumerWidget {
+class PromofyApp extends ConsumerStatefulWidget {
   const PromofyApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PromofyApp> createState() => _PromofyAppState();
+}
+
+class _PromofyAppState extends ConsumerState<PromofyApp> {
+  @override
+  void initState() {
+    super.initState();
+    appLangNotifier.addListener(_onLang);
+  }
+
+  @override
+  void dispose() {
+    appLangNotifier.removeListener(_onLang);
+    super.dispose();
+  }
+
+  /// A new language redraws every screen in place (texts come from tr(), not
+  /// from inherited widgets), so nobody loses what they were typing.
+  void _onLang() {
+    setState(() {});
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      void mark(Element e) {
+        e.markNeedsBuild();
+        e.visitChildren(mark);
+      }
+
+      if (mounted) (context as Element).visitChildren(mark);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     NotificationService.router = router;
+    final lang = appLang;
 
     return MaterialApp.router(
       title: 'Promofy',
@@ -122,8 +156,8 @@ class PromofyApp extends ConsumerWidget {
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.light,
       routerConfig: router,
-      locale: const Locale('es', 'MX'),
-      supportedLocales: const [Locale('es', 'MX'), Locale('es')],
+      locale: lang.locale,
+      supportedLocales: const [Locale('es', 'MX'), Locale('es'), Locale('en'), Locale('fr'), Locale('ar')],
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

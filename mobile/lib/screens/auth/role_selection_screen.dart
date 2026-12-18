@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../config/theme.dart';
 import '../../providers/auth_provider.dart';
+import 'package:promofy/config/i18n.dart';
 
 class RoleSelectionScreen extends ConsumerWidget {
   const RoleSelectionScreen({super.key});
@@ -17,8 +18,8 @@ class RoleSelectionScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 60),
-              const Text(
-                '¿Cómo vas a usar\nPromofy?',
+              Text(
+                tr('¿Cómo vas a usar\nPromofy?'),
                 style: TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
@@ -27,8 +28,8 @@ class RoleSelectionScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Puedes cambiarlo cuando quieras',
+              Text(
+                tr('Puedes cambiarlo cuando quieras'),
                 style: TextStyle(fontSize: 16, color: AppTheme.textSecondary),
               ),
               const SizedBox(height: 48),
@@ -36,8 +37,8 @@ class RoleSelectionScreen extends ConsumerWidget {
               // Consumer Card
               _RoleCard(
                 icon: Icons.shopping_bag_rounded,
-                title: 'Soy cliente',
-                description: 'Encuentra ofertas chidas, recibe avisos y ahorra lana cerca de ti.',
+                title: tr('Soy cliente'),
+                description: tr('Encuentra ofertas chidas, recibe avisos y ahorra lana cerca de ti.'),
                 color: AppTheme.primaryColor,
                 onTap: () async {
                   final authService = ref.read(authServiceProvider);
@@ -50,8 +51,8 @@ class RoleSelectionScreen extends ConsumerWidget {
               // Business Card
               _RoleCard(
                 icon: Icons.store_rounded,
-                title: 'Tengo un negocio',
-                description: 'Publica promociones, atrae clientela y haz crecer tu negocio.',
+                title: tr('Tengo un negocio'),
+                description: tr('Publica promociones, atrae clientela y haz crecer tu negocio.'),
                 color: AppTheme.secondaryColor,
                 onTap: () async {
                   final authService = ref.read(authServiceProvider);

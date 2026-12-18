@@ -5,6 +5,7 @@ import '../../config/theme.dart';
 import '../../services/app_mode.dart';
 import '../../widgets/soft_ui.dart';
 import '../../widgets/effects.dart';
+import 'package:promofy/config/i18n.dart';
 
 class BusinessShell extends StatelessWidget {
   final Widget child;
@@ -30,26 +31,26 @@ class BusinessShell extends StatelessWidget {
               children: [
                 _NavItem(
                   icon: Icons.dashboard_rounded,
-                  label: 'Inicio',
+                  label: tr('Inicio'),
                   isSelected: location == '/business',
                   onTap: () => context.go('/business'),
                 ),
                 _NavItem(
                   icon: Icons.bar_chart_rounded,
-                  label: 'Estadísticas',
+                  label: tr('Estadísticas'),
                   isSelected: location == '/business/analytics',
                   onTap: () => context.go('/business/analytics'),
                 ),
                 _NavItem(
                   icon: Icons.qr_code_scanner_rounded,
-                  label: 'Escanear',
+                  label: tr('Escanear'),
                   isSelected: location == '/business/scanner',
                   onTap: () => context.go('/business/scanner'),
                   isHighlighted: true,
                 ),
                 _NavItem(
                   icon: Icons.store_rounded,
-                  label: 'Perfil',
+                  label: tr('Perfil'),
                   isSelected: location == '/business/profile',
                   onTap: () => context.go('/business/profile'),
                 ),

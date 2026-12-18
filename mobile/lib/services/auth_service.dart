@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config/app_config.dart';
 import 'supabase_service.dart';
+import 'package:promofy/config/i18n.dart';
 
 class AuthService {
   final _auth = SupabaseService.auth;
@@ -140,30 +141,30 @@ class AuthService {
 String authErrorEs(Object e) {
   final m = (e is AuthException ? e.message : e.toString()).toLowerCase();
   if (m.contains('email not confirmed')) {
-    return 'Confirma tu correo antes de entrar: escribe el código o abre el enlace que te enviamos (revisa también spam).';
+    return tr('Confirma tu correo antes de entrar: escribe el código o abre el enlace que te enviamos (revisa también spam).');
   }
   if (m.contains('token has expired') || m.contains('otp_expired') || (m.contains('token') && m.contains('invalid'))) {
-    return 'Ese código no es correcto o ya caducó. Revisa el último correo o pide otro.';
+    return tr('Ese código no es correcto o ya caducó. Revisa el último correo o pide otro.');
   }
-  if (m.contains('invalid login credentials')) return 'Correo o contraseña incorrectos. Vuelve a intentarlo.';
+  if (m.contains('invalid login credentials')) return tr('Correo o contraseña incorrectos. Vuelve a intentarlo.');
   if (m.contains('different from the old password') || m.contains('same_password')) {
-    return 'Elige una contraseña distinta a la que tenías.';
+    return tr('Elige una contraseña distinta a la que tenías.');
   }
   if (m.contains('already registered') || m.contains('already been registered') || m.contains('user already exists')) {
-    return 'Ya existe una cuenta con este correo. Inicia sesión.';
+    return tr('Ya existe una cuenta con este correo. Inicia sesión.');
   }
   if (m.contains('sending') && m.contains('email')) {
-    return 'No pudimos mandarte el correo de confirmación. Intenta más tarde.';
+    return tr('No pudimos mandarte el correo de confirmación. Intenta más tarde.');
   }
   if (m.contains('rate limit') || m.contains('too many') || m.contains('security purposes')) {
-    return 'Muchos intentos seguidos. Espérate un minuto y vuelve a intentar.';
+    return tr('Muchos intentos seguidos. Espérate un minuto y vuelve a intentar.');
   }
   if (m.contains('password') && (m.contains('6') || m.contains('weak') || m.contains('short'))) {
-    return 'La contraseña debe tener al menos 6 caracteres.';
+    return tr('La contraseña debe tener al menos 6 caracteres.');
   }
-  if (m.contains('invalid') && m.contains('email')) return 'Ese correo no parece válido.';
+  if (m.contains('invalid') && m.contains('email')) return tr('Ese correo no parece válido.');
   if (m.contains('socket') || m.contains('network') || m.contains('failed host') || m.contains('timed out')) {
-    return 'Sin conexión. Checa tu internet y vuelve a intentar.';
+    return tr('Sin conexión. Checa tu internet y vuelve a intentar.');
   }
-  return 'Uy, algo falló. Vuelve a intentarlo.';
+  return tr('Uy, algo falló. Vuelve a intentarlo.');
 }

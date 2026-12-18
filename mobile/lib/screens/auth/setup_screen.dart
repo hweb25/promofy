@@ -3,11 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:geolocator/geolocator.dart';
 import '../../services/supabase_service.dart';
 import '../../config/es.dart';
 import '../../providers/prefs_provider.dart';
 import '../../providers/promotion_provider.dart';
 import '../../widgets/soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Two quick steps after sign-up: choose your city, then what you like.
 /// The home, map and alerts then only show deals that match.
@@ -26,6 +28,49 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   final Set<String> _interests = {};
   String _query = '';
   bool _saving = false;
+  bool _locating = false;
+
+  void _pick(City c) {
+    HapticFeedback.selectionClick();
+    setState(() => _city = c.name);
+    // Casablanca → French, Mexico/Spain → Spanish (unless chosen by hand).
+    followZoneLang(c.country);
+  }
+
+  /// Picks the closest city or neighbourhood to the phone.
+  Future<void> _useLocation() async {
+    setState(() => _locating = true);
+    final pos = await ref.read(locationServiceProvider).getCurrentPosition();
+    if (!mounted) return;
+    setState(() => _locating = false);
+    if (pos == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(tr('Activa tu ubicación para encontrar tu zona.'), style: const TextStyle(fontFamily: 'Jakarta')),
+      ));
+      return;
+    }
+    // Inside a neighbourhood (Maârif, CFC…) → that one; else the nearest city.
+    City? zone, city;
+    var zoneD = double.infinity, cityD = double.infinity;
+    for (final c in allCities) {
+      final d = Geolocator.distanceBetween(pos.latitude, pos.longitude, c.lat, c.lng);
+      if (c.radiusMeters < 20000) {
+        if (d <= c.radiusMeters && d < zoneD) (zone, zoneD) = (c, d);
+      } else if (d < cityD) {
+        (city, cityD) = (c, d);
+      }
+    }
+    final best = zone ?? (cityD <= 80000 ? city : null);
+    if (best == null) {
+      followZoneLang(countryAt(pos.latitude, pos.longitude));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(tr('Aún no llegamos a tu zona. Elige la ciudad más cercana.'),
+            style: const TextStyle(fontFamily: 'Jakarta')),
+      ));
+      return;
+    }
+    _pick(best);
+  }
 
   @override
   void initState() {
@@ -42,8 +87,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     if (SupabaseService.auth.currentSession == null) {
       await saveUserPrefs(city: _city!, interests: _interests.toList());
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('¡Listo! Inicia sesión para ver tus ofertas.', style: TextStyle(fontFamily: 'Jakarta')),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(tr('¡Listo! Inicia sesión para ver tus ofertas.'), style: TextStyle(fontFamily: 'Jakarta')),
         behavior: SnackBarBehavior.floating,
       ));
       context.go('/auth/login');
@@ -75,8 +120,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         }
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('No se pudo guardar. Vuelve a intentarlo.', style: TextStyle(fontFamily: 'Jakarta')),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(tr('No se pudo guardar. Vuelve a intentarlo.'), style: TextStyle(fontFamily: 'Jakarta')),
         behavior: SnackBarBehavior.floating,
       ));
     } finally {
@@ -142,7 +187,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(_step == 0 ? '¿En qué ciudad\nestás?' : '¿Qué se te\nantoja?',
+                        Text(_step == 0 ? tr('¿En qué ciudad\nestás?') : tr('¿Qué se te\nantoja?'),
                             style: const TextStyle(
                                 fontFamily: 'Jakarta',
                                 fontSize: 32,
@@ -153,8 +198,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                         const SizedBox(height: 8),
                         Text(
                             _step == 0
-                                ? 'Te enseñamos las ofertas de tu ciudad.'
-                                : 'Escoge uno o varios. Solo te enseñamos y te avisamos de lo que elijas.',
+                                ? tr('Te enseñamos las ofertas de tu ciudad.')
+                                : tr('Escoge uno o varios. Solo te enseñamos y te avisamos de lo que elijas.'),
                             style: TextStyle(
                                 fontFamily: 'Jakarta', fontSize: 14, color: Colors.white.withOpacity(0.78))),
                       ],
@@ -210,8 +255,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                                           child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
                                       : Text(
                                           _step == 0
-                                              ? 'Continuar'
-                                              : (widget.editing ? 'Guardar' : '¡Órale, a ver ofertas!'),
+                                              ? tr('Continuar')
+                                              : (widget.editing ? tr('Guardar') : tr('¡Órale, a ver ofertas!')),
                                           style: const TextStyle(
                                               fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w600)),
                                 ),
@@ -249,7 +294,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             onChanged: (v) => setState(() => _query = v),
             style: const TextStyle(fontFamily: 'Jakarta', fontSize: 15),
             decoration: InputDecoration(
-              hintText: 'Buscar ciudad',
+              hintText: tr('Buscar ciudad'),
               prefixIcon: const Icon(Icons.search_rounded, color: Soft.brand),
               filled: true,
               fillColor: Soft.grey,
@@ -261,7 +306,22 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              onPressed: _locating ? null : _useLocation,
+              style: TextButton.styleFrom(foregroundColor: Soft.brand),
+              icon: _locating
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.my_location_rounded, size: 18),
+              label: Text(tr('Usar mi ubicación'),
+                  style: const TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
         Expanded(
           child: ListView.builder(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
@@ -276,10 +336,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                   borderRadius: BorderRadius.circular(20),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(20),
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      setState(() => _city = c.name);
-                    },
+                    onTap: () => _pick(c),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       child: Row(
@@ -334,7 +391,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     final leftover = Es.categories.keys.where((k) => !grouped.contains(k)).toList();
     final groups = [
       for (final g in Es.categoryGroups) (g.$1, g.$2),
-      if (leftover.isNotEmpty) ('Más', leftover),
+      if (leftover.isNotEmpty) (tr('Más'), leftover),
     ];
     return ListView(
       key: const ValueKey('interests'),
@@ -377,7 +434,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            child: Text(all ? 'Quitar' : 'Todas',
+            child: Text(all ? tr('Quitar') : tr('Todas'),
                 style: const TextStyle(
                     fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w600, color: Soft.brand)),
           ),
@@ -387,7 +444,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   }
 
   // Shorter names for the longest categories, so more chips fit per row.
-  static const _shortLabels = {'pastry': 'Pastelerías', 'ice_cream': 'Heladerías', 'grocery': 'Abarrotes'};
+  static Map<String, String> get _shortLabels => {'pastry': tr('Pastelerías'), 'ice_cream': tr('Heladerías'), 'grocery': tr('Abarrotes')};
 
   Widget _interestChip(String k) {
     final on = _interests.contains(k);

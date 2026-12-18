@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../config/theme.dart';
 import '../../services/app_mode.dart';
 import '../../widgets/soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 class ConsumerShell extends StatelessWidget {
   final Widget child;
@@ -23,24 +24,24 @@ class ConsumerShell extends StatelessWidget {
 class _FloatingNavBar extends StatelessWidget {
   const _FloatingNavBar();
 
-  static const _items = [
-    _NavItemData(icon: Icons.home_rounded, outlinedIcon: Icons.home_outlined, label: 'Inicio', route: '/consumer'),
+  static List<_NavItemData> get _items => [
+    _NavItemData(icon: Icons.home_rounded, outlinedIcon: Icons.home_outlined, label: tr('Inicio'), route: '/consumer'),
     _NavItemData(
-        icon: Icons.explore_rounded, outlinedIcon: Icons.explore_outlined, label: 'Explorar', route: '/consumer/map'),
+        icon: Icons.explore_rounded, outlinedIcon: Icons.explore_outlined, label: tr('Explorar'), route: '/consumer/map'),
     _NavItemData(
         icon: Icons.local_offer_rounded,
         outlinedIcon: Icons.local_offer_outlined,
-        label: 'Ofertas',
+        label: tr('Ofertas'),
         route: '/consumer/promotions'),
     _NavItemData(
         icon: Icons.confirmation_number_rounded,
         outlinedIcon: Icons.confirmation_number_outlined,
-        label: 'Cupones',
+        label: tr('Cupones'),
         route: '/consumer/coupons'),
     _NavItemData(
         icon: Icons.person_rounded,
         outlinedIcon: Icons.person_outline_rounded,
-        label: 'Perfil',
+        label: tr('Perfil'),
         route: '/consumer/profile'),
   ];
 

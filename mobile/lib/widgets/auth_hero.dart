@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:video_player/video_player.dart';
 import '../config/theme.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Sign-in and sign-up layout: real food footage (the welcome video's clips)
 /// behind, with a white sheet holding the form.
@@ -67,10 +68,15 @@ class AuthScaffold extends StatelessWidget {
               ),
             ],
             Positioned.fill(child: isWide ? _wideLayout(context) : _phoneLayout(context)),
+            PositionedDirectional(
+              top: MediaQuery.paddingOf(context).top + 6,
+              end: 12,
+              child: const LanguageButton(light: true),
+            ),
             if (onBack != null)
-              Positioned(
+              PositionedDirectional(
                 top: MediaQuery.paddingOf(context).top + 6,
-                left: 12,
+                start: 12,
                 child: Material(
                   color: Colors.white.withOpacity(0.18),
                   shape: const CircleBorder(),
@@ -192,8 +198,8 @@ class AuthScaffold extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Padding(
-                          padding: EdgeInsets.fromLTRB(onBack != null ? 72 : 24, pad.top + 14, 24, 0),
-                          child: const Align(alignment: Alignment.centerLeft, child: _WhiteWordmark()),
+                          padding: EdgeInsetsDirectional.fromSTEB(onBack != null ? 72 : 24, pad.top + 14, 24, 0),
+                          child: const Align(alignment: AlignmentDirectional.centerStart, child: _WhiteWordmark()),
                         ),
                         // A soft dark band behind the headline keeps it
                         // readable on bright frames of the video.
@@ -266,8 +272,8 @@ class AuthScaffold extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Padding(
-                    padding: EdgeInsets.only(left: onBack != null ? 48 : 0),
-                    child: const Align(alignment: Alignment.centerLeft, child: _WhiteWordmark()),
+                    padding: EdgeInsetsDirectional.only(start: onBack != null ? 48 : 0),
+                    child: const Align(alignment: AlignmentDirectional.centerStart, child: _WhiteWordmark()),
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 20),

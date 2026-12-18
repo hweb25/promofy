@@ -15,6 +15,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/coupon_export.dart';
 import '../../services/coupon_wallet.dart';
 import '../../services/supabase_service.dart';
+import 'package:promofy/config/i18n.dart';
 
 class RedemptionScreen extends ConsumerStatefulWidget {
   final String redemptionId;
@@ -145,7 +146,7 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
       return Scaffold(
         backgroundColor: AppTheme.backgroundColor,
         appBar: AppBar(
-          title: const Text('Tu cupón'),
+          title: Text(tr('Tu cupón')),
           backgroundColor: AppTheme.surfaceColor,
           foregroundColor: AppTheme.textPrimary,
         ),
@@ -158,10 +159,10 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
                 children: [
                   const Icon(Icons.wifi_off_rounded, size: 52, color: AppTheme.textLight),
                   const SizedBox(height: 14),
-                  Text('No pudimos cargar tu cupón', style: Theme.of(context).textTheme.titleMedium),
+                  Text(tr('No pudimos cargar tu cupón'), style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Checa tu conexión y vuelve a intentar. Los cupones que ya abriste se quedan en "Mis cupones" y jalan sin internet.',
+                  Text(
+                    tr('Checa tu conexión y vuelve a intentar. Los cupones que ya abriste se quedan en "Mis cupones" y jalan sin internet.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary, height: 1.5),
                   ),
@@ -175,12 +176,12 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
                         _load();
                       },
                       icon: const Icon(Icons.refresh_rounded, size: 18),
-                      label: const Text('Reintentar'),
+                      label: Text(tr('Reintentar')),
                     ),
                   ),
                   TextButton(
                     onPressed: () => context.go('/consumer/coupons'),
-                    child: const Text('Ver mis cupones'),
+                    child: Text(tr('Ver mis cupones')),
                   ),
                 ],
               ),
@@ -195,7 +196,7 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
       return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
-          title: const Text('Tu cupón'),
+          title: Text(tr('Tu cupón')),
           backgroundColor: Colors.white,
           foregroundColor: AppTheme.textPrimary,
         ),
@@ -225,7 +226,7 @@ class _RedemptionScreenState extends ConsumerState<RedemptionScreen> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
       appBar: AppBar(
-        title: const Text('Usado'),
+        title: Text(tr('Usado')),
         backgroundColor: AppTheme.successColor,
         foregroundColor: Colors.white,
       ),
@@ -284,7 +285,7 @@ class _ActiveViewState extends State<_ActiveView> {
     switch (what) {
       case _Busy.image:
         err = await CouponExport.saveToGallery(widget.coupon);
-        if (err == null && mounted) _snack('¡Listo! Cupón guardado en tus fotos (álbum Promofy)', ok: true);
+        if (err == null && mounted) _snack(tr('¡Listo! Cupón guardado en tus fotos (álbum Promofy)'), ok: true);
         break;
       case _Busy.pdf:
         err = await CouponExport.sharePdf(widget.coupon, origin: _origin());
@@ -311,7 +312,7 @@ class _ActiveViewState extends State<_ActiveView> {
     final urgent = !isExpired && remaining.inMinutes < 5;
     final total = c.expiresAt.difference(c.claimedAt).inSeconds;
     final progress = isExpired ? 0.0 : (remaining.inSeconds / (total <= 0 ? 1800 : total)).clamp(0.0, 1.0);
-    final timeText = isExpired ? 'Venció' : (short ? 'Vence en $mm:$ss' : expiryLabel(c));
+    final timeText = isExpired ? tr('Venció') : (short ? tr('Vence en {0}:{1}', [mm, ss]) : expiryLabel(c));
     final timeColor = urgent || isExpired ? AppTheme.errorColor : AppTheme.textSecondary;
     final code = c.code.length == 8 ? '${c.code.substring(0, 4)} ${c.code.substring(4)}' : c.code;
 
@@ -325,19 +326,19 @@ class _ActiveViewState extends State<_ActiveView> {
               children: [
                 _SquareButton(
                   icon: Icons.chevron_left_rounded,
-                  tooltip: 'Atrás',
+                  tooltip: tr('Atrás'),
                   onTap: () => context.canPop() ? context.pop() : context.go('/consumer/coupons'),
                 ),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Tu cupón',
+                    tr('Tu cupón'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w600, color: _ink),
                   ),
                 ),
                 _SquareButton(
                   icon: Icons.confirmation_number_outlined,
-                  tooltip: 'Mis cupones',
+                  tooltip: tr('Mis cupones'),
                   onTap: () => context.go('/consumer/coupons'),
                 ),
               ],
@@ -369,7 +370,7 @@ class _ActiveViewState extends State<_ActiveView> {
                               Opacity(
                                 opacity: isExpired ? 0.15 : 1,
                                 child: Semantics(
-                                  label: 'Código QR del cupón',
+                                  label: tr('Código QR del cupón'),
                                   child: QrImageView(
                                     data: c.qrData,
                                     version: QrVersions.auto,
@@ -389,7 +390,7 @@ class _ActiveViewState extends State<_ActiveView> {
                                 onTap: () {
                                   Clipboard.setData(ClipboardData(text: c.code));
                                   HapticFeedback.selectionClick();
-                                  _snack('¡Código copiado!', ok: true);
+                                  _snack(tr('¡Código copiado!'), ok: true);
                                 },
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -421,7 +422,7 @@ class _ActiveViewState extends State<_ActiveView> {
                                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                                     PersonAvatar(name: widget.holderName, url: widget.holderPhoto, size: 28),
                                     const SizedBox(width: 8),
-                                    const Text('A nombre de ',
+                                    Text(tr('A nombre de '),
                                         style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
                                     Text(widget.holderName!,
                                         style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: _ink)),
@@ -479,8 +480,8 @@ class _ActiveViewState extends State<_ActiveView> {
                       Expanded(
                         child: Text(
                           isExpired
-                              ? 'Este cupón ya venció. Busca la oferta otra vez para sacar otro.'
-                              : 'Enseña este código en caja antes de pagar. El negocio lo escanea y te aplica el descuento.',
+                              ? tr('Este cupón ya venció. Busca la oferta otra vez para sacar otro.')
+                              : tr('Enseña este código en caja antes de pagar. El negocio lo escanea y te aplica el descuento.'),
                           style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, height: 1.5, color: AppTheme.textSecondary),
                         ),
                       ),
@@ -506,7 +507,7 @@ class _ActiveViewState extends State<_ActiveView> {
                         icon: _busy == _Busy.image
                             ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                             : const Icon(Icons.download_rounded, size: 20),
-                        label: const Text('Guardar en fotos'),
+                        label: Text(tr('Guardar en fotos')),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -524,7 +525,7 @@ class _ActiveViewState extends State<_ActiveView> {
                         Expanded(
                           child: _ActionButton(
                             icon: Icons.ios_share_rounded,
-                            label: 'Compartir',
+                            label: tr('Compartir'),
                             busy: _busy == _Busy.share,
                             onTap: () => _run(_Busy.share),
                           ),
@@ -543,13 +544,13 @@ class _ActiveViewState extends State<_ActiveView> {
                           elevation: 0,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
-                        child: const Text('Ver ofertas', style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600)),
+                        child: Text(tr('Ver ofertas'), style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600)),
                       ),
                     ),
                   const SizedBox(height: 6),
                   TextButton(
                     onPressed: () => context.go('/consumer/coupons'),
-                    child: const Text('Ver mis cupones',
+                    child: Text(tr('Ver mis cupones'),
                         style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600, color: Soft.ink)),
                   ),
                 ],
@@ -711,7 +712,7 @@ class _SavedStatus extends StatelessWidget {
         Icon(offline ? Icons.cloud_off_rounded : Icons.offline_pin_rounded, size: 14, color: color),
         const SizedBox(width: 4),
         Text(
-          offline ? 'Sin conexión' : 'Guardado',
+          offline ? tr('Sin conexión') : tr('Guardado'),
           style: TextStyle(fontFamily: 'Jakarta', fontSize: 11.5, fontWeight: FontWeight.w600, color: color),
         ),
       ],
@@ -846,8 +847,8 @@ class _SuccessView extends StatelessWidget {
                     )
                     .fadeIn(duration: 250.ms),
                 const SizedBox(height: 28),
-                const Text(
-                  '¡Ya quedó! Promo aplicada',
+                Text(
+                  tr('¡Ya quedó! Promo aplicada'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: 'Jakarta',
@@ -862,7 +863,7 @@ class _SuccessView extends StatelessWidget {
                     .slideY(begin: 0.3, end: 0, delay: 200.ms, duration: 400.ms),
                 const SizedBox(height: 8),
                 Text(
-                  '¡Que la disfrutes en $businessName!',
+                  tr('¡Que la disfrutes en {0}!', [businessName]),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontFamily: 'Jakarta',
@@ -873,8 +874,8 @@ class _SuccessView extends StatelessWidget {
                 ).animate().fadeIn(delay: 320.ms, duration: 400.ms),
                 if (savedLabel != null) ...[
                   const SizedBox(height: 22),
-                  const Text(
-                    'Ahorraste',
+                  Text(
+                    tr('Ahorraste'),
                     style: TextStyle(
                       fontFamily: 'Jakarta',
                       fontSize: 13,
@@ -933,7 +934,7 @@ class _SuccessView extends StatelessWidget {
                       const SizedBox(width: 14),
                       Flexible(
                         child: Text(
-                          'desbloqueado en\n$promoTitle',
+                          tr('desbloqueado en\n{0}', [promoTitle]),
                           style: const TextStyle(
                             fontFamily: 'Jakarta',
                             fontSize: 13,
@@ -959,8 +960,8 @@ class _SuccessView extends StatelessWidget {
                       backgroundColor: AppTheme.successColor,
                       foregroundColor: Colors.white,
                     ),
-                    child: const Text(
-                      'Listo',
+                    child: Text(
+                      tr('Listo'),
                       style: TextStyle(
                         fontFamily: 'Jakarta',
                         fontSize: 16,

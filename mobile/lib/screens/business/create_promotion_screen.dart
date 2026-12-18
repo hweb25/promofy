@@ -14,6 +14,7 @@ import '../../providers/insights_provider.dart';
 import '../../providers/promotion_provider.dart';
 import '../../widgets/business_ui.dart';
 import '../../widgets/effects.dart';
+import 'package:promofy/config/i18n.dart';
 
 const _kWeek = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
@@ -24,25 +25,25 @@ class _Template {
   const _Template(this.title, this.desc, this.type, this.value, {this.from, this.to, this.days});
 }
 
-const _templates = [
-  _Template('Happy hour 2x1', 'Dos bebidas por el precio de una, todas las tardes.', 'bogo', '',
+final _templates = [
+  _Template(tr('Happy hour 2x1'), tr('Dos bebidas por el precio de una, todas las tardes.'), 'bogo', '',
       from: TimeOfDay(hour: 17, minute: 0), to: TimeOfDay(hour: 19, minute: 0)),
-  _Template('20% en tu cuenta', 'Muestra esta oferta y obtén 20% de descuento en tu total.', 'percentage', '20'),
-  _Template('Postre gratis', 'Postre gratis con cualquier plato fuerte.', 'free_item', ''),
-  _Template('\$50 menos en tu comida', '\$50 de descuento en cualquier paquete de comida.', 'fixed', '5',
+  _Template(tr('20% en tu cuenta'), tr('Muestra esta oferta y obtén 20% de descuento en tu total.'), 'percentage', '20'),
+  _Template(tr('Postre gratis'), tr('Postre gratis con cualquier plato fuerte.'), 'free_item', ''),
+  _Template(tr('\$50 menos en tu comida'), tr('\$50 de descuento en cualquier paquete de comida.'), 'fixed', '5',
       from: TimeOfDay(hour: 12, minute: 0), to: TimeOfDay(hour: 16, minute: 0)),
-  _Template('Especial de fin de semana', '15% de descuento en todo, solo este fin de semana.', 'percentage', '15', days: ['saturday', 'sunday']),
-  _Template('3x2 en bebidas', 'Llévate tres bebidas y paga solo dos.', 'three_for_two', ''),
-  _Template('Regalo de cumpleaños', 'Postre gratis en la semana de tu cumpleaños.', 'birthday', ''),
+  _Template(tr('Especial de fin de semana'), tr('15% de descuento en todo, solo este fin de semana.'), 'percentage', '15', days: ['saturday', 'sunday']),
+  _Template(tr('3x2 en bebidas'), tr('Llévate tres bebidas y paga solo dos.'), 'three_for_two', ''),
+  _Template(tr('Regalo de cumpleaños'), tr('Postre gratis en la semana de tu cumpleaños.'), 'birthday', ''),
 ];
 
-const _offerKinds = [
-  ('percentage', '% desc.'),
-  ('fixed', '\$ desc.'),
+final _offerKinds = [
+  ('percentage', tr('% desc.')),
+  ('fixed', tr('\$ desc.')),
   ('bogo', '2x1'),
   ('three_for_two', '3x2'),
-  ('free_item', 'Gratis'),
-  ('birthday', 'Cumple'),
+  ('free_item', tr('Gratis')),
+  ('birthday', tr('Cumple')),
 ];
 
 /// Creates a promotion, or edits [initial] when given.
@@ -144,7 +145,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
       final url = await ref.read(insightsServiceProvider).uploadPromoImage(biz.id, bytes, ext, file.mimeType ?? 'image/jpeg');
       setState(() => _imageUrl = url);
     } catch (e) {
-      if (mounted) showPromofySnack(context, 'No se pudo subir la imagen', error: true);
+      if (mounted) showPromofySnack(context, tr('No se pudo subir la imagen'), error: true);
     } finally {
       if (mounted) setState(() => _uploading = false);
     }
@@ -157,14 +158,14 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
       HapticFeedback.selectionClick();
       return;
     }
-    if (!_end.isAfter(_start)) return showPromofySnack(context, 'La fecha de fin debe ser después de la de inicio', error: true);
-    if (_days.isEmpty) return showPromofySnack(context, 'Elige al menos un día', error: true);
-    if ((_from == null) != (_to == null)) return showPromofySnack(context, 'Pon hora de inicio y de fin, o ninguna', error: true);
+    if (!_end.isAfter(_start)) return showPromofySnack(context, tr('La fecha de fin debe ser después de la de inicio'), error: true);
+    if (_days.isEmpty) return showPromofySnack(context, tr('Elige al menos un día'), error: true);
+    if ((_from == null) != (_to == null)) return showPromofySnack(context, tr('Pon hora de inicio y de fin, o ninguna'), error: true);
 
     // Only approved businesses with an accepted contract can publish (migration 018).
     if (publish && !biz.isLive) {
       return showPromofySnack(
-          context, 'Tu negocio aún no está aprobado. Guárdala como borrador: podrás publicar cuando aprobemos tu solicitud.',
+          context, tr('Tu negocio aún no está aprobado. Guárdala como borrador: podrás publicar cuando aprobemos tu solicitud.'),
           error: true);
     }
 
@@ -174,7 +175,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
       final live = promos.where((p) => effectivePromoStatus(p) == 'active').length;
       final limit = AppConfig.tierPromotionLimits[biz.subscriptionTier] ?? 1;
       if (live >= limit) {
-        return showPromofySnack(context, 'Tu plan ${AppConfig.tierName(biz.subscriptionTier)} permite $limit promocion${limit == 1 ? '' : 'es'} activa${limit == 1 ? '' : 's'}. Guárdala como borrador o mejora tu plan.',
+        return showPromofySnack(context, tr('Tu plan {0} permite {1} promocion{2} activa{3}. Guárdala como borrador o mejora tu plan.', [AppConfig.tierName(biz.subscriptionTier), limit, limit == 1 ? '' : 'es', limit == 1 ? '' : 's']),
             error: true);
       }
     }
@@ -209,7 +210,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
       HapticFeedback.heavyImpact();
       ref.invalidate(businessPromotionsProvider(biz.id));
       if (!mounted) return;
-      showPromofySnack(context, publish ? (_editing ? 'Cambios publicados' : '¡Promoción publicada!') : 'Guardada como borrador');
+      showPromofySnack(context, publish ? (_editing ? tr('Cambios publicados') : tr('¡Promoción publicada!')) : tr('Guardada como borrador'));
       context.pop();
     } catch (e) {
       if (!mounted) return;
@@ -217,10 +218,10 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
       showPromofySnack(
           context,
           msg.contains('business_not_live') || msg.contains('aún no está aprobado')
-              ? 'Tu negocio aún no está aprobado. Guárdala como borrador: podrás publicar cuando aprobemos tu solicitud.'
+              ? tr('Tu negocio aún no está aprobado. Guárdala como borrador: podrás publicar cuando aprobemos tu solicitud.')
               : msg.contains('discount_type') || msg.contains('menu_item')
-                  ? 'Este tipo de oferta todavía no está activo. Intenta más tarde o elige otro.'
-                  : 'No se pudo guardar la promoción. Vuelve a intentarlo.',
+                  ? tr('Este tipo de oferta todavía no está activo. Intenta más tarde o elige otro.')
+                  : tr('No se pudo guardar la promoción. Vuelve a intentarlo.'),
           error: true);
     } finally {
       if (mounted) setState(() => _saving = null);
@@ -234,7 +235,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
-      appBar: AppBar(title: Text(_editing ? 'Editar promoción' : 'Nueva promoción')),
+      appBar: AppBar(title: Text(_editing ? tr('Editar promoción') : tr('Nueva promoción'))),
       body: biz == null
           ? const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor))
           : Form(
@@ -263,7 +264,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                   const SizedBox(height: 18),
 
                   if (!_editing) ...[
-                    const _Label('Empieza con una plantilla'),
+                    _Label(tr('Empieza con una plantilla')),
                     SizedBox(
                       height: 38,
                       child: ListView(
@@ -293,24 +294,24 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                   ],
 
                   _Card(children: [
-                    const _Label('Título'),
+                    _Label(tr('Título')),
                     TextFormField(
                       controller: _title,
                       maxLength: 60,
-                      decoration: const InputDecoration(hintText: 'ej. Happy hour 2x1', counterText: ''),
-                      validator: (v) => v == null || v.trim().isEmpty ? 'Agrega un título' : null,
+                      decoration: InputDecoration(hintText: tr('ej. Happy hour 2x1'), counterText: ''),
+                      validator: (v) => v == null || v.trim().isEmpty ? tr('Agrega un título') : null,
                     ),
                     const SizedBox(height: 14),
-                    const _Label('Descripción'),
+                    _Label(tr('Descripción')),
                     TextFormField(
                       controller: _desc,
                       maxLines: 3,
                       maxLength: 240,
-                      decoration: const InputDecoration(hintText: '¿Qué recibe el cliente?'),
-                      validator: (v) => v == null || v.trim().isEmpty ? 'Agrega una descripción' : null,
+                      decoration: InputDecoration(hintText: tr('¿Qué recibe el cliente?')),
+                      validator: (v) => v == null || v.trim().isEmpty ? tr('Agrega una descripción') : null,
                     ),
                     const SizedBox(height: 6),
-                    const _Label('Imagen'),
+                    _Label(tr('Imagen')),
                     PressableScale(
                       onTap: _uploading ? null : () => _pickImage(biz),
                       child: Container(
@@ -327,14 +328,14 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                             Icon(_imageUrl == null ? Icons.add_photo_alternate_rounded : Icons.swap_horiz_rounded, color: AppTheme.primaryColor),
                           const SizedBox(width: 8),
                           Text(
-                            _uploading ? 'Subiendo…' : _imageUrl == null ? 'Agregar foto' : 'Cambiar foto',
+                            _uploading ? tr('Subiendo…') : _imageUrl == null ? tr('Agregar foto') : tr('Cambiar foto'),
                             style: const TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
                           ),
                           if (_imageUrl != null && !_uploading) ...[
                             const SizedBox(width: 12),
                             GestureDetector(
                               onTap: () => setState(() => _imageUrl = null),
-                              child: const Text('Quitar',
+                              child: Text(tr('Quitar'),
                                   style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600, color: AppTheme.errorColor)),
                             ),
                           ],
@@ -345,7 +346,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                   const SizedBox(height: 14),
 
                   _Card(children: [
-                    const _Label('Oferta'),
+                    _Label(tr('Oferta')),
                     for (final row in [_offerKinds.sublist(0, 3), _offerKinds.sublist(3)])
                     Padding(
                       padding: EdgeInsets.only(bottom: row.first.$1 == 'percentage' ? 8 : 0),
@@ -392,8 +393,8 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                           Expanded(
                             child: Text(
                               _type == 'birthday'
-                                  ? 'Tus clientes la pueden usar desde 7 días antes hasta 7 días después de su cumpleaños, una vez al año. Verás la fecha al escanear el cupón.'
-                                  : 'El cliente se lleva tres y paga dos. Pon el precio de uno para que vea cuánto ahorra.',
+                                  ? tr('Tus clientes la pueden usar desde 7 días antes hasta 7 días después de su cumpleaños, una vez al año. Verás la fecha al escanear el cupón.')
+                                  : tr('El cliente se lleva tres y paga dos. Pon el precio de uno para que vea cuánto ahorra.'),
                               style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, height: 1.35, color: AppTheme.textPrimary),
                             ),
                           ),
@@ -407,14 +408,14 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                             controller: _value,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             decoration: InputDecoration(
-                              labelText: _type == 'fixed' ? 'Descuento \$' : 'Descuento %',
-                              hintText: _type == 'birthday' ? 'Vacío = gratis' : null,
+                              labelText: _type == 'fixed' ? tr('Descuento \$') : tr('Descuento %'),
+                              hintText: _type == 'birthday' ? tr('Vacío = gratis') : null,
                             ),
                             validator: (v) {
                               if (_type == 'birthday' && (v ?? '').trim().isEmpty) return null;
                               final d = double.tryParse(v ?? '');
-                              if (d == null || d <= 0) return 'Escribe una cantidad';
-                              if ((_type == 'percentage' || _type == 'birthday') && d > 100) return 'Máximo 100%';
+                              if (d == null || d <= 0) return tr('Escribe una cantidad');
+                              if ((_type == 'percentage' || _type == 'birthday') && d > 100) return tr('Máximo 100%');
                               return null;
                             },
                           ),
@@ -425,7 +426,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                         child: TextFormField(
                           controller: _price,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          decoration: const InputDecoration(labelText: 'Precio normal', hintText: 'Opcional'),
+                          decoration: InputDecoration(labelText: tr('Precio normal'), hintText: tr('Opcional')),
                         ),
                       ),
                     ]),
@@ -433,11 +434,11 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                   const SizedBox(height: 14),
 
                   _Card(children: [
-                    const _Label('Horario'),
+                    _Label(tr('Horario')),
                     Row(children: [
                       Expanded(
                         child: _PickerTile(
-                          label: 'Empieza',
+                          label: tr('Empieza'),
                           value: DateFormat('d MMM, HH:mm').format(_start),
                           icon: Icons.calendar_today_rounded,
                           onTap: () async {
@@ -449,7 +450,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: _PickerTile(
-                          label: 'Termina',
+                          label: tr('Termina'),
                           value: DateFormat('d MMM, HH:mm').format(_end),
                           icon: Icons.event_rounded,
                           onTap: () async {
@@ -461,10 +462,10 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                     ]),
                     const SizedBox(height: 14),
                     Row(children: [
-                      const Expanded(child: _Label('Días activos')),
+                      Expanded(child: _Label(tr('Días activos'))),
                       GestureDetector(
                         onTap: () => setState(() => _days = _kWeek.toSet()),
-                        child: const Text('Todos los días',
+                        child: Text(tr('Todos los días'),
                             style: TextStyle(fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
                       ),
                     ]),
@@ -499,22 +500,22 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                     ),
                     const SizedBox(height: 14),
                     Row(children: [
-                      const Expanded(child: _Label('Horario diario')),
+                      Expanded(child: _Label(tr('Horario diario'))),
                       if (_from != null)
                         GestureDetector(
                           onTap: () => setState(() {
                             _from = null;
                             _to = null;
                           }),
-                          child: const Text('Todo el día',
+                          child: Text(tr('Todo el día'),
                               style: TextStyle(fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.primaryColor)),
                         ),
                     ]),
                     Row(children: [
                       Expanded(
                         child: _PickerTile(
-                          label: 'Desde',
-                          value: _from?.format(context) ?? 'Todo el día',
+                          label: tr('Desde'),
+                          value: _from?.format(context) ?? tr('Todo el día'),
                           icon: Icons.access_time_rounded,
                           onTap: () async {
                             final t = await showTimePicker(context: context, initialTime: _from ?? const TimeOfDay(hour: 9, minute: 0));
@@ -525,7 +526,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: _PickerTile(
-                          label: 'Hasta',
+                          label: tr('Hasta'),
                           value: _to?.format(context) ?? '—',
                           icon: Icons.access_time_filled_rounded,
                           onTap: () async {
@@ -539,13 +540,13 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                   const SizedBox(height: 14),
 
                   _Card(children: [
-                    const _Label('Límites'),
+                    _Label(tr('Límites')),
                     Row(children: [
                       Expanded(
                         child: TextFormField(
                           controller: _maxTotal,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(labelText: 'Total', hintText: 'Sin límite'),
+                          decoration: InputDecoration(labelText: tr('Total'), hintText: tr('Sin límite')),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -553,7 +554,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                         child: TextFormField(
                           controller: _perUser,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(labelText: 'Por cliente'),
+                          decoration: InputDecoration(labelText: tr('Por cliente')),
                         ),
                       ),
                     ]),
@@ -585,7 +586,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                         ),
                         child: _saving == 'draft'
                             ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                            : Text(widget.initial?.status == 'active' ? 'Pausar' : 'Borrador'),
+                            : Text(widget.initial?.status == 'active' ? tr('Pausar') : tr('Borrador')),
                       ),
                     ),
                   ),
@@ -611,7 +612,7 @@ class _CreatePromotionScreenState extends ConsumerState<CreatePromotionScreen> {
                               ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                               : const Icon(Icons.rocket_launch_rounded, color: Colors.white, size: 20),
                           label: Text(
-                            widget.initial?.status == 'active' ? 'Guardar' : 'Publicar',
+                            widget.initial?.status == 'active' ? tr('Guardar') : tr('Publicar'),
                             style: const TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
                           ),
                         ),
@@ -657,7 +658,7 @@ class _Preview extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Text('VISTA PREVIA',
+          Text(tr('VISTA PREVIA'),
               style: TextStyle(fontFamily: 'Jakarta', fontSize: 10, letterSpacing: 1.2, fontWeight: FontWeight.w700, color: Colors.white.withOpacity(0.5))),
           const Spacer(),
           Icon(Icons.phone_iphone_rounded, size: 14, color: Colors.white.withOpacity(0.5)),
@@ -677,11 +678,11 @@ class _Preview extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title.isEmpty ? 'Título de tu promoción' : title,
+                Text(title.isEmpty ? tr('Título de tu promoción') : title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
-                Text('${biz.name} · cerca',
+                Text(tr('{0} · cerca', [biz.name]),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontFamily: 'Jakarta', fontSize: 11, color: AppTheme.textSecondary)),
@@ -695,15 +696,15 @@ class _Preview extends StatelessWidget {
         Container(
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            PromoBanner(imageUrl: imageUrl, offer: offer.discountLabel == offer.title ? 'OFERTA' : offer.discountLabel, height: 110,
+            PromoBanner(imageUrl: imageUrl, offer: offer.discountLabel == offer.title ? tr('OFERTA') : offer.discountLabel, height: 110,
                 radius: const BorderRadius.vertical(top: Radius.circular(18))),
             Padding(
               padding: const EdgeInsets.all(12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title.isEmpty ? 'Título de tu promoción' : title,
+                Text(title.isEmpty ? tr('Título de tu promoción') : title,
                     style: const TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
                 const SizedBox(height: 2),
-                Text(desc.isEmpty ? 'Describe tu oferta para que tus clientes sepan qué reciben.' : desc,
+                Text(desc.isEmpty ? tr('Describe tu oferta para que tus clientes sepan qué reciben.') : desc,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),

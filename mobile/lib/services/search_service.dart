@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'supabase_service.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// A business found by the map's search bar, and why it matched.
 class BusinessHit {
@@ -101,8 +102,8 @@ class SearchService {
       'q': term,
       'format': 'jsonv2',
       'limit': '1',
-      'accept-language': 'es',
-      'countrycodes': 'mx,es,fr',
+      'accept-language': appLang.code,
+      'countrycodes': 'mx,es,fr,ma',
     });
     final res = await http.get(uri, headers: {
       if (!kIsWeb) 'User-Agent': 'Promofy/1.0 (com.promofy.app)',

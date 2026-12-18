@@ -12,13 +12,14 @@ import '../../widgets/account_actions.dart';
 import '../../widgets/business_ui.dart';
 import '../../widgets/effects.dart';
 import 'loyalty_settings_screen.dart';
+import 'package:promofy/config/i18n.dart';
 
 
-const _planNames = {
-  'free': ('Local', '2 km'),
-  'premium': ('Zona', '5 km'),
-  'gold': ('Ciudad', 'toda tu ciudad'),
-  'state': ('Estado', 'todo tu estado'),
+final _planNames = {
+  'free': (tr('Local'), tr('2 km')),
+  'premium': (tr('Zona'), tr('5 km')),
+  'gold': (tr('Ciudad'), tr('toda tu ciudad')),
+  'state': (tr('Estado'), tr('todo tu estado')),
 };
 
 /// "Perfil" tab: the active store, its details, the owner's other stores and
@@ -42,9 +43,9 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
       final ext = file.name.contains('.') ? file.name.split('.').last.toLowerCase() : 'jpg';
       await ref.read(businessServiceProvider).uploadLogo(biz.id, bytes, ext, file.mimeType ?? 'image/jpeg');
       refreshBusinesses(ref);
-      if (mounted) showPromofySnack(context, 'Logo actualizado');
+      if (mounted) showPromofySnack(context, tr('Logo actualizado'));
     } catch (_) {
-      if (mounted) showPromofySnack(context, 'No se pudo subir el logo', error: true);
+      if (mounted) showPromofySnack(context, tr('No se pudo subir el logo'), error: true);
     } finally {
       if (mounted) setState(() => _uploading = false);
     }
@@ -57,6 +58,8 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
     } else if (v == 'logout') {
       await ref.read(authServiceProvider).signOut();
       if (mounted) context.go('/auth/login');
+    } else if (v == 'lang') {
+      await showLanguagePicker(context);
     } else if (v == 'account') {
       context.push('/account');
     } else if (v == 'support') {
@@ -77,19 +80,20 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mi negocio'),
+        title: Text(tr('Mi negocio')),
         actions: [
           PopupMenuButton<String>(
             onSelected: _menu,
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'account', child: Text('Mi cuenta')),
-              PopupMenuItem(value: 'support', child: Text('Ayuda y soporte')),
-              PopupMenuItem(value: 'switch', child: Text('Cambiar a cliente')),
-              PopupMenuItem(value: 'logout', child: Text('Cerrar sesión')),
-              PopupMenuItem(value: 'privacy', child: Text('Privacidad')),
-              PopupMenuItem(value: 'terms', child: Text('Términos')),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'account', child: Text(tr('Mi cuenta'))),
+              PopupMenuItem(value: 'lang', child: Text('${tr('Idioma')} · ${appLang.name}')),
+              PopupMenuItem(value: 'support', child: Text(tr('Ayuda y soporte'))),
+              PopupMenuItem(value: 'switch', child: Text(tr('Cambiar a cliente'))),
+              PopupMenuItem(value: 'logout', child: Text(tr('Cerrar sesión'))),
+              PopupMenuItem(value: 'privacy', child: Text(tr('Privacidad'))),
+              PopupMenuItem(value: 'terms', child: Text(tr('Términos'))),
               PopupMenuItem(
-                  value: 'delete', child: Text('Eliminar cuenta', style: TextStyle(color: Color(0xFFE5484D)))),
+                  value: 'delete', child: Text(tr('Eliminar cuenta'), style: TextStyle(color: Color(0xFFE5484D)))),
             ],
           ),
         ],
@@ -117,22 +121,22 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
                   child: ElevatedButton.icon(
                     onPressed: () => context.push('/business/profile/edit', extra: biz),
                     icon: const Icon(Icons.edit_rounded, size: 20),
-                    label: const Text('Editar perfil'),
+                    label: Text(tr('Editar perfil')),
                   ),
                 ),
                 const SizedBox(height: 32),
                 _SectionTitle(
-                  'Tus locales',
+                  tr('Tus locales'),
                   trailing: '${list.length} ${list.length == 1 ? 'local' : 'locales'}',
                 ),
                 const SizedBox(height: 12),
                 _Stores(stores: list, activeId: biz.id),
                 const SizedBox(height: 32),
-                const _SectionTitle('Clientes frecuentes'),
+                _SectionTitle(tr('Clientes frecuentes')),
                 const SizedBox(height: 12),
                 LoyaltyEntryCard(businessId: biz.id),
                 const SizedBox(height: 32),
-                const _SectionTitle('Plan'),
+                _SectionTitle(tr('Plan')),
                 const SizedBox(height: 12),
                 _PlanCard(biz: biz),
               ],
@@ -216,7 +220,7 @@ class _Header extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    'Plan ${plan.$1} · ${plan.$2}',
+                    tr('Plan {0} · {1}', [plan.$1, plan.$2]),
                     style: const TextStyle(
                         color: AppTheme.accentDeep, fontSize: 12, fontWeight: FontWeight.w600, fontFamily: 'Jakarta'),
                   ),
@@ -265,12 +269,12 @@ class _Details extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = <(IconData, String, String)>[
-      (Icons.location_on_rounded, 'Dirección', [biz.addressLine1, biz.city].where((s) => s.isNotEmpty).join(', ')),
-      (Icons.phone_rounded, 'Teléfono', (biz.phone ?? '').isEmpty ? 'Sin teléfono' : biz.phone!),
+      (Icons.location_on_rounded, tr('Dirección'), [biz.addressLine1, biz.city].where((s) => s.isNotEmpty).join(', ')),
+      (Icons.phone_rounded, tr('Teléfono'), (biz.phone ?? '').isEmpty ? tr('Sin teléfono') : biz.phone!),
       (
         Icons.notes_rounded,
-        'Descripción',
-        (biz.description ?? '').isEmpty ? 'Añade una descripción para tus clientes' : biz.description!
+        tr('Descripción'),
+        (biz.description ?? '').isEmpty ? tr('Añade una descripción para tus clientes') : biz.description!
       ),
     ];
     return Container(
@@ -337,7 +341,7 @@ class _Stores extends ConsumerWidget {
                   : () async {
                       HapticFeedback.selectionClick();
                       await setActiveBusiness(ref, s.id);
-                      if (context.mounted) showPromofySnack(context, 'Ahora trabajas con ${s.name}');
+                      if (context.mounted) showPromofySnack(context, tr('Ahora trabajas con {0}', [s.name]));
                     },
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -364,7 +368,7 @@ class _Stores extends ConsumerWidget {
                     if (s.id == activeId)
                       const Icon(Icons.check_circle_rounded, color: AppTheme.accentColor)
                     else
-                      const Text('Usar',
+                      Text(tr('Usar'),
                           style: TextStyle(color: AppTheme.accentColor, fontWeight: FontWeight.w600, fontSize: 14)),
                   ],
                 ),
@@ -375,7 +379,7 @@ class _Stores extends ConsumerWidget {
           InkWell(
             borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
             onTap: () => context.push('/business/profile/new'),
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.fromLTRB(16, 14, 16, 16),
               child: Row(
                 children: [
@@ -393,9 +397,9 @@ class _Stores extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Añadir otro local',
+                        Text(tr('Añadir otro local'),
                             style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: AppTheme.textPrimary)),
-                        Text('Otra sucursal con su dirección y sus promociones',
+                        Text(tr('Otra sucursal con su dirección y sus promociones'),
                             style: TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
                       ],
                     ),
@@ -434,9 +438,9 @@ class _PlanCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Plan ${plan.$1}',
+                  Text(tr('Plan {0}', [plan.$1]),
                       style: const TextStyle(fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
-                  Text('Tus avisos llegan a ${plan.$2}.',
+                  Text(tr('Tus avisos llegan a {0}.', [plan.$2]),
                       style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary)),
                 ],
               ),
@@ -482,16 +486,16 @@ class _NoStore extends StatelessWidget {
           children: [
             const Icon(Icons.storefront_rounded, size: 56, color: AppTheme.accentColor),
             const SizedBox(height: 16),
-            const Text('Todavía no tienes un negocio',
+            Text(tr('Todavía no tienes un negocio'),
                 style: TextStyle(
                     fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
             const SizedBox(height: 8),
-            const Text('Créalo en un minuto para publicar tus promociones.',
+            Text(tr('Créalo en un minuto para publicar tus promociones.'),
                 textAlign: TextAlign.center, style: TextStyle(color: AppTheme.textSecondary)),
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () => context.push('/business/profile/new'),
-              child: const Text('Crear mi negocio'),
+              child: Text(tr('Crear mi negocio')),
             ),
           ],
         ),
@@ -511,12 +515,12 @@ class _Retry extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('No se pudo cargar tu negocio.', style: TextStyle(color: AppTheme.textSecondary)),
+          Text(tr('No se pudo cargar tu negocio.'), style: TextStyle(color: AppTheme.textSecondary)),
           const SizedBox(height: 12),
           ElevatedButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh_rounded, size: 18),
-            label: const Text('Reintentar'),
+            label: Text(tr('Reintentar')),
           ),
         ],
       ),

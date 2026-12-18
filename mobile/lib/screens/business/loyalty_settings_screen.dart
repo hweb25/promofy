@@ -8,6 +8,7 @@ import '../../services/loyalty_service.dart';
 import '../../widgets/business_ui.dart';
 import '../../widgets/loyalty_ui.dart';
 import '../../widgets/soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 final _overviewProvider = FutureProvider.autoDispose.family<LoyaltyOverview?, String>((ref, businessId) {
   return ref.read(loyaltyServiceProvider).overview(businessId);
@@ -24,21 +25,21 @@ class LoyaltySettingsScreen extends ConsumerWidget {
     final active = ref.watch(myBusinessProvider);
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
-      appBar: AppBar(title: const Text('Tarjeta de sellos')),
+      appBar: AppBar(title: Text(tr('Tarjeta de sellos'))),
       body: active.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, __) => _Message(
           icon: Icons.wifi_off_rounded,
-          title: 'No pudimos cargar tu negocio',
-          body: 'Revisa tu conexión e inténtalo otra vez.',
+          title: tr('No pudimos cargar tu negocio'),
+          body: tr('Revisa tu conexión e inténtalo otra vez.'),
           onRetry: () => refreshBusinesses(ref),
         ),
         data: (biz) {
           if (biz == null) {
-            return const _Message(
+            return _Message(
               icon: Icons.storefront_rounded,
-              title: 'Primero registra tu negocio',
-              body: 'La tarjeta de sellos es para tu local, así que lo necesitamos dado de alta.',
+              title: tr('Primero registra tu negocio'),
+              body: tr('La tarjeta de sellos es para tu local, así que lo necesitamos dado de alta.'),
             );
           }
           final prog = ref.watch(ownerLoyaltyProvider(biz.id));
@@ -46,16 +47,16 @@ class LoyaltySettingsScreen extends ConsumerWidget {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (_, __) => _Message(
               icon: Icons.wifi_off_rounded,
-              title: 'No pudimos cargar tu tarjeta',
-              body: 'Revisa tu conexión e inténtalo otra vez.',
+              title: tr('No pudimos cargar tu tarjeta'),
+              body: tr('Revisa tu conexión e inténtalo otra vez.'),
               onRetry: () => ref.invalidate(ownerLoyaltyProvider(biz.id)),
             ),
             data: (r) => r.ready
                 ? _Editor(key: ValueKey(biz.id), biz: biz, initial: r.program)
-                : const _Message(
+                : _Message(
                     icon: Icons.hourglass_top_rounded,
-                    title: 'Ya casi está lista',
-                    body: 'Estamos activando la tarjeta de sellos en tu cuenta. Vuelve en un rato.',
+                    title: tr('Ya casi está lista'),
+                    body: tr('Estamos activando la tarjeta de sellos en tu cuenta. Vuelve en un rato.'),
                   ),
           );
         },
@@ -76,7 +77,7 @@ class _Editor extends ConsumerStatefulWidget {
 class _EditorState extends ConsumerState<_Editor> {
   static const _stampChoices = [5, 6, 8, 10, 12];
   static const _dayChoices = [15, 30, 60, 90];
-  static const _ideas = ['Un café gratis', 'Postre gratis', 'Bebida gratis', '2x1 en tu siguiente visita', '15% de descuento'];
+  static List<String> get _ideas => [tr('Un café gratis'), tr('Postre gratis'), tr('Bebida gratis'), tr('2x1 en tu siguiente visita'), tr('15% de descuento')];
 
   late bool _active;
   late int _stamps;
@@ -126,10 +127,10 @@ class _EditorState extends ConsumerState<_Editor> {
       ref.invalidate(ownerLoyaltyProvider(widget.biz.id));
       ref.invalidate(businessLoyaltyProvider(widget.biz.id));
       if (!mounted) return;
-      showPromofySnack(context, _isNew ? '¡Listo! Tu tarjeta de sellos ya está activa' : 'Cambios guardados');
+      showPromofySnack(context, _isNew ? tr('¡Listo! Tu tarjeta de sellos ya está activa') : tr('Cambios guardados'));
       setState(() => _isNew = false);
     } catch (_) {
-      if (mounted) showPromofySnack(context, 'No se pudo guardar. Inténtalo otra vez.', error: true);
+      if (mounted) showPromofySnack(context, tr('No se pudo guardar. Inténtalo otra vez.'), error: true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -146,7 +147,7 @@ class _EditorState extends ConsumerState<_Editor> {
       active: _active,
       stamps: (_stamps * 0.4).round(),
       required: _stamps,
-      rewardTitle: title.isEmpty ? 'Tu premio' : title,
+      rewardTitle: title.isEmpty ? tr('Tu premio') : title,
     );
 
     return Column(children: [
@@ -160,18 +161,18 @@ class _EditorState extends ConsumerState<_Editor> {
               child: LoyaltyCardView(card: preview),
             ),
             const SizedBox(height: 8),
-            const Center(child: Text('Así la ven tus clientes', style: Soft.label)),
+            Center(child: Text(tr('Así la ven tus clientes'), style: Soft.label)),
             const SizedBox(height: 20),
             _Panel(
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(_active ? 'Tarjeta activa' : 'Tarjeta en pausa', style: _strong),
+                    Text(_active ? tr('Tarjeta activa') : tr('Tarjeta en pausa'), style: _strong),
                     const SizedBox(height: 2),
                     Text(
                       _active
-                          ? 'Tus clientes juntan un sello en cada visita.'
-                          : 'Nadie junta sellos; los premios que ya ganaron siguen valiendo.',
+                          ? tr('Tus clientes juntan un sello en cada visita.')
+                          : tr('Nadie junta sellos; los premios que ya ganaron siguen valiendo.'),
                       style: _soft,
                     ),
                   ]),
@@ -183,9 +184,9 @@ class _EditorState extends ConsumerState<_Editor> {
             const SizedBox(height: 12),
             _Panel(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('Sellos para el premio', style: _strong),
+                Text(tr('Sellos para el premio'), style: _strong),
                 const SizedBox(height: 2),
-                const Text('Un sello por visita, máximo uno cada 4 horas.', style: _soft),
+                Text(tr('Un sello por visita, máximo uno cada 4 horas.'), style: _soft),
                 const SizedBox(height: 14),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   for (final n in _stampChoices)
@@ -193,7 +194,7 @@ class _EditorState extends ConsumerState<_Editor> {
                 ]),
                 const SizedBox(height: 12),
                 Row(children: [
-                  const Expanded(child: Text('Otro número', style: _soft)),
+                  Expanded(child: Text(tr('Otro número'), style: _soft)),
                   SoftIconButton(
                     icon: Icons.remove_rounded,
                     size: 36,
@@ -214,9 +215,9 @@ class _EditorState extends ConsumerState<_Editor> {
             const SizedBox(height: 12),
             _Panel(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('Premio', style: _strong),
+                Text(tr('Premio'), style: _strong),
                 const SizedBox(height: 2),
-                const Text('Lo que gana tu cliente al llenar la tarjeta.', style: _soft),
+                Text(tr('Lo que gana tu cliente al llenar la tarjeta.'), style: _soft),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _reward,
@@ -224,9 +225,9 @@ class _EditorState extends ConsumerState<_Editor> {
                   textCapitalization: TextCapitalization.sentences,
                   onChanged: (_) => setState(() => _showError = false),
                   decoration: InputDecoration(
-                    hintText: 'Ej. Un café gratis',
+                    hintText: tr('Ej. Un café gratis'),
                     counterText: '',
-                    errorText: _showError ? 'Escribe el premio' : null,
+                    errorText: _showError ? tr('Escribe el premio') : null,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -249,8 +250,8 @@ class _EditorState extends ConsumerState<_Editor> {
                   maxLines: 2,
                   minLines: 1,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    hintText: 'Condiciones (opcional). Ej. Bebida mediana',
+                  decoration: InputDecoration(
+                    hintText: tr('Condiciones (opcional). Ej. Bebida mediana'),
                     counterText: '',
                   ),
                 ),
@@ -259,39 +260,39 @@ class _EditorState extends ConsumerState<_Editor> {
             const SizedBox(height: 12),
             _Panel(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('Vigencia del premio', style: _strong),
+                Text(tr('Vigencia del premio'), style: _strong),
                 const SizedBox(height: 2),
-                const Text('Días que tiene tu cliente para usarlo.', style: _soft),
+                Text(tr('Días que tiene tu cliente para usarlo.'), style: _soft),
                 const SizedBox(height: 14),
                 Wrap(spacing: 8, runSpacing: 8, children: [
                   for (final d in _dayChoices)
-                    _Choice(label: '$d días', selected: _days == d, onTap: () => setState(() => _days = d)),
+                    _Choice(label: tr('{0} días', [d]), selected: _days == d, onTap: () => setState(() => _days = d)),
                 ]),
               ]),
             ),
             if (!_isNew) ...[
               const SizedBox(height: 24),
-              const Text('Cómo va', style: Soft.section),
+              Text(tr('Cómo va'), style: Soft.section),
               const SizedBox(height: 12),
               _Stats(businessId: biz.id),
             ],
             const SizedBox(height: 24),
-            const Text('Cómo funciona', style: Soft.section),
+            Text(tr('Cómo funciona'), style: Soft.section),
             const SizedBox(height: 12),
-            const _Step(
+            _Step(
               n: 1,
-              title: 'Tu cliente llega',
-              body: 'Valida un cupón de Promofy o te enseña su QR de cliente (está en Mis cupones → Tarjetas).',
+              title: tr('Tu cliente llega'),
+              body: tr('Valida un cupón de Promofy o te enseña su QR de cliente (está en Mis cupones → Tarjetas).'),
             ),
-            const _Step(
+            _Step(
               n: 2,
-              title: 'Escaneas y suma un sello',
-              body: 'Con «Validar» de siempre. El sello se agrega solo, sin papel ni sellos de goma.',
+              title: tr('Escaneas y suma un sello'),
+              body: tr('Con «Validar» de siempre. El sello se agrega solo, sin papel ni sellos de goma.'),
             ),
-            const _Step(
+            _Step(
               n: 3,
-              title: 'Tarjeta llena = premio',
-              body: 'Le llega un código de premio. Cuando vuelva, lo escaneas y se lo entregas.',
+              title: tr('Tarjeta llena = premio'),
+              body: tr('Le llega un código de premio. Cuando vuelva, lo escaneas y se lo entregas.'),
               last: true,
             ),
           ],
@@ -312,7 +313,7 @@ class _EditorState extends ConsumerState<_Editor> {
               onPressed: _saving ? null : _save,
               child: _saving
                   ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4))
-                  : Text(_isNew ? 'Activar tarjeta de sellos' : 'Guardar cambios'),
+                  : Text(_isNew ? tr('Activar tarjeta de sellos') : tr('Guardar cambios')),
             ),
           ),
         ),
@@ -390,15 +391,15 @@ class _Stats extends ConsumerWidget {
         );
     return Column(children: [
       Row(children: [
-        Expanded(child: tile(Icons.people_alt_rounded, o.members, 'Clientes con tarjeta')),
+        Expanded(child: tile(Icons.people_alt_rounded, o.members, tr('Clientes con tarjeta'))),
         const SizedBox(width: 12),
-        Expanded(child: tile(Icons.verified_rounded, o.stamps30d, 'Sellos en 30 días')),
+        Expanded(child: tile(Icons.verified_rounded, o.stamps30d, tr('Sellos en 30 días'))),
       ]),
       const SizedBox(height: 12),
       Row(children: [
-        Expanded(child: tile(Icons.card_giftcard_rounded, o.rewardsIssued, 'Premios ganados')),
+        Expanded(child: tile(Icons.card_giftcard_rounded, o.rewardsIssued, tr('Premios ganados'))),
         const SizedBox(width: 12),
-        Expanded(child: tile(Icons.check_circle_rounded, o.rewardsRedeemed, 'Premios entregados')),
+        Expanded(child: tile(Icons.check_circle_rounded, o.rewardsRedeemed, tr('Premios entregados'))),
       ]),
     ]);
   }
@@ -465,7 +466,7 @@ class _Message extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Reintentar'),
+              label: Text(tr('Reintentar')),
             ),
           ],
         ]),
@@ -485,10 +486,10 @@ class LoyaltyEntryCard extends ConsumerWidget {
     final p = r?.program;
     final on = p != null && p.active;
     final subtitle = p == null
-        ? 'Premia a tus clientes frecuentes: un sello por visita.'
+        ? tr('Premia a tus clientes frecuentes: un sello por visita.')
         : on
-            ? '${p.stampsRequired} sellos → ${p.rewardTitle}'
-            : 'En pausa. Toca para activarla.';
+            ? tr('{0} sellos → {1}', [p.stampsRequired, p.rewardTitle])
+            : tr('En pausa. Toca para activarla.');
     return DecoratedBox(
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), boxShadow: AppTheme.softShadow),
       child: Material(
@@ -513,7 +514,7 @@ class LoyaltyEntryCard extends ConsumerWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  const Flexible(child: Text('Tarjeta de sellos', style: _strong)),
+                  Flexible(child: Text(tr('Tarjeta de sellos'), style: _strong)),
                   if (on) ...[
                     const SizedBox(width: 8),
                     Container(
@@ -522,7 +523,7 @@ class LoyaltyEntryCard extends ConsumerWidget {
                         color: AppTheme.successColor.withOpacity(0.12),
                         borderRadius: BorderRadius.circular(999),
                       ),
-                      child: const Text('Activa',
+                      child: Text(tr('Activa'),
                           style: TextStyle(
                               fontFamily: 'Jakarta',
                               fontSize: 11,

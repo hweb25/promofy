@@ -19,6 +19,7 @@ import '../../widgets/deal_tiles.dart';
 import '../../widgets/loyalty_ui.dart';
 import '../../widgets/ordering_ui.dart';
 import '../../widgets/soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 const _mapTone = ColorFilter.matrix(<double>[
   0.3405, 0.5264, 0.0531, 0, 20,
@@ -122,9 +123,9 @@ class _BusinessPageScreenState extends ConsumerState<BusinessPageScreen> {
   Future<void> _open(Uri uri) async {
     try {
       final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-      if (!ok) _snack('No se pudo abrir');
+      if (!ok) _snack(tr('No se pudo abrir'));
     } catch (_) {
-      _snack('No se pudo abrir');
+      _snack(tr('No se pudo abrir'));
     }
   }
 
@@ -158,7 +159,7 @@ class _BusinessPageScreenState extends ConsumerState<BusinessPageScreen> {
 
   void _share(BusinessPage b) {
     final n = b.deals.length;
-    final deals = n == 0 ? '' : n == 1 ? ' Tiene 1 oferta en Promofy.' : ' Tiene $n ofertas en Promofy.';
+    final deals = n == 0 ? '' : n == 1 ? tr(' Tiene 1 oferta en Promofy.') : tr(' Tiene {0} ofertas en Promofy.', [n]);
     Share.share('${b.name} — ${b.fullAddress}.$deals');
   }
 
@@ -194,10 +195,10 @@ class _BusinessPageScreenState extends ConsumerState<BusinessPageScreen> {
   Widget _page(BusinessPage b) {
     final cover = b.coverUrl ?? b.deals.map((d) => d.imageUrl).whereType<String>().firstOrNull;
     final menuTitle = _food.contains(b.category)
-        ? 'Menú'
+        ? tr('Menú')
         : _services.contains(b.category)
-            ? 'Servicios'
-            : 'Productos';
+            ? tr('Servicios')
+            : tr('Productos');
     final distance = _distance(b);
     final now = DateTime.now();
     final open = b.openAt(now);
@@ -231,14 +232,14 @@ class _BusinessPageScreenState extends ConsumerState<BusinessPageScreen> {
               padding: const EdgeInsets.only(left: 12),
               child: _RoundButton(
                 icon: Icons.arrow_back_rounded,
-                tip: 'Atrás',
+                tip: tr('Atrás'),
                 flat: _collapsed,
                 onTap: () => context.canPop() ? context.pop() : context.go('/consumer'),
               ),
             ),
             leadingWidth: 64,
             actions: [
-              _RoundButton(icon: Icons.adaptive.share, tip: 'Compartir', flat: _collapsed, onTap: () => _share(b)),
+              _RoundButton(icon: Icons.adaptive.share, tip: tr('Compartir'), flat: _collapsed, onTap: () => _share(b)),
               const SizedBox(width: 12),
             ],
             flexibleSpace: FlexibleSpaceBar(
@@ -267,7 +268,7 @@ class _BusinessPageScreenState extends ConsumerState<BusinessPageScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(color: Soft.accent, borderRadius: BorderRadius.circular(999)),
                         child: Text(
-                          b.deals.length == 1 ? '1 oferta activa' : '${b.deals.length} ofertas activas',
+                          b.deals.length == 1 ? tr('1 oferta activa') : tr('{0} ofertas activas', [b.deals.length]),
                           style: const TextStyle(
                               fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
                         ),
@@ -309,8 +310,8 @@ class _BusinessPageScreenState extends ConsumerState<BusinessPageScreen> {
                                 ),
                                 if (b.verified) ...[
                                   const SizedBox(width: 6),
-                                  const Tooltip(
-                                    message: 'Negocio verificado',
+                                  Tooltip(
+                                    message: tr('Negocio verificado'),
                                     child: Icon(Icons.verified_rounded, size: 19, color: Soft.accent),
                                   ),
                                 ],
@@ -346,21 +347,21 @@ class _BusinessPageScreenState extends ConsumerState<BusinessPageScreen> {
                       Expanded(
                         child: _Action(
                           icon: Icons.directions_rounded,
-                          label: 'Cómo llegar',
+                          label: tr('Cómo llegar'),
                           primary: true,
                           onTap: () => _directions(b),
                         ),
                       ),
                       if (b.phone != null) ...[
                         const SizedBox(width: 8),
-                        Expanded(child: _Action(icon: Icons.call_rounded, label: 'Llamar', onTap: () => _call(b.phone!))),
+                        Expanded(child: _Action(icon: Icons.call_rounded, label: tr('Llamar'), onTap: () => _call(b.phone!))),
                       ],
                       if (b.website != null) ...[
                         const SizedBox(width: 8),
-                        Expanded(child: _Action(icon: Icons.language_rounded, label: 'Sitio web', onTap: () => _web(b.website!))),
+                        Expanded(child: _Action(icon: Icons.language_rounded, label: tr('Sitio web'), onTap: () => _web(b.website!))),
                       ],
                       const SizedBox(width: 8),
-                      Expanded(child: _Action(icon: Icons.adaptive.share, label: 'Compartir', onTap: () => _share(b))),
+                      Expanded(child: _Action(icon: Icons.adaptive.share, label: tr('Compartir'), onTap: () => _share(b))),
                     ],
                   ),
                   if (b.canOrder || b.canBook) ...[
@@ -369,7 +370,7 @@ class _BusinessPageScreenState extends ConsumerState<BusinessPageScreen> {
                       onPickup: b.canPickup ? () => context.push('/consumer/order/${b.id}?mode=pickup') : null,
                       onDelivery: b.canDeliver ? () => context.push('/consumer/order/${b.id}?mode=delivery') : null,
                       onBook: b.canBook ? () => context.push('/consumer/book/${b.id}') : null,
-                      caption: 'Le pagas directo al negocio · sin comisiones',
+                      caption: tr('Le pagas directo al negocio · sin comisiones'),
                     ),
                   ],
                   LoyaltyBanner(businessId: widget.businessId),
@@ -384,9 +385,9 @@ class _BusinessPageScreenState extends ConsumerState<BusinessPageScreen> {
             delegate: _TabsHeader(
               height: _tabsH,
               labels: [
-                b.deals.isEmpty ? 'Ofertas' : 'Ofertas · ${b.deals.length}',
+                b.deals.isEmpty ? tr('Ofertas') : tr('Ofertas · {0}', [b.deals.length]),
                 menuTitle,
-                'Información',
+                tr('Información'),
               ],
               selected: _tab,
               onTap: _jumpTo,
@@ -401,12 +402,12 @@ class _BusinessPageScreenState extends ConsumerState<BusinessPageScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Ofertas de hoy', style: Soft.section),
+                  Text(tr('Ofertas de hoy'), style: Soft.section),
                   const SizedBox(height: 12),
                   if (b.deals.isEmpty)
-                    const _Note(
+                    _Note(
                       icon: Icons.local_offer_outlined,
-                      text: 'Por ahora no tiene ofertas. Échale un ojo más tarde.',
+                      text: tr('Por ahora no tiene ofertas. Échale un ojo más tarde.'),
                     )
                   else
                     for (final d in b.deals)
@@ -445,7 +446,7 @@ class _BusinessPageScreenState extends ConsumerState<BusinessPageScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Información', style: Soft.section),
+                  Text(tr('Información'), style: Soft.section),
                   const SizedBox(height: 12),
                   if (b.lat != null && b.lng != null) ...[
                     _MiniMap(lat: b.lat!, lng: b.lng!, category: b.category, onTap: () => _directions(b)),
@@ -456,16 +457,16 @@ class _BusinessPageScreenState extends ConsumerState<BusinessPageScreen> {
                       icon: Icons.place_outlined,
                       title: b.address.isNotEmpty ? b.address : b.city,
                       subtitle: b.address.isNotEmpty ? b.city : null,
-                      action: 'Cómo llegar',
+                      action: tr('Cómo llegar'),
                       onTap: () => _directions(b),
                     ),
                     if (b.phone != null)
-                      _InfoLine(icon: Icons.call_outlined, title: b.phone!, action: 'Llamar', onTap: () => _call(b.phone!)),
+                      _InfoLine(icon: Icons.call_outlined, title: b.phone!, action: tr('Llamar'), onTap: () => _call(b.phone!)),
                     if (b.website != null)
                       _InfoLine(
                         icon: Icons.language_rounded,
                         title: b.website!.replaceFirst(RegExp(r'^https?://'), '').replaceFirst(RegExp(r'/$'), ''),
-                        action: 'Abrir',
+                        action: tr('Abrir'),
                         onTap: () => _web(b.website!),
                       ),
                   ]),
@@ -478,7 +479,7 @@ class _BusinessPageScreenState extends ConsumerState<BusinessPageScreen> {
                     child: TextButton.icon(
                       onPressed: () => context.go('/consumer/map'),
                       icon: const Icon(Icons.map_outlined, size: 18),
-                      label: const Text('Ver ofertas cercanas en el mapa'),
+                      label: Text(tr('Ver ofertas cercanas en el mapa')),
                       style: TextButton.styleFrom(
                         foregroundColor: Soft.accentDeep,
                         textStyle: const TextStyle(fontFamily: 'Jakarta', fontSize: 13.5, fontWeight: FontWeight.w600),
@@ -560,7 +561,7 @@ class _OpenBadge extends StatelessWidget {
         children: [
           Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
           const SizedBox(width: 8),
-          Text(open ? 'Abierto' : 'Cerrado',
+          Text(open ? tr('Abierto') : tr('Cerrado'),
               style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: c)),
           if (detail != null)
             Text(' · $detail',
@@ -669,8 +670,8 @@ class _OfferTile extends StatelessWidget {
   String get _when {
     final s = promo.activeTimeStart, e = promo.activeTimeEnd;
     String f(String t) => t.length >= 5 ? t.substring(0, 5) : t;
-    final hours = (s == null || e == null) ? 'Todo el día' : '${f(s)}–${f(e)}';
-    return '$hours · hasta el ${DateFormat("d MMM", 'es').format(promo.endsAt)}';
+    final hours = (s == null || e == null) ? tr('Todo el día') : '${f(s)}–${f(e)}';
+    return tr('{0} · hasta el {1}', [hours, DateFormat('d MMM', dateLocale).format(promo.endsAt)]);
   }
 
   @override
@@ -709,9 +710,9 @@ class _OfferTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (current)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.only(bottom: 3),
-                        child: Text('La que estabas viendo',
+                        child: Text(tr('La que estabas viendo'),
                             style: TextStyle(
                                 fontFamily: 'Jakarta', fontSize: 11.5, fontWeight: FontWeight.w700, color: Soft.accent)),
                       ),
@@ -727,7 +728,7 @@ class _OfferTile extends StatelessWidget {
                         style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary)),
                     if (p.isLowStock) ...[
                       const SizedBox(height: 3),
-                      Text('¡Quedan ${p.remainingRedemptions}!',
+                      Text(tr('¡Quedan {0}!', [p.remainingRedemptions]),
                           style: const TextStyle(
                               fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.errorColor)),
                     ],
@@ -795,11 +796,11 @@ class _MenuSection extends StatelessWidget {
       }
     }
 
-    final what = title == 'Menú'
-        ? 'su menú'
-        : title == 'Servicios'
-            ? 'sus servicios y precios'
-            : 'sus productos';
+    final what = title == tr('Menú')
+        ? tr('su menú')
+        : title == tr('Servicios')
+            ? tr('sus servicios y precios')
+            : tr('sus productos');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -808,13 +809,13 @@ class _MenuSection extends StatelessWidget {
           children: [
             Expanded(child: Text(title, style: Soft.section)),
             if (total > 0)
-              Text(total == 1 ? '1 producto' : '$total productos',
+              Text(total == 1 ? tr('1 producto') : tr('{0} productos', [total]),
                   style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary)),
           ],
         ),
         const SizedBox(height: 10),
         if (total == 0)
-          _Note(icon: Icons.restaurant_menu_rounded, text: 'Este negocio todavía no sube $what.')
+          _Note(icon: Icons.restaurant_menu_rounded, text: tr('Este negocio todavía no sube {0}.', [what]))
         else
           Container(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
@@ -838,7 +839,7 @@ class _MenuSection extends StatelessWidget {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 textStyle: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w600),
               ),
-              child: Text(open ? 'Ver menos' : 'Ver ${title.toLowerCase()} completo ($total)'),
+              child: Text(open ? tr('Ver menos') : tr('Ver {0} completo ({1})', [title.toLowerCase(), total])),
             ),
           ),
         ],
@@ -859,7 +860,7 @@ class _MenuRow extends StatelessWidget {
             fontFamily: 'Jakarta',
             fontSize: 14.5,
             fontWeight: FontWeight.w700,
-            color: price == 'Gratis' ? AppTheme.successColor : Soft.ink));
+            color: price == tr('Gratis') ? AppTheme.successColor : Soft.ink));
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -982,7 +983,7 @@ class _MiniMap extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 color: Colors.white.withOpacity(0.75),
-                child: const Text('© OpenStreetMap',
+                child: Text(tr('© OpenStreetMap'),
                     style: TextStyle(fontFamily: 'Jakarta', fontSize: 9.5, color: Color(0xFF4A4F5C))),
               ),
             ),
@@ -1084,7 +1085,7 @@ class _HoursCard extends StatelessWidget {
                       fontFamily: 'Jakarta',
                       fontSize: 14,
                       fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
-                      color: hours == 'Cerrado' ? AppTheme.textSecondary : Soft.ink)),
+                      color: hours == tr('Cerrado') ? AppTheme.textSecondary : Soft.ink)),
             ],
           ),
         );
@@ -1099,11 +1100,11 @@ class _HoursCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.schedule_rounded, size: 22, color: Soft.ink),
               SizedBox(width: 14),
-              Text('Horario',
+              Text(tr('Horario'),
                   style: TextStyle(fontFamily: 'Jakarta', fontSize: 14.5, fontWeight: FontWeight.w600, color: Soft.ink)),
             ],
           ),
@@ -1112,10 +1113,10 @@ class _HoursCard extends StatelessWidget {
             padding: const EdgeInsets.only(left: 36),
             child: Column(
               children: same
-                  ? [row('Todos los días', labels[today]!, true)]
+                  ? [row(tr('Todos los días'), labels[today]!, true)]
                   : [
                       for (final d in BusinessPage.weekdays)
-                        row(BusinessPage.dayName(d) + (d == today ? ' (hoy)' : ''), labels[d]!, d == today),
+                        row(BusinessPage.dayName(d) + (d == today ? tr(' (hoy)') : ''), labels[d]!, d == today),
                     ],
             ),
           ),
@@ -1178,7 +1179,7 @@ class _Failed extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 8, 0, 0),
             child: _RoundButton(
               icon: Icons.arrow_back_rounded,
-              tip: 'Atrás',
+              tip: tr('Atrás'),
               flat: true,
               onTap: () => context.canPop() ? context.pop() : context.go('/consumer'),
             ),
@@ -1186,9 +1187,9 @@ class _Failed extends StatelessWidget {
           const SizedBox(height: 40),
           EmptyState(
             icon: gone ? Icons.storefront_outlined : Icons.wifi_off_rounded,
-            title: gone ? 'Este negocio ya no está en Promofy' : 'No pudimos cargar el negocio',
-            body: gone ? 'Puede que haya cerrado su cuenta.' : 'Checa tu conexión y vuelve a intentar.',
-            action: gone ? null : 'Reintentar',
+            title: gone ? tr('Este negocio ya no está en Promofy') : tr('No pudimos cargar el negocio'),
+            body: gone ? tr('Puede que haya cerrado su cuenta.') : tr('Checa tu conexión y vuelve a intentar.'),
+            action: gone ? null : tr('Reintentar'),
             onAction: gone ? null : onRetry,
           ),
         ],

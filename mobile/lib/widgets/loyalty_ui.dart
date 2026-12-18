@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../services/loyalty_service.dart';
 import 'soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 const _ink = Color(0xFF111215);
 
@@ -81,7 +82,7 @@ class LoyaltyCardView extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
-                Text(c.active ? 'Tarjeta de sellos' : 'Tarjeta en pausa',
+                Text(c.active ? tr('Tarjeta de sellos') : tr('Tarjeta en pausa'),
                     style: TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: Colors.white.withOpacity(0.6))),
               ]),
             ),
@@ -98,7 +99,7 @@ class LoyaltyCardView extends StatelessWidget {
             child: Text.rich(
               TextSpan(children: [
                 TextSpan(
-                  text: c.left == 0 ? '¡Llena! ' : c.left == 1 ? 'Te falta 1 sello: ' : 'Te faltan ${c.left} sellos: ',
+                  text: c.left == 0 ? tr('¡Llena! ') : c.left == 1 ? tr('Te falta 1 sello: ') : tr('Te faltan {0} sellos: ', [c.left]),
                   style: TextStyle(color: Colors.white.withOpacity(0.65)),
                 ),
                 TextSpan(text: c.rewardTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -146,7 +147,7 @@ class RewardTicket extends StatelessWidget {
                 Text(
                   [
                     if (r.businessName != null) r.businessName!,
-                    if (r.expiresAt != null) 'vence ${DateFormat('d MMM', 'es').format(r.expiresAt!)}',
+                    if (r.expiresAt != null) tr('vence {0}', [DateFormat('d MMM', dateLocale).format(r.expiresAt!)]),
                   ].join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -225,22 +226,22 @@ Future<void> showMemberQrSheet(BuildContext context, WidgetRef ref) async {
   if (!context.mounted) return;
   if (code == null) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Inicia sesión y conéctate a internet para ver tu QR.')),
+      SnackBar(content: Text(tr('Inicia sesión y conéctate a internet para ver tu QR.'))),
     );
     return;
   }
   await _sheet(context, [
-    const Text('Tu QR de cliente', style: Soft.section),
+    Text(tr('Tu QR de cliente'), style: Soft.section),
     const SizedBox(height: 6),
-    const Text(
-      'Enséñalo en caja y te ponen un sello en la tarjeta del negocio. Un sello por visita.',
+    Text(
+      tr('Enséñalo en caja y te ponen un sello en la tarjeta del negocio. Un sello por visita.'),
       textAlign: TextAlign.center,
       style: TextStyle(fontFamily: 'Jakarta', fontSize: 13.5, height: 1.45, color: Color(0xFF5B606B)),
     ),
     const SizedBox(height: 20),
     _QrBlock(code),
     const SizedBox(height: 12),
-    const Text('Es solo tuyo: no lo compartas.',
+    Text(tr('Es solo tuyo: no lo compartas.'),
         style: TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: Soft.muted)),
   ]);
 }
@@ -260,7 +261,7 @@ Future<void> showRewardSheet(BuildContext context, LoyaltyReward r) {
     Text(
       [
         if (r.businessName != null) r.businessName!,
-        if (r.expiresAt != null) 'Vence el ${DateFormat("d 'de' MMMM", 'es').format(r.expiresAt!)}',
+        if (r.expiresAt != null) tr('Vence el {0}', [DateFormat(dpat("d 'de' MMMM"), dateLocale).format(r.expiresAt!)]),
       ].join(' · '),
       textAlign: TextAlign.center,
       style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: Color(0xFF5B606B)),
@@ -272,7 +273,7 @@ Future<void> showRewardSheet(BuildContext context, LoyaltyReward r) {
     const SizedBox(height: 20),
     _QrBlock(r.code),
     const SizedBox(height: 12),
-    const Text('Enséñalo en caja: lo escanean y te dan tu premio.',
+    Text(tr('Enséñalo en caja: lo escanean y te dan tu premio.'),
         style: TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: Soft.muted)),
   ]);
 }
@@ -299,15 +300,17 @@ class LoyaltyBanner extends ConsumerWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Tarjeta de sellos',
+              Text(tr('Tarjeta de sellos'),
                   style: TextStyle(fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white70)),
               const SizedBox(height: 2),
               Text(
                 have == 0
-                    ? 'Junta ${p.stampsRequired} sellos y llévate: ${p.rewardTitle}'
+                    ? tr('Junta {0} sellos y llévate: {1}', [p.stampsRequired, p.rewardTitle])
                     : left <= 0
-                        ? '¡Tarjeta llena! Tu premio: ${p.rewardTitle}'
-                        : 'Llevas $have de ${p.stampsRequired}. Te ${left == 1 ? 'falta 1' : 'faltan $left'} para: ${p.rewardTitle}',
+                        ? tr('¡Tarjeta llena! Tu premio: {0}', [p.rewardTitle])
+                        : (left == 1
+                            ? tr('Llevas {0} de {1}. Te falta 1 para: {2}', [have, p.stampsRequired, p.rewardTitle])
+                            : tr('Llevas {0} de {1}. Te faltan {2} para: {3}', [have, p.stampsRequired, left, p.rewardTitle])),
                 style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14.5, height: 1.35, fontWeight: FontWeight.w700, color: Colors.white),
               ),
             ]),
@@ -345,7 +348,7 @@ class LoyaltyBanner extends ConsumerWidget {
             ),
         ]),
         const SizedBox(height: 8),
-        Text('Un sello por visita: al canjear un cupón aquí o al enseñar tu QR.',
+        Text(tr('Un sello por visita: al canjear un cupón aquí o al enseñar tu QR.'),
             style: TextStyle(fontFamily: 'Jakarta', fontSize: 11.5, color: Colors.white.withOpacity(0.55))),
       ]),
     ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.08, end: 0);

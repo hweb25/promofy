@@ -9,6 +9,7 @@ import '../../config/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/welcome_gate.dart';
 import '../../widgets/promofy_logo.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Shown once after each sign-in: what Promofy does for you, one benefit at a
 /// time, over real food footage (tacos, fine dining, happy diners). Stories-style: each
@@ -44,35 +45,35 @@ class _Benefit {
   const _Benefit(this.eyebrow, this.title, this.highlight, this.text, this.chip);
 }
 
-const _customer = [
-  _Benefit('Cerca de ti', 'Las ofertas más chidas, ', 'cerquita de ti',
-      'Taquerías, cafés, bares y panaderías de tu colonia, con descuentos que solo encuentras en Promofy.', _DealChip()),
-  _Benefit('Avisos al pasar', 'Te avisamos ', 'al pasar',
-      'Si pasas cerca de una oferta, te cae un aviso. Máximo dos al día: cero spam.', _NoticeChip()),
-  _Benefit('Canje en caja', 'Canjea con ', 'un toque',
-      'Enseña tu QR en caja, el negocio lo escanea y ¡listo!, ya tienes tu descuento.', _QrChip()),
-  _Benefit('Tu cartera', 'Tus cupones, ', 'siempre contigo',
-      'Se quedan en tu cartera: jalan sin internet y los puedes bajar como imagen o PDF.', _WalletChip()),
-  _Benefit('A tu gusto', 'Solo lo que ', 'te gusta',
-      'Escoge tu ciudad y lo que se te antoja, y explora todo en el mapa en vivo.', _InterestsChip()),
-  _Benefit('Gratis', 'Gratis y ', 'sin letra chiquita',
-      'Promofy no te cobra ni un peso. Tu ubicación solo la usamos para enseñarte y avisarte de ofertas cerca.',
+final _customer = [
+  _Benefit(tr('Cerca de ti'), tr('Las ofertas más chidas, '), tr('cerquita de ti'),
+      tr('Taquerías, cafés, bares y panaderías de tu colonia, con descuentos que solo encuentras en Promofy.'), _DealChip()),
+  _Benefit(tr('Avisos al pasar'), tr('Te avisamos '), tr('al pasar'),
+      tr('Si pasas cerca de una oferta, te cae un aviso. Máximo dos al día: cero spam.'), _NoticeChip()),
+  _Benefit(tr('Canje en caja'), tr('Canjea con '), tr('un toque'),
+      tr('Enseña tu QR en caja, el negocio lo escanea y ¡listo!, ya tienes tu descuento.'), _QrChip()),
+  _Benefit(tr('Tu cartera'), tr('Tus cupones, '), tr('siempre contigo'),
+      tr('Se quedan en tu cartera: jalan sin internet y los puedes bajar como imagen o PDF.'), _WalletChip()),
+  _Benefit(tr('A tu gusto'), tr('Solo lo que '), tr('te gusta'),
+      tr('Escoge tu ciudad y lo que se te antoja, y explora todo en el mapa en vivo.'), _InterestsChip()),
+  _Benefit(tr('Gratis'), tr('Gratis y '), tr('sin letra chiquita'),
+      tr('Promofy no te cobra ni un peso. Tu ubicación solo la usamos para enseñarte y avisarte de ofertas cerca.'),
       _FreeChip()),
 ];
 
-const _business = [
-  _Benefit('Clientes nuevos', 'Clientes nuevos, ', 'a la vuelta',
-      'Tu oferta aparece en el mapa y en la app de quien está cerca de tu negocio.', _MapChip()),
-  _Benefit('Avisos al pasar', 'Avisamos a quien ', 'pasa por tu puerta',
-      'Cuando alguien pasa cerca, le llega tu promoción justo a tiempo.', _NoticeChip(business: true)),
-  _Benefit('Canje en caja', 'Valida en caja ', 'en segundos',
-      'Escanea el QR del cliente o escribe su código: verás su nombre y su foto.', _ValidChip()),
-  _Benefit('Tus promociones', 'Publica una oferta ', 'de volada',
-      '2x1, descuento, producto gratis o precio especial, con el horario que tú elijas.', _CreateChip()),
-  _Benefit('Resultados', 'Mira lo que ', 'funciona',
-      'Vistas, cupones y canjes de cada promoción, para saber qué te trae clientes.', _StatsChip()),
-  _Benefit('Todo listo', 'Tu negocio, ', 'listo para crecer',
-      'Manéjalo desde la app o desde el panel web, cuando quieras.', _WebChip()),
+final _business = [
+  _Benefit(tr('Clientes nuevos'), tr('Clientes nuevos, '), tr('a la vuelta'),
+      tr('Tu oferta aparece en el mapa y en la app de quien está cerca de tu negocio.'), _MapChip()),
+  _Benefit(tr('Avisos al pasar'), tr('Avisamos a quien '), tr('pasa por tu puerta'),
+      tr('Cuando alguien pasa cerca, le llega tu promoción justo a tiempo.'), _NoticeChip(business: true)),
+  _Benefit(tr('Canje en caja'), tr('Valida en caja '), tr('en segundos'),
+      tr('Escanea el QR del cliente o escribe su código: verás su nombre y su foto.'), _ValidChip()),
+  _Benefit(tr('Tus promociones'), tr('Publica una oferta '), tr('de volada'),
+      tr('2x1, descuento, producto gratis o precio especial, con el horario que tú elijas.'), _CreateChip()),
+  _Benefit(tr('Resultados'), tr('Mira lo que '), tr('funciona'),
+      tr('Vistas, cupones y canjes de cada promoción, para saber qué te trae clientes.'), _StatsChip()),
+  _Benefit(tr('Todo listo'), tr('Tu negocio, '), tr('listo para crecer'),
+      tr('Manéjalo desde la app o desde el panel web, cuando quieras.'), _WebChip()),
 ];
 
 class _WelcomeScreenState extends ConsumerState<WelcomeScreen> with SingleTickerProviderStateMixin {
@@ -240,7 +241,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> with SingleTicker
                           shape: const StadiumBorder(),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         ),
-                        child: const Text('Omitir',
+                        child: Text(tr('Omitir'),
                             style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600, fontSize: 13)),
                       ),
                     ),
@@ -319,12 +320,12 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> with SingleTicker
                             children: [
                               Text(
                                 !_last
-                                    ? 'Siguiente'
+                                    ? tr('Siguiente')
                                     : _isBusiness
-                                        ? 'Ir a mi panel'
+                                        ? tr('Ir a mi panel')
                                         : _permsGranted
-                                            ? 'Empezar'
-                                            : 'Activar avisos y arrancar',
+                                            ? tr('Empezar')
+                                            : tr('Activar avisos y arrancar'),
                                 style: const TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700),
                               ),
                               const SizedBox(width: 10),
@@ -344,7 +345,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> with SingleTicker
                       child: _last && !_isBusiness && !_permsGranted
                           ? TextButton(
                               onPressed: _busy ? null : () => _finish(),
-                              child: const Text('Ahorita no',
+                              child: Text(tr('Ahorita no'),
                                   style: TextStyle(
                                       fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w600, color: _grey)),
                             )
@@ -670,10 +671,10 @@ class _Pill extends StatelessWidget {
 class _DealChip extends StatelessWidget {
   const _DealChip();
   @override
-  Widget build(BuildContext context) => const _Row(
+  Widget build(BuildContext context) => _Row(
         leading: _Tile(Icons.local_cafe_rounded),
-        title: '2x1 en capuchino',
-        subtitle: 'Café de la esquina · a 180 m',
+        title: tr('2x1 en capuchino'),
+        subtitle: tr('Café de la esquina · a 180 m'),
         trailing: _Pill('2x1'),
       );
 }
@@ -684,9 +685,9 @@ class _NoticeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Row(
         leading: const PromofyLogo(size: 40),
-        overline: 'Promofy · ahora',
-        title: business ? 'Estás a 80 m de tu negocio' : 'Estás a 80 m de una panadería',
-        subtitle: business ? 'Así ve tu oferta quien pasa cerca' : '20% en pan dulce hasta las 12:00',
+        overline: tr('Promofy · ahora'),
+        title: business ? tr('Estás a 80 m de tu negocio') : tr('Estás a 80 m de una panadería'),
+        subtitle: business ? tr('Así ve tu oferta quien pasa cerca') : tr('20% en pan dulce hasta las 12:00'),
       );
 }
 
@@ -704,19 +705,19 @@ class _QrChip extends StatelessWidget {
           ),
           child: QrImageView(data: 'promofy-ejemplo', padding: EdgeInsets.zero, gapless: true),
         ),
-        title: 'Enséñalo en caja',
-        subtitle: 'Código 4F7K-29',
-        trailing: const _Pill('Válido', bg: Color(0xFFE3F7EC), fg: Color(0xFF0E8A45)),
+        title: tr('Enséñalo en caja'),
+        subtitle: tr('Código 4F7K-29'),
+        trailing: _Pill(tr('Válido'), bg: Color(0xFFE3F7EC), fg: Color(0xFF0E8A45)),
       );
 }
 
 class _WalletChip extends StatelessWidget {
   const _WalletChip();
   @override
-  Widget build(BuildContext context) => const _Row(
+  Widget build(BuildContext context) => _Row(
         leading: _Tile(Icons.account_balance_wallet_rounded),
-        title: 'Guardado en tu cartera',
-        subtitle: 'Sin conexión · Imagen o PDF',
+        title: tr('Guardado en tu cartera'),
+        subtitle: tr('Sin conexión · Imagen o PDF'),
         trailing: Icon(Icons.download_rounded, color: _ink, size: 22),
       );
 }
@@ -725,12 +726,12 @@ class _InterestsChip extends StatelessWidget {
   const _InterestsChip();
   @override
   Widget build(BuildContext context) {
-    const items = [
-      (Icons.restaurant_rounded, 'Restaurantes', true),
-      (Icons.local_cafe_rounded, 'Cafés', true),
-      (Icons.local_bar_rounded, 'Bares', false),
-      (Icons.bakery_dining_rounded, 'Panaderías', true),
-      (Icons.local_shipping_rounded, 'Food trucks', false),
+    final items = [
+      (Icons.restaurant_rounded, tr('Restaurantes'), true),
+      (Icons.local_cafe_rounded, tr('Cafés'), true),
+      (Icons.local_bar_rounded, tr('Bares'), false),
+      (Icons.bakery_dining_rounded, tr('Panaderías'), true),
+      (Icons.local_shipping_rounded, tr('Food trucks'), false),
     ];
     return _Card(
       child: Wrap(
@@ -768,7 +769,7 @@ class _FreeChip extends StatelessWidget {
   const _FreeChip();
   @override
   Widget build(BuildContext context) {
-    const items = ['Gratis', 'Cero spam', 'Tú decides'];
+    final items = [tr('Gratis'), tr('Cero spam'), tr('Tú decides')];
     return _Card(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       child: Row(
@@ -798,10 +799,10 @@ class _FreeChip extends StatelessWidget {
 class _MapChip extends StatelessWidget {
   const _MapChip();
   @override
-  Widget build(BuildContext context) => const _Row(
+  Widget build(BuildContext context) => _Row(
         leading: _Tile(Icons.place_rounded),
-        title: 'Tu oferta, en el mapa',
-        subtitle: 'Visible para quien está cerca',
+        title: tr('Tu oferta, en el mapa'),
+        subtitle: tr('Visible para quien está cerca'),
         trailing: _Pill('-20%'),
       );
 }
@@ -809,20 +810,20 @@ class _MapChip extends StatelessWidget {
 class _ValidChip extends StatelessWidget {
   const _ValidChip();
   @override
-  Widget build(BuildContext context) => const _Row(
+  Widget build(BuildContext context) => _Row(
         leading: _Tile(Icons.check_rounded, bg: Color(0xFFE3F7EC), fg: Color(0xFF0E8A45)),
-        title: 'Promoción aplicada',
-        subtitle: 'Código 4F7K-29 · 2x1 en capuchino',
+        title: tr('Promoción aplicada'),
+        subtitle: tr('Código 4F7K-29 · 2x1 en capuchino'),
       );
 }
 
 class _CreateChip extends StatelessWidget {
   const _CreateChip();
   @override
-  Widget build(BuildContext context) => const _Row(
+  Widget build(BuildContext context) => _Row(
         leading: _Tile(Icons.add_rounded, bg: _ink, fg: Colors.white),
-        title: 'Nueva promoción',
-        subtitle: '2x1 · Descuento · Gratis · Precio',
+        title: tr('Nueva promoción'),
+        subtitle: tr('2x1 · Descuento · Gratis · Precio'),
       );
 }
 
@@ -830,7 +831,7 @@ class _StatsChip extends StatelessWidget {
   const _StatsChip();
   @override
   Widget build(BuildContext context) {
-    const stats = [('Vistas', Icons.visibility_rounded), ('Cupones', Icons.confirmation_number_rounded), ('Canjes', Icons.qr_code_2_rounded)];
+    final stats = [(tr('Vistas'), Icons.visibility_rounded), (tr('Cupones'), Icons.confirmation_number_rounded), (tr('Canjes'), Icons.qr_code_2_rounded)];
     return _Card(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       child: Row(
@@ -856,9 +857,9 @@ class _StatsChip extends StatelessWidget {
 class _WebChip extends StatelessWidget {
   const _WebChip();
   @override
-  Widget build(BuildContext context) => const _Row(
+  Widget build(BuildContext context) => _Row(
         leading: _Tile(Icons.laptop_mac_rounded),
-        title: 'También en la web',
-        subtitle: 'Tu panel, con el mismo correo',
+        title: tr('También en la web'),
+        subtitle: tr('Tu panel, con el mismo correo'),
       );
 }

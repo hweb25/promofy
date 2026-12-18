@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/ordering.dart';
 import 'supabase_service.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Result of placing an order or booking: the new id, or the reason it failed.
 class PlaceResult {
@@ -23,13 +24,13 @@ class OrderingService {
   static String friendly(Object e) {
     final m = e is PostgrestException ? e.message : e.toString();
     if (RegExp(r'Failed host lookup|SocketException|Connection|timed out', caseSensitive: false).hasMatch(m)) {
-      return 'Sin conexión. Revisa tu internet e inténtalo otra vez.';
+      return tr('Sin conexión. Revisa tu internet e inténtalo otra vez.');
     }
     if (RegExp(r'quote_order|place_order|book_appointment|appointment_slots|does not exist|schema cache', caseSensitive: false)
         .hasMatch(m)) {
-      return 'Esta función todavía no está disponible.';
+      return tr('Esta función todavía no está disponible.');
     }
-    return 'Algo salió mal. Inténtalo otra vez.';
+    return tr('Algo salió mal. Inténtalo otra vez.');
   }
 
   /// What the business offers; null before the database update.
@@ -102,7 +103,7 @@ class OrderingService {
         'p_notes': notes,
       }) as Map);
       if (r['success'] == true) return PlaceResult(id: r['id'] as String);
-      return PlaceResult(error: r['error'] as String? ?? 'No se pudo hacer el pedido', closed: r['closed'] == true);
+      return PlaceResult(error: r['error'] as String? ?? tr('No se pudo hacer el pedido'), closed: r['closed'] == true);
     } catch (e) {
       return PlaceResult(error: friendly(e));
     }
@@ -111,7 +112,7 @@ class OrderingService {
   static Future<String?> cancelOrder(String id) async {
     try {
       final r = Map<String, dynamic>.from(await _c.rpc('cancel_my_order', params: {'p_order_id': id}) as Map);
-      return r['success'] == true ? null : (r['error'] as String? ?? 'No se pudo cancelar');
+      return r['success'] == true ? null : (r['error'] as String? ?? tr('No se pudo cancelar'));
     } catch (e) {
       return friendly(e);
     }
@@ -192,7 +193,7 @@ class OrderingService {
         'p_notes': notes,
       }) as Map);
       if (r['success'] == true) return PlaceResult(id: r['id'] as String);
-      return PlaceResult(error: r['error'] as String? ?? 'No se pudo agendar', closed: r['taken'] == true);
+      return PlaceResult(error: r['error'] as String? ?? tr('No se pudo agendar'), closed: r['taken'] == true);
     } catch (e) {
       return PlaceResult(error: friendly(e));
     }
@@ -201,7 +202,7 @@ class OrderingService {
   static Future<String?> cancelAppointment(String id) async {
     try {
       final r = Map<String, dynamic>.from(await _c.rpc('cancel_my_appointment', params: {'p_appointment_id': id}) as Map);
-      return r['success'] == true ? null : (r['error'] as String? ?? 'No se pudo cancelar');
+      return r['success'] == true ? null : (r['error'] as String? ?? tr('No se pudo cancelar'));
     } catch (e) {
       return friendly(e);
     }

@@ -1,5 +1,6 @@
 import 'ordering.dart';
 import 'promotion.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// What a customer sees about a business: its public details, the deals it
 /// has running now and its menu (or price list).
@@ -91,18 +92,15 @@ class BusinessPage {
 
   String get fullAddress => [address, city].where((s) => s.isNotEmpty).join(', ');
 
-  bool get euro => country == 'ES' || country == 'FR';
+  /// MXN, EUR (Spain, France) or MAD (Morocco).
+  String get currency => currencyFor(country);
 
-  /// "170 $" style for Mexico, "3,80 €" for Spain and France, "Gratis" for 0.
+  /// "$170" for Mexico, "3,80 €" for Spain and France, "45 DH" for Morocco,
+  /// "Gratis" for 0.
   String price(double? v) {
     if (v == null) return '';
-    if (v == 0) return 'Gratis';
-    final whole = v == v.roundToDouble();
-    if (euro) {
-      final n = whole ? v.round().toString() : v.toStringAsFixed(2).replaceAll('.', ',');
-      return '$n €';
-    }
-    return whole ? '\$${v.round()}' : '\$${v.toStringAsFixed(2)}';
+    if (v == 0) return tr('Gratis');
+    return formatMoney(v, currency);
   }
 
   /// Things that can be ordered: a price and no duration.
@@ -164,8 +162,8 @@ class BusinessPage {
   /// "13:00 – 23:00", "Abierto 24 horas" or "Cerrado".
   String hoursLabel(String day) {
     final h = hoursOn(day);
-    if (h == null) return 'Cerrado';
-    if (h.$1 == h.$2) return 'Abierto 24 horas';
+    if (h == null) return tr('Cerrado');
+    if (h.$1 == h.$2) return tr('Abierto 24 horas');
     return '${hhmm(h.$1)} – ${hhmm(h.$2)}';
   }
 
@@ -199,32 +197,32 @@ class BusinessPage {
     final t = now.hour * 60 + now.minute;
     if (open) {
       final y = hoursOn(yesterday);
-      if (y != null && y.$2 < y.$1 && t < y.$2) return 'cierra a las ${hhmm(y.$2)}';
+      if (y != null && y.$2 < y.$1 && t < y.$2) return tr('cierra a las {0}', [hhmm(y.$2)]);
       final h = hoursOn(today)!;
-      if (h.$1 == h.$2) return '24 horas';
-      return 'cierra a las ${hhmm(h.$2)}';
+      if (h.$1 == h.$2) return tr('24 horas');
+      return tr('cierra a las {0}', [hhmm(h.$2)]);
     }
     final h = hoursOn(today);
-    if (h != null && t < h.$1) return 'abre a las ${hhmm(h.$1)}';
+    if (h != null && t < h.$1) return tr('abre a las {0}', [hhmm(h.$1)]);
     for (var i = 1; i <= 7; i++) {
       final d = weekdays[(now.weekday - 1 + i) % 7];
       final n = hoursOn(d);
       if (n != null) {
-        final when = i == 1 ? 'mañana' : _dayName[d]!.toLowerCase();
-        return 'abre $when a las ${hhmm(n.$1)}';
+        final when = i == 1 ? tr('mañana') : _dayName[d]!.toLowerCase();
+        return tr('abre {0} a las {1}', [when, hhmm(n.$1)]);
       }
     }
     return null;
   }
 
-  static const _dayName = {
-    'monday': 'Lunes',
-    'tuesday': 'Martes',
-    'wednesday': 'Miércoles',
-    'thursday': 'Jueves',
-    'friday': 'Viernes',
-    'saturday': 'Sábado',
-    'sunday': 'Domingo',
+  static Map<String, String> get _dayName => {
+    'monday': tr('Lunes'),
+    'tuesday': tr('Martes'),
+    'wednesday': tr('Miércoles'),
+    'thursday': tr('Jueves'),
+    'friday': tr('Viernes'),
+    'saturday': tr('Sábado'),
+    'sunday': tr('Domingo'),
   };
 
   static String dayName(String day) => _dayName[day] ?? day;

@@ -14,6 +14,7 @@ import '../../widgets/soft_ui.dart';
 import '../../services/loyalty_service.dart';
 import 'loyalty_cards_tab.dart';
 import 'order_status_screen.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// "Mis cupones": every claimed deal, kept on the phone so it can be shown
 /// at the business even without internet, and the deals they liked.
@@ -54,9 +55,9 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
       return [
         EmptyState(
           icon: Icons.favorite_border_rounded,
-          title: 'Todavía no te late ninguna',
-          body: 'Desliza una oferta a la derecha (o toca el corazón) y aquí la guardamos para después.',
-          action: 'Ver ofertas',
+          title: tr('Todavía no te late ninguna'),
+          body: tr('Desliza una oferta a la derecha (o toca el corazón) y aquí la guardamos para después.'),
+          action: tr('Ver ofertas'),
           onAction: () => context.go('/consumer'),
         ),
       ];
@@ -74,10 +75,10 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
           onDismissed: (_) => ref.read(favoritesProvider.notifier).remove(p.id),
           child: DealRow(promo: p, onTap: () => context.push('/consumer/promotion/${p.id}')),
         ),
-      const Padding(
+      Padding(
         padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
         child: Text(
-          'Desliza a la izquierda para quitar una. Las que ya vencieron se borran solas.',
+          tr('Desliza a la izquierda para quitar una. Las que ya vencieron se borran solas.'),
           textAlign: TextAlign.center,
           style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, height: 1.5, color: AppTheme.textSecondary),
         ),
@@ -105,19 +106,19 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
           physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
           padding: EdgeInsets.fromLTRB(0, MediaQuery.of(context).padding.top + 12, 0, 32),
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 20),
-              child: Text('Mis cupones', style: Soft.display),
+              child: Text(tr('Mis cupones'), style: Soft.display),
             ),
             const SizedBox(height: 4),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: [
                   Icon(Icons.offline_pin_rounded, size: 15, color: AppTheme.successColor),
                   SizedBox(width: 5),
                   Expanded(
-                    child: Text('Guardados en tu cel · jalan sin internet',
+                    child: Text(tr('Guardados en tu cel · jalan sin internet'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary)),
@@ -129,7 +130,7 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
             // Orders and appointments in progress (hidden when there are none).
             const ActiveOrdersBanner(),
             _Tabs(
-              labels: ['Activos ${active.length}', 'Tarjetas', 'Me laten ${liked.length}', 'Usados ${past.length}'],
+              labels: [tr('Activos {0}', [active.length]), tr('Tarjetas'), tr('Me laten {0}', [liked.length]), tr('Usados {0}', [past.length])],
               selected: _tab,
               onChanged: (v) {
                 HapticFeedback.selectionClick();
@@ -167,10 +168,10 @@ class _CouponsScreenState extends ConsumerState<CouponsScreen> {
                 );
               }),
             if (_tab == 0 && list.isNotEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
                 child: Text(
-                  'Enseña el QR en caja; el negocio lo escanea y te aplica el descuento.',
+                  tr('Enseña el QR en caja; el negocio lo escanea y te aplica el descuento.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, height: 1.5, color: AppTheme.textSecondary),
                 ),
@@ -384,10 +385,10 @@ class _CouponTicket extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           c.isRedeemed
-                              ? 'USADO'
+                              ? tr('USADO')
                               : active
-                                  ? 'Mostrar'
-                                  : 'VENCIDO',
+                                  ? tr('Mostrar')
+                                  : tr('VENCIDO'),
                           style: TextStyle(
                             fontFamily: 'Jakarta',
                             fontSize: 10.5,
@@ -482,14 +483,14 @@ class _Empty extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Text(
-            used ? 'Nada por aquí todavía' : 'Todavía no tienes cupones',
+            used ? tr('Nada por aquí todavía') : tr('Todavía no tienes cupones'),
             style: const TextStyle(fontFamily: 'Jakarta', fontSize: 17, fontWeight: FontWeight.w700, color: Soft.ink),
           ),
           const SizedBox(height: 6),
           Text(
             used
-                ? 'Aquí van a aparecer los cupones que uses o que se venzan.'
-                : 'Saca un cupón y tu QR se queda aquí, listo para enseñarlo en el negocio.',
+                ? tr('Aquí van a aparecer los cupones que uses o que se venzan.')
+                : tr('Saca un cupón y tu QR se queda aquí, listo para enseñarlo en el negocio.'),
             textAlign: TextAlign.center,
             style: Soft.label.copyWith(fontSize: 13.5, height: 1.5),
           ),
@@ -500,7 +501,7 @@ class _Empty extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: () => context.go('/consumer'),
                 icon: const Icon(Icons.local_offer_rounded, size: 18),
-                label: const Text('Ver ofertas'),
+                label: Text(tr('Ver ofertas')),
               ),
             ),
           ],

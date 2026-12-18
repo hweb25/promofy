@@ -15,6 +15,7 @@ import 'package:share_plus/share_plus.dart';
 import '../models/promotion.dart';
 import '../widgets/account_actions.dart' show legalSite;
 import 'coupon_wallet.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Turns a coupon into a branded picture (and a PDF) the customer can keep
 /// in their photos, print or send, and show at the business to be scanned.
@@ -180,12 +181,12 @@ class CouponExport {
     canvas.drawParagraph(code, Offset(card.left, qrTop + qrSize + 22));
     final valid = _para(validUntilLabel(c.expiresAt), size: 30, weight: FontWeight.w600, color: _blue, width: card.width, align: TextAlign.center);
     canvas.drawParagraph(valid, Offset(card.left, qrTop + qrSize + 108));
-    final how = _para('Muestra este código en caja: el negocio lo escanea y aplica tu descuento.',
+    final how = _para(tr('Muestra este código en caja: el negocio lo escanea y aplica tu descuento.'),
         size: 27, color: _grey, width: card.width - 120, align: TextAlign.center, maxLines: 2, height: 1.35);
     canvas.drawParagraph(how, Offset(card.left + 60, qrTop + qrSize + 160));
 
     // Footer under the ticket.
-    final foot = _para('Cupón personal · válido una sola vez', size: 26, weight: FontWeight.w500,
+    final foot = _para(tr('Cupón personal · válido una sola vez'), size: 26, weight: FontWeight.w500,
         color: Colors.white.withOpacity(0.85), width: _w, align: TextAlign.center);
     canvas.drawParagraph(foot, Offset(0, card.bottom + 34));
 
@@ -303,8 +304,8 @@ class CouponExport {
     // Deal title, validity and address.
     final title = _para(p.title, size: 46, weight: FontWeight.w600, color: _ink, width: card.width - 80, maxLines: 2, height: 1.25);
     canvas.drawParagraph(title, const Offset(112, 1240));
-    final until = DateFormat("d 'de' MMMM", 'es').format(p.endsAt);
-    final valid = _para('Válida hasta el $until', size: 32, weight: FontWeight.w600, color: _grey, width: card.width - 80);
+    final until = DateFormat(dpat("d 'de' MMMM"), dateLocale).format(p.endsAt);
+    final valid = _para(tr('Válida hasta el {0}', [until]), size: 32, weight: FontWeight.w600, color: _grey, width: card.width - 80);
     canvas.drawParagraph(valid, Offset(112, 1240 + title.height + 22));
     final where = [p.businessAddress, p.businessCity].whereType<String>().where((s) => s.isNotEmpty).join(', ');
     if (where.isNotEmpty) {
@@ -313,7 +314,7 @@ class CouponExport {
     }
 
     // Call to action under the card.
-    final cta = _para('Saca tu cupón gratis en Promofy', size: 46, weight: FontWeight.w700, color: Colors.white, width: w - 120, align: TextAlign.center);
+    final cta = _para(tr('Saca tu cupón gratis en Promofy'), size: 46, weight: FontWeight.w700, color: Colors.white, width: w - 120, align: TextAlign.center);
     canvas.drawParagraph(cta, Offset(60, card.bottom + 44));
     final site = _para(Uri.parse(legalSite).host, size: 32, weight: FontWeight.w500, color: Colors.white.withOpacity(0.75), width: w, align: TextAlign.center);
     canvas.drawParagraph(site, Offset(0, card.bottom + 44 + cta.height + 12));
@@ -330,7 +331,7 @@ class CouponExport {
       final png = await renderPng(c);
       if (!await Gal.hasPermission(toAlbum: true)) {
         if (!await Gal.requestPermission(toAlbum: true)) {
-          return 'Permite el acceso a tus fotos para guardar el cupón.';
+          return tr('Permite el acceso a tus fotos para guardar el cupón.');
         }
       }
       await Gal.putImageBytes(png, album: 'Promofy', name: 'promofy-cupon-${c.code}');
@@ -338,21 +339,21 @@ class CouponExport {
     } on GalException catch (e) {
       switch (e.type) {
         case GalExceptionType.permissionDenied:
-          return 'Permite el acceso a tus fotos para guardar el cupón.';
+          return tr('Permite el acceso a tus fotos para guardar el cupón.');
         case GalExceptionType.notEnoughSpace:
-          return 'No hay espacio suficiente en tu teléfono.';
+          return tr('No hay espacio suficiente en tu teléfono.');
         default:
-          return 'No pudimos guardar la imagen.';
+          return tr('No pudimos guardar la imagen.');
       }
     } catch (_) {
-      return 'No pudimos guardar la imagen.';
+      return tr('No pudimos guardar la imagen.');
     }
   }
 
   /// One-page PDF with the coupon, ready to save, print or send.
   static Future<File> buildPdf(SavedCoupon c) async {
     final png = await renderPng(c);
-    final doc = pw.Document(title: 'Cupón Promofy ${c.code}', author: 'Promofy', creator: 'Promofy');
+    final doc = pw.Document(title: tr('Cupón Promofy {0}', [c.code]), author: 'Promofy', creator: 'Promofy');
     final img = pw.MemoryImage(png);
     doc.addPage(pw.Page(
       pageFormat: PdfPageFormat.a5,
@@ -370,14 +371,14 @@ class CouponExport {
     try {
       final file = await buildPdf(c);
       await Share.shareXFiles(
-        [XFile(file.path, mimeType: 'application/pdf', name: 'Promofy-cupon-${c.code}.pdf')],
-        subject: 'Cupón Promofy · ${c.businessName}',
-        text: '${c.discountLabel} en ${c.businessName} · código ${c.code}',
+        [XFile(file.path, mimeType: 'application/pdf', name: tr('Promofy-cupon-{0}.pdf', [c.code]))],
+        subject: tr('Cupón Promofy · {0}', [c.businessName]),
+        text: tr('{0} en {1} · código {2}', [c.discountLabel, c.businessName, c.code]),
         sharePositionOrigin: origin,
       );
       return null;
     } catch (_) {
-      return 'No pudimos crear el PDF.';
+      return tr('No pudimos crear el PDF.');
     }
   }
 
@@ -390,12 +391,12 @@ class CouponExport {
       await file.writeAsBytes(png, flush: true);
       await Share.shareXFiles(
         [XFile(file.path, mimeType: 'image/png', name: 'Promofy-cupon-${c.code}.png')],
-        subject: 'Cupón Promofy · ${c.businessName}',
+        subject: tr('Cupón Promofy · {0}', [c.businessName]),
         sharePositionOrigin: origin,
       );
       return null;
     } catch (_) {
-      return 'No pudimos compartir la imagen.';
+      return tr('No pudimos compartir la imagen.');
     }
   }
 

@@ -21,6 +21,7 @@ import '../../widgets/report_sheet.dart';
 import '../../widgets/swipe_deck.dart';
 import '../../widgets/complete_plan.dart';
 import '../../widgets/ordering_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// Deal screen: a stack of cards, one per nearby deal. Swipe the card away
 /// (either way) for the next one, the rewind button brings the last one back;
@@ -109,7 +110,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
       if (m.contains('consumer_id') || m.contains('JWT')) {
         _askToSignIn();
       } else {
-        _snack('Uy, no se pudo canjear la oferta. Checa tu conexión y vuelve a intentar.');
+        _snack(tr('Uy, no se pudo canjear la oferta. Checa tu conexión y vuelve a intentar.'));
       }
     } finally {
       if (mounted) setState(() => _isClaiming = false);
@@ -117,7 +118,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
     // Birthday deal and we don't know their birthday yet: ask, then try again.
     if (needsBirthday && mounted) {
       final saved = await askBirthday(context, ref,
-          reason: 'Esta oferta es para la semana de tu cumple. Dinos tu día y mes (sin año) y te damos tu cupón.');
+          reason: tr('Esta oferta es para la semana de tu cumple. Dinos tu día y mes (sin año) y te damos tu cupón.'));
       if (saved && mounted) await _claim(id);
     }
   }
@@ -128,7 +129,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
     if (fromHeart && favs.has(p.id)) {
       favs.remove(p.id);
       HapticFeedback.selectionClick();
-      _snack('La quitaste de «Me laten»');
+      _snack(tr('La quitaste de «Me laten»'));
       return;
     }
     favs.add(p);
@@ -136,7 +137,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: const Text('¡Te latió! La guardamos en Cupones › Me laten',
+        content: Text(tr('¡Te latió! La guardamos en Cupones › Me laten'),
             style: TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w500)),
         backgroundColor: Soft.ink,
         behavior: SnackBarBehavior.floating,
@@ -144,7 +145,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         action: SnackBarAction(
-          label: 'Ver',
+          label: tr('Ver'),
           textColor: const Color(0xFF8FB5FF),
           onPressed: () => context.go('/consumer/coupons?tab=likes'),
         ),
@@ -185,11 +186,11 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                 child: const Icon(Icons.confirmation_number_rounded, size: 36, color: AppTheme.primaryColor),
               ),
               const SizedBox(height: 16),
-              const Text('Inicia sesión para canjear',
+              Text(tr('Inicia sesión para canjear'),
                   style: TextStyle(fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: Soft.ink)),
               const SizedBox(height: 8),
-              const Text(
-                'Tus cupones se guardan en tu cuenta y en este cel, para enseñarlos en el negocio cuando quieras.',
+              Text(
+                tr('Tus cupones se guardan en tu cuenta y en este cel, para enseñarlos en el negocio cuando quieras.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontFamily: 'Jakarta', fontSize: 14, height: 1.5, color: AppTheme.textSecondary),
               ),
@@ -203,7 +204,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                     await SupabaseService.auth.signOut().catchError((_) {});
                     if (mounted) context.go('/auth/login');
                   },
-                  child: const Text('Iniciar sesión'),
+                  child: Text(tr('Iniciar sesión')),
                 ),
               ),
             ],
@@ -314,14 +315,14 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                                   color: Soft.ink)),
                           Text(
                             shown.originalPriceLabel != null && shown.discountedPriceLabel != null
-                                ? 'antes ${shown.originalPriceLabel}'
+                                ? tr('antes {0}', [shown.originalPriceLabel])
                                 : active
                                     ? (!shown.inStore
-                                        ? 'Al pedir en la app'
+                                        ? tr('Al pedir en la app')
                                         : shown.isBirthday
-                                            ? 'En tu semana de cumple'
-                                            : 'Cupón gratis')
-                                    : 'Ahorita no está disponible',
+                                            ? tr('En tu semana de cumple')
+                                            : tr('Cupón gratis'))
+                                    : tr('Ahorita no está disponible'),
                             style: TextStyle(
                               fontFamily: 'Jakarta',
                               fontSize: 12,
@@ -362,14 +363,14 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                                     child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
                                 : Text(
                                     !active
-                                        ? 'No disponible'
+                                        ? tr('No disponible')
                                         : shown.inStore
-                                            ? '¡Quiero mi cupón!'
+                                            ? tr('¡Quiero mi cupón!')
                                             : shown.forPickup || shown.forDelivery
-                                                ? 'Pedir con esta promo'
+                                                ? tr('Pedir con esta promo')
                                                 : shown.forAppointment
-                                                    ? 'Agendar con esta promo'
-                                                    : 'No disponible',
+                                                    ? tr('Agendar con esta promo')
+                                                    : tr('No disponible'),
                                     style: const TextStyle(
                                         fontFamily: 'Jakarta', fontSize: 15.5, fontWeight: FontWeight.w600)),
                           ),
@@ -461,7 +462,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
-              roundButton(Icons.arrow_back_rounded, 'Atrás',
+              roundButton(Icons.arrow_back_rounded, tr('Atrás'),
                   () => context.canPop() ? context.pop() : context.go('/consumer')),
               const Spacer(),
               if (deals.length > 1) ...[
@@ -469,21 +470,21 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                     style: const TextStyle(
                         fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: Soft.ink)),
                 const SizedBox(width: 8),
-                roundButton(Icons.replay_rounded, 'Anterior', () => _deck.currentState?.rewind()),
+                roundButton(Icons.replay_rounded, tr('Anterior'), () => _deck.currentState?.rewind()),
                 const SizedBox(width: 8),
               ],
               Consumer(builder: (_, ref, __) {
                 final liked = ref.watch(favoritesProvider).any((p) => p.id == shown.id);
                 return roundButton(
                   liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                  liked ? 'Quitar de Me laten' : 'Me late',
+                  liked ? tr('Quitar de Me laten') : tr('Me late'),
                   () => _like(shown, fromHeart: true),
                   color: liked ? const Color(0xFFE5484D) : null,
                 );
               }),
               const SizedBox(width: 8),
               Builder(
-                builder: (ctx) => roundButton(Icons.adaptive.share, 'Compartir', () => shareDeal(ctx, shown)),
+                builder: (ctx) => roundButton(Icons.adaptive.share, tr('Compartir'), () => shareDeal(ctx, shown)),
               ),
             ],
           ),
@@ -534,7 +535,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
               Expanded(
                 child: _SwipeButton(
                   icon: Icons.close_rounded,
-                  label: 'Otro día',
+                  label: tr('Otro día'),
                   onTap: () => _deck.currentState?.swipe(right: false),
                 ),
               ),
@@ -542,7 +543,7 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
               Expanded(
                 child: _SwipeButton(
                   icon: Icons.favorite_rounded,
-                  label: '¡Me late!',
+                  label: tr('¡Me late!'),
                   like: true,
                   onTap: () => _deck.currentState?.swipe(right: true),
                 ),
@@ -575,7 +576,7 @@ class _DealCard extends StatelessWidget {
 
   String get _hours {
     final s = promo.activeTimeStart, e = promo.activeTimeEnd;
-    if (s == null || e == null) return 'Todo el día';
+    if (s == null || e == null) return tr('Todo el día');
     String f(String t) => t.length >= 5 ? t.substring(0, 5) : t;
     return '${f(s)}–${f(e)}';
   }
@@ -670,7 +671,7 @@ class _DealCard extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            const Text('Ver negocio',
+                            Text(tr('Ver negocio'),
                                 style: TextStyle(
                                     fontFamily: 'Jakarta', fontSize: 12.5, fontWeight: FontWeight.w600, color: Soft.accentDeep)),
                             const Icon(Icons.chevron_right_rounded, size: 18, color: Soft.accentDeep),
@@ -697,8 +698,8 @@ class _DealCard extends StatelessWidget {
                         runSpacing: 6,
                         children: [
                           _Fact(Icons.schedule_rounded, _hours),
-                          _Fact(Icons.event_outlined, 'Hasta ${DateFormat("d MMM", 'es').format(promo.endsAt)}'),
-                          if (left != null) _Fact(Icons.confirmation_number_outlined, '$left disponibles', warn: promo.isLowStock),
+                          _Fact(Icons.event_outlined, tr('Hasta {0}', [DateFormat('d MMM', dateLocale).format(promo.endsAt)])),
+                          if (left != null) _Fact(Icons.confirmation_number_outlined, tr('{0} disponibles', [left]), warn: promo.isLowStock),
                         ],
                       ),
                       const SizedBox(height: 8),
@@ -708,12 +709,12 @@ class _DealCard extends StatelessWidget {
                             child: GestureDetector(
                               onTap: onDetails,
                               behavior: HitTestBehavior.opaque,
-                              child: const Padding(
+                              child: Padding(
                                 padding: EdgeInsets.symmetric(vertical: 6),
                                 child: Row(
                                   children: [
                                     Flexible(
-                                      child: Text('Detalles y condiciones',
+                                      child: Text(tr('Detalles y condiciones'),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
@@ -773,7 +774,7 @@ class _SwipeStamps extends StatelessWidget {
               children: [
                 Icon(right ? Icons.favorite_rounded : Icons.schedule_rounded, color: color, size: 24),
                 const SizedBox(width: 6),
-                Text(right ? '¡ME LATE!' : 'OTRO DÍA',
+                Text(right ? tr('¡ME LATE!') : tr('OTRO DÍA'),
                     style: TextStyle(
                         fontFamily: 'Jakarta', fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: 0.5, color: color)),
               ],
@@ -848,14 +849,14 @@ class _CardBody extends StatelessWidget {
         extra = GestureDetector(
           onTap: onBusiness,
           behavior: HitTestBehavior.opaque,
-          child: const Padding(
+          child: Padding(
             padding: EdgeInsets.only(top: 10, bottom: 4),
             child: Row(
               children: [
                 Icon(Icons.restaurant_menu_rounded, size: 16, color: Soft.accentDeep),
                 SizedBox(width: 6),
                 Flexible(
-                  child: Text('Ver menú, horario y más ofertas',
+                  child: Text(tr('Ver menú, horario y más ofertas'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: Soft.accentDeep)),
@@ -934,7 +935,7 @@ class _AboutBlurb extends StatelessWidget {
               Text.rich(
                 TextSpan(children: [
                   TextSpan(
-                      text: 'Sobre ${promo.businessName ?? 'el negocio'}: ',
+                      text: tr('Sobre {0}: ', [promo.businessName ?? tr('el negocio')]),
                       style: const TextStyle(fontWeight: FontWeight.w700, color: Soft.ink)),
                   TextSpan(text: about),
                 ]),
@@ -958,12 +959,12 @@ class _AboutBlurb extends StatelessWidget {
               ),
             ],
             if (about != null || where.isNotEmpty) const SizedBox(height: 8),
-            const Row(
+            Row(
               children: [
                 Icon(Icons.restaurant_menu_rounded, size: 16, color: Soft.accentDeep),
                 SizedBox(width: 6),
                 Flexible(
-                  child: Text('Ver menú, horario y más ofertas',
+                  child: Text(tr('Ver menú, horario y más ofertas'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -1122,13 +1123,13 @@ class _DetailsSheet extends StatelessWidget {
 
   String _hours() {
     final s = promo.activeTimeStart, e = promo.activeTimeEnd;
-    if (s == null || e == null) return 'Todo el día';
+    if (s == null || e == null) return tr('Todo el día');
     String fmt(String t) => t.length >= 5 ? t.substring(0, 5) : t;
     return '${fmt(s)} – ${fmt(e)}';
   }
 
   String _days() {
-    if (promo.activeDays.isEmpty || promo.activeDays.length == 7) return 'Todos los días';
+    if (promo.activeDays.isEmpty || promo.activeDays.length == 7) return tr('Todos los días');
     return Es.days.keys.where(promo.activeDays.contains).map((d) => Es.days[d]!).join(', ');
   }
 
@@ -1180,7 +1181,7 @@ class _DetailsSheet extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Text('Ver negocio',
+                  Text(tr('Ver negocio'),
                       style: TextStyle(
                           fontFamily: 'Jakarta',
                           fontSize: 13,
@@ -1207,29 +1208,29 @@ class _DetailsSheet extends StatelessWidget {
             ),
             child: Column(
               children: [
-                _InfoRow(icon: Icons.schedule_rounded, label: 'Horario', value: _hours(), caption: _days()),
+                _InfoRow(icon: Icons.schedule_rounded, label: tr('Horario'), value: _hours(), caption: _days()),
                 const Divider(height: 1, color: Soft.line, indent: 50),
                 _InfoRow(
                   icon: Icons.event_outlined,
-                  label: 'Válida hasta',
-                  value: DateFormat("d 'de' MMMM", 'es').format(promo.endsAt),
+                  label: tr('Válida hasta'),
+                  value: DateFormat(dpat("d 'de' MMMM"), dateLocale).format(promo.endsAt),
                 ),
                 const Divider(height: 1, color: Soft.line, indent: 50),
                 _InfoRow(
                   icon: Icons.confirmation_number_outlined,
-                  label: left != null ? 'Disponibles' : 'Canjeadas',
-                  value: left != null ? '$left cupones' : '${promo.currentRedemptions}',
+                  label: left != null ? tr('Disponibles') : tr('Canjeadas'),
+                  value: left != null ? tr('{0} cupones', [left]) : '${promo.currentRedemptions}',
                   warn: promo.isLowStock,
                 ),
               ],
             ),
           ),
           const SizedBox(height: 24),
-          const Text('Cómo funciona', style: Soft.section),
+          Text(tr('Cómo funciona'), style: Soft.section),
           const SizedBox(height: 10),
-          const _Term('Saca tu cupón y enseña el código en caja antes de pagar.'),
-          const _Term('Se queda en Cupones y jala sin internet.'),
-          _Term('${promo.maxPerUser} por persona. No acumulable con otras promociones.'),
+          _Term(tr('Saca tu cupón y enseña el código en caja antes de pagar.')),
+          _Term(tr('Se queda en Cupones y jala sin internet.')),
+          _Term(tr('{0} por persona. No acumulable con otras promociones.', [promo.maxPerUser])),
           CompletePlanSection(deal: promo, onOpen: onDeal),
           if (promo.businessId.isNotEmpty) ...[
             const SizedBox(height: 26),
@@ -1241,18 +1242,18 @@ class _DetailsSheet extends StatelessWidget {
               onPressed: onReport,
               style: TextButton.styleFrom(foregroundColor: AppTheme.textSecondary, padding: EdgeInsets.zero),
               icon: const Icon(Icons.flag_outlined, size: 18),
-              label: const Text('Reportar esta promoción',
+              label: Text(tr('Reportar esta promoción'),
                   style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w600)),
             ),
           ],
           if (hasMore) ...[
             const SizedBox(height: 8),
-            const Row(
+            Row(
               children: [
                 Icon(Icons.swipe_rounded, size: 16, color: AppTheme.textSecondary),
                 SizedBox(width: 6),
                 Expanded(
-                  child: Text('Desliza: a la derecha si te late, a la izquierda para otro día',
+                  child: Text(tr('Desliza: a la derecha si te late, a la izquierda para otro día'),
                       style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary)),
                 ),
               ],
@@ -1275,7 +1276,7 @@ class _SheetBusiness extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final page = ref.watch(businessPageProvider(promo.businessId)).valueOrNull;
-    final name = page?.name ?? promo.businessName ?? 'el negocio';
+    final name = page?.name ?? promo.businessName ?? tr('el negocio');
     final about = page?.description ?? promo.businessDescription;
     final where = page?.fullAddress ?? [promo.businessAddress, promo.businessCity].whereType<String>().join(', ');
     final now = DateTime.now();
@@ -1289,7 +1290,7 @@ class _SheetBusiness extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Sobre $name', style: Soft.section, maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(tr('Sobre {0}', [name]), style: Soft.section, maxLines: 1, overflow: TextOverflow.ellipsis),
         const SizedBox(height: 10),
         Container(
           width: double.infinity,
@@ -1308,7 +1309,7 @@ class _SheetBusiness extends ConsumerWidget {
                           color: open ? AppTheme.successColor : const Color(0xFFD64545), shape: BoxShape.circle),
                     ),
                     const SizedBox(width: 8),
-                    Text(open ? 'Abierto' : 'Cerrado',
+                    Text(open ? tr('Abierto') : tr('Cerrado'),
                         style: TextStyle(
                             fontFamily: 'Jakarta',
                             fontSize: 13,
@@ -1340,7 +1341,7 @@ class _SheetBusiness extends ConsumerWidget {
                 ),
               if (menu.isNotEmpty) ...[
                 const SizedBox(height: 14),
-                const Text('DEL MENÚ',
+                Text(tr('DEL MENÚ'),
                     style: TextStyle(
                         fontFamily: 'Jakarta', fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: Soft.muted)),
                 const SizedBox(height: 4),
@@ -1368,7 +1369,7 @@ class _SheetBusiness extends ConsumerWidget {
         ),
         if (others.isNotEmpty) ...[
           const SizedBox(height: 18),
-          Text(others.length == 1 ? 'Otra oferta de aquí' : 'Más ofertas de aquí',
+          Text(others.length == 1 ? tr('Otra oferta de aquí') : tr('Más ofertas de aquí'),
               style: const TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w700, color: Soft.ink)),
           const SizedBox(height: 10),
           SizedBox(
@@ -1428,7 +1429,7 @@ class _SheetBusiness extends ConsumerWidget {
           child: OutlinedButton.icon(
             onPressed: onBusiness,
             icon: const Icon(Icons.storefront_rounded, size: 19),
-            label: const Text('Ver negocio: menú, horario y más'),
+            label: Text(tr('Ver negocio: menú, horario y más')),
             style: OutlinedButton.styleFrom(
               foregroundColor: Soft.ink,
               side: const BorderSide(color: Color(0xFFD9DCE2)),
@@ -1525,10 +1526,10 @@ class _ErrorState extends StatelessWidget {
             children: [
               const Icon(Icons.wifi_off_rounded, size: 44, color: AppTheme.textSecondary),
               const SizedBox(height: 14),
-              const Text('No pudimos cargar esta oferta',
+              Text(tr('No pudimos cargar esta oferta'),
                   style: TextStyle(fontFamily: 'Jakarta', fontSize: 17, fontWeight: FontWeight.w700, color: Soft.ink)),
               const SizedBox(height: 20),
-              ElevatedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), label: const Text('Reintentar')),
+              ElevatedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), label: Text(tr('Reintentar'))),
               TextButton(
                 onPressed: onBack,
                 style: TextButton.styleFrom(foregroundColor: Soft.ink),

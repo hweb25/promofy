@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/auth_provider.dart';
 import 'supabase_service.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// A claimed deal, kept on the phone so it can be shown at the business
 /// even without internet.
@@ -72,9 +73,9 @@ class SavedCoupon {
       id: r['id'].toString(),
       promotionId: r['promotion_id']?.toString() ?? '',
       code: (r['redemption_code'] ?? '').toString().toUpperCase(),
-      businessName: biz?['name']?.toString() ?? 'Negocio',
+      businessName: biz?['name']?.toString() ?? tr('Negocio'),
       logoUrl: _nonEmpty(biz?['logo_url']),
-      title: promo?['title']?.toString() ?? 'Oferta',
+      title: promo?['title']?.toString() ?? tr('Oferta'),
       discountLabel: discountLabelFor(promo),
       imageUrl: _nonEmpty(promo?['image_url']),
       savedLabel: savedLabelFor(promo),
@@ -106,10 +107,10 @@ class SavedCoupon {
         id: m['id'],
         promotionId: m['promotion_id'] ?? '',
         code: m['code'] ?? '',
-        businessName: m['business_name'] ?? 'Negocio',
+        businessName: m['business_name'] ?? tr('Negocio'),
         logoUrl: m['logo_url'],
-        title: m['title'] ?? 'Oferta',
-        discountLabel: m['discount_label'] ?? 'Oferta',
+        title: m['title'] ?? tr('Oferta'),
+        discountLabel: m['discount_label'] ?? tr('Oferta'),
         imageUrl: m['image_url'],
         savedLabel: m['saved_label'],
         claimedAt: DateTime.parse(m['claimed_at']),
@@ -124,11 +125,11 @@ class SavedCoupon {
   }
 }
 
-const couponSelect =
+final couponSelect =
     '*, promotions(title, description, discount_type, discount_value, original_price, image_url), businesses(name, logo_url)';
 
 String discountLabelFor(Map<String, dynamic>? promo) {
-  if (promo == null) return 'Oferta';
+  if (promo == null) return tr('Oferta');
   final val = (promo['discount_value'] as num?)?.round();
   switch (promo['discount_type']) {
     case 'percentage':
@@ -138,13 +139,13 @@ String discountLabelFor(Map<String, dynamic>? promo) {
     case 'fixed':
       return '-\$$val';
     case 'free_item':
-      return 'GRATIS';
+      return tr('GRATIS');
     case 'three_for_two':
       return '3×2';
     case 'birthday':
-      return 'CUMPLE';
+      return tr('CUMPLE');
     default:
-      return 'Oferta';
+      return tr('Oferta');
   }
 }
 
@@ -175,10 +176,10 @@ String? savedLabelFor(Map<String, dynamic>? promo) {
 /// Claim errors in Spanish (older servers answer in English).
 String claimErrorEs(String err) {
   final e = err.toLowerCase();
-  if (e.contains('not found') || e.contains('inactive')) return 'Esta oferta ya no está disponible.';
-  if (e.contains('fully redeemed')) return 'Esta oferta se agotó.';
-  if (e.contains('already claimed')) return 'Ya usaste esta oferta.';
-  if (err.isEmpty) return 'No pudimos canjear esta oferta.';
+  if (e.contains('not found') || e.contains('inactive')) return tr('Esta oferta ya no está disponible.');
+  if (e.contains('fully redeemed')) return tr('Esta oferta se agotó.');
+  if (e.contains('already claimed')) return tr('Ya usaste esta oferta.');
+  if (err.isEmpty) return tr('No pudimos canjear esta oferta.');
   return err;
 }
 
@@ -186,20 +187,20 @@ String claimErrorEs(String err) {
 String expiryLabel(SavedCoupon c) {
   if (c.isRedeemed) {
     final d = c.redeemedAt;
-    return d == null ? 'Usado' : 'Usado el ${DateFormat("d MMM", 'es').format(d)}';
+    return d == null ? tr('Usado') : tr('Usado el {0}', [DateFormat('d MMM', dateLocale).format(d)]);
   }
-  if (c.isExpired) return 'Venció el ${DateFormat("d MMM", 'es').format(c.expiresAt)}';
+  if (c.isExpired) return tr('Venció el {0}', [DateFormat('d MMM', dateLocale).format(c.expiresAt)]);
   final r = c.remaining;
-  if (r.inDays >= 2) return 'Vence en ${r.inDays} días';
-  if (r.inDays == 1) return 'Vence mañana';
-  if (r.inHours >= 1) return 'Vence en ${r.inHours} h';
-  if (r.inMinutes >= 1) return 'Vence en ${r.inMinutes} min';
-  return 'Vence en menos de un minuto';
+  if (r.inDays >= 2) return tr('Vence en {0} días', [r.inDays]);
+  if (r.inDays == 1) return tr('Vence mañana');
+  if (r.inHours >= 1) return tr('Vence en {0} h', [r.inHours]);
+  if (r.inMinutes >= 1) return tr('Vence en {0} min', [r.inMinutes]);
+  return tr('Vence en menos de un minuto');
 }
 
 /// "Válido hasta el 9 ene 2027 · 15:47"
 String validUntilLabel(DateTime d) =>
-    'Válido hasta el ${DateFormat("d MMM y", 'es').format(d)} · ${DateFormat('HH:mm').format(d)}';
+    tr('Válido hasta el {0} · {1}', [DateFormat('d MMM y', dateLocale).format(d), DateFormat('HH:mm').format(d)]);
 
 /// Coupons of the signed-in user, stored on the phone and synced with the server.
 class CouponWallet extends StateNotifier<List<SavedCoupon>> {

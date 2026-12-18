@@ -16,6 +16,7 @@ import '../../services/promotion_service.dart';
 import '../../widgets/business_ui.dart';
 import '../../widgets/effects.dart';
 import '../../widgets/person_avatar.dart';
+import 'package:promofy/config/i18n.dart';
 
 enum _Stage { scanning, checking, found, redeeming, success, error, loyalty }
 
@@ -100,12 +101,14 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
             _stage = _Stage.loyalty;
           });
         } else {
-          _fail('No encontramos el código "$code" en tus negocios. Revísalo y vuelve a intentar.');
+          _fail(tr('No encontramos el código "{0}" en tus negocios. Revísalo y vuelve a intentar.', [code]));
         }
       } else if (r.status == 'redeemed') {
-        _fail('Este código ya se usó${r.redeemedAt != null ? ' el ${DateFormat('d MMM, HH:mm').format(r.redeemedAt!)}' : ''}.');
+        _fail(r.redeemedAt != null
+            ? tr('Este código ya se usó el {0}.', [DateFormat('d MMM, HH:mm').format(r.redeemedAt!)])
+            : tr('Este código ya se usó.'));
       } else if (r.effectiveStatus == 'expired') {
-        _fail('Este código expiró. Pide al cliente que canjee la oferta de nuevo en la app.');
+        _fail(tr('Este código expiró. Pide al cliente que canjee la oferta de nuevo en la app.'));
       } else {
         HapticFeedback.mediumImpact();
         setState(() {
@@ -117,7 +120,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
         if (mounted && _found?.id == r.id && card != null) setState(() => _customer = card);
       }
     } catch (_) {
-      _fail('No se pudo revisar el código. Vuelve a intentarlo.');
+      _fail(tr('No se pudo revisar el código. Vuelve a intentarlo.'));
     }
   }
 
@@ -140,10 +143,10 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
         ref.invalidate(businessRedemptionsProvider(storeId));
         if (storeId != biz.id) ref.invalidate(businessRedemptionsProvider(biz.id));
       } else {
-        _fail(res['error']?.toString() ?? 'No se pudo aplicar este código.');
+        _fail(res['error']?.toString() ?? tr('No se pudo aplicar este código.'));
       }
     } catch (_) {
-      _fail('No se pudo validar el código. Vuelve a intentarlo.');
+      _fail(tr('No se pudo validar el código. Vuelve a intentarlo.'));
     }
   }
 
@@ -228,10 +231,10 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
           child: Row(children: [
-            const Expanded(
+            Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Validar un código', style: TextStyle(fontFamily: 'Jakarta', fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white)),
-                Text('Escanea el código QR del cliente', style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: Colors.white70)),
+                Text(tr('Validar un código'), style: TextStyle(fontFamily: 'Jakarta', fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white)),
+                Text(tr('Escanea el código QR del cliente'), style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: Colors.white70)),
               ]),
             ),
             _RoundButton(
@@ -271,10 +274,10 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
               child: Container(
                 height: 54,
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
-                child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Icon(Icons.keyboard_rounded, color: kInk),
                   SizedBox(width: 8),
-                  Text('Escribir el código', style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w700, color: kInk)),
+                  Text(tr('Escribir el código'), style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w700, color: kInk)),
                 ]),
               ),
             ),
@@ -305,7 +308,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
 
     final Color tone = ok ? AppTheme.successColor : err ? AppTheme.errorColor : AppTheme.primaryColor;
     final IconData icon = ok ? Icons.check_rounded : err ? Icons.close_rounded : Icons.confirmation_number_rounded;
-    final String heading = ok ? '¡Promoción aplicada!' : err ? 'No se puede validar' : 'Código válido';
+    final String heading = ok ? tr('¡Promoción aplicada!') : err ? tr('No se puede validar') : tr('Código válido');
 
     return Container(
       color: AppTheme.backgroundColor,
@@ -332,11 +335,11 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
             Text(heading, style: TextStyle(fontFamily: 'Jakarta', fontSize: 28, fontWeight: FontWeight.w700, color: err ? AppTheme.errorColor : AppTheme.textPrimary)),
             const SizedBox(height: 8),
             if (ok)
-              const Text('Aplica la oferta en la cuenta del cliente.\nSu cupón ya aparece como usado.',
+              Text(tr('Aplica la oferta en la cuenta del cliente.\nSu cupón ya aparece como usado.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, color: AppTheme.textSecondary, height: 1.4)),
             if (review)
-              const Text('Comprueba que el nombre y la foto coinciden\ncon el cupón del cliente, y confirma.',
+              Text(tr('Comprueba que el nombre y la foto coinciden\ncon el cupón del cliente, y confirma.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, color: AppTheme.textSecondary, height: 1.4)),
             if (err)
@@ -354,16 +357,16 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                   const SizedBox(height: 12),
                   Text(r.promotionTitle, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
                   const SizedBox(height: 8),
-                  _InfoRow(icon: Icons.tag_rounded, label: 'Código', value: r.code, mono: true),
+                  _InfoRow(icon: Icons.tag_rounded, label: tr('Código'), value: r.code, mono: true),
                   if (r.businessName != null && r.businessId != _activeBizId)
-                    _InfoRow(icon: Icons.storefront_rounded, label: 'Negocio', value: r.businessName!),
+                    _InfoRow(icon: Icons.storefront_rounded, label: tr('Negocio'), value: r.businessName!),
                   if (review)
                     _InfoRow(
                       icon: Icons.timer_outlined,
-                      label: 'Vence',
+                      label: tr('Vence'),
                       value: _expiresText(r.expiresAt),
                     ),
-                  if (ok) _InfoRow(icon: Icons.check_circle_rounded, label: 'Aplicada', value: DateFormat('d MMM, HH:mm', 'es').format(DateTime.now())),
+                  if (ok) _InfoRow(icon: Icons.check_circle_rounded, label: 'Aplicada', value: DateFormat('d MMM, HH:mm', dateLocale).format(DateTime.now())),
                 ]),
               ).animate().fadeIn(delay: 150.ms, duration: 300.ms).slideY(begin: 0.1, end: 0),
               if (ok && _couponLoyalty != null && _couponLoyalty!.reason != 'no_program') ...[
@@ -384,7 +387,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                     icon: _stage == _Stage.redeeming
                         ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
                         : const Icon(Icons.check_circle_rounded, color: Colors.white),
-                    label: const Text('Aplicar promoción',
+                    label: Text(tr('Aplicar promoción'),
                         style: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
                   ),
                 ),
@@ -396,7 +399,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                 child: ElevatedButton.icon(
                   onPressed: _reset,
                   icon: const Icon(Icons.qr_code_scanner_rounded),
-                  label: Text(ok ? 'Siguiente cliente' : 'Reintentar'),
+                  label: Text(ok ? tr('Siguiente cliente') : tr('Reintentar')),
                 ),
               ),
             const SizedBox(height: 8),
@@ -420,11 +423,11 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
         });
       } else {
         setState(() => _rewardBusy = false);
-        _fail(res['error']?.toString() ?? 'No se pudo entregar este premio.');
+        _fail(res['error']?.toString() ?? tr('No se pudo entregar este premio.'));
       }
     } catch (_) {
       if (mounted) setState(() => _rewardBusy = false);
-      _fail('No se pudo entregar el premio. Vuelve a intentarlo.');
+      _fail(tr('No se pudo entregar el premio. Vuelve a intentarlo.'));
     }
   }
 
@@ -452,32 +455,34 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                 : Icons.close_rounded;
     final String heading = isMember
         ? (o?.reward != null
-            ? '¡Tarjeta llena!'
+            ? tr('¡Tarjeta llena!')
             : scan.success
-                ? '¡Sello agregado!'
+                ? tr('¡Sello agregado!')
                 : noProgram
-                    ? 'Tarjeta de sellos apagada'
-                    : 'Ya tiene su sello')
+                    ? tr('Tarjeta de sellos apagada')
+                    : tr('Ya tiene su sello'))
         : _rewardDone
-            ? '¡Premio entregado!'
+            ? tr('¡Premio entregado!')
             : rewardUsable
-                ? 'Premio de tarjeta de sellos'
+                ? tr('Premio de tarjeta de sellos')
                 : rw?.status == 'redeemed'
-                    ? 'Este premio ya se usó'
-                    : 'Este premio venció';
+                    ? tr('Este premio ya se usó')
+                    : tr('Este premio venció');
     final String sub = isMember
         ? (o?.reward != null
-            ? 'Ganó su premio. El código ya está en su app; escanéalo en su próxima visita.'
+            ? tr('Ganó su premio. El código ya está en su app; escanéalo en su próxima visita.')
             : scan.success
-                ? 'Listo, el sello ya aparece en la app del cliente.'
+                ? tr('Listo, el sello ya aparece en la app del cliente.')
                 : noProgram
-                    ? 'Es el QR de cliente, pero este negocio aún no tiene tarjeta de sellos.'
-                    : 'Un sello por visita. ${o?.nextAt != null ? 'El siguiente se puede dar a las ${DateFormat('HH:mm').format(o!.nextAt!)}.' : ''}')
+                    ? tr('Es el QR de cliente, pero este negocio aún no tiene tarjeta de sellos.')
+                    : o?.nextAt != null
+                        ? tr('Un sello por visita. El siguiente se puede dar a las {0}.', [DateFormat('HH:mm').format(o!.nextAt!)])
+                        : tr('Un sello por visita.'))
         : _rewardDone
-            ? 'Entrégale su premio. En su app ya aparece como usado.'
+            ? tr('Entrégale su premio. En su app ya aparece como usado.')
             : rewardUsable
-                ? 'Comprueba que el nombre y la foto coinciden con el cliente y entrega el premio.'
-                : 'Pídele que revise su app: puede tener otro premio disponible.';
+                ? tr('Comprueba que el nombre y la foto coinciden con el cliente y entrega el premio.')
+                : tr('Pídele que revise su app: puede tener otro premio disponible.');
 
     final c = scan.customer;
     return Container(
@@ -516,16 +521,16 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
               decoration: BoxDecoration(color: AppTheme.surfaceColor, borderRadius: BorderRadius.circular(22), boxShadow: AppTheme.softShadow),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  PersonAvatar(name: c?.name ?? 'Cliente', url: c?.avatarUrl, size: 52),
+                  PersonAvatar(name: c?.name ?? tr('Cliente'), url: c?.avatarUrl, size: 52),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(c?.name ?? 'Cliente Promofy',
+                      Text(c?.name ?? tr('Cliente Promofy'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary, letterSpacing: -0.3)),
                       if (c?.memberSince != null)
-                        Text('Cliente desde ${DateFormat('MMM yyyy', 'es').format(c!.memberSince!)}',
+                        Text(tr('Cliente desde {0}', [DateFormat('MMM yyyy', dateLocale).format(c!.memberSince!)]),
                             style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
                     ]),
                   ),
@@ -535,7 +540,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                   StampGrid(stamps: o.stamps, required: o.required, dark: false, gap: 6),
                   const SizedBox(height: 10),
                   Text(
-                    o.reward != null ? 'Premio: ${o.reward!.title}' : '${o.stamps} de ${o.required} sellos · Premio: ${o.rewardTitle ?? ''}',
+                    o.reward != null ? tr('Premio: {0}', [o.reward!.title]) : tr('{0} de {1} sellos · Premio: {2}', [o.stamps, o.required, o.rewardTitle ?? '']),
                     style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13.5, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
                   ),
                 ],
@@ -549,11 +554,11 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(rw.description!, style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
                     ),
-                  _InfoRow(icon: Icons.tag_rounded, label: 'Código', value: rw.code, mono: true),
+                  _InfoRow(icon: Icons.tag_rounded, label: tr('Código'), value: rw.code, mono: true),
                   if (rw.businessName != null && rw.businessId != _activeBizId)
-                    _InfoRow(icon: Icons.storefront_rounded, label: 'Negocio', value: rw.businessName!),
+                    _InfoRow(icon: Icons.storefront_rounded, label: tr('Negocio'), value: rw.businessName!),
                   if (rewardUsable && !_rewardDone && rw.expiresAt != null)
-                    _InfoRow(icon: Icons.timer_outlined, label: 'Vence', value: DateFormat('d MMM yyyy', 'es').format(rw.expiresAt!)),
+                    _InfoRow(icon: Icons.timer_outlined, label: tr('Vence'), value: DateFormat('d MMM yyyy', dateLocale).format(rw.expiresAt!)),
                 ],
               ]),
             ).animate().fadeIn(delay: 150.ms, duration: 300.ms).slideY(begin: 0.1, end: 0),
@@ -570,7 +575,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                     icon: _rewardBusy
                         ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
                         : const Icon(Icons.card_giftcard_rounded, color: Colors.white),
-                    label: const Text('Entregar premio',
+                    label: Text(tr('Entregar premio'),
                         style: TextStyle(fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
                   ),
                 ),
@@ -582,7 +587,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                 child: ElevatedButton.icon(
                   onPressed: () => context.push('/business/loyalty'),
                   icon: const Icon(Icons.loyalty_rounded),
-                  label: const Text('Activar tarjeta de sellos'),
+                  label: Text(tr('Activar tarjeta de sellos')),
                 ),
               )
             else
@@ -592,13 +597,13 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                 child: ElevatedButton.icon(
                   onPressed: _reset,
                   icon: const Icon(Icons.qr_code_scanner_rounded),
-                  label: const Text('Siguiente cliente'),
+                  label: Text(tr('Siguiente cliente')),
                 ),
               ),
             const SizedBox(height: 8),
             TextButton(
               onPressed: noProgram ? _reset : () => context.go('/business'),
-              child: Text(noProgram ? 'Escanear otro código' : 'Volver al inicio'),
+              child: Text(noProgram ? tr('Escanear otro código') : tr('Volver al inicio')),
             ),
           ]),
         ),
@@ -614,9 +619,9 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(24, 20, 24, MediaQuery.of(ctx).viewInsets.bottom + 24),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('Escribe el código', style: TextStyle(fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
+          Text(tr('Escribe el código'), style: TextStyle(fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: AppTheme.textPrimary)),
           const SizedBox(height: 4),
-          const Text('Aparece bajo el QR en la app del cliente: cupón, QR de cliente o premio.',
+          Text(tr('Aparece bajo el QR en la app del cliente: cupón, QR de cliente o premio.'),
               style: TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
           const SizedBox(height: 16),
           TextField(
@@ -641,7 +646,7 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
                 Navigator.pop(ctx);
                 _lookup(ctrl.text);
               },
-              child: const Text('Revisar código'),
+              child: Text(tr('Revisar código')),
             ),
           ),
         ]),
@@ -670,9 +675,9 @@ class _TodayStrip extends ConsumerWidget {
           ),
         );
     return Row(children: [
-      pill('$today', 'Validados hoy', AppTheme.secondaryColor),
+      pill('$today', tr('Validados hoy'), AppTheme.secondaryColor),
       const SizedBox(width: 10),
-      pill('$waiting', 'Pendientes', AppTheme.accentLight),
+      pill('$waiting', tr('Pendientes'), AppTheme.accentLight),
     ]);
   }
 }
@@ -689,13 +694,13 @@ class _CustomerHeader extends StatelessWidget {
     final name = card?.name ?? r.customerName;
     final photo = card?.avatarUrl ?? r.customerAvatarUrl;
     final meta = <String>[
-      if (card?.memberSince != null) 'Cliente desde ${DateFormat('MMM yyyy', 'es').format(card!.memberSince!)}',
+      if (card?.memberSince != null) tr('Cliente desde {0}', [DateFormat('MMM yyyy', dateLocale).format(card!.memberSince!)]),
       if (card != null)
         card!.previousVisits == 0
-            ? 'Primera visita'
+            ? tr('Primera visita')
             : card!.previousVisits == 1
-                ? '1 visita anterior'
-                : '${card!.previousVisits} visitas anteriores',
+                ? tr('1 visita anterior')
+                : tr('{0} visitas anteriores', [card!.previousVisits]),
     ];
     final header = Row(children: [
       PersonAvatar(name: name, url: photo, size: 52),
@@ -732,8 +737,8 @@ class _CustomerHeader extends StatelessWidget {
           Expanded(
             child: Text.rich(
               TextSpan(children: [
-                const TextSpan(text: 'Cupón de cumpleaños. ', style: TextStyle(fontWeight: FontWeight.w700)),
-                TextSpan(text: 'Su cumple es el $bday. Si quieres, pide una identificación para confirmarlo.'),
+                TextSpan(text: tr('Cupón de cumpleaños. '), style: TextStyle(fontWeight: FontWeight.w700)),
+                TextSpan(text: tr('Su cumple es el {0}. Si quieres, pide una identificación para confirmarlo.', [bday])),
               ]),
               style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, height: 1.35, color: AppTheme.textPrimary),
             ),
@@ -799,9 +804,9 @@ class _RoundButton extends StatelessWidget {
 
 String _expiresText(DateTime at) {
   final left = at.difference(DateTime.now());
-  if (left.inHours >= 24) return '${DateFormat('d MMM, HH:mm', 'es').format(at)} (en ${left.inDays} d)';
-  if (left.inHours >= 1) return '${DateFormat('HH:mm').format(at)} (en ${left.inHours} h)';
-  return '${DateFormat('HH:mm').format(at)} (en ${left.inMinutes.clamp(0, 59)} min)';
+  if (left.inHours >= 24) return tr('{0} (en {1} d)', [DateFormat('d MMM, HH:mm', dateLocale).format(at), left.inDays]);
+  if (left.inHours >= 1) return tr('{0} (en {1} h)', [DateFormat('HH:mm').format(at), left.inHours]);
+  return tr('{0} (en {1} min)', [DateFormat('HH:mm').format(at), left.inMinutes.clamp(0, 59)]);
 }
 
 
@@ -814,10 +819,10 @@ class _StampProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final full = o.reward != null;
     final text = full
-        ? '¡Llenó su tarjeta de sellos! Ganó: ${o.reward!.title}'
+        ? tr('¡Llenó su tarjeta de sellos! Ganó: {0}', [o.reward!.title])
         : o.stamped
-            ? '+1 sello · ${o.stamps} de ${o.required}'
-            : 'Ya tenía su sello de esta visita · ${o.stamps} de ${o.required}';
+            ? tr('+1 sello · {0} de {1}', [o.stamps, o.required])
+            : tr('Ya tenía su sello de esta visita · {0} de {1}', [o.stamps, o.required]);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
@@ -840,9 +845,9 @@ class _StampProgress extends StatelessWidget {
           ]),
         ],
         if (full)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 8),
-            child: Text('El código del premio ya está en su app. Escanéalo en su próxima visita.',
+            child: Text(tr('El código del premio ya está en su app. Escanéalo en su próxima visita.'),
                 style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary)),
           ),
       ]),

@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,11 +7,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../config/theme.dart';
 import '../providers/auth_provider.dart';
 import 'soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
-const _months = [
-  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
-  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
-];
+/// Month names in the app's language ("diciembre", "décembre", "December"…).
+List<String> get _months => [for (var m = 1; m <= 12; m++) DateFormat('MMMM', dateLocale).format(DateTime(2000, m))];
 const _daysIn = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 int? _int(dynamic v) => v is num ? v.toInt() : int.tryParse(v?.toString() ?? '');
@@ -20,7 +20,7 @@ String? birthdayLabel(Map<String, dynamic>? profile) {
   final m = _int(profile?['birthday_month']);
   final d = _int(profile?['birthday_day']);
   if (m == null || d == null || m < 1 || m > 12) return null;
-  return '$d de ${_months[m - 1]}';
+  return DateFormat(dpat("d 'de' MMMM"), dateLocale).format(DateTime(2000, m, d));
 }
 
 /// The server lets people fix it within 24 h of the first save, then once a year.
@@ -34,10 +34,10 @@ bool birthdayLocked(Map<String, dynamic>? profile) {
 
 String _errorEs(Object e) {
   final m = e is PostgrestException ? e.message : e.toString();
-  if (m.contains('una vez al año')) return 'Solo puedes cambiar tu cumpleaños una vez al año.';
-  if (m.contains('no existe')) return 'Esa fecha no existe.';
-  if (m.contains('birthday')) return 'Esta función todavía no está activa. Intenta más tarde.';
-  return 'No se pudo guardar. Checa tu conexión.';
+  if (m.contains(tr('una vez al año'))) return tr('Solo puedes cambiar tu cumpleaños una vez al año.');
+  if (m.contains(tr('no existe'))) return tr('Esa fecha no existe.');
+  if (m.contains('birthday')) return tr('Esta función todavía no está activa. Intenta más tarde.');
+  return tr('No se pudo guardar. Checa tu conexión.');
 }
 
 /// Asks for the day and month (no year) and saves it on the profile.
@@ -168,12 +168,12 @@ class _BirthdaySheetState extends State<_BirthdaySheet> {
                 child: const Icon(Icons.cake_rounded, color: AppTheme.primaryColor),
               ),
               const SizedBox(width: 12),
-              const Expanded(child: Text('Tu cumpleaños', style: Soft.section)),
+              Expanded(child: Text(tr('Tu cumpleaños'), style: Soft.section)),
             ]),
             const SizedBox(height: 10),
             Text(
               widget.reason ??
-                  'Solo día y mes. Hay negocios que te regalan algo en la semana de tu cumple. Puedes cambiarlo una vez al año.',
+                  tr('Solo día y mes. Hay negocios que te regalan algo en la semana de tu cumple. Puedes cambiarlo una vez al año.'),
               style: Soft.label,
             ),
             const SizedBox(height: 14),
@@ -235,7 +235,7 @@ class _BirthdaySheetState extends State<_BirthdaySheet> {
                 child: _saving
                     ? const SizedBox(
                         width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                    : Text('Guardar: $_day de ${_months[_month - 1]}',
+                    : Text(tr('Guardar: {0} de {1}', [_day, _months[_month - 1]]),
                         style: const TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w600)),
               ),
             ),

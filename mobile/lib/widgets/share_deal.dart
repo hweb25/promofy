@@ -13,20 +13,21 @@ import '../models/promotion.dart';
 import '../services/coupon_export.dart';
 import 'account_actions.dart' show legalSite;
 import 'soft_ui.dart';
+import 'package:promofy/config/i18n.dart';
 
 /// The message sent with a deal: the offer, the place, until when it's valid
 /// and where to get the app.
 String dealShareText(Promotion p) {
-  final place = p.businessName ?? 'un negocio';
+  final place = p.businessName ?? tr('un negocio');
   final where = [p.businessAddress, p.businessCity].whereType<String>().join(', ');
-  final until = DateFormat("d 'de' MMMM", 'es').format(p.endsAt);
+  final until = DateFormat(dpat("d 'de' MMMM"), dateLocale).format(p.endsAt);
   return [
-    '¡Checa esta oferta! 🔥',
-    '${p.discountLabel} en $place: ${p.title}',
+    tr('¡Checa esta oferta! 🔥'),
+    tr('{0} en {1}: {2}', [p.discountLabel, place, p.title]),
     if (where.isNotEmpty) '📍 $where',
-    'Válida hasta el $until.',
+    tr('Válida hasta el {0}.', [until]),
     '',
-    'Bájate Promofy y saca tu cupón gratis 👉 $legalSite',
+    tr('Bájate Promofy y saca tu cupón gratis 👉 {0}', [legalSite]),
   ].join('\n');
 }
 
@@ -59,7 +60,7 @@ class ShareDealButton extends StatelessWidget {
             customBorder: const CircleBorder(),
             onTap: () => shareDeal(ctx, promo),
             child: Tooltip(
-              message: 'Compartir',
+              message: tr('Compartir'),
               child: SizedBox(
                 width: 40,
                 height: 40,
@@ -77,7 +78,7 @@ class ShareDealButton extends StatelessWidget {
         child: TextButton.icon(
           onPressed: () => shareDeal(ctx, promo),
           icon: Icon(Icons.adaptive.share, size: 19),
-          label: const Text('Compartir'),
+          label: Text(tr('Compartir')),
           style: TextButton.styleFrom(
             foregroundColor: Soft.accentDeep,
             backgroundColor: Soft.blueTile,
@@ -119,7 +120,7 @@ class _ShareSheetState extends State<_ShareSheet> {
   Future<void> _systemShare() async {
     final origin = _origin();
     Navigator.of(context).pop();
-    await Share.share(_text, subject: 'Oferta en ${_p.businessName ?? 'Promofy'}', sharePositionOrigin: origin);
+    await Share.share(_text, subject: tr('Oferta en {0}', [_p.businessName ?? 'Promofy']), sharePositionOrigin: origin);
   }
 
   Future<void> _whatsapp() async {
@@ -166,7 +167,7 @@ class _ShareSheetState extends State<_ShareSheet> {
       debugPrint('Instagram share: $e');
       if (mounted) {
         setState(() => _makingStory = false);
-        _toast('No pudimos preparar la imagen. Vuelve a intentarlo.');
+        _toast(tr('No pudimos preparar la imagen. Vuelve a intentarlo.'));
       }
     }
   }
@@ -190,7 +191,7 @@ class _ShareSheetState extends State<_ShareSheet> {
     await Clipboard.setData(ClipboardData(text: _text));
     if (!mounted) return;
     Navigator.of(context).pop();
-    _toast('Listo, copiado. Pégalo donde quieras.');
+    _toast(tr('Listo, copiado. Pégalo donde quieras.'));
   }
 
   @override
@@ -214,10 +215,10 @@ class _ShareSheetState extends State<_ShareSheet> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text('Compartir',
+          Text(tr('Compartir'),
               style: TextStyle(fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: Soft.ink)),
           const SizedBox(height: 4),
-          Text('${_p.discountLabel} en ${_p.businessName ?? 'Promofy'}: ${_p.title}',
+          Text(tr('{0} en {1}: {2}', [_p.discountLabel, _p.businessName ?? 'Promofy', _p.title]),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, height: 1.4, color: Soft.muted)),
@@ -241,19 +242,19 @@ class _ShareSheetState extends State<_ShareSheet> {
                 onTap: _instagram,
               ),
               _Target(
-                label: 'Mensaje',
+                label: tr('Mensaje'),
                 color: Soft.grey,
                 icon: const Icon(Icons.sms_rounded, color: Soft.ink, size: 24),
                 onTap: _sms,
               ),
               _Target(
-                label: 'Copiar',
+                label: tr('Copiar'),
                 color: Soft.grey,
                 icon: const Icon(Icons.copy_rounded, color: Soft.ink, size: 22),
                 onTap: _copy,
               ),
               _Target(
-                label: 'Más',
+                label: tr('Más'),
                 color: Soft.grey,
                 icon: const Icon(Icons.more_horiz_rounded, color: Soft.ink, size: 26),
                 onTap: _systemShare,
