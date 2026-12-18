@@ -1835,13 +1835,13 @@ packages:
     source: hosted
     version: "0.9.3"
   workmanager_apple:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
       name: workmanager_apple
-      sha256: f960e829eea48859c7bdd730f59c4972f22259fb052416d611798e3976a3f4eb
+      sha256: "1cc12ae3cbf5535e72f7ba4fde0c12dd11b757caf493a28e22d684052701f2ca"
       url: "https://pub.dev"
     source: hosted
-    version: "0.9.6"
+    version: "0.9.1+2"
   workmanager_platform_interface:
     dependency: transitive
     description:
