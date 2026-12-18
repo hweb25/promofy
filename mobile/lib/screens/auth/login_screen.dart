@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -95,6 +97,47 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       });
     } finally {
       if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  bool _demoLoading = false;
+
+  /// "Try it as a business": a throwaway demo business with sample data,
+  /// made by the panel (/api/demo). No sign-up and no approval.
+  Future<void> _tryDemo() async {
+    setState(() {
+      _demoLoading = true;
+      _error = null;
+    });
+    try {
+      final res = await http
+          .post(
+            Uri.parse('https://app.promofy.com.mx/api/demo'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'lang': appLang.code}),
+          )
+          .timeout(const Duration(seconds: 40));
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      if (res.statusCode != 200 || data['email'] == null) {
+        throw StateError(res.statusCode == 429
+            ? tr('Demasiadas demos desde aquí. Inténtalo en una hora.')
+            : tr('No se pudo crear la demo. Inténtalo de nuevo.'));
+      }
+      final authService = ref.read(authServiceProvider);
+      await authService.signIn(email: data['email'] as String, password: data['password'] as String);
+      await authService.ensureProfile();
+      AppMode.remember('business');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Demo lista: todo lo que ves son datos de ejemplo.'))),
+      );
+      context.go('/business');
+    } catch (e) {
+      if (mounted) {
+        setState(() => _error = e is StateError ? e.message : tr('No se pudo crear la demo. Inténtalo de nuevo.'));
+      }
+    } finally {
+      if (mounted) setState(() => _demoLoading = false);
     }
   }
 
@@ -353,6 +396,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ],
                   ).animate().fadeIn(delay: 440.ms, duration: 400.ms),
+
+                  SizedBox(height: tight ? 6 : 10),
+
+                  // Demo business: try the business side without signing up
+                  TextButton.icon(
+                    onPressed: _demoLoading || _isLoading ? null : _tryDemo,
+                    icon: _demoLoading
+                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.storefront_outlined, size: 18),
+                    label: Text(
+                      tr(_demoLoading ? 'Preparando la demo…' : '¿Tienes un negocio? Prueba la demo'),
+                      style: const TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600, fontSize: 13.5),
+                    ),
+                  ).animate().fadeIn(delay: 480.ms, duration: 400.ms),
                 ],
               ),
             ),

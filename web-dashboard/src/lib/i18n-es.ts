@@ -1213,4 +1213,12 @@ export const es: Record<string, string> = {
   "Haircut, massage, cleaning… With a duration, customers can book it as an appointment. Leave empty for food and products.": "Corte, masaje, limpieza… Con duración, el cliente lo puede agendar como cita. Déjalo vacío para comida y productos.",
   "e.g. 45": "p. ej. 45",
   "FREE DELIVERY": "ENVÍO GRATIS",
+  "Try the demo (no sign-up)": "Probar la demo (sin registro)",
+  "Preparing the demo…": "Preparando la demo…",
+  "Demo ready: everything here is sample data.": "Demo lista: todo lo que ves son datos de ejemplo.",
+  "The demo could not be created. Try again.": "No se pudo crear la demo. Inténtalo de nuevo.",
+  "The demo isn't set up on the server yet.": "La demo aún no está activada en el servidor.",
+  "Too many demos from here. Try again in an hour.": "Demasiadas demos desde aquí. Inténtalo en una hora.",
+  "Demo account": "Cuenta demo",
+  "This is a demo: sample data, hidden from customers, deleted after 24 hours.": "Esto es una demo: datos de ejemplo, ocultos a los clientes, se borra en 24 horas.",
 };

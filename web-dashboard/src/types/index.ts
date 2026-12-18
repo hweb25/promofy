@@ -22,6 +22,8 @@ export interface Business {
   is_verified: boolean;
   is_active: boolean;
   /** Where the business is in the application process (migration 018). Missing before 018 = live. */
+  /** Throwaway demo business (migration 021): hidden from customers. */
+  is_demo?: boolean;
   onboarding_status?: "draft" | "pending" | "changes" | "rejected" | "approved" | "live" | null;
   // Pickup, delivery and appointments (migration 020). Missing before 020.
   offers_pickup?: boolean;

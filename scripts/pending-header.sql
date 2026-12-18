@@ -2,11 +2,10 @@
 -- Promofy: everything the live database still needs, in one file.
 -- Paste it all into Supabase → SQL Editor → Run. Safe to run more than once.
 --
---   020  pedidos para recoger y a domicilio, citas con profesionales,
---        promociones por modalidad (en el local, recoger, domicilio, citas)
---        y envío gratis
+--   021  cuentas demo para negocios ("Probar la demo"): negocio de ejemplo
+--        listo al instante, oculto a los clientes y sin notificaciones
 --
--- 004–019 are already on the live database (applied December 2026).
+-- 004–020 are already on the live database (applied December 2026).
 --
 -- Generated from supabase/migrations/ by scripts/build-pending-sql.sh;
 -- edit the migrations, not this file.

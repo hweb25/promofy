@@ -137,6 +137,17 @@ function OnboardingBanner() {
   const { business } = useBusiness();
   const pathname = usePathname();
   const status = statusOf(business);
+  if (business?.is_demo) {
+    return (
+      <div className="mb-4 rounded-2xl px-4 py-3 text-sm font-medium bg-primary-50 text-primary-800 border border-primary-100 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="chip bg-primary-500 text-white">{tr("Demo account")}</span>
+        <span>{tr("This is a demo: sample data, hidden from customers, deleted after 24 hours.")}</span>
+        <Link href="/auth?mode=signup" onClick={() => supabase.auth.signOut()} className="ml-auto font-semibold underline">
+          {tr("Create account")}
+        </Link>
+      </div>
+    );
+  }
   if (!business || status === "live" || pathname.startsWith("/dashboard/solicitud")) return null;
   const copy: Record<Exclude<OnboardingStatus, "live">, { text: string; cta: string; tone: string }> = {
     draft: { text: "Your business isn't visible in the app yet. Send your application to go live.", cta: "Complete application", tone: "bg-ink-900 text-white" },

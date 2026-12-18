@@ -1,12 +1,12 @@
 "use client";
 
-import { LangSwitch, tr } from "@/lib/i18n";
+import { LangSwitch, getLang, tr } from "@/lib/i18n";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, Sparkles, User } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { BrandLogo, LogoMark } from "@/components/ui";
 import { SITE_URL } from "@/lib/site";
@@ -86,6 +86,29 @@ export default function AuthPage() {
       toast.error(err.message || tr("Authentication failed"));
     } finally {
       setLoading(false);
+    }
+  }
+
+  const [demoLoading, setDemoLoading] = useState(false);
+  /** A throwaway business with sample data: no sign-up, no approval. */
+  async function handleDemo() {
+    setDemoLoading(true);
+    try {
+      const res = await fetch("/api/demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lang: getLang() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.email) throw new Error(tr(data.error || "The demo could not be created. Try again."));
+      const { error } = await supabase.auth.signInWithPassword({ email: data.email, password: data.password });
+      if (error) throw error;
+      toast.success(tr("Demo ready: everything here is sample data."));
+      router.push("/dashboard");
+    } catch (err: any) {
+      toast.error(err.message || tr("The demo could not be created. Try again."));
+    } finally {
+      setDemoLoading(false);
     }
   }
 
@@ -271,6 +294,16 @@ export default function AuthPage() {
                   <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
                 </svg>
                 {tr("Continue with Google")}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDemo}
+                disabled={demoLoading}
+                className="w-full mt-3 py-3 rounded-xl border border-dashed border-primary-300 bg-primary-50/60 text-primary-700 text-sm font-semibold flex items-center justify-center gap-2 hover:bg-primary-50 transition disabled:opacity-60"
+              >
+                <Sparkles className="w-4 h-4" />
+                {tr(demoLoading ? "Preparing the demo…" : "Try the demo (no sign-up)")}
               </button>
             </>
           )}
