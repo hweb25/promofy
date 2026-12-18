@@ -124,7 +124,11 @@ const ES_PATTERNS: Record<string, string> = {
 };
 
 export function fmt(date: Date | number, pattern: string): string {
-  if (current !== "en") return dfFormat(date, ES_PATTERNS[pattern] ?? pattern, { locale: DF_LOCALE[current] });
+  if (current !== "en") {
+    const p = ES_PATTERNS[pattern] ?? pattern;
+    // "d 'de' MMMM" is Spanish; French and Arabic just say "18 décembre".
+    return dfFormat(date, current === "es" ? p : p.replace(" 'de' ", " "), { locale: DF_LOCALE[current] });
+  }
   return dfFormat(date, pattern);
 }
 

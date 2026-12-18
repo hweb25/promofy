@@ -6,17 +6,18 @@ import type { Appointment, AppointmentStatus, Business, Order, OrderStatus, Paym
 
 export const OPEN_ORDER: OrderStatus[] = ["pending", "accepted", "ready", "on_the_way"];
 
-/** "$120" / "12,50 €" in the order's currency. */
+/** "$120" / "12,50 €" / "45 DH" in the order's currency. */
 export function money(n: number | null | undefined, currency = "MXN"): string {
   if (n === null || n === undefined) return "";
   const v = Number(n);
   if (currency === "EUR") return `${v.toFixed(2).replace(".", ",").replace(",00", "")} €`;
+  if (currency === "MAD") return `${Number.isInteger(v) ? v.toLocaleString("fr-FR") : v.toFixed(2).replace(".", ",")} DH`;
   return `$${Number.isInteger(v) ? v.toLocaleString("en-US") : v.toFixed(2)}`;
 }
 
 export function currencyOf(b: Pick<Business, "country">): string {
   const c = (b.country ?? "").toUpperCase();
-  return c === "ES" || c === "FR" ? "EUR" : "MXN";
+  return c === "ES" || c === "FR" ? "EUR" : c === "MA" ? "MAD" : "MXN";
 }
 
 export const ORDER_STATUS: Record<OrderStatus, string> = {

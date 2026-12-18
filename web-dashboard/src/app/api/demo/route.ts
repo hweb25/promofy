@@ -332,6 +332,24 @@ export async function POST(req: NextRequest) {
     });
     await supabaseAdmin.from("notification_log").insert(sent);
 
+    // The dashboard charts read analytics_events: sent → opened → viewed → claimed → redeemed.
+    const events: Record<string, unknown>[] = [];
+    const ev = (type: string, promotion_id: unknown, at: number) =>
+      events.push({ business_id: businessId, promotion_id, consumer_id: customerId, event_type: type, created_at: iso(at) });
+    for (const n of sent) {
+      const at = Date.parse(n.sent_at as string);
+      ev("notification_sent", n.promotion_id, at);
+      if (n.opened_at) ev("notification_opened", n.promotion_id, at + 5 * 60 * 1000);
+    }
+    promos.slice(0, 3).forEach((p, i) => {
+      for (let k = 0; k < 30 - i * 6; k++) ev("promotion_viewed", p.id, now - ((k * 5 + i) % 14) * day - (k % 7) * 3600 * 1000);
+    });
+    for (const c of coupons) {
+      ev("offer_claimed", c.promotion_id, Date.parse(c.claimed_at as string));
+      if (c.redeemed_at) ev("offer_redeemed", c.promotion_id, Date.parse(c.redeemed_at as string));
+    }
+    await supabaseAdmin.from("analytics_events").insert(events);
+
     // Orders: one waiting, one being prepared, one done.
     const menu = items ?? [];
     if (menu.length >= 4) {
