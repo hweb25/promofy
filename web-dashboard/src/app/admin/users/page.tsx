@@ -5,6 +5,8 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { adminApi, type AdminUser } from "@/lib/admin";
 import { CustomerAvatar, PageHeader } from "@/components/ui";
+import { supabase } from "@/lib/supabase";
+import { Check, Copy, RefreshCw, UserPlus, X } from "lucide-react";
 import {
   ErrorNote,
   FilterTabs,
@@ -28,6 +30,7 @@ const ROLES = [
 export default function AdminUsersPage() {
   const list = useAdminList<AdminUser>((s, f, p) => adminApi.users(s, f, p));
   const [busy, setBusy] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
 
   async function setRole(u: AdminUser, role: string) {
     if (role === "admin" && !confirm(tr("Make {name} an admin? Admins can see and change everything.", { name: u.full_name || u.email || "" })))
@@ -46,7 +49,16 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title={tr("Users")} subtitle={tr("Everyone with a Promofy account: customers, business owners and admins.")} />
+      <PageHeader
+        title={tr("Users")}
+        subtitle={tr("Everyone with a Promofy account: customers, business owners and admins.")}
+        actions={
+          <button onClick={() => setAdding(true)} className="btn-primary inline-flex items-center gap-2">
+            <UserPlus className="w-4 h-4" /> {tr("Create user")}
+          </button>
+        }
+      />
+      {adding && <CreateUser onClose={() => setAdding(false)} onCreated={list.reload} />}
 
       <div className="flex flex-col md:flex-row md:items-center gap-3 justify-between">
         <FilterTabs
@@ -119,6 +131,111 @@ export default function AdminUsersPage() {
         </TableCard>
       )}
       <Pager page={list.page} total={list.total} onPage={list.setPage} />
+    </div>
+  );
+}
+
+/** A strong random password the admin can hand over (they can also type their own). */
+function newPassword(): string {
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (b) => abc[b % abc.length]).join("");
+}
+
+function CreateUser({ onClose, onCreated }: { onClose: () => void; onCreated: () => Promise<void> | void }) {
+  const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [password, setPassword] = useState(newPassword);
+  const [role, setRole] = useState("business_owner");
+  const [saving, setSaving] = useState(false);
+  const [done, setDone] = useState<{ email: string; password: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (role === "admin" && !confirm(tr("Make {name} an admin? Admins can see and change everything.", { name: fullName || email }))) return;
+    setSaving(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token ?? ""}` },
+        body: JSON.stringify({ email, password, fullName, role }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(tr(json.error || "Could not create the account"));
+      setDone({ email: email.trim().toLowerCase(), password });
+      toast.success(tr("Account created"));
+      await onCreated();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : String(err));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function copy() {
+    if (!done) return;
+    await navigator.clipboard.writeText(`https://app.promofy.com.mx/auth\n${done.email}\n${done.password}`).catch(() => null);
+    setCopied(true);
+  }
+
+  return (
+    <div className="card p-6 space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-bold">{tr("Create user")}</h2>
+        <button onClick={onClose} aria-label={tr("Close")} className="w-9 h-9 rounded-full hover:bg-ink-50 flex items-center justify-center">
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+      {done ? (
+        <div className="space-y-3">
+          <p className="text-sm text-ink-600">{tr("Send these details privately. They can change the password with “Forgot password?”.")}</p>
+          <div className="rounded-2xl bg-ink-50 p-4 font-mono text-sm space-y-1 break-all">
+            <div>https://app.promofy.com.mx/auth</div>
+            <div>{done.email}</div>
+            <div>{done.password}</div>
+          </div>
+          <div className="flex gap-2">
+            <button onClick={copy} className="btn-primary inline-flex items-center gap-2">
+              {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? tr("Copied") : tr("Copy")}
+            </button>
+            <button onClick={onClose} className="btn-secondary">{tr("Done")}</button>
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="grid gap-3 md:grid-cols-2">
+          <label className="space-y-1">
+            <span className="text-xs font-semibold text-ink-500">{tr("Email")}</span>
+            <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="input" autoComplete="off" />
+          </label>
+          <label className="space-y-1">
+            <span className="text-xs font-semibold text-ink-500">{tr("Name")}</span>
+            <input value={fullName} onChange={(e) => setFullName(e.target.value)} className="input" autoComplete="off" />
+          </label>
+          <label className="space-y-1">
+            <span className="text-xs font-semibold text-ink-500">{tr("Password")}</span>
+            <div className="flex gap-2">
+              <input required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className="input font-mono" autoComplete="new-password" />
+              <button type="button" onClick={() => setPassword(newPassword())} aria-label={tr("New password")} title={tr("New password")} className="btn-secondary !px-3">
+                <RefreshCw className="w-4 h-4" />
+              </button>
+            </div>
+          </label>
+          <label className="space-y-1">
+            <span className="text-xs font-semibold text-ink-500">{tr("Role")}</span>
+            <select value={role} onChange={(e) => setRole(e.target.value)} className="input">
+              {ROLES.map((r) => (
+                <option key={r.value} value={r.value}>{tr(r.label)}</option>
+              ))}
+            </select>
+          </label>
+          <div className="md:col-span-2 flex justify-end gap-2 pt-1">
+            <button type="button" onClick={onClose} className="btn-secondary">{tr("Cancel")}</button>
+            <button disabled={saving} className="btn-primary">{saving ? tr("Creating…") : tr("Create account")}</button>
+          </div>
+        </form>
+      )}
     </div>
   );
 }
