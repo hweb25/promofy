@@ -6,6 +6,8 @@ import Link from "next/link";
 import { ArrowRight, BarChart3, Check, ChevronDown, Footprints, Gift, Lock, Menu, QrCode, Ticket, X } from "lucide-react";
 import { rememberLang } from "@/lib/i18n";
 import { es as esText } from "@/lib/i18n-es";
+import { fr as frText } from "@/lib/i18n-fr";
+import { ar as arText } from "@/lib/i18n-ar";
 import { BrandLogo } from "@/components/ui";
 import { PLANS } from "@/lib/plans";
 import { usePlansFreePublic } from "@/lib/free-plans-public";
@@ -13,7 +15,7 @@ import { APK_URL, SIGNIN_URL, SIGNUP_URL } from "@/lib/site";
 import { COMPARE_PATH, COMPETITOR_LOGOS } from "@/lib/compare-path";
 import { AppShowcase, PhoneShot } from "@/components/AppShowcase";
 import { SyncLang } from "@/components/blog/SyncLang";
-import { FAQ, type LandingLang, type LandingPost } from "./content";
+import { baseLang, FAQ, tx, type LandingLang, type LandingPost } from "./content";
 import { HERO_IMAGE } from "./hero";
 
 /**
@@ -22,9 +24,12 @@ import { HERO_IMAGE } from "./hero";
  * adds the metadata and structured data.
  */
 export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost[] }) {
-  const t = (es: string, en: string) => (lang === "es" ? es : en);
-  /** Plan text is English in code; Spanish comes from the dashboard dictionary. */
-  const tl = (en: string) => (lang === "es" ? esText[en] ?? en : en);
+  const t = (es: string, en: string) => tx(lang, es, en);
+  /** Plan text is English in code; the other languages come from the dashboard dictionaries. */
+  const tl = (en: string) => (lang === "en" ? en : (PLAN_TEXT[lang][en] ?? en));
+  const base = baseLang(lang);
+  /** French and Arabic nav labels are longer: the full nav needs a wider screen. */
+  const long = lang === "fr" || lang === "ar";
   const [menu, setMenu] = useState(false);
   const plansFree = usePlansFreePublic();
 
@@ -36,7 +41,7 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
     const to = /type=recovery/.test(h) ? `${SIGNIN_URL}/nueva-contrasena` : SIGNIN_URL;
     window.location.replace(to + h);
   }, []);
-  const home = lang === "es" ? "/" : "/en/";
+  const home = HOME[lang];
 
   const nav = [
     { href: "#como-funciona", label: t("Cómo funciona", "How it works") },
@@ -45,12 +50,12 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
     { href: "#app", label: t("La app", "The app") },
     { href: "#precios", label: t("Precios", "Pricing") },
     { href: "#faq", label: t("Preguntas", "FAQ") },
-    { href: lang === "es" ? "/blog/" : "/en/blog/", label: "Blog" },
-    { href: COMPARE_PATH[lang], label: "Compare" },
+    { href: base === "es" ? "/blog/" : "/en/blog/", label: "Blog" },
+    { href: COMPARE_PATH[base], label: t("Comparar", "Compare") },
   ];
 
   return (
-    <div lang={lang} className="bg-white text-black overflow-x-hidden selection:bg-neutral-200">
+    <div lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className="bg-white text-black overflow-x-hidden selection:bg-neutral-200">
       <SyncLang lang={lang} />
       {/* ---------- Nav ---------- */}
       <header className="fixed top-0 inset-x-0 z-50 bg-white/85 backdrop-blur-xl border-b border-black/[0.06]">
@@ -58,14 +63,14 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
           <Link href={home} aria-label="Promofy">
             <BrandLogo size="sm" mono />
           </Link>
-          <nav className="hidden xl:flex items-center mx-auto">
+          <nav className={(long ? "hidden 2xl:flex" : "hidden xl:flex") + " items-center mx-auto"}>
             {nav.map((n) => (
               <a key={n.href} href={n.href} className="px-3 py-2 rounded-full text-sm font-medium text-neutral-600 hover:text-black hover:bg-black/[0.04] transition-colors whitespace-nowrap">
                 {n.label}
               </a>
             ))}
           </nav>
-          <div className="ml-auto xl:ml-0 flex items-center gap-2">
+          <div className={(long ? "ms-auto 2xl:ms-0" : "ms-auto xl:ms-0") + " flex items-center gap-2"}>
             <LangLinks lang={lang} className="hidden sm:inline-flex" />
             <a href={SIGNIN_URL} className="hidden sm:block rounded-full text-neutral-700 hover:text-black text-sm font-semibold px-3 py-2">
               {t("Entrar", "Sign in")}
@@ -74,7 +79,7 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
               {t("Empieza gratis", "Start free")}
             </a>
             <button
-              className="xl:hidden w-10 h-10 rounded-full border border-black/10 text-black flex items-center justify-center"
+              className={(long ? "2xl:hidden" : "xl:hidden") + " w-10 h-10 rounded-full border border-black/10 text-black flex items-center justify-center"}
               onClick={() => setMenu(!menu)}
               aria-label={menu ? t("Cerrar menú", "Close menu") : t("Abrir menú", "Open menu")}
               aria-expanded={menu}
@@ -84,7 +89,7 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
           </div>
         </div>
         {menu && (
-          <div className="xl:hidden border-t border-black/[0.06] bg-white px-5 pb-5 pt-2">
+          <div className={(long ? "2xl:hidden" : "xl:hidden") + " border-t border-black/[0.06] bg-white px-5 pb-5 pt-2"}>
             {nav.map((n) => (
               <a key={n.href} href={n.href} onClick={() => setMenu(false)} className="block py-3 text-lg font-semibold text-black border-b border-black/[0.06]">
                 {n.label}
@@ -355,7 +360,7 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
         <div className="mx-auto max-w-3xl px-6">
           <SectionHead eyebrow={t("Preguntas", "FAQ")} title={t("Preguntas frecuentes", "Frequently asked questions")} />
           <div className="mt-12 space-y-3">
-            {FAQ.map((f) => [f.q[lang], f.a[lang]]).map(([q, a]) => (
+            {FAQ.map((f) => [tx(lang, f.q.es, f.q.en), tx(lang, f.a.es, f.a.en)]).map(([q, a]) => (
               <details key={q} className="group rounded-3xl bg-neutral-100 open:bg-neutral-200/60 transition">
                 <summary className="flex items-center justify-between gap-4 cursor-pointer list-none px-6 py-5 font-bold">
                   {q}
@@ -712,6 +717,9 @@ function StreetMoment({ t }: { t: (es: string, en: string) => string }) {
   );
 }
 
+const HOME: Record<LandingLang, string> = { es: "/", en: "/en/", fr: "/fr/", ar: "/ar/" };
+const PLAN_TEXT: Record<Exclude<LandingLang, "en">, Record<string, string>> = { es: esText, fr: frText, ar: arText };
+
 /** Demo deals from made-up places, shown one after another on the hero. */
 const HERO_NOTES: { title: [string, string]; text: [string, string]; img: string }[] = [
   {
@@ -736,6 +744,8 @@ function LangLinks({ lang, className = "" }: { lang: LandingLang; className?: st
   const items: { l: LandingLang; href: string; label: string }[] = [
     { l: "es", href: "/", label: "Español" },
     { l: "en", href: "/en/", label: "English" },
+    { l: "fr", href: "/fr/", label: "Français" },
+    { l: "ar", href: "/ar/", label: "العربية" },
   ];
   return (
     <div className={`inline-flex items-center rounded-full border border-black/10 bg-white p-1 text-xs font-bold ${className}`}>
@@ -779,7 +789,7 @@ function CompareTeaser({ t, lang }: { t: T; lang: LandingLang }) {
               )}
             </p>
             <a
-              href={COMPARE_PATH[lang]}
+              href={COMPARE_PATH[baseLang(lang)]}
               className="mt-8 inline-flex items-center gap-2 rounded-full bg-black px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-neutral-800"
             >
               {t("Ver la comparativa completa", "See the full comparison")} <ArrowRight className="h-4 w-4" />
@@ -824,7 +834,7 @@ function CompareTeaser({ t, lang }: { t: T; lang: LandingLang }) {
 }
 
 function FromTheBlog({ t, lang, posts }: { t: T; lang: LandingLang; posts: LandingPost[] }) {
-  const blog = lang === "es" ? "/blog/" : "/en/blog/";
+  const blog = baseLang(lang) === "es" ? "/blog/" : "/en/blog/";
   return (
     <section id="blog" className="scroll-mt-24 pb-24 md:pb-28">
       <div className="mx-auto max-w-6xl px-6">

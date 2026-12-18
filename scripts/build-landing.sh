@@ -46,6 +46,9 @@ rm -rf landing-out
 cp -r "$W/out" landing-out
 # The root layout renders <html lang="es">; the English blog lives under /en/.
 find landing-out/en -name '*.html' -exec sed -i 's/<html lang="es"/<html lang="en"/' {} +
+# The French and Arabic landing pages (Arabic reads right to left).
+sed -i 's/<html lang="es"/<html lang="fr"/' landing-out/fr/index.html
+sed -i 's/<html lang="es"/<html lang="ar" dir="rtl"/' landing-out/ar/index.html
 # /auth and /dashboard live on the dashboard site: send anyone who types them here.
 for path in auth dashboard admin; do
   mkdir -p "landing-out/$path"

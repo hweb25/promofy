@@ -1,29 +1,36 @@
 import type { Metadata } from "next";
-import { FAQ, type LandingLang, type LandingPost } from "@/components/landing/content";
+import { baseLang, FAQ, tx, type BaseLang, type LandingLang, type LandingPost } from "@/components/landing/content";
 import { categoryById, image, postById, postPath, readingMinutes } from "@/lib/blog";
 import { SUPPORT_EMAIL } from "@/lib/legal";
 import { PLANS } from "@/lib/plans";
 import { abs, APK_URL, SIGNUP_URL, SITE_URL } from "@/lib/site";
 
-// SEO for the landing page (/ in Spanish, /en/ in English).
+// SEO for the landing page (/ in Spanish, /en/ English, /fr/ French, /ar/ Arabic).
 
-const PATH: Record<LandingLang, string> = { es: "/", en: "/en/" };
-const LOCALE: Record<LandingLang, string> = { es: "es_MX", en: "en_US" };
-const IN_LANGUAGE: Record<LandingLang, string> = { es: "es-MX", en: "en" };
+const PATH: Record<LandingLang, string> = { es: "/", en: "/en/", fr: "/fr/", ar: "/ar/" };
+const LOCALE: Record<LandingLang, string> = { es: "es_MX", en: "en_US", fr: "fr_MA", ar: "ar_MA" };
+const IN_LANGUAGE: Record<LandingLang, string> = { es: "es-MX", en: "en", fr: "fr", ar: "ar" };
+const LANDING_LANGS: LandingLang[] = ["es", "en", "fr", "ar"];
 
 const TITLE: Record<LandingLang, string> = {
   es: "Promofy: promociones y cupones para atraer clientes a tu negocio",
   en: "Promofy: local deals and coupons that bring customers to your door",
+  fr: "Promofy : promotions et coupons pour attirer des clients dans votre commerce",
+  ar: "Promofy: عروض وقسائم تجلب الزبائن إلى محلك",
 };
 const DESCRIPTION: Record<LandingLang, string> = {
   es: "Publica promociones y Promofy avisa a la gente que está cerca de tu negocio. Canje con QR y estadísticas en vivo. Empieza gratis, sin tarjeta.",
   en: "Post a deal and Promofy alerts people near your business. QR redemption and live stats. Start free, no card needed.",
+  fr: "Publiez une offre et Promofy prévient les personnes proches de votre commerce. Validation par QR et statistiques en direct. Gratuit, sans carte.",
+  ar: "انشر عرضًا وسينبّه Promofy الأشخاص القريبين من محلك. استبدال برمز QR وإحصائيات مباشرة. ابدأ مجانًا وبدون بطاقة.",
 };
 const OG_ALT: Record<LandingLang, string> = {
   es: "Promofy: tu oferta, en el celular de quien va pasando",
   en: "Promofy: your offer, on the phone of everyone walking by",
+  fr: "Promofy : votre offre, sur le téléphone de chaque passant",
+  ar: "Promofy: عرضك على هاتف كل من يمر بجانبك",
 };
-const ogImage = (lang: LandingLang) => abs(`/og/promofy-${lang}.jpg`);
+const ogImage = (lang: LandingLang) => abs(`/og/promofy-${baseLang(lang)}.jpg`);
 
 export const landingUrl = (lang: LandingLang) => abs(PATH[lang]);
 
@@ -36,7 +43,7 @@ export function landingMetadata(lang: LandingLang): Metadata {
     description,
     alternates: {
       canonical: landingUrl(lang),
-      languages: { es: landingUrl("es"), en: landingUrl("en"), "x-default": landingUrl("es") },
+      languages: { es: landingUrl("es"), en: landingUrl("en"), fr: landingUrl("fr"), ar: landingUrl("ar"), "x-default": landingUrl("es") },
     },
     openGraph: {
       type: "website",
@@ -45,7 +52,7 @@ export function landingMetadata(lang: LandingLang): Metadata {
       title,
       description,
       locale: LOCALE[lang],
-      alternateLocale: [LOCALE[lang === "es" ? "en" : "es"]],
+      alternateLocale: LANDING_LANGS.filter((l) => l !== lang).map((l) => LOCALE[l]),
       images: [{ url: ogImage(lang), width: 1200, height: 630, alt: OG_ALT[lang], type: "image/jpeg" }],
     },
     twitter: { card: "summary_large_image", title, description, images: [ogImage(lang)] },
@@ -79,7 +86,7 @@ export function landingJsonLd(lang: LandingLang) {
           contactType: "customer support",
           email: SUPPORT_EMAIL,
           url: abs("/soporte/"),
-          availableLanguage: ["es", "en"],
+          availableLanguage: ["es", "en", "fr", "ar"],
         },
         areaServed: { "@type": "Country", name: "Mexico" },
       },
@@ -88,7 +95,7 @@ export function landingJsonLd(lang: LandingLang) {
         "@id": site,
         url: abs("/"),
         name: "Promofy",
-        inLanguage: ["es-MX", "en"],
+        inLanguage: ["es-MX", "en", "fr", "ar"],
         publisher: { "@id": org },
       },
       {
@@ -142,8 +149,8 @@ export function landingJsonLd(lang: LandingLang) {
         inLanguage: IN_LANGUAGE[lang],
         mainEntity: FAQ.map((f) => ({
           "@type": "Question",
-          name: f.q[lang],
-          acceptedAnswer: { "@type": "Answer", text: f.a[lang] },
+          name: tx(lang, f.q.es, f.q.en),
+          acceptedAnswer: { "@type": "Answer", text: tx(lang, f.a.es, f.a.en) },
         })),
       },
     ],
@@ -153,7 +160,7 @@ export function landingJsonLd(lang: LandingLang) {
 /** The guides the landing links to (business topics first). */
 const LANDING_POST_IDS = ["atraer-clientes", "ideas", "fidelizar"];
 
-export function landingPosts(lang: LandingLang): LandingPost[] {
+export function landingPosts(lang: BaseLang): LandingPost[] {
   return LANDING_POST_IDS.map(postById)
     .filter((p): p is NonNullable<typeof p> => !!p)
     .map((p) => ({

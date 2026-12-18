@@ -1,8 +1,22 @@
 // Text shared by the landing page and its structured data (FAQPage), so the
 // answers Google reads are exactly the ones people see.
 
-export type LandingLang = "es" | "en";
-type L = Record<LandingLang, string>;
+import { LANDING_TX } from "./i18n";
+
+/** The landing page's languages: es and en have their own text; fr and ar are translated from the English. */
+export type LandingLang = "es" | "en" | "fr" | "ar";
+/** The languages the blog and comparison pages exist in. */
+export type BaseLang = "es" | "en";
+type L = Record<BaseLang, string>;
+
+export const baseLang = (l: LandingLang): BaseLang => (l === "es" ? "es" : "en");
+
+/** Text in the page's language: Spanish, English, or French/Arabic looked up by the English. */
+export function tx(lang: LandingLang, es: string, en: string): string {
+  if (lang === "es") return es;
+  if (lang === "en") return en;
+  return LANDING_TX[lang][en] ?? en;
+}
 
 export const FAQ: { q: L; a: L }[] = [
   {

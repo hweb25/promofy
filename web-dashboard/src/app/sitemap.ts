@@ -6,7 +6,7 @@ export const dynamic = "force-static";
 
 const LANGS: BlogLang[] = ["es", "en"];
 /** Bump when the landing or the legal pages change. */
-const LANDING_UPDATED = new Date("2026-12-14T12:00:00Z");
+const LANDING_UPDATED = new Date("2026-12-18T12:00:00Z");
 const LEGAL_PAGES_UPDATED = new Date("2026-12-12T12:00:00Z");
 
 function pair(paths: Record<BlogLang, string>, extra: Omit<MetadataRoute.Sitemap[number], "url" | "alternates"> = {}): MetadataRoute.Sitemap {
@@ -18,7 +18,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const latest = POSTS.reduce((d, p) => (p.date > d ? p.date : d), "2026-01-01");
   const lastModified = new Date(latest + "T12:00:00Z");
   return [
-    ...pair({ es: "/", en: "/en/" }, { lastModified: LANDING_UPDATED, changeFrequency: "weekly", priority: 1, images: [abs("/og/promofy-es.jpg")] }),
+    ...(() => {
+      // The landing page also exists in French and Arabic.
+      const home = { es: "/", en: "/en/", fr: "/fr/", ar: "/ar/" } as const;
+      const languages = { ...Object.fromEntries(Object.entries(home).map(([l, p]) => [l, abs(p)])), "x-default": abs("/") };
+      return Object.values(home).map((p) => ({ url: abs(p), alternates: { languages }, lastModified: LANDING_UPDATED, changeFrequency: "weekly" as const, priority: 1, images: [abs("/og/promofy-es.jpg")] }));
+    })(),
     ...["/soporte/", "/privacidad/", "/terminos/", "/eliminar-cuenta/"].map((p) => ({
       url: abs(p),
       lastModified: LEGAL_PAGES_UPDATED,
