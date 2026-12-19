@@ -1,4 +1,32 @@
-# Promofy emails (Zoho Mail SMTP)
+# Promofy emails (Gmail or Zoho Mail SMTP)
+
+## Quick start without Zoho: Gmail
+
+Any Gmail account works (best a dedicated one, e.g. a Promofy Gmail):
+
+1. Google Account → Security → turn on **2-Step Verification**.
+2. Google Account → Security → **App passwords** → create one named
+   "Promofy". Google shows 16 letters: that is `SMTP_PASS`.
+3. On the VPS, in the dashboard's `.env` (type the password there, never in a
+   chat or a commit):
+
+   ```bash
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=465
+   SMTP_USER=the-gmail-address
+   SMTP_PASS=the-16-letter-app-password
+   EMAIL_FROM=Promofy <the-gmail-address>
+   EMAIL_REPLY_TO=soporte@promofy.com.mx
+   ADMIN_EMAIL_LANG=fr
+   ```
+
+4. `docker compose up -d --force-recreate`, then steps 3 and 5 below.
+
+Gmail sends about 500 emails a day per account, so with Gmail one new
+promotion emails at most 300 customers (`EMAIL_PROMO_MAX` changes it). The
+emails show "Promofy" as the sender name and the Gmail address. Moving to
+Zoho later only means changing these lines.
+
 
 Promofy sends these emails by itself, in French for businesses in Morocco and
 in Spanish elsewhere, with the same design as the app and the dashboard:

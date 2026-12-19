@@ -1,6 +1,7 @@
-// Sends email from the server. Zoho Mail SMTP when SMTP_USER and SMTP_PASS
-// are in the server's .env (see EMAIL.md); Resend's API as a fallback when
-// only RESEND_API_KEY is set. Server-only.
+// Sends email from the server. Any SMTP account when SMTP_USER and SMTP_PASS
+// are in the server's .env: Gmail (SMTP_HOST=smtp.gmail.com) or Zoho (see
+// EMAIL.md). Resend's API as a fallback when only RESEND_API_KEY is set.
+// Server-only.
 import nodemailer, { type Transporter } from "nodemailer";
 import { SUPPORT_EMAIL } from "@/lib/legal";
 
@@ -22,17 +23,40 @@ function smtp(): Transporter | null {
       auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
       pool: true,
       maxConnections: 3,
-      // Zoho allows a few messages per second; stay well under it.
+      // Gmail and Zoho allow a few messages per second; stay well under it.
       rateDelta: 1000,
-      rateLimit: 5,
+      rateLimit: isGmail() ? 2 : 5,
     });
   }
   return transporter;
 }
 
-/** The sender: EMAIL_FROM, else the SMTP account itself (Zoho rejects other addresses). */
+export function isGmail(): boolean {
+  return /gmail|googlemail/i.test(process.env.SMTP_HOST || "");
+}
+
+/**
+ * The sender: EMAIL_FROM, else the SMTP account itself. Gmail and Zoho only
+ * send as the account, so with Gmail the name is kept and the address is
+ * always the account's.
+ */
 function sender(): string {
-  return process.env.EMAIL_FROM || (process.env.SMTP_USER ? `Promofy <${process.env.SMTP_USER}>` : "Promofy <no-reply@promofy.com.mx>");
+  const user = process.env.SMTP_USER;
+  if (user && isGmail()) {
+    const name = (process.env.EMAIL_FROM || "").match(/^\s*"?([^"<]+?)"?\s*</)?.[1] || "Promofy";
+    return `${name} <${user}>`;
+  }
+  return process.env.EMAIL_FROM || (user ? `Promofy <${user}>` : "Promofy <no-reply@promofy.com.mx>");
+}
+
+/**
+ * The most promo emails one new promotion may send. Gmail allows about 500
+ * a day per account, so the default stays under it there.
+ */
+export function promoEmailCap(): number {
+  const n = Number(process.env.EMAIL_PROMO_MAX);
+  if (Number.isFinite(n) && n > 0) return Math.floor(n);
+  return isGmail() ? 300 : 5000;
 }
 
 export function emailConfigured(): boolean {

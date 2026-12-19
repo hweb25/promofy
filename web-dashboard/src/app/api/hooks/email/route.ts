@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/server-auth";
-import { emailConfigured, sendMail, type Mail } from "@/lib/mailer";
+import { emailConfigured, promoEmailCap, sendMail, type Mail } from "@/lib/mailer";
 import { langOf, type EmailLang } from "@/lib/email-kit";
 import {
   apptCancelledForBusiness,
@@ -131,7 +131,7 @@ async function handle(table: string, id: string) {
     const { data: audience, error } = await supabaseAdmin.rpc("get_email_audience", { p_promotion_id: id });
     if (error) console.error("[email hook] audience", error.message);
     let sent = 0;
-    for (const r of (audience ?? []) as { consumer_id: string; email: string; full_name: string | null }[]) {
+    for (const r of ((audience ?? []) as { consumer_id: string; email: string; full_name: string | null }[]).slice(0, promoEmailCap())) {
       const unsub = unsubscribeUrl(r.consumer_id);
       const ok = await send(r.email, promoForCustomer(p, b, lang, currency, r.full_name, unsub), {
         "List-Unsubscribe": `<${unsub}>`,
