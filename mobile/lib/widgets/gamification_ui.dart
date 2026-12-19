@@ -346,16 +346,18 @@ Future<void> showLevelUp(BuildContext context, Level level) {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 84,
-              height: 84,
-              decoration: BoxDecoration(color: Colors.white.withOpacity(0.18), shape: BoxShape.circle),
-              child: Icon(level.icon, size: 44, color: Colors.white),
-            )
-                .animate()
-                .scale(begin: const Offset(0.4, 0.4), duration: 500.ms, curve: Curves.elasticOut)
-                .then()
-                .shimmer(duration: 1200.ms, color: Colors.white54),
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0.4, end: 1),
+              duration: const Duration(milliseconds: 700),
+              curve: Curves.elasticOut,
+              builder: (_, v, child) => Transform.scale(scale: v, child: child),
+              child: Container(
+                width: 84,
+                height: 84,
+                decoration: BoxDecoration(color: Colors.white.withOpacity(0.18), shape: BoxShape.circle),
+                child: Icon(level.icon, size: 44, color: Colors.white),
+              ),
+            ),
             const SizedBox(height: 18),
             Text(tr('¡Subiste de nivel!'), style: _txt.copyWith(fontSize: 14, color: Colors.white70)),
             const SizedBox(height: 4),
