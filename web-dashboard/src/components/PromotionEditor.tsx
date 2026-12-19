@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabase";
 import { cn, formatDistance, offerLabel } from "@/lib/utils";
 import type { Business, Channel, MenuItem, Promotion, Weekday } from "@/types";
 import { hasOrdering } from "@/lib/orders";
+import { LEVEL_NAMES, LEVEL_POINTS } from "@/lib/levels";
 import { statusOf } from "@/lib/application";
 
 const DAYS: { key: Weekday; short: string }[] = [
@@ -107,6 +108,7 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
   const [timeEnd, setTimeEnd] = useState(promo?.active_time_end?.slice(0, 5) ?? "");
   const [maxTotal, setMaxTotal] = useState(promo?.max_total_redemptions != null ? String(promo.max_total_redemptions) : "");
   const [maxPerUser, setMaxPerUser] = useState(String(promo?.max_per_user ?? 1));
+  const [minLevel, setMinLevel] = useState<number>(promo?.min_level ?? 1);
   const [imageUrl, setImageUrl] = useState<string | null>(promo?.image_url ?? seed?.item.image_url ?? null);
   const ordering = hasOrdering(business);
   const [channels, setChannels] = useState<Channel[]>(
@@ -228,6 +230,8 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
       active_time_end: timeEnd || null,
       max_total_redemptions: maxTotal ? parseInt(maxTotal) : null,
       max_per_user: Math.max(1, parseInt(maxPerUser) || 1),
+      // Only sent when used, so saving still works before migration 023.
+      ...(minLevel > 1 || (promo?.min_level ?? 1) > 1 ? { min_level: minLevel } : {}),
       image_url: imageUrl,
       // Only sent when set, so saving still works before migration 017.
       ...(menuItemId || promo?.menu_item_id ? { menu_item_id: menuItemId } : {}),
@@ -244,6 +248,8 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
         return toast.error(tr("Your business isn't approved yet. Save it as a draft: you can publish once we approve your application and you accept the contract."), { duration: 6000 });
       if (/channels|min_order/.test(error.message))
         return toast.error(tr("Pickup, delivery and appointments need the latest database update (020)."));
+      if (/min_level/.test(error.message))
+        return toast.error(tr("Exclusive deals need the latest database update (supabase/apply_pending.sql)."));
       if (/menu_item_id|discount_type_check/.test(error.message))
         return toast.error(tr("3x2, birthday and menu deals need the latest database update (supabase/apply_pending.sql)."));
       return toast.error(error.message);
@@ -497,6 +503,35 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                 </div>
               </div>
 
+              <div className="card p-5 space-y-3">
+                <div>
+                  <div className="label !mb-1">{tr("Who can use it")}</div>
+                  <p className="text-xs text-ink-400">
+                    {tr("Reward your best customers: customers level up by using Promofy (coupons, visits, orders, stamps). An exclusive deal is seen by everyone but only usable from that level, so it gives people a reason to come back.")}
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[1, 2, 3, 4].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setMinLevel(n)}
+                      className={cn(
+                        "py-2.5 px-2 rounded-xl text-sm font-semibold border transition-all text-center leading-tight",
+                        minLevel === n ? "bg-ink-900 text-white border-ink-900" : "bg-white border-ink-100 text-ink-600 hover:border-ink-300"
+                      )}
+                    >
+                      {n === 1 ? tr("Everyone") : tr("Level {n}+", { n })}
+                      {n > 1 && (
+                        <span className={cn("block text-[11px] font-medium mt-0.5", minLevel === n ? "text-white/70" : "text-ink-400")}>
+                          {tr(LEVEL_NAMES[n - 1])} · {LEVEL_POINTS[n - 1]} pts
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="card p-5">
                 <div className="label">{tr("Limits")}</div>
                 <div className="grid grid-cols-2 gap-4">
@@ -550,6 +585,11 @@ export default function PromotionEditor({ business, promo, onClose, onSaved, can
                           <MapPin className="w-3 h-3" /> {business.name}
                         </div>
                         <div className="font-bold text-ink-900 mt-0.5 leading-tight">{title || tr("Your promotion title")}</div>
+                        {minLevel > 1 && (
+                          <span className="inline-flex items-center mt-1.5 rounded-full bg-ink-900 text-white text-[10px] font-semibold px-2 py-0.5">
+                            {tr("Exclusive · level {n}", { n: minLevel })}
+                          </span>
+                        )}
                         <div className="text-xs text-ink-500 mt-1 line-clamp-3">{description || tr("Describe your offer so customers know what they get.")}</div>
                         {originalPrice && showValue && discountValue && (
                           <div className="mt-2 text-sm">

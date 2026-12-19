@@ -30,6 +30,9 @@ class OrderingService {
         .hasMatch(m)) {
       return tr('Esta función todavía no está disponible.');
     }
+    if (m.contains('level_required')) {
+      return tr('Esta oferta es exclusiva para clientes de un nivel más alto. Sigue usando Promofy para desbloquearla.');
+    }
     return tr('Algo salió mal. Inténtalo otra vez.');
   }
 

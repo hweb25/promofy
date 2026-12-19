@@ -83,7 +83,12 @@ class CustomerCard {
   final int previousVisits;
   /// "DD/MM", only sent for birthday coupons, so staff can check the date.
   final String? birthday;
-  CustomerCard({this.name, this.avatarUrl, this.memberSince, this.previousVisits = 0, this.birthday});
+  /// Promofy level 1..5 (migration 023), to recognise the best customers.
+  final int? level;
+  CustomerCard({this.name, this.avatarUrl, this.memberSince, this.previousVisits = 0, this.birthday, this.level});
+
+  CustomerCard withLevel(int? l) => CustomerCard(
+      name: name, avatarUrl: avatarUrl, memberSince: memberSince, previousVisits: previousVisits, birthday: birthday, level: l);
 
   factory CustomerCard.fromJson(Map<String, dynamic> j) => CustomerCard(
         name: (j['name'] as String?)?.trim().isNotEmpty == true ? (j['name'] as String).trim() : null,
@@ -187,7 +192,16 @@ class InsightsService {
   Future<CustomerCard?> customerCard(String redemptionId) async {
     try {
       final res = await _client.rpc('redemption_customer', params: {'p_redemption_id': redemptionId});
-      if (res is Map) return CustomerCard.fromJson(Map<String, dynamic>.from(res));
+      if (res is Map) {
+        final card = CustomerCard.fromJson(Map<String, dynamic>.from(res));
+        try {
+          final l = await _client.rpc('redemption_customer_level', params: {'p_redemption_id': redemptionId});
+          if (l is num) return card.withLevel(l.toInt());
+        } catch (_) {
+          // Before migration 023.
+        }
+        return card;
+      }
     } catch (_) {}
     return null;
   }

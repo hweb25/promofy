@@ -7,12 +7,13 @@ import '../providers/promotion_provider.dart';
 import 'favorites.dart';
 import 'loyalty_service.dart';
 import 'ordering_service.dart';
+import 'supabase_service.dart';
 import 'package:promofy/config/i18n.dart';
 
-/// Points, levels, badges and a weekly streak for customers. Everything is
-/// worked out from what the customer already did (coupons, orders,
-/// appointments, stamps, favorites), so it needs no extra tables and can't be
-/// gamed by tapping around.
+/// Points, levels, badges and a weekly streak for customers, worked out from
+/// what the customer already did (coupons, orders, appointments, stamps).
+/// The server has the same rules (migration 023, `my_gamification`) and is the
+/// one that counts: a level unlocks the deals businesses make exclusive to it.
 class Points {
   static const claim = 10; // a coupon saved
   static const redeem = 40; // a coupon used at the business
@@ -20,7 +21,6 @@ class Points {
   static const order = 30; // an order picked up or delivered
   static const appointment = 30; // an appointment attended
   static const stamp = 15; // a loyalty stamp
-  static const favorite = 5; // a deal saved to favorites (first 20)
   static const streakWeek = 20; // each week of the current streak (up to 8)
 }
 
@@ -103,6 +103,29 @@ class Gamification {
 
   int get earnedBadges => badges.where((b) => b.earned).length;
 
+  /// Level number as businesses see it (1 to 5).
+  int get levelNumber => level.index + 1;
+
+  /// Whether this customer's level lets them use a deal.
+  bool canUse(int minLevel) => levelNumber >= minLevel;
+
+  /// From the server's `my_gamification()` (migration 023).
+  static Gamification fromServer(Map<String, dynamic> j, {int favorites = 0}) {
+    int n(String k) => (j[k] as num?)?.toInt() ?? 0;
+    return Gamification(
+      points: n('points'),
+      claimed: n('claimed'),
+      redeemed: n('redeemed'),
+      places: n('places'),
+      orders: n('orders'),
+      appointments: n('appointments'),
+      stamps: n('stamps'),
+      favorites: favorites,
+      streakWeeks: n('streak_weeks'),
+      activeThisWeek: n('streak_weeks') > 0,
+    );
+  }
+
   static Gamification compute({
     required List<Redemption> redemptions,
     List<CustomerOrder> orders = const [],
@@ -144,7 +167,6 @@ class Gamification {
         doneOrders * Points.order +
         doneAppts * Points.appointment +
         stamps * Points.stamp +
-        favorites.clamp(0, 20) * Points.favorite +
         streak.clamp(0, 8) * Points.streakWeek;
 
     return Gamification(
@@ -162,9 +184,19 @@ class Gamification {
   }
 }
 
+/// Level 1..5 → its [Level].
+Level levelNumbered(int n) => levels[(n - 1).clamp(0, levels.length - 1)];
+
 final gamificationProvider = FutureProvider<Gamification>((ref) async {
   final redemptions = await ref.watch(myRedemptionsProvider.future);
   final favorites = ref.watch(favoritesProvider).length;
+  // The server's count is the one that unlocks exclusive deals.
+  try {
+    final r = await SupabaseService.client.rpc('my_gamification');
+    if (r is Map) return Gamification.fromServer(Map<String, dynamic>.from(r), favorites: favorites);
+  } catch (_) {
+    // Before migration 023, or offline: work it out here.
+  }
   // Orders, appointments and stamps are extras: a failure there never hides
   // the points the customer already has.
   List<CustomerOrder> orders = const [];

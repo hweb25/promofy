@@ -21,6 +21,8 @@ import '../../widgets/report_sheet.dart';
 import '../../widgets/swipe_deck.dart';
 import '../../widgets/complete_plan.dart';
 import '../../widgets/ordering_ui.dart';
+import '../../services/gamification.dart';
+import '../../widgets/gamification_ui.dart';
 import 'package:promofy/config/i18n.dart';
 
 /// Deal screen: a stack of cards, one per nearby deal. Swipe the card away
@@ -109,6 +111,9 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
       final m = e.toString();
       if (m.contains('consumer_id') || m.contains('JWT')) {
         _askToSignIn();
+      } else if (m.contains('level_required')) {
+        ref.invalidate(gamificationProvider);
+        _snack(tr('Esta oferta es exclusiva para clientes de un nivel más alto. Sigue usando Promofy para desbloquearla.'));
       } else {
         _snack(tr('Uy, no se pudo canjear la oferta. Checa tu conexión y vuelve a intentar.'));
       }
@@ -275,6 +280,9 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
               ? Es.distance(current.distanceMeters)
               : Es.distance(shown.distanceMeters);
           final active = shown.isCurrentlyActive;
+          final game = ref.watch(gamificationProvider).valueOrNull;
+          // Exclusive deal and the customer's level is lower: show how to get there.
+          final locked = shown.minLevel > 1 && game != null && !game.canUse(shown.minLevel);
           return Scaffold(
             backgroundColor: Colors.white,
             body: _body(deals, index, shown, distance),
@@ -299,6 +307,25 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                       onBook: shown.forAppointment ? () => _bookWith(shown) : null,
                     ),
                     const SizedBox(height: 10),
+                  ],
+                  if (shown.minLevel > 1) ...[
+                    Row(
+                      children: [
+                        LevelTag(minLevel: shown.minLevel, g: game),
+                        if (locked) ...[
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              tr('Te faltan {0} pts', ['${levelNumbered(shown.minLevel).minPoints - game.points}']),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 12),
                   ],
                   Row(
                     children: [
@@ -341,6 +368,8 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                           child: ElevatedButton(
                             onPressed: !active || _isClaiming
                                 ? null
+                                : locked
+                                    ? () => showPointsSheet(context, game)
                                 : shown.inStore
                                     ? () => _claim(shown.id)
                                     : shown.forPickup || shown.forDelivery
@@ -364,6 +393,8 @@ class _PromotionDetailScreenState extends ConsumerState<PromotionDetailScreen> {
                                 : Text(
                                     !active
                                         ? tr('No disponible')
+                                        : locked
+                                            ? tr('Cómo desbloquearla')
                                         : shown.inStore
                                             ? tr('¡Quiero mi cupón!')
                                             : shown.forPickup || shown.forDelivery

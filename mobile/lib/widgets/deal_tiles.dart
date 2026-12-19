@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../config/es.dart';
 import '../config/theme.dart';
 import '../models/promotion.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../services/gamification.dart';
+import 'gamification_ui.dart';
 import 'soft_ui.dart';
 import 'package:promofy/config/i18n.dart';
 
@@ -78,6 +81,8 @@ class DealCard extends StatelessWidget {
                   children: [
                     hero ? Hero(tag: 'promo-${p.id}', child: photo) : photo,
                     Positioned(left: 10, top: 10, child: DiscountTag(p.discountLabel, onPhoto: true)),
+                    if (p.minLevel > 1)
+                      Positioned(left: 10, bottom: 10, child: DealLevelTag(minLevel: p.minLevel)),
                     if (p.isLowStock)
                       Positioned(
                         right: 10,
@@ -170,7 +175,12 @@ class DealRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary)),
                   const SizedBox(height: 6),
-                  DiscountTag(p.discountLabel),
+                  Row(
+                    children: [
+                      DiscountTag(p.discountLabel),
+                      if (p.minLevel > 1) ...[const SizedBox(width: 6), DealLevelTag(minLevel: p.minLevel)],
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -288,4 +298,15 @@ class SkeletonBox extends StatelessWidget {
         width: width,
         decoration: BoxDecoration(color: Soft.greyTile, borderRadius: BorderRadius.circular(radius)),
       );
+}
+
+
+/// Small "Nivel 3" tag on exclusive deals, locked or not for this customer.
+class DealLevelTag extends ConsumerWidget {
+  final int minLevel;
+  const DealLevelTag({super.key, required this.minLevel});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      LevelTag(minLevel: minLevel, g: ref.watch(gamificationProvider).valueOrNull, dense: true);
 }

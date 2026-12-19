@@ -13,7 +13,7 @@ void main() {
   test('points, levels and streak', () {
     final g = Gamification.compute(redemptions: [r('a', 0, true), r('b', 7, true), r('c', 14, true), r('a', 15, false)], stamps: 2, favorites: 3);
     // 4 claims*10 + 3 used*40 + 3 places*25 + 2 stamps*15 + 3 fav*5 + 3 weeks*20
-    expect(g.points, 40 + 120 + 75 + 30 + 15 + 60);
+    expect(g.points, 40 + 120 + 75 + 30 + 60); // favorites give no points
     expect(g.streakWeeks, greaterThanOrEqualTo(3));
     expect(g.level.index, 2);
     expect(Gamification.compute(redemptions: const []).points, 0);

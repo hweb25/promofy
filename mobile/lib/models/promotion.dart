@@ -37,6 +37,9 @@ class Promotion {
   final double? minOrder;
   final String? menuItemId;
 
+  /// Exclusive to customers from this level up (1 = everyone; migration 023).
+  final int minLevel;
+
   /// What the business offers right now (from the deals view; false when
   /// paused or before 020).
   final bool businessOffersPickup;
@@ -60,6 +63,7 @@ class Promotion {
     this.activeTimeEnd,
     this.maxTotalRedemptions,
     this.maxPerUser = 1,
+    this.minLevel = 1,
     this.currentRedemptions = 0,
     this.businessName,
     this.businessLogo,
@@ -98,6 +102,7 @@ class Promotion {
         activeTimeEnd: activeTimeEnd,
         maxTotalRedemptions: maxTotalRedemptions,
         maxPerUser: maxPerUser,
+        minLevel: minLevel,
         currentRedemptions: currentRedemptions,
         businessName: businessName,
         businessLogo: businessLogo,
@@ -135,6 +140,7 @@ class Promotion {
       activeTimeEnd: json['active_time_end'],
       maxTotalRedemptions: json['max_total_redemptions'],
       maxPerUser: json['max_per_user'] ?? 1,
+      minLevel: (json['min_level'] as num?)?.toInt() ?? 1,
       currentRedemptions: json['current_redemptions'] ?? 0,
       businessName: json['business_name'],
       businessLogo: json['business_logo'],
@@ -177,6 +183,7 @@ class Promotion {
     'active_time_end': activeTimeEnd,
     'max_total_redemptions': maxTotalRedemptions,
     'max_per_user': maxPerUser,
+    'min_level': minLevel,
   };
 
   /// Everything needed to show the deal again later on this phone (saved

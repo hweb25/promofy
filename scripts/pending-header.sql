@@ -5,6 +5,8 @@
 --   022  correos automáticos: pedidos y citas (negocio y cliente), promoción
 --        nueva (clientes cerca, máx. 1 al día, con enlace para darse de baja),
 --        solicitudes de negocio y mensajes de soporte (admins)
+--   023  niveles de clientes: puntos calculados en el servidor y ofertas
+--        exclusivas por nivel (solo las usan clientes de ese nivel o más)
 --
 -- 004–021 are already on the live database (applied December 2026).
 --

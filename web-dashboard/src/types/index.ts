@@ -72,6 +72,8 @@ export interface Promotion {
   active_time_end?: string | null;
   max_total_redemptions?: number | null;
   max_per_user: number;
+  /** Exclusive to customers from this level up; 1 = everyone (migration 023). */
+  min_level?: number;
   current_redemptions: number;
   /** The dish or service the deal is about (migration 017). */
   menu_item_id?: string | null;
@@ -107,6 +109,8 @@ export interface CustomerCard {
   previous_visits: number;
   /** "14/12", only on birthday coupons (migration 017). */
   birthday?: string | null;
+  /** Promofy level 1..5 (migration 023). */
+  level?: number | null;
 }
 
 export interface AnalyticsEvent {

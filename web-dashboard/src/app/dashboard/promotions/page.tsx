@@ -273,7 +273,12 @@ function PromotionsInner() {
                     <img src={p.image_url} alt="" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                  <span className="absolute top-3 left-3 bg-white text-primary-600 font-semibold text-sm px-2.5 py-1 rounded-lg shadow">{offerLabel(p)}</span>
+                  <span className="absolute top-3 left-3 flex items-center gap-1.5">
+                    <span className="bg-white text-primary-600 font-semibold text-sm px-2.5 py-1 rounded-lg shadow">{offerLabel(p)}</span>
+                    {(p.min_level ?? 1) > 1 && (
+                      <span className="bg-ink-900 text-white font-semibold text-xs px-2 py-1 rounded-lg shadow">{tr("Level {n}+", { n: p.min_level ?? 1 })}</span>
+                    )}
+                  </span>
                   <span className="absolute top-3 right-3">
                     <StatusBadge promo={p} />
                   </span>
@@ -347,7 +352,10 @@ function PromotionsInner() {
                       </span>
                       <span className="min-w-0">
                         <span className="block font-semibold truncate max-w-[260px]">{p.title}</span>
-                        <span className="text-xs font-bold text-primary-600">{offerLabel(p)}</span>
+                        <span className="text-xs font-bold text-primary-600">
+                          {offerLabel(p)}
+                          {(p.min_level ?? 1) > 1 && <span className="ms-2 text-ink-500 font-semibold">{tr("Level {n}+", { n: p.min_level ?? 1 })}</span>}
+                        </span>
                       </span>
                     </button>
                   </td>

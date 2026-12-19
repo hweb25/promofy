@@ -179,6 +179,9 @@ String claimErrorEs(String err) {
   if (e.contains('not found') || e.contains('inactive')) return tr('Esta oferta ya no está disponible.');
   if (e.contains('fully redeemed')) return tr('Esta oferta se agotó.');
   if (e.contains('already claimed')) return tr('Ya usaste esta oferta.');
+  if (e.contains('level_required')) {
+    return tr('Esta oferta es exclusiva para clientes de un nivel más alto. Sigue usando Promofy para desbloquearla.');
+  }
   if (err.isEmpty) return tr('No pudimos canjear esta oferta.');
   return err;
 }

@@ -244,7 +244,6 @@ void showPointsSheet(BuildContext context, Gamification g) {
     (Icons.shopping_bag_outlined, tr('Pedido recibido o cita atendida'), Points.order),
     (Icons.verified_outlined, tr('Cada sello de lealtad'), Points.stamp),
     (Icons.local_fire_department_outlined, tr('Cada semana de racha'), Points.streakWeek),
-    (Icons.favorite_border_rounded, tr('Guardar una oferta en favoritos'), Points.favorite),
   ];
   showModalBottomSheet(
     context: context,
@@ -291,6 +290,9 @@ void showPointsSheet(BuildContext context, Gamification g) {
               ),
             const SizedBox(height: 18),
             Text(tr('Niveles'), style: Soft.section),
+            const SizedBox(height: 4),
+            Text(tr('Los negocios publican ofertas exclusivas para clientes de nivel alto. Sube de nivel para desbloquearlas.'),
+                style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13.5, height: 1.4, color: Color(0xFF6B7080))),
             const SizedBox(height: 8),
             for (final l in levels)
               Padding(
@@ -308,12 +310,19 @@ void showPointsSheet(BuildContext context, Gamification g) {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text(l.name,
-                          style: TextStyle(
-                              fontFamily: 'Jakarta',
-                              fontSize: 14,
-                              fontWeight: l.index == g.level.index ? FontWeight.w700 : FontWeight.w500,
-                              color: Soft.ink)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l.name,
+                              style: TextStyle(
+                                  fontFamily: 'Jakarta',
+                                  fontSize: 14,
+                                  fontWeight: l.index == g.level.index ? FontWeight.w700 : FontWeight.w500,
+                                  color: Soft.ink)),
+                          Text(l.index == 0 ? tr('Todas las ofertas públicas') : tr('+ ofertas exclusivas de nivel {0}', ['${l.index + 1}']),
+                              style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),
+                        ],
+                      ),
                     ),
                     Text(tr('{0} pts', ['${l.minPoints}']),
                         style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: Soft.muted)),
@@ -384,4 +393,44 @@ Future<void> showLevelUp(BuildContext context, Level level) {
       ),
     ),
   );
+}
+
+
+/// "Exclusive level N" tag on a deal. Locked (with what's missing) when the
+/// customer's level is lower.
+class LevelTag extends StatelessWidget {
+  final int minLevel;
+  final Gamification? g;
+  final bool dense;
+  const LevelTag({super.key, required this.minLevel, required this.g, this.dense = false});
+
+  @override
+  Widget build(BuildContext context) {
+    if (minLevel <= 1) return const SizedBox.shrink();
+    final unlocked = g?.canUse(minLevel) ?? false;
+    final lvl = levelNumbered(minLevel);
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: dense ? 8 : 10, vertical: dense ? 3 : 5),
+      decoration: BoxDecoration(
+        color: unlocked ? Soft.blueTile : Soft.ink,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(unlocked ? Icons.workspace_premium_rounded : Icons.lock_rounded,
+              size: dense ? 12 : 14, color: unlocked ? Soft.ink : Colors.white),
+          const SizedBox(width: 4),
+          Text(
+            dense ? tr('Nivel {0}', ['$minLevel']) : tr('Exclusiva · nivel {0} {1}', ['$minLevel', lvl.name]),
+            style: TextStyle(
+                fontFamily: 'Jakarta',
+                fontSize: dense ? 11 : 12,
+                fontWeight: FontWeight.w600,
+                color: unlocked ? Soft.ink : Colors.white),
+          ),
+        ],
+      ),
+    );
+  }
 }

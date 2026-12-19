@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import type { CustomerCard, Redemption } from "@/types";
 import { CustomerAvatar, EmptyState, PageHeader, PageSkeleton } from "@/components/ui";
 import { StampDots } from "@/components/loyalty/StampCard";
+import { LEVEL_NAMES } from "@/lib/levels";
 import { redeemReward, scanCode, type ScanCustomer, type ScanResult, type StampOutcome } from "@/lib/loyalty";
 
 type MemberScan = Extract<ScanResult, { kind: "member" }>;
@@ -114,7 +115,11 @@ export default function RedeemPage() {
         // Name and photo from the customer's account (migration 009); the
         // coupon's own copy is shown until this answers, or if it can't.
         const { data: card } = await supabase.rpc("redemption_customer", { p_redemption_id: r.id });
-        if (card) setCustomer(card as CustomerCard);
+        if (card) {
+          // Promofy level (migration 023): ignored when the database is older.
+          const { data: level } = await supabase.rpc("redemption_customer_level", { p_redemption_id: r.id });
+          setCustomer({ ...(card as CustomerCard), level: typeof level === "number" ? level : null });
+        }
       }
     },
     [business, user]
@@ -427,6 +432,7 @@ function CustomerResult({
   if (customer) {
     const n = customer.previous_visits;
     meta.push(n === 0 ? tr("First visit here") : n === 1 ? tr("{n} previous visit here", { n }) : tr("{n} previous visits here", { n }));
+    if (customer.level && customer.level > 1) meta.push(tr("Level {n} · {name}", { n: customer.level, name: tr(LEVEL_NAMES[customer.level - 1]) }));
   }
 
   return (

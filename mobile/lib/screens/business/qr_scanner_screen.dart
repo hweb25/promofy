@@ -16,6 +16,7 @@ import '../../services/promotion_service.dart';
 import '../../widgets/business_ui.dart';
 import '../../widgets/effects.dart';
 import '../../widgets/person_avatar.dart';
+import '../../services/gamification.dart';
 import 'package:promofy/config/i18n.dart';
 
 enum _Stage { scanning, checking, found, redeeming, success, error, loyalty }
@@ -701,6 +702,7 @@ class _CustomerHeader extends StatelessWidget {
             : card!.previousVisits == 1
                 ? tr('1 visita anterior')
                 : tr('{0} visitas anteriores', [card!.previousVisits]),
+      if ((card?.level ?? 0) > 1) tr('Nivel {0} · {1}', ['${card!.level}', levelNumbered(card!.level!).name]),
     ];
     final header = Row(children: [
       PersonAvatar(name: name, url: photo, size: 52),
