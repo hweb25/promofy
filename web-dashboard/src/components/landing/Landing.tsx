@@ -53,6 +53,8 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
     { href: base === "es" ? "/blog/" : "/en/blog/", label: "Blog" },
     { href: COMPARE_PATH[base], label: t("Comparar", "Compare") },
   ];
+  /** The header keeps only the main sections; the footer lists them all. */
+  const mainNav = nav.filter((n) => ["#como-funciona", "#funciones", "#precios", "#faq"].includes(n.href));
 
   return (
     <div lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className="bg-white text-black overflow-x-hidden selection:bg-neutral-200">
@@ -63,14 +65,14 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
           <Link href={home} aria-label="Promofy">
             <BrandLogo size="sm" mono />
           </Link>
-          <nav className={(long ? "hidden 2xl:flex" : "hidden xl:flex") + " items-center mx-auto"}>
-            {nav.map((n) => (
+          <nav className={(long ? "hidden xl:flex" : "hidden lg:flex") + " items-center mx-auto"}>
+            {mainNav.map((n) => (
               <a key={n.href} href={n.href} className="px-3 py-2 rounded-full text-sm font-medium text-neutral-600 hover:text-black hover:bg-black/[0.04] transition-colors whitespace-nowrap">
                 {n.label}
               </a>
             ))}
           </nav>
-          <div className={(long ? "ms-auto 2xl:ms-0" : "ms-auto xl:ms-0") + " flex items-center gap-2"}>
+          <div className={(long ? "ms-auto xl:ms-0" : "ms-auto lg:ms-0") + " flex items-center gap-2"}>
             <LangLinks lang={lang} className="hidden sm:inline-flex" />
             <a href={SIGNIN_URL} className="hidden sm:block rounded-full text-neutral-700 hover:text-black text-sm font-semibold px-3 py-2">
               {t("Entrar", "Sign in")}
@@ -79,7 +81,7 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
               {t("Empieza gratis", "Start free")}
             </a>
             <button
-              className={(long ? "2xl:hidden" : "xl:hidden") + " w-10 h-10 rounded-full border border-black/10 text-black flex items-center justify-center"}
+              className={(long ? "xl:hidden" : "lg:hidden") + " w-10 h-10 rounded-full border border-black/10 text-black flex items-center justify-center"}
               onClick={() => setMenu(!menu)}
               aria-label={menu ? t("Cerrar menú", "Close menu") : t("Abrir menú", "Open menu")}
               aria-expanded={menu}
@@ -89,7 +91,7 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
           </div>
         </div>
         {menu && (
-          <div className={(long ? "2xl:hidden" : "xl:hidden") + " border-t border-black/[0.06] bg-white px-5 pb-5 pt-2"}>
+          <div className={(long ? "xl:hidden" : "lg:hidden") + " border-t border-black/[0.06] bg-white px-5 pb-5 pt-2"}>
             {nav.map((n) => (
               <a key={n.href} href={n.href} onClick={() => setMenu(false)} className="block py-3 text-lg font-semibold text-black border-b border-black/[0.06]">
                 {n.label}
