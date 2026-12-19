@@ -151,7 +151,7 @@ class ProfileScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 20),
             // ── Level, points and streak ─────────────────────────────────
-            LevelCard(g: game ?? const Gamification()).animate().fadeIn(duration: 300.ms).slideY(begin: 0.04),
+            LevelCard(g: game ?? const Gamification()).animate().fadeIn(duration: 300.ms),
             const SizedBox(height: 12),
             // ── Savings: one card, three numbers ─────────────────────────
             Container(

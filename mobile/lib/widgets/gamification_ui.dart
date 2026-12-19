@@ -2,16 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../services/gamification.dart';
+import '../config/theme.dart';
 import 'soft_ui.dart';
 import 'package:promofy/config/i18n.dart';
 
-const _blue = LinearGradient(
-  begin: Alignment.topLeft,
-  end: Alignment.bottomRight,
-  colors: [Color(0xFF3B78FF), Color(0xFF2F6BFF), Color(0xFF1A45B5)],
-);
-
-const _txt = TextStyle(fontFamily: 'Jakarta', color: Colors.white);
 
 /// Blue card with the customer's level, points and progress to the next level.
 class LevelCard extends StatelessWidget {
@@ -28,11 +22,11 @@ class LevelCard extends StatelessWidget {
         showPointsSheet(context, g);
       },
       child: Container(
-        padding: EdgeInsets.all(compact ? 14 : 18),
+        padding: EdgeInsets.all(compact ? 14 : 16),
         decoration: BoxDecoration(
-          gradient: _blue,
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: [BoxShadow(color: const Color(0xFF2F6BFF).withOpacity(0.28), blurRadius: 18, offset: const Offset(0, 8))],
+          color: Colors.white,
+          border: Border.all(color: Soft.line),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,10 +34,10 @@ class LevelCard extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  width: compact ? 36 : 44,
-                  height: compact ? 36 : 44,
-                  decoration: BoxDecoration(color: Colors.white.withOpacity(0.18), shape: BoxShape.circle),
-                  child: Icon(g.level.icon, color: Colors.white, size: compact ? 20 : 24),
+                  width: compact ? 40 : 48,
+                  height: compact ? 40 : 48,
+                  decoration: const BoxDecoration(color: Soft.blueTile, shape: BoxShape.circle),
+                  child: Icon(g.level.icon, color: Soft.ink, size: compact ? 20 : 22),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -51,24 +45,27 @@ class LevelCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(tr('Nivel {0}', ['${g.level.index + 1}']),
-                          style: _txt.copyWith(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.white70)),
+                          style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),
                       Text(g.level.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: _txt.copyWith(fontSize: compact ? 16 : 18, fontWeight: FontWeight.w700)),
+                          style: const TextStyle(
+                              fontFamily: 'Jakarta', fontSize: 16, fontWeight: FontWeight.w700, color: Soft.ink)),
                     ],
                   ),
                 ),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('${g.points}', style: _txt.copyWith(fontSize: compact ? 20 : 24, fontWeight: FontWeight.w700, height: 1.1)),
-                    Text(tr('puntos'), style: _txt.copyWith(fontSize: 12, color: Colors.white70)),
+                    Text('${g.points}',
+                        style: const TextStyle(
+                            fontFamily: 'Jakarta', fontSize: 20, fontWeight: FontWeight.w700, color: Soft.ink, height: 1.1)),
+                    Text(tr('puntos'), style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, color: AppTheme.textSecondary)),
                   ],
                 ),
               ],
             ),
-            SizedBox(height: compact ? 12 : 16),
+            const SizedBox(height: 14),
             ClipRRect(
               borderRadius: BorderRadius.circular(99),
               child: TweenAnimationBuilder<double>(
@@ -77,9 +74,9 @@ class LevelCard extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 builder: (_, v, __) => LinearProgressIndicator(
                   value: v,
-                  minHeight: 8,
-                  backgroundColor: Colors.white.withOpacity(0.22),
-                  valueColor: const AlwaysStoppedAnimation(Colors.white),
+                  minHeight: 6,
+                  backgroundColor: Soft.grey,
+                  valueColor: const AlwaysStoppedAnimation(Soft.ink),
                 ),
               ),
             ),
@@ -93,10 +90,11 @@ class LevelCard extends StatelessWidget {
                         : tr('Te faltan {0} pts para {1}', ['${g.toNext}', next.name]),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: _txt.copyWith(fontSize: 12.5, color: Colors.white.withOpacity(0.9)),
+                    style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, color: AppTheme.textSecondary),
                   ),
                 ),
                 if (g.streakWeeks > 0) _StreakChip(weeks: g.streakWeeks),
+                const Icon(Icons.chevron_right_rounded, size: 20, color: Soft.muted),
               ],
             ),
           ],
@@ -115,14 +113,14 @@ class _StreakChip extends StatelessWidget {
     return Container(
       margin: const EdgeInsetsDirectional.only(start: 8),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: Colors.white.withOpacity(0.18), borderRadius: BorderRadius.circular(99)),
+      decoration: BoxDecoration(color: Soft.grey, borderRadius: BorderRadius.circular(99)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.local_fire_department_rounded, size: 14, color: Color(0xFFFFC56B)),
+          const Icon(Icons.local_fire_department_rounded, size: 14, color: Soft.ink),
           const SizedBox(width: 4),
           Text(weeks == 1 ? tr('1 semana') : tr('{0} semanas', ['$weeks']),
-              style: _txt.copyWith(fontSize: 12, fontWeight: FontWeight.w600)),
+              style: const TextStyle(fontFamily: 'Jakarta', fontSize: 12, fontWeight: FontWeight.w600, color: Soft.ink)),
         ],
       ),
     );
@@ -177,8 +175,8 @@ class _BadgeTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(8, 14, 8, 12),
         decoration: BoxDecoration(
-          color: b.earned ? Soft.skyTile : Colors.white,
-          border: Border.all(color: b.earned ? const Color(0xFFCFDDFF) : Soft.line),
+          color: Colors.white,
+          border: Border.all(color: Soft.line),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
@@ -197,18 +195,17 @@ class _BadgeTile extends StatelessWidget {
                         value: b.ratio,
                         strokeWidth: 3,
                         backgroundColor: Soft.greyTile,
-                        valueColor: const AlwaysStoppedAnimation(Soft.accent),
+                        valueColor: const AlwaysStoppedAnimation(Soft.ink),
                       ),
                     ),
                   Container(
                     width: b.earned ? 48 : 38,
                     height: b.earned ? 48 : 38,
                     decoration: BoxDecoration(
-                      gradient: b.earned ? _blue : null,
-                      color: b.earned ? null : Soft.greyTile,
+                      color: b.earned ? Soft.blueTile : Soft.greyTile,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(b.icon, size: b.earned ? 24 : 19, color: b.earned ? Colors.white : Soft.muted),
+                    child: Icon(b.icon, size: b.earned ? 22 : 19, color: b.earned ? Soft.ink : Soft.muted),
                   ),
                 ],
               ),
@@ -229,7 +226,7 @@ class _BadgeTile extends StatelessWidget {
                 style: TextStyle(
                     fontFamily: 'Jakarta',
                     fontSize: 11,
-                    color: b.earned ? Soft.accent : Soft.muted,
+                    color: b.earned ? Soft.ink : Soft.muted,
                     fontWeight: b.earned ? FontWeight.w600 : FontWeight.w400)),
           ],
         ),
@@ -279,8 +276,8 @@ void showPointsSheet(BuildContext context, Gamification g) {
                     Container(
                       width: 36,
                       height: 36,
-                      decoration: const BoxDecoration(color: Soft.skyTile, shape: BoxShape.circle),
-                      child: Icon(r.$1, size: 19, color: Soft.accent),
+                      decoration: const BoxDecoration(color: Soft.blueTile, shape: BoxShape.circle),
+                      child: Icon(r.$1, size: 19, color: Soft.ink),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -288,7 +285,7 @@ void showPointsSheet(BuildContext context, Gamification g) {
                             style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, color: Soft.ink))),
                     Text('+${r.$3}',
                         style: const TextStyle(
-                            fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w700, color: Soft.accent)),
+                            fontFamily: 'Jakarta', fontSize: 14, fontWeight: FontWeight.w700, color: Soft.ink)),
                   ],
                 ),
               ),
@@ -304,11 +301,10 @@ void showPointsSheet(BuildContext context, Gamification g) {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        gradient: g.points >= l.minPoints ? _blue : null,
-                        color: g.points >= l.minPoints ? null : Soft.greyTile,
+                        color: g.points >= l.minPoints ? Soft.blueTile : Soft.greyTile,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(l.icon, size: 19, color: g.points >= l.minPoints ? Colors.white : Soft.muted),
+                      child: Icon(l.icon, size: 19, color: g.points >= l.minPoints ? Soft.ink : Soft.muted),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -342,7 +338,7 @@ Future<void> showLevelUp(BuildContext context, Level level) {
       insetPadding: const EdgeInsets.symmetric(horizontal: 32),
       child: Container(
         padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
-        decoration: BoxDecoration(gradient: _blue, borderRadius: BorderRadius.circular(24)),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -354,26 +350,28 @@ Future<void> showLevelUp(BuildContext context, Level level) {
               child: Container(
                 width: 84,
                 height: 84,
-                decoration: BoxDecoration(color: Colors.white.withOpacity(0.18), shape: BoxShape.circle),
-                child: Icon(level.icon, size: 44, color: Colors.white),
+                decoration: const BoxDecoration(color: Soft.blueTile, shape: BoxShape.circle),
+                child: Icon(level.icon, size: 40, color: Soft.ink),
               ),
             ),
             const SizedBox(height: 18),
-            Text(tr('¡Subiste de nivel!'), style: _txt.copyWith(fontSize: 14, color: Colors.white70)),
+            Text(tr('¡Subiste de nivel!'), style: const TextStyle(fontFamily: 'Jakarta', fontSize: 14, color: AppTheme.textSecondary)),
             const SizedBox(height: 4),
             Text(level.name,
-                textAlign: TextAlign.center, style: _txt.copyWith(fontSize: 24, fontWeight: FontWeight.w700)),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontFamily: 'Jakarta', fontSize: 24, fontWeight: FontWeight.w700, color: Soft.ink)),
             const SizedBox(height: 10),
             Text(tr('Sigue usando cupones para desbloquear más logros.'),
-                textAlign: TextAlign.center, style: _txt.copyWith(fontSize: 13.5, color: Colors.white.withOpacity(0.9))),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13.5, height: 1.4, color: AppTheme.textSecondary)),
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
               child: FilledButton(
                 onPressed: () => Navigator.of(ctx).pop(),
                 style: FilledButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF1A45B5),
+                  backgroundColor: Soft.ink,
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   textStyle: const TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w700),

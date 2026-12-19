@@ -448,15 +448,15 @@ class _PointsPill extends ConsumerWidget {
       onTap: () => context.go('/consumer/profile'),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(color: Soft.skyTile, borderRadius: BorderRadius.circular(99)),
+        decoration: BoxDecoration(color: Soft.grey, borderRadius: BorderRadius.circular(99)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(g.streakWeeks > 1 ? Icons.local_fire_department_rounded : Icons.bolt_rounded,
-                size: 16, color: g.streakWeeks > 1 ? const Color(0xFFFF8A3D) : Soft.accent),
+                size: 16, color: Soft.ink),
             const SizedBox(width: 3),
             Text('${g.points}',
-                style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: Soft.accent)),
+                style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: Soft.ink)),
           ],
         ),
       ),
