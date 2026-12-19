@@ -1,21 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../services/gamification.dart';
+import '../../widgets/gamification_ui.dart';
 import '../../config/theme.dart';
 import '../../services/app_mode.dart';
 import '../../widgets/soft_ui.dart';
 import 'package:promofy/config/i18n.dart';
 
-class ConsumerShell extends StatelessWidget {
+class ConsumerShell extends ConsumerStatefulWidget {
   final Widget child;
   const ConsumerShell({super.key, required this.child});
+
+  @override
+  ConsumerState<ConsumerShell> createState() => _ConsumerShellState();
+}
+
+class _ConsumerShellState extends ConsumerState<ConsumerShell> {
+  @override
+  void initState() {
+    super.initState();
+    // A new level (after using a coupon, an order…) is celebrated once.
+    ref.listenManual<AsyncValue<Gamification>>(gamificationProvider, (_, next) {
+      final g = next.valueOrNull;
+      if (g == null) return;
+      LevelMemory.newLevel(g).then((level) {
+        if (level != null && mounted) showLevelUp(context, level);
+      });
+    }, fireImmediately: true);
+  }
 
   @override
   Widget build(BuildContext context) {
     AppMode.remember('consumer');
     return Scaffold(
       backgroundColor: Colors.white,
-      body: child,
+      body: widget.child,
       bottomNavigationBar: const _FloatingNavBar(),
     );
   }

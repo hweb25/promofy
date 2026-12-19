@@ -10,6 +10,8 @@ import '../../services/supabase_service.dart';
 import '../../widgets/soft_ui.dart';
 import '../../widgets/account_actions.dart';
 import '../../services/coupon_wallet.dart';
+import '../../services/gamification.dart';
+import '../../widgets/gamification_ui.dart';
 import 'package:promofy/config/i18n.dart';
 
 const _buildNumber = String.fromEnvironment('BUILD_NUMBER', defaultValue: 'dev');
@@ -95,12 +97,16 @@ class ProfileScreen extends ConsumerWidget {
     final redeemed = list.where((r) => r.isRedeemed).length;
     final coupons = ref.watch(couponWalletProvider).where((c) => c.isActive).toList();
     String n(int v) => redemptions.isLoading ? '–' : '$v';
+    final game = ref.watch(gamificationProvider).valueOrNull;
 
     return ColoredBox(
       color: Colors.white,
       child: RefreshIndicator(
         color: Soft.brand,
-        onRefresh: () async => ref.invalidate(myRedemptionsProvider),
+        onRefresh: () async {
+          ref.invalidate(myRedemptionsProvider);
+          ref.invalidate(gamificationProvider);
+        },
         child: ListView(
           physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
           padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 12, 20, 32),
@@ -144,6 +150,9 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 20),
+            // ── Level, points and streak ─────────────────────────────────
+            LevelCard(g: game ?? const Gamification()).animate().fadeIn(duration: 300.ms).slideY(begin: 0.04),
+            const SizedBox(height: 12),
             // ── Savings: one card, three numbers ─────────────────────────
             Container(
               padding: const EdgeInsets.symmetric(vertical: 14),
@@ -163,6 +172,16 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ),
             ).animate().fadeIn(duration: 300.ms),
+            const SizedBox(height: 26),
+            Row(
+              children: [
+                Expanded(child: Text(tr('Logros'), style: Soft.section)),
+                Text(tr('{0} de {1}', ['${(game ?? const Gamification()).earnedBadges}', '${(game ?? const Gamification()).badges.length}']),
+                    style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, color: AppTheme.textSecondary)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            BadgesGrid(g: game ?? const Gamification()),
             if (coupons.isNotEmpty) ...[
               const SizedBox(height: 26),
               Row(

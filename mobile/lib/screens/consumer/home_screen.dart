@@ -10,6 +10,7 @@ import '../../providers/promotion_provider.dart';
 import '../../providers/prefs_provider.dart';
 import '../../widgets/deal_tiles.dart';
 import '../../widgets/soft_ui.dart';
+import '../../services/gamification.dart';
 import 'package:promofy/config/i18n.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -88,7 +89,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 8),
+                      const _PointsPill(),
+                      const SizedBox(width: 8),
                       GestureDetector(
                         onTap: () => context.go('/consumer/profile'),
                         child: _Avatar(url: avatar, name: name),
@@ -429,6 +432,34 @@ class _Loading extends StatelessWidget {
           ]),
         ],
       ).animate(onPlay: (c) => c.repeat(reverse: true)).fade(begin: 0.55, end: 1, duration: 800.ms),
+    );
+  }
+}
+
+/// The customer's points; opens the profile with level and badges.
+class _PointsPill extends ConsumerWidget {
+  const _PointsPill();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final g = ref.watch(gamificationProvider).valueOrNull;
+    if (g == null) return const SizedBox.shrink();
+    return GestureDetector(
+      onTap: () => context.go('/consumer/profile'),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(color: Soft.skyTile, borderRadius: BorderRadius.circular(99)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(g.streakWeeks > 1 ? Icons.local_fire_department_rounded : Icons.bolt_rounded,
+                size: 16, color: g.streakWeeks > 1 ? const Color(0xFFFF8A3D) : Soft.accent),
+            const SizedBox(width: 3),
+            Text('${g.points}',
+                style: const TextStyle(fontFamily: 'Jakarta', fontSize: 13, fontWeight: FontWeight.w700, color: Soft.accent)),
+          ],
+        ),
+      ),
     );
   }
 }
