@@ -1,5 +1,20 @@
 # Promofy emails (Gmail or Zoho Mail SMTP)
 
+## Quick start without Zoho: SMTP2GO
+
+1. Create a free account at smtp2go.com (1,000 emails a month, 200 a day).
+2. Sending → Verified Senders → add the domain `promofy.com.mx` and put the
+   CNAME records it shows in Cloudflare DNS (or verify one sender address).
+3. Sending → SMTP Users → add a user. Its username and password are
+   `SMTP_USER` and `SMTP_PASS`.
+4. GitHub → Settings → Secrets and variables → Actions → add:
+   `SMTP_HOST` = `mail.smtp2go.com`, `SMTP_USER`, `SMTP_PASS`, and
+   `EMAIL_FROM` = `Promofy <no-reply@promofy.com.mx>` (a verified sender).
+   The next dashboard deploy writes them into the server's `.env`.
+
+With SMTP2GO one new promotion emails at most 150 customers
+(`EMAIL_PROMO_MAX` changes it).
+
 ## Quick start without Zoho: Gmail
 
 Any Gmail account works (best a dedicated one, e.g. a Promofy Gmail):

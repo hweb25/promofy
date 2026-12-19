@@ -1,5 +1,6 @@
 // Sends email from the server. Any SMTP account when SMTP_USER and SMTP_PASS
-// are in the server's .env: Gmail (SMTP_HOST=smtp.gmail.com) or Zoho (see
+// are in the server's .env: SMTP2GO (mail.smtp2go.com), Gmail
+// (smtp.gmail.com) or Zoho (see
 // EMAIL.md). Resend's API as a fallback when only RESEND_API_KEY is set.
 // Server-only.
 import nodemailer, { type Transporter } from "nodemailer";
@@ -56,6 +57,8 @@ function sender(): string {
 export function promoEmailCap(): number {
   const n = Number(process.env.EMAIL_PROMO_MAX);
   if (Number.isFinite(n) && n > 0) return Math.floor(n);
+  // SMTP2GO's free plan: 1,000 emails a month, 200 a day.
+  if (/smtp2go/i.test(process.env.SMTP_HOST || "")) return 150;
   return isGmail() ? 300 : 5000;
 }
 
