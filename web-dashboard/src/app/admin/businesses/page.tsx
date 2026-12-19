@@ -93,6 +93,7 @@ export default function AdminBusinessesPage() {
                           <div className="font-semibold flex items-center gap-1">
                             <span className="truncate">{b.name}</span>
                             {b.is_verified && <BadgeCheck className="w-4 h-4 text-primary-500 shrink-0" />}
+                            {b.owner_email?.endsWith("@demo.promofy.com.mx") && <Badge tone="amber">{tr("Demo")}</Badge>}
                           </div>
                           <div className="text-xs text-ink-400 truncate">
                             {categoryLabel(b.category)} · {b.city}

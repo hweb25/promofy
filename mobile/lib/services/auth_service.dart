@@ -146,6 +146,7 @@ String authErrorEs(Object e) {
   if (m.contains('token has expired') || m.contains('otp_expired') || (m.contains('token') && m.contains('invalid'))) {
     return tr('Ese código no es correcto o ya caducó. Revisa el último correo o pide otro.');
   }
+  if (m.contains('banned')) return tr('Esta cuenta está suspendida. Escríbenos a soporte si crees que es un error.');
   if (m.contains('invalid login credentials')) return tr('Correo o contraseña incorrectos. Vuelve a intentarlo.');
   if (m.contains('different from the old password') || m.contains('same_password')) {
     return tr('Elige una contraseña distinta a la que tenías.');

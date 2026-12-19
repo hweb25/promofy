@@ -389,6 +389,7 @@ const Map<String, List<String>> kStrings = {
   'Especial de fin de semana': ['Weekend special', 'Spécial week-end', 'عرض نهاية الأسبوع'],
   'Esperando al negocio': ['Waiting for the business', 'En attente du commerce', 'في انتظار المحل'],
   'Esperando confirmación': ['Awaiting confirmation', 'En attente de confirmation', 'في انتظار التأكيد'],
+  'Esta cuenta está suspendida. Escríbenos a soporte si crees que es un error.': ['This account is suspended. Contact support if you think this is a mistake.', 'Ce compte est suspendu. Contactez le support si vous pensez qu\'il s\'agit d\'une erreur.', 'هذا الحساب موقوف. تواصل مع الدعم إذا كنت تعتقد أن هذا خطأ.'],
   'Esta función todavía no está activa. Intenta más tarde.': ['This feature isn\'t active yet. Try later.', 'Cette fonction n\'est pas encore active. Réessayez plus tard.', 'هذه الميزة غير مفعّلة بعد. حاول لاحقًا.'],
   'Esta función todavía no está disponible.': ['This feature isn\'t available yet.', 'Cette fonction n\'est pas encore disponible.', 'هذه الميزة غير متاحة بعد.'],
   'Esta oferta es para la semana de tu cumple. Dinos tu día y mes (sin año) y te damos tu cupón.': ['This deal is for your birthday week. Tell us your day and month (no year) and we\'ll give you your coupon.', 'Cette offre est pour la semaine de votre anniversaire. Indiquez le jour et le mois (sans l\'année) et recevez votre coupon.', 'هذا العرض لأسبوع عيد ميلادك. أخبرنا باليوم والشهر (بدون السنة) وسنعطيك قسيمتك.'],

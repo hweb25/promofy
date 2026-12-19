@@ -83,7 +83,7 @@ export default function AuthPage() {
         setIsLogin(true);
       }
     } catch (err: any) {
-      toast.error(err.message || tr("Authentication failed"));
+      toast.error(/banned/i.test(err?.message ?? "") ? tr("This account is suspended. Contact support if you think this is a mistake.") : err.message || tr("Authentication failed"));
     } finally {
       setLoading(false);
     }

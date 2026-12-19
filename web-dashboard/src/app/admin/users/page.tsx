@@ -6,8 +6,9 @@ import toast from "react-hot-toast";
 import { adminApi, type AdminUser } from "@/lib/admin";
 import { CustomerAvatar, PageHeader } from "@/components/ui";
 import { supabase } from "@/lib/supabase";
-import { Check, Copy, RefreshCw, UserPlus, X } from "lucide-react";
+import { Ban, Check, Copy, KeyRound, RefreshCw, RotateCcw, Trash2, UserPlus, X } from "lucide-react";
 import {
+  Badge,
   ErrorNote,
   FilterTabs,
   LoadingRows,
@@ -31,6 +32,48 @@ export default function AdminUsersPage() {
   const list = useAdminList<AdminUser>((s, f, p) => adminApi.users(s, f, p));
   const [busy, setBusy] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+
+  async function act(u: AdminUser, run: () => Promise<unknown>, done: string) {
+    setBusy(u.id);
+    try {
+      await run();
+      toast.success(tr(done));
+      await list.reload();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function suspend(u: AdminUser) {
+    const name = u.full_name || u.email || "";
+    if (u.is_active) {
+      if (!confirm(tr("Suspend {name}? They won't be able to sign in and their businesses leave the app.", { name }))) return;
+      act(u, () => usersApi("PATCH", { id: u.id, action: "suspend" }), "Account suspended");
+    } else {
+      act(u, () => usersApi("PATCH", { id: u.id, action: "restore" }), "Account restored");
+    }
+  }
+
+  function resetPassword(u: AdminUser) {
+    const pw = prompt(tr("New password for {name}", { name: u.full_name || u.email || "" }), newPassword());
+    if (!pw) return;
+    act(
+      u,
+      async () => {
+        await usersApi("PATCH", { id: u.id, action: "password", password: pw });
+        prompt(tr("Password changed. Copy it and send it privately:"), pw);
+      },
+      "Password changed"
+    );
+  }
+
+  function remove(u: AdminUser) {
+    const name = u.full_name || u.email || "";
+    if (!confirm(tr("Delete {name}'s account for good? Their businesses, promotions and coupons are deleted too.", { name }))) return;
+    act(u, () => usersApi("DELETE", { id: u.id }), "Account deleted");
+  }
 
   async function setRole(u: AdminUser, role: string) {
     if (role === "admin" && !confirm(tr("Make {name} an admin? Admins can see and change everything.", { name: u.full_name || u.email || "" })))
@@ -82,13 +125,14 @@ export default function AdminUsersPage() {
               <Th>{tr("Joined")}</Th>
               <Th>{tr("Last seen")}</Th>
               <Th>{tr("Role")}</Th>
+              <Th>{tr("Actions")}</Th>
             </tr>
           </thead>
           <tbody>
             {list.loading && !list.rows.length ? (
-              <LoadingRows cols={7} />
+              <LoadingRows cols={8} />
             ) : !list.rows.length ? (
-              <NoRows cols={7} text={tr("No users found")} />
+              <NoRows cols={8} text={tr("No users found")} />
             ) : (
               list.rows.map((u) => {
                 const seen = u.last_seen_at || u.last_sign_in_at;
@@ -98,7 +142,11 @@ export default function AdminUsersPage() {
                       <div className="flex items-center gap-3 min-w-[220px]">
                         <CustomerAvatar name={u.full_name || u.email} url={u.avatar_url} size={38} />
                         <div className="min-w-0">
-                          <div className="font-semibold truncate">{u.full_name || "—"}</div>
+                          <div className="font-semibold truncate flex items-center gap-2">
+                            {u.full_name || "—"}
+                            {!u.is_active && <Badge tone="red">{tr("Suspended")}</Badge>}
+                            {u.email?.endsWith("@demo.promofy.com.mx") && <Badge tone="amber">{tr("Demo")}</Badge>}
+                          </div>
                           <div className="text-xs text-ink-400 truncate">{u.email}</div>
                           {u.phone && <div className="text-xs text-ink-400">{u.phone}</div>}
                         </div>
@@ -123,6 +171,19 @@ export default function AdminUsersPage() {
                         ))}
                       </select>
                     </Td>
+                    <Td>
+                      <div className="flex items-center gap-1">
+                        <IconBtn label={tr("Reset password")} disabled={busy === u.id} onClick={() => resetPassword(u)}>
+                          <KeyRound className="w-4 h-4" />
+                        </IconBtn>
+                        <IconBtn label={u.is_active ? tr("Suspend") : tr("Restore")} disabled={busy === u.id} onClick={() => suspend(u)}>
+                          {u.is_active ? <Ban className="w-4 h-4" /> : <RotateCcw className="w-4 h-4" />}
+                        </IconBtn>
+                        <IconBtn label={tr("Delete")} danger disabled={busy === u.id} onClick={() => remove(u)}>
+                          <Trash2 className="w-4 h-4" />
+                        </IconBtn>
+                      </div>
+                    </Td>
                   </tr>
                 );
               })
@@ -132,6 +193,36 @@ export default function AdminUsersPage() {
       )}
       <Pager page={list.page} total={list.total} onPage={list.setPage} />
     </div>
+  );
+}
+
+/** Calls the admin users API (create, suspend, password, delete) with the admin's session. */
+async function usersApi(method: "POST" | "PATCH" | "DELETE", body: Record<string, unknown>) {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  const res = await fetch("/api/admin/users", {
+    method,
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token ?? ""}` },
+    body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(tr(json.error || "Could not save"));
+  return json;
+}
+
+function IconBtn({ label, onClick, disabled, danger, children }: { label: string; onClick: () => void; disabled?: boolean; danger?: boolean; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className={"w-9 h-9 rounded-full flex items-center justify-center transition disabled:opacity-40 " + (danger ? "text-red-600 hover:bg-red-50" : "text-ink-600 hover:bg-ink-100")}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -156,14 +247,7 @@ function CreateUser({ onClose, onCreated }: { onClose: () => void; onCreated: ()
     if (role === "admin" && !confirm(tr("Make {name} an admin? Admins can see and change everything.", { name: fullName || email }))) return;
     setSaving(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const res = await fetch("/api/admin/users", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token ?? ""}` },
-        body: JSON.stringify({ email, password, fullName, role }),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(tr(json.error || "Could not create the account"));
+      await usersApi("POST", { email, password, fullName, role });
       setDone({ email: email.trim().toLowerCase(), password });
       toast.success(tr("Account created"));
       await onCreated();
