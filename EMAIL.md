@@ -22,6 +22,11 @@ Any Gmail account works (best a dedicated one, e.g. a Promofy Gmail):
 
 4. `docker compose up -d --force-recreate`, then steps 3 and 5 below.
 
+   Without touching the VPS: add the repository secrets `SMTP_USER` (the
+   Gmail address) and `SMTP_PASS` (the app password) in GitHub → Settings →
+   Secrets and variables → Actions. The next dashboard deploy writes them into
+   the server's `.env` and restarts it.
+
 Gmail sends about 500 emails a day per account, so with Gmail one new
 promotion emails at most 300 customers (`EMAIL_PROMO_MAX` changes it). The
 emails show "Promofy" as the sender name and the Gmail address. Moving to

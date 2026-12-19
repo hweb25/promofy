@@ -8,6 +8,14 @@
 #   VPS_SSH_KEY      private key whose public half is in ~/.ssh/authorized_keys on the server
 #   VPS_APP_DIR      folder of the promofy clone on the server (default: /opt/promofy)
 #   VPS_KNOWN_HOSTS  optional: output of `ssh-keyscan <host>` to pin the server key
+#
+# Optional, for the dashboard's emails (see EMAIL.md). When SMTP_USER and
+# SMTP_PASS exist, every deploy writes them into web-dashboard/.env on the
+# server (replacing the same lines there):
+#   SMTP_USER        the Gmail (or Zoho) address that sends
+#   SMTP_PASS        its app password
+#   SMTP_HOST        optional, default smtp.gmail.com
+#   EMAIL_FROM       optional, default "Promofy <SMTP_USER>"
 name: Deploy dashboard
 
 on:
@@ -38,6 +46,10 @@ jobs:
           KEY: ${{ secrets.VPS_SSH_KEY }}
           APP_DIR: ${{ secrets.VPS_APP_DIR }}
           KNOWN: ${{ secrets.VPS_KNOWN_HOSTS }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
         run: |
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
@@ -52,10 +64,33 @@ jobs:
           cname=$(curl -fsS --max-time 15 "https://raw.githubusercontent.com/${{ github.repository }}/gh-pages/CNAME" | tr -d '[:space:]' || true)
           pre=""
           if [[ "$cname" =~ ^[a-z0-9.-]+$ ]]; then pre="LANDING_URL=https://$cname "; echo "Landing: https://$cname"; fi
+          # Email settings travel on stdin (never on the command line) and replace
+          # the same keys in the server's .env.
+          : > mail.env
+          if [ -n "$SMTP_USER" ] && [ -n "$SMTP_PASS" ]; then
+            host="${SMTP_HOST:-smtp.gmail.com}"
+            {
+              echo "SMTP_HOST=$host"
+              echo "SMTP_PORT=465"
+              echo "SMTP_USER=$SMTP_USER"
+              echo "SMTP_PASS=$(printf '%s' "$SMTP_PASS" | tr -d '[:space:]')"
+              echo "EMAIL_FROM=${EMAIL_FROM:-Promofy <$SMTP_USER>}"
+            } > mail.env
+            echo "Email settings: $host (written to the server's .env)"
+          fi
           ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=30 "${SSH_USER:-root}@$HOST" \
-            "set -e; cd '${APP_DIR:-/opt/promofy}'; git pull --ff-only; cd web-dashboard; ${pre}docker compose up -d --build; docker image prune -f >/dev/null
+            "set -e; cd '${APP_DIR:-/opt/promofy}'; git pull --ff-only; cd web-dashboard
+             new=\$(cat)
+             if [ -n \"\$new\" ]; then
+               touch .env; cp .env .env.bak
+               keys=\$(printf '%s\\n' \"\$new\" | cut -d= -f1 | paste -sd'|')
+               { grep -Ev \"^(\$keys)=\" .env.bak || true; printf '%s\\n' \"\$new\"; } > .env
+               chmod 600 .env .env.bak
+             fi
+             ${pre}docker compose up -d --build --force-recreate; docker image prune -f >/dev/null
              for i in \$(seq 1 24); do curl -fsS -o /dev/null --max-time 5 http://127.0.0.1:3002/auth && { echo 'Dashboard answers on the server.'; exit 0; }; sleep 5; done
-             echo 'The dashboard does not answer on the server: docker logs promofy-dashboard --tail 50' >&2; exit 1"
+             echo 'The dashboard does not answer on the server: docker logs promofy-dashboard --tail 50' >&2; exit 1" < mail.env
+          rm -f mail.env
 
       - uses: actions/checkout@v4
         if: env.READY == 'true'
