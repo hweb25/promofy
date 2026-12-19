@@ -16,6 +16,9 @@
 #   SMTP_PASS        its app password
 #   SMTP_HOST        optional, default smtp.gmail.com
 #   EMAIL_FROM       optional, default "Promofy <SMTP_USER>"
+# Or, with SMTP2GO's API instead of SMTP:
+#   SMTP2GO_API_KEY  SMTP2GO → Sending → API Keys
+#   EMAIL_FROM       a sender verified in SMTP2GO, e.g. Promofy <no-reply@promofy.com.mx>
 name: Deploy dashboard
 
 on:
@@ -50,6 +53,7 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          SMTP2GO_API_KEY: ${{ secrets.SMTP2GO_API_KEY }}
         run: |
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
@@ -67,7 +71,13 @@ jobs:
           # Email settings travel on stdin (never on the command line) and replace
           # the same keys in the server's .env.
           : > mail.env
-          if [ -n "$SMTP_USER" ] && [ -n "$SMTP_PASS" ]; then
+          if [ -n "$SMTP2GO_API_KEY" ]; then
+            {
+              echo "SMTP2GO_API_KEY=$(printf '%s' "$SMTP2GO_API_KEY" | tr -d '[:space:]')"
+              echo "EMAIL_FROM=${EMAIL_FROM:-Promofy <no-reply@promofy.com.mx>}"
+            } > mail.env
+            echo "Email settings: SMTP2GO API (written to the server's .env)"
+          elif [ -n "$SMTP_USER" ] && [ -n "$SMTP_PASS" ]; then
             host="${SMTP_HOST:-smtp.gmail.com}"
             {
               echo "SMTP_HOST=$host"

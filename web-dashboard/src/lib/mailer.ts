@@ -1,4 +1,5 @@
-// Sends email from the server. Any SMTP account when SMTP_USER and SMTP_PASS
+// Sends email from the server. SMTP2GO's API when SMTP2GO_API_KEY is set;
+// otherwise any SMTP account when SMTP_USER and SMTP_PASS
 // are in the server's .env: SMTP2GO (mail.smtp2go.com), Gmail
 // (smtp.gmail.com) or Zoho (see
 // EMAIL.md). Resend's API as a fallback when only RESEND_API_KEY is set.
@@ -58,16 +59,42 @@ export function promoEmailCap(): number {
   const n = Number(process.env.EMAIL_PROMO_MAX);
   if (Number.isFinite(n) && n > 0) return Math.floor(n);
   // SMTP2GO's free plan: 1,000 emails a month, 200 a day.
-  if (/smtp2go/i.test(process.env.SMTP_HOST || "")) return 150;
+  if (process.env.SMTP2GO_API_KEY || /smtp2go/i.test(process.env.SMTP_HOST || "")) return 150;
   return isGmail() ? 300 : 5000;
 }
 
 export function emailConfigured(): boolean {
-  return !!(process.env.SMTP_USER && process.env.SMTP_PASS) || !!process.env.RESEND_API_KEY;
+  return !!process.env.SMTP2GO_API_KEY || !!(process.env.SMTP_USER && process.env.SMTP_PASS) || !!process.env.RESEND_API_KEY;
+}
+
+/** SMTP2GO's HTTP API (SMTP2GO_API_KEY); the sender must be verified there. */
+async function viaSmtp2go(key: string, to: string, replyTo: string, mail: Mail, headers?: Record<string, string>): Promise<SendResult> {
+  const custom = [{ header: "Reply-To", value: replyTo }, ...Object.entries(headers ?? {}).map(([header, value]) => ({ header, value }))];
+  try {
+    const res = await fetch("https://api.smtp2go.com/v3/email/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Smtp2go-Api-Key": key, accept: "application/json" },
+      body: JSON.stringify({
+        sender: process.env.EMAIL_FROM || "Promofy <no-reply@promofy.com.mx>",
+        to: [to],
+        subject: mail.subject,
+        html_body: mail.html,
+        text_body: mail.text,
+        custom_headers: custom,
+      }),
+    });
+    const body = (await res.json().catch(() => null)) as { data?: { succeeded?: number; error?: string; failures?: unknown[] } } | null;
+    if (res.ok && (body?.data?.succeeded ?? 0) > 0) return { sent: true };
+    return { sent: false, reason: "failed", error: `${res.status} ${body?.data?.error ?? JSON.stringify(body?.data?.failures ?? body).slice(0, 300)}` };
+  } catch (e) {
+    return { sent: false, reason: "failed", error: e instanceof Error ? e.message : String(e) };
+  }
 }
 
 export async function sendMail(to: string, mail: Mail, opts: { headers?: Record<string, string> } = {}): Promise<SendResult> {
   const replyTo = process.env.EMAIL_REPLY_TO || SUPPORT_EMAIL;
+  const apiKey = process.env.SMTP2GO_API_KEY;
+  if (apiKey) return viaSmtp2go(apiKey, to, replyTo, mail, opts.headers);
   const t = smtp();
   if (t) {
     try {
