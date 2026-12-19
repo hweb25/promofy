@@ -3,6 +3,7 @@
 // Server-only: used by /api/admin/applications.
 
 import { SUPPORT_EMAIL } from "@/lib/legal";
+import { sendMail } from "@/lib/mailer";
 
 export type ReviewDecision = "approved" | "changes" | "rejected";
 
@@ -182,24 +183,7 @@ export function reviewEmail(d: ReviewEmailData): { subject: string; html: string
   return { subject, html: page("Sobre tu solicitud en Promofy.", "Solicitud", "Tu solicitud no fue aprobada", inner, site), text };
 }
 
-/** Sends with Resend's API when RESEND_API_KEY is set. */
+/** Sends through the shared mailer (Zoho SMTP, or Resend as a fallback). */
 export async function sendEmail(to: string, mail: { subject: string; html: string; text: string }) {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) return { sent: false as const, reason: "not_configured" as const };
-  const from = process.env.EMAIL_FROM || "Promofy <no-reply@promofy.com.mx>";
-  const replyTo = process.env.EMAIL_REPLY_TO || SUPPORT_EMAIL;
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [to], reply_to: replyTo, subject: mail.subject, html: mail.html, text: mail.text }),
-    });
-    if (!res.ok) {
-      const body = await res.text();
-      return { sent: false as const, reason: "failed" as const, error: `${res.status} ${body.slice(0, 300)}` };
-    }
-    return { sent: true as const };
-  } catch (e) {
-    return { sent: false as const, reason: "failed" as const, error: e instanceof Error ? e.message : String(e) };
-  }
+  return sendMail(to, mail);
 }

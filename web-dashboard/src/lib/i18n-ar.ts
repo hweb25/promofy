@@ -1239,4 +1239,8 @@ export const ar: Record<string, string> = {
   "Could not delete the account. Suspend it instead.": "تعذر حذف الحساب. قم بإيقافه بدلًا من ذلك.",
   "Demo": "تجريبي",
   "This account is suspended. Contact support if you think this is a mistake.": "هذا الحساب موقوف. تواصل مع الدعم إذا كنت تعتقد أن هذا خطأ.",
+  "Send test email": "إرسال بريد تجريبي",
+  "Sending…": "جارٍ الإرسال…",
+  "Test email sent to {email}": "تم إرسال البريد التجريبي إلى {email}",
+  "Email isn't set up on the server yet (SMTP_USER / SMTP_PASS).": "البريد غير مهيأ بعد على الخادم (SMTP_USER / SMTP_PASS).",
 };

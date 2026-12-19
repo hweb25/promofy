@@ -2,10 +2,11 @@
 -- Promofy: everything the live database still needs, in one file.
 -- Paste it all into Supabase → SQL Editor → Run. Safe to run more than once.
 --
---   021  cuentas demo para negocios ("Probar la demo"): negocio de ejemplo
---        listo al instante, oculto a los clientes y sin notificaciones
+--   022  correos automáticos: pedidos y citas (negocio y cliente), promoción
+--        nueva (clientes cerca, máx. 1 al día, con enlace para darse de baja),
+--        solicitudes de negocio y mensajes de soporte (admins)
 --
--- 004–020 are already on the live database (applied December 2026).
+-- 004–021 are already on the live database (applied December 2026).
 --
 -- Generated from supabase/migrations/ by scripts/build-pending-sql.sh;
 -- edit the migrations, not this file.

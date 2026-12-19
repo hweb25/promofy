@@ -1239,4 +1239,8 @@ export const fr: Record<string, string> = {
   "Could not delete the account. Suspend it instead.": "Impossible de supprimer le compte. Suspendez-le plutôt.",
   "Demo": "Démo",
   "This account is suspended. Contact support if you think this is a mistake.": "Ce compte est suspendu. Contactez le support si vous pensez qu'il s'agit d'une erreur.",
+  "Send test email": "Envoyer un e-mail de test",
+  "Sending…": "Envoi…",
+  "Test email sent to {email}": "E-mail de test envoyé à {email}",
+  "Email isn't set up on the server yet (SMTP_USER / SMTP_PASS).": "L'e-mail n'est pas encore configuré sur le serveur (SMTP_USER / SMTP_PASS).",
 };

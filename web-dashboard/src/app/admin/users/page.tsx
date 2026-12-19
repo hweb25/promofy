@@ -1,12 +1,12 @@
 "use client";
 
-import { fromNow, tr } from "@/lib/i18n";
+import { fromNow, getLang, tr } from "@/lib/i18n";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { adminApi, type AdminUser } from "@/lib/admin";
 import { CustomerAvatar, PageHeader } from "@/components/ui";
 import { supabase } from "@/lib/supabase";
-import { Ban, Check, Copy, KeyRound, RefreshCw, RotateCcw, Trash2, UserPlus, X } from "lucide-react";
+import { Ban, Check, Copy, KeyRound, Mail, RefreshCw, RotateCcw, Trash2, UserPlus, X } from "lucide-react";
 import {
   Badge,
   ErrorNote,
@@ -32,6 +32,28 @@ export default function AdminUsersPage() {
   const list = useAdminList<AdminUser>((s, f, p) => adminApi.users(s, f, p));
   const [busy, setBusy] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [testing, setTesting] = useState(false);
+
+  async function sendTest() {
+    setTesting(true);
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const res = await fetch("/api/admin/email-test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session?.access_token ?? ""}` },
+        body: JSON.stringify({ lang: getLang() }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(tr(json.error || "Could not send"));
+      toast.success(tr("Test email sent to {email}", { email: json.to }));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setTesting(false);
+    }
+  }
 
   async function act(u: AdminUser, run: () => Promise<unknown>, done: string) {
     setBusy(u.id);
@@ -96,9 +118,14 @@ export default function AdminUsersPage() {
         title={tr("Users")}
         subtitle={tr("Everyone with a Promofy account: customers, business owners and admins.")}
         actions={
-          <button onClick={() => setAdding(true)} className="btn-primary inline-flex items-center gap-2">
-            <UserPlus className="w-4 h-4" /> {tr("Create user")}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={sendTest} disabled={testing} className="btn-secondary inline-flex items-center gap-2">
+              <Mail className="w-4 h-4" /> {testing ? tr("Sending…") : tr("Send test email")}
+            </button>
+            <button onClick={() => setAdding(true)} className="btn-primary inline-flex items-center gap-2">
+              <UserPlus className="w-4 h-4" /> {tr("Create user")}
+            </button>
+          </div>
         }
       />
       {adding && <CreateUser onClose={() => setAdding(false)} onCreated={list.reload} />}

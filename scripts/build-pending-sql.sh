@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=supabase/apply_pending.sql
-FILES="021_demo_sandbox"
+FILES="022_email_events"
 {
   cat scripts/pending-header.sql
   for f in $FILES; do
