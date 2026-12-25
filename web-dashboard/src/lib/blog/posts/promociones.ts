@@ -667,19 +667,38 @@ More ideas for bars in [bar promotion ideas](post:bares), and for every kind of 
   },
   {
     id: "calendario",
+    updated: "2026-12-25",
     category: "promociones",
     image: "calendario-de-promociones-mexico",
     date,
     es: {
       slug: "calendario-de-promociones-mexico",
-      title: "Calendario de promociones en México: fechas clave del año",
+      title: "Calendario de promociones 2027 en México: fechas clave mes por mes",
       description:
-        "Las fechas que más mueven las ventas en México, mes por mes, con ideas de promociones para cada una y cuándo empezar a prepararlas.",
+        "Las fechas que más venden en México en 2027, mes por mes: Día del Amor, Semana Santa, Día de las Madres, Buen Fin y más, con ideas de promociones para cada una.",
       imageAlt: "Calendario anual con fechas de promociones marcadas para negocios en México",
       body: `
 Las promociones que mejor funcionan se planean con tiempo. Este calendario junta las fechas que más mueven a los clientes en México, con ideas para cada una. Úsalo para planear tu año y para no enterarte de una fecha importante cuando ya pasó.
 
 > **Antes de empezar:** algunas fechas cambian cada año (Semana Santa, Hot Sale, El Buen Fin). Revisa las fechas exactas del año en curso antes de planear.
+
+## Fechas clave de 2027
+
+| Fecha | Qué se celebra | Día |
+|---|---|---|
+| 1 de febrero | Puente por el Día de la Constitución | Lunes |
+| 14 de febrero | Día del Amor y la Amistad | Domingo |
+| 15 de marzo | Puente por el natalicio de Benito Juárez | Lunes |
+| 21 al 28 de marzo | Semana Santa (Pascua el 28) | Domingo a domingo |
+| 30 de abril | Día del Niño | Viernes |
+| 10 de mayo | Día de las Madres | Lunes |
+| 20 de junio | Día del Padre | Domingo |
+| 15 y 16 de septiembre | Fiestas Patrias | Miércoles y jueves |
+| 1 y 2 de noviembre | Día de Muertos | Lunes y martes |
+| 15 de noviembre | Puente por la Revolución | Lunes |
+| 12 de diciembre | Día de la Virgen de Guadalupe | Domingo |
+
+Las fechas del Hot Sale y de El Buen Fin 2027 se anuncian durante el año.
 
 ## Enero
 
@@ -746,14 +765,32 @@ Si buscas ideas concretas, revisa [25 ideas de promociones para negocios pequeñ
     },
     en: {
       slug: "mexico-promotions-calendar",
-      title: "Mexico Promotions Calendar: Key Dates for Local Businesses",
+      title: "Mexico Promotions Calendar 2027: Key Dates Month by Month",
       description:
-        "The dates that move sales most in Mexico, month by month, with promotion ideas for each one and when to start preparing them.",
+        "The dates that sell most in Mexico in 2027, month by month: Valentine's Day, Holy Week, Mother's Day, El Buen Fin and more, with promotion ideas for each.",
       imageAlt: "Year calendar with promotion dates marked for businesses in Mexico",
       body: `
 The promotions that work best are planned ahead. This calendar gathers the dates that move customers most in Mexico, with ideas for each one. Use it to plan your year and to avoid discovering an important date after it's gone.
 
 > **Before you start:** some dates change every year (Holy Week, Hot Sale, El Buen Fin). Check this year's exact dates before planning.
+
+## Key dates in 2027
+
+| Date | Occasion | Day |
+|---|---|---|
+| February 1 | Constitution Day long weekend | Monday |
+| February 14 | Valentine's Day (Día del Amor y la Amistad) | Sunday |
+| March 15 | Benito Juárez's birthday long weekend | Monday |
+| March 21 to 28 | Holy Week (Easter on the 28th) | Sunday to Sunday |
+| April 30 | Children's Day | Friday |
+| May 10 | Mother's Day | Monday |
+| June 20 | Father's Day | Sunday |
+| September 15 and 16 | Independence celebrations | Wednesday and Thursday |
+| November 1 and 2 | Day of the Dead | Monday and Tuesday |
+| November 15 | Revolution Day long weekend | Monday |
+| December 12 | Our Lady of Guadalupe | Sunday |
+
+The 2027 dates for Hot Sale and El Buen Fin are announced during the year.
 
 ## January
 

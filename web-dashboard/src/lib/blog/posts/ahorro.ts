@@ -512,14 +512,17 @@ If an offer was good, leave the business a review or recommend it. It helps loca
     category: "ahorro",
     image: "que-es-un-2x1",
     date,
+    updated: "2026-12-25",
     es: {
       slug: "que-es-un-2x1",
-      title: "¿Qué es un 2x1 y cómo aprovecharlo de verdad?",
+      title: "¿Qué significa 2x1? Cómo funciona el dos por uno (con ejemplos)",
       description:
-        "Qué significa un 2x1, en qué se diferencia del 3x2 y del 50% de descuento, qué condiciones revisar y cómo sacarle el máximo provecho.",
+        "2x1 significa que pagas uno y te llevas dos. Te explicamos cómo funciona, cuánto ahorras, en qué se diferencia del 50% y del 3x2 y qué revisar antes de usarlo.",
       imageAlt: "Tacos con cilantro y cebolla servidos en fila",
       body: `
 "2x1" es quizá la promoción más famosa en México: llevas dos y pagas uno. Suena sencillo, pero conviene entender bien cómo funciona para aprovecharlo y no llevarte sorpresas en caja.
+
+> **Respuesta rápida:** 2x1 (también escrito "2 x 1", "2 por 1" o "dos por uno") significa que **pagas un producto y te llevas dos**. El segundo es gratis, normalmente de igual o menor precio.
 
 ## Qué significa 2x1
 
@@ -554,6 +557,24 @@ Antes de ir, lee la letra pequeña:
 - **Vigencia** de la promoción y del cupón.
 - **Si se combina** con otras promociones (casi nunca).
 
+## Preguntas frecuentes sobre el 2x1
+
+### ¿Cuánto es un 2x1?
+
+Pagas el precio de **un** producto y te llevas **dos**. Si una pizza cuesta $180 y está en 2x1, pagas $180 por dos pizzas: cada una te sale en $90, la mitad.
+
+### ¿2x1, 2 por 1 y dos por uno es lo mismo?
+
+Sí. Son formas distintas de escribir la misma promoción: compras uno y te dan otro sin costo.
+
+### ¿El 2x1 aplica en productos diferentes?
+
+Depende del negocio. A veces tiene que ser el mismo producto y a veces puedes combinar dentro de una categoría (por ejemplo, dos bebidas distintas). Si combinas, casi siempre pagas el más caro.
+
+### ¿Cuánto ahorro con un 2x1?
+
+Si usas los dos productos, ahorras el **50%**. Si sólo necesitas uno, no ahorras nada: ahí te conviene más un descuento directo.
+
 ## Cómo sacarle el máximo provecho
 
 1. **Ve acompañado.** Es la forma más natural de aprovecharlo: cada quien su bebida o su platillo.
@@ -575,12 +596,14 @@ Para un negocio, el 2x1 es una forma de **atraer gente nueva** o de **llenar hor
     },
     en: {
       slug: "how-2-for-1-deals-work",
-      title: "How 2-for-1 Deals Work and How to Make the Most of Them",
+      title: "What Does 2-for-1 Mean? How Buy One, Get One Free Works",
       description:
-        "What a 2-for-1 (buy one, get one free) means, how it differs from 3-for-2 and 50% off, which conditions to check and how to get the most from it.",
+        "2-for-1 means you pay for one and get two. How it works, how much you save, how it compares with 50% off and 3-for-2, and what to check before you use it.",
       imageAlt: "Tacos with coriander and onion lined up",
       body: `
 "2x1" (two for one, or buy one get one free) is probably the best-known promotion in Mexico: you take two and pay for one. It sounds simple, but it pays to understand exactly how it works so you can make the most of it without surprises at the till.
+
+> **Quick answer:** 2-for-1 (also written "2x1", "2 for 1" or "BOGO") means **you pay for one item and get two**. The second one is free, usually of equal or lower price.
 
 ## What 2-for-1 means
 

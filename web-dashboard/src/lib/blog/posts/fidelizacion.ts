@@ -106,12 +106,13 @@ Promofy is free. Download it, use your first coupon and start leveling up.
   },
   {
     id: "fidelizar",
+    updated: "2026-12-25",
     category: "fidelizacion",
     image: "como-fidelizar-clientes",
     date,
     es: {
       slug: "como-fidelizar-clientes",
-      title: "Cómo fidelizar clientes en un negocio local: guía práctica",
+      title: "Cómo fidelizar clientes en el comercio local: guía práctica",
       description:
         "Estrategias sencillas para que tus clientes regresen: experiencia memorable, programas de lealtad, cumpleaños, comunicación y cómo medir la recompra.",
       imageAlt: "Barista sirviendo arte latte en la taza de un cliente",

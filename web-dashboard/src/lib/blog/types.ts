@@ -42,6 +42,8 @@ export type Post = {
   image: string;
   /** ISO date (YYYY-MM-DD). */
   date: string;
+  /** ISO date of the last real content update, when later than date. */
+  updated?: string;
   /** Optional vertical (9:16) video shown instead of the featured image: files in /public. */
   video?: { src: string; poster: string; seconds: number };
   es: PostText;

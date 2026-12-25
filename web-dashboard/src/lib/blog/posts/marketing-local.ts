@@ -104,12 +104,13 @@ Creating your business and publishing deals on Promofy is free. [Create your fir
   },
   {
     id: "atraer-clientes",
+    updated: "2026-12-25",
     category: "marketing-local",
     image: "como-atraer-clientes-a-tu-negocio-local",
     date,
     es: {
       slug: "como-atraer-clientes-a-tu-negocio-local",
-      title: "Cómo atraer clientes a tu negocio local: 12 ideas que sí funcionan",
+      title: "Cómo atraer clientes y promocionar tu negocio local: 12 ideas que funcionan",
       description:
         "Ideas prácticas para que más gente de tu colonia conozca tu negocio y entre por la puerta: presencia en Google, ofertas cerca, redes y recomendaciones.",
       imageAlt: "Cafetería de barrio llena de clientes frente a la barra",
@@ -189,7 +190,7 @@ Tres cosas en una tarde: completa tu perfil de Google, pon un letrero con una of
     },
     en: {
       slug: "how-to-attract-customers-to-your-local-business",
-      title: "How to Attract Customers to Your Local Business: 12 Ideas That Work",
+      title: "How to Get More Local Customers: 12 Ideas That Work",
       description:
         "Practical ideas to get more people in your neighbourhood through your door: show up on Google, send deals to people nearby, use social media and referrals.",
       imageAlt: "Busy neighbourhood coffee shop with customers at the counter",
@@ -270,12 +271,13 @@ Three things in one afternoon: complete your Google profile, put up a sign with 
   },
   {
     id: "proximidad",
+    updated: "2026-12-25",
     category: "marketing-local",
     image: "marketing-de-proximidad-que-es",
     date,
     es: {
       slug: "marketing-de-proximidad-que-es",
-      title: "Marketing de proximidad: qué es y cómo usarlo en tu negocio",
+      title: "Marketing de proximidad: qué es, ejemplos y cómo usarlo en tu negocio",
       description:
         "Qué es el marketing de proximidad, cómo funciona con la ubicación del celular y cómo un negocio pequeño puede usarlo para atraer a la gente que está cerca.",
       imageAlt: "Celular con una notificación de oferta cercana rodeado de círculos de alcance",
@@ -355,7 +357,7 @@ La relación entre cupones pedidos y canjes te dice si la oferta es atractiva y 
     },
     en: {
       slug: "proximity-marketing-guide",
-      title: "Proximity Marketing: What It Is and How to Use It",
+      title: "Proximity Marketing: What It Is, Benefits and Examples for Small Businesses",
       description:
         "What proximity marketing is, how it works with phone location and how a small business can use it to bring in people who are nearby right now.",
       imageAlt: "Phone showing a nearby deal notification surrounded by reach circles",

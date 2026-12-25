@@ -15,7 +15,7 @@ function pair(paths: Record<BlogLang, string>, extra: Omit<MetadataRoute.Sitemap
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const latest = POSTS.reduce((d, p) => (p.date > d ? p.date : d), "2026-01-01");
+  const latest = POSTS.reduce((d, p) => ((p.updated ?? p.date) > d ? (p.updated ?? p.date) : d), "2026-01-01");
   const lastModified = new Date(latest + "T12:00:00Z");
   return [
     ...(() => {
@@ -41,7 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...POSTS.flatMap((p) =>
       pair(
         { es: postPath(p, "es"), en: postPath(p, "en") },
-        { lastModified: new Date(p.date + "T12:00:00Z"), changeFrequency: "monthly", priority: 0.8, images: [abs(image.large(p))] }
+        { lastModified: new Date((p.updated ?? p.date) + "T12:00:00Z"), changeFrequency: "monthly", priority: 0.8, images: [abs(image.large(p))] }
       )
     ),
   ];
