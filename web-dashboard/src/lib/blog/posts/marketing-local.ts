@@ -4,6 +4,105 @@ const date = "2026-12-13";
 
 export const MARKETING_LOCAL: Post[] = [
   {
+    id: "horas-flojas-video",
+    category: "marketing-local",
+    image: "como-llenar-tu-local-en-horas-flojas",
+    date: "2026-12-25",
+    video: { src: "/blog/video/promofy-negocio-merida.mp4", poster: "/blog/video/promofy-negocio-merida.jpg", seconds: 25 },
+    es: {
+      slug: "como-llenar-tu-local-en-horas-flojas",
+      title: "Cómo llenar tu local en horas flojas con una promo de 2 minutos (video)",
+      description:
+        "¿Tu negocio está vacío a las 4 de la tarde? Publica una promo en Promofy para tus horas flojas, llega a la gente cercana y mide quién viene. Gratis.",
+      imageAlt: "Escenas del video: una dueña aburrida en su fonda vacía, la pantalla de Nueva promoción en Promofy y las estadísticas de la promo",
+      body: `
+Todos los negocios tienen horas muertas. En una fonda suele ser entre las 4 y las 6 de la tarde; en una cafetería, a media mañana; en un bar, el lunes. La renta y el personal se pagan igual, así que **una mesa vacía es dinero que se pierde**.
+
+En el video de arriba lo ves en 25 segundos: de un local vacío a las 4:00 PM a mesas con clientes, con una sola promo.
+
+## 1. Elige tu hora floja
+
+Revisa tus ventas de las últimas semanas y busca el bloque más tranquilo. No hace falta llenar todo el día: con **dos horas bien elegidas** basta para empezar.
+
+## 2. Publica una promo pensada para esa hora
+
+En Promofy creas la promoción en unos dos minutos: foto, tipo de oferta, días y horario. Funciona mejor algo fácil de entender:
+
+- **2x1** en comida corrida, café o postres.
+- **% de descuento** en un platillo que te deja buen margen.
+- **Algo gratis** con la compra (un agua fresca, un pan dulce).
+
+Pon el horario exacto, por ejemplo *lunes a jueves de 4 a 6 pm*. Así no regalas descuento en tus horas buenas.
+
+## 3. Deja que la vea la gente que está cerca
+
+La promo la ve la gente que está a unas cuadras y que eligió tu categoría, **justo cuando tiene antojo**. Les llega un aviso y piden su cupón desde la app.
+
+## 4. Escanea y listo
+
+El cliente enseña su cupón, tú lo escaneas con el celular y el descuento queda registrado. Sin papeles ni códigos que escribir.
+
+## 5. Mide quién vino
+
+En tu panel ves cuántas personas vieron la promo, cuántas pidieron el cupón y **cuántas lo usaron en tu local**. Con eso decides si la repites, cambias el horario o pruebas otra oferta.
+
+> Tip: cambia la promo cada dos o tres semanas para que tus clientes regulares tengan una razón para volver.
+
+Para ir más a fondo, lee [cómo atraer más clientes a tu negocio](post:atraer-clientes), [qué promo funciona mejor entre semana](post:entre-semana) y [cómo leer tus estadísticas](post:estadisticas).
+
+## Publicar es gratis
+
+Crear tu negocio y publicar promociones en Promofy es gratis. [Crea tu primera promoción](post:primera) y llena tu local en horas flojas.
+`,
+    },
+    en: {
+      slug: "how-to-fill-your-business-during-slow-hours",
+      title: "How to fill your business during slow hours with a 2-minute deal (video)",
+      description:
+        "Is your place empty at 4 pm? Publish a Promofy deal for your slow hours, reach people nearby and see who comes in. Free.",
+      imageAlt: "Scenes from the video: a bored owner in her empty eatery, the New promotion screen in Promofy and the deal's stats",
+      body: `
+Every business has dead hours. For an eatery it's often 4 to 6 pm; for a café, mid-morning; for a bar, Mondays. Rent and staff cost the same, so **an empty table is money lost**.
+
+The video above shows it in 25 seconds: from an empty place at 4:00 PM to tables with customers, with a single deal.
+
+## 1. Pick your slow hour
+
+Look at your sales over the last few weeks and find the quietest block. You don't need to fill the whole day: **two well-chosen hours** are enough to start.
+
+## 2. Publish a deal made for that hour
+
+In Promofy you create the deal in about two minutes: photo, type of offer, days and hours. Something easy to understand works best:
+
+- **2-for-1** on the set lunch, coffee or desserts.
+- **% off** a dish with a good margin.
+- **Something free** with a purchase (an agua fresca, a pastry).
+
+Set the exact hours, for example *Monday to Thursday, 4 to 6 pm*. That way you don't give away discounts in your busy hours.
+
+## 3. Let people nearby see it
+
+People a few blocks away who picked your category see the deal **right when they're craving something**. They get a notification and claim their coupon in the app.
+
+## 4. Scan and done
+
+The customer shows the coupon, you scan it with your phone and the discount is recorded. No paper, no codes to type.
+
+## 5. Measure who came
+
+Your dashboard shows how many people saw the deal, how many claimed the coupon and **how many used it at your place**. With that you decide whether to repeat it, change the hours or try another offer.
+
+> Tip: change the deal every two or three weeks so regulars have a reason to come back.
+
+To go further, read [how to attract more customers](post:atraer-clientes), [which deal works best on weekdays](post:entre-semana) and [how to read your stats](post:estadisticas).
+
+## Publishing is free
+
+Creating your business and publishing deals on Promofy is free. [Create your first deal](post:primera) and fill your place during slow hours.
+`,
+    },
+  },
+  {
     id: "atraer-clientes",
     category: "marketing-local",
     image: "como-atraer-clientes-a-tu-negocio-local",

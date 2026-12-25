@@ -4,6 +4,107 @@ const date = "2026-12-13";
 
 export const FIDELIZACION: Post[] = [
   {
+    id: "niveles-premios-video",
+    category: "fidelizacion",
+    image: "niveles-y-premios-en-promofy",
+    date: "2026-12-25",
+    video: { src: "/blog/video/promofy-niveles-merida.mp4", poster: "/blog/video/promofy-niveles-merida.jpg", seconds: 23 },
+    es: {
+      slug: "niveles-y-premios-en-promofy",
+      title: "Sube de nivel y gana premios: así funcionan los niveles de Promofy (video)",
+      description:
+        "En Promofy cada cupón que usas te da puntos. Junta puntos, sube de nivel y desbloquea promociones exclusivas. Te explicamos cómo con un video.",
+      imageAlt: "Escenas del video: una chica sonriendo, un chico en bici con el aviso Subiste de nivel y una promo exclusiva desbloqueada en la plaza",
+      body: `
+¿Y si ahorrar fuera un juego? En Promofy lo es. Cada vez que usas la app ganas **puntos**, con los puntos **subes de nivel**, y cada nivel te abre la puerta a **promociones exclusivas** que otros no pueden usar. Míralo en el video de arriba.
+
+## Cómo ganas puntos
+
+| Acción | Puntos |
+|---|---|
+| Guardar un cupón | 10 |
+| Usar un cupón en el negocio | 40 |
+| Usar tu primer cupón en un lugar nuevo | 25 extra |
+| Recoger un pedido o ir a una cita | 30 |
+| Recibir un sello de lealtad | 15 |
+| Cada semana seguida que usas Promofy | 20 |
+
+Usar cupones da más puntos que solo guardarlos: el juego premia **salir y disfrutar**, no acumular.
+
+## Los niveles
+
+1. **Explorador**: desde el primer día.
+2. **Cazador de ofertas**: 100 puntos.
+3. **Conocedor**: 300 puntos.
+4. **Experto local**: 700 puntos.
+5. **Leyenda Promofy**: 1,500 puntos.
+
+En tu perfil ves tu nivel, la barra de progreso y cuántos puntos te faltan para el siguiente. También hay **logros**, como usar cupones en tres negocios distintos.
+
+## Qué ganas al subir
+
+Los negocios pueden hacer una promoción **exclusiva para clientes desde cierto nivel**. Todos la ven, pero solo la pueden usar quienes ya llegaron. Tu nivel se calcula en el servidor, así que nadie puede hacer trampa.
+
+> Tip: probar lugares nuevos es la forma más rápida de subir, porque te da puntos extra.
+
+## ¿Tienes un negocio?
+
+Las promos por nivel son una forma sencilla de premiar a los clientes que más salen y de que vuelvan. Lee [cómo fidelizar a tus clientes](post:fidelizar) y [cómo funciona una tarjeta de lealtad](post:lealtad).
+
+## Empieza a jugar
+
+Promofy es gratis. Descárgala, usa tu primer cupón y empieza a subir de nivel.
+`,
+    },
+    en: {
+      slug: "promofy-levels-and-rewards",
+      title: "Level up and win rewards: how Promofy levels work (video)",
+      description:
+        "Every coupon you use on Promofy earns points. Collect points, level up and unlock exclusive deals. We explain how, with a video.",
+      imageAlt: "Scenes from the video: a smiling woman, a young man on a bike with a Level up message and an unlocked exclusive deal at the plaza",
+      body: `
+What if saving money were a game? On Promofy it is. Every time you use the app you earn **points**, points make you **level up**, and each level opens the door to **exclusive deals** others can't use. Watch it in the video above.
+
+## How you earn points
+
+| Action | Points |
+|---|---|
+| Save a coupon | 10 |
+| Use a coupon at the business | 40 |
+| Use your first coupon at a new place | 25 extra |
+| Pick up an order or attend an appointment | 30 |
+| Get a loyalty stamp | 15 |
+| Each week in a row you use Promofy | 20 |
+
+Using coupons earns more than just saving them: the game rewards **going out and enjoying**, not hoarding.
+
+## The levels
+
+1. **Explorer**: from day one.
+2. **Deal hunter**: 100 points.
+3. **Connoisseur**: 300 points.
+4. **Local expert**: 700 points.
+5. **Promofy legend**: 1,500 points.
+
+Your profile shows your level, the progress bar and how many points you need for the next one. There are also **achievements**, like using coupons at three different places.
+
+## What you get for leveling up
+
+Businesses can make a deal **exclusive to customers from a certain level up**. Everyone sees it, but only those who reached the level can use it. Your level is worked out on the server, so nobody can cheat.
+
+> Tip: trying new places is the fastest way to level up, because it gives you extra points.
+
+## Own a business?
+
+Level-based deals are a simple way to reward the customers who go out most and bring them back. Read [how to build customer loyalty](post:fidelizar) and [how a loyalty card works](post:lealtad).
+
+## Start playing
+
+Promofy is free. Download it, use your first coupon and start leveling up.
+`,
+    },
+  },
+  {
     id: "fidelizar",
     category: "fidelizacion",
     image: "como-fidelizar-clientes",

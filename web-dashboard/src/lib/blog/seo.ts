@@ -26,7 +26,7 @@ const robots: Metadata["robots"] = {
 };
 
 /** The post shown first on the blog home; its picture is also the blog's share image. */
-export const FEATURED_POST_ID = "merida-antojo";
+export const FEATURED_POST_ID = "merida-finde-mitad";
 const featured = () => POSTS.find((p) => p.id === FEATURED_POST_ID) ?? POSTS[0];
 
 const ogImage = (p: Post, lang: BlogLang) => ({ url: abs(image.og(p)), width: 1200, height: 630, alt: p[lang].imageAlt, type: "image/jpeg" });

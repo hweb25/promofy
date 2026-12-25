@@ -4,6 +4,99 @@ const date = "2026-12-13";
 
 export const AHORRO: Post[] = [
   {
+    id: "merida-finde-mitad",
+    category: "ahorro",
+    image: "fin-de-semana-en-merida-por-la-mitad",
+    date: "2026-12-25",
+    video: { src: "/blog/video/promofy-finde-merida.mp4", poster: "/blog/video/promofy-finde-merida.jpg", seconds: 24 },
+    es: {
+      slug: "fin-de-semana-en-merida-por-la-mitad",
+      title: "Tu fin de semana en Mérida por la mitad: un sábado con promos (video)",
+      description:
+        "Café en 2x1, cochinita con descuento y marquesitas en promo: así se ve un sábado en Mérida con Promofy. Mira el video y arma tu plan.",
+      imageAlt: "Escenas del video: vista aérea de Mérida, un latte en 2x1 y una pareja comprando marquesitas en la plaza de noche",
+      body: `
+Un sábado en Mérida puede costar la mitad si sabes dónde están las promos. En el video de arriba lo armamos de principio a fin: café en la mañana, cochinita a mediodía y marquesitas en la noche, **todo con descuento** y a unas cuadras.
+
+## El plan del sábado
+
+| Hora | Plan | Promo de ejemplo |
+|---|---|---|
+| 10:00 | Café de especialidad en el Centro | 2x1 en lattes |
+| 15:00 | Cochinita pibil en una lonchería | 25% menos |
+| 21:00 | Marquesitas en la plaza | 2x1 |
+
+Los precios del video son de ejemplo: cada negocio pone su propia promoción y cambian cada semana. Lo que no cambia es la idea: **si comparas antes de salir, gastas menos**.
+
+## El truco: que la promo te encuentre a ti
+
+No tienes que buscar en diez páginas. Promofy te avisa de las promociones **cerquita de donde estás** y de las categorías que elegiste (café, comida, postres, bares, spa…).
+
+1. Abre la app y mira lo que hay cerca, en lista o en el mapa.
+2. Pide tu cupón con un toque. Se guarda en tu cartera y funciona sin datos.
+3. Enséñalo en caja. El negocio lo escanea y el descuento se aplica al momento.
+
+> Tip: revisa el horario de cada promo. Muchas son para horas tranquilas, como la tarde entre semana o la mañana del sábado.
+
+## Más ideas para el finde
+
+- Desayuno tardío con pan dulce y café, en 2x1.
+- Panuchos y salbutes para compartir en grupo.
+- Helado o sorbete después de caminar por Paseo de Montejo.
+- Spa o barbería el domingo, cuando hay lugares con descuento.
+
+Si quieres más planes, lee [cómo ahorrar el fin de semana](post:fin-de-semana) y [cómo ahorrar al comer fuera](post:comer-fuera).
+
+## Descárgala gratis
+
+Promofy es gratis para clientes. Descárgala, elige tus antojos y vive tu fin de semana en Mérida por la mitad.
+`,
+    },
+    en: {
+      slug: "your-merida-weekend-for-half-the-price",
+      title: "Your Mérida weekend for half the price: a Saturday of deals (video)",
+      description:
+        "2-for-1 coffee, cochinita on sale and marquesitas on a deal: this is a Saturday in Mérida with Promofy. Watch the video and plan yours.",
+      imageAlt: "Scenes from the video: aerial view of Mérida, a 2-for-1 latte and a couple buying marquesitas at the plaza at night",
+      body: `
+A Saturday in Mérida can cost half as much if you know where the deals are. In the video above we plan it from start to finish: coffee in the morning, cochinita at lunch and marquesitas at night, **all on sale** and a few blocks away.
+
+## The Saturday plan
+
+| Time | Plan | Example deal |
+|---|---|---|
+| 10:00 | Specialty coffee downtown | 2-for-1 lattes |
+| 15:00 | Cochinita pibil at a lunch spot | 25% off |
+| 21:00 | Marquesitas at the plaza | 2-for-1 |
+
+The prices in the video are examples: each business sets its own deal and they change every week. What stays the same is the idea: **compare before you go out and you spend less**.
+
+## The trick: let the deal find you
+
+You don't have to search ten websites. Promofy tells you about deals **close to where you are** and in the categories you picked (coffee, food, desserts, bars, spa…).
+
+1. Open the app and see what's nearby, as a list or on the map.
+2. Get your coupon with one tap. It's saved in your wallet and works offline.
+3. Show it at the counter. The business scans it and the discount applies right away.
+
+> Tip: check each deal's hours. Many are for quiet times, like weekday afternoons or Saturday mornings.
+
+## More weekend ideas
+
+- A late breakfast with pan dulce and coffee, 2-for-1.
+- Panuchos and salbutes to share with friends.
+- Ice cream or sorbet after a walk down Paseo de Montejo.
+- Spa or barber on Sunday, when places run discounts.
+
+For more plans, read [how to save on weekends](post:fin-de-semana) and [how to save when eating out](post:comer-fuera).
+
+## Download it free
+
+Promofy is free for customers. Download it, pick your cravings and enjoy your Mérida weekend for half the price.
+`,
+    },
+  },
+  {
     id: "merida-antojo",
     category: "ahorro",
     image: "promofy-en-merida-ahorra-en-cada-antojo",
