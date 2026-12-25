@@ -389,9 +389,25 @@ export function PostView({ p, lang }: { p: Post; lang: BlogLang }) {
             </div>
           </header>
 
-          <figure className="mt-10 aspect-[16/9] overflow-hidden rounded-[28px] bg-neutral-100">
-            <Picture p={p} lang={lang} eager sizes="(min-width: 1152px) 1104px, 94vw" />
-          </figure>
+          {p.video ? (
+            <figure className="mt-10 flex justify-center overflow-hidden rounded-[28px] bg-neutral-950 px-4 py-8 md:py-10">
+              <video
+                src={p.video.src}
+                poster={p.video.poster}
+                controls
+                playsInline
+                preload="metadata"
+                width={1080}
+                height={1920}
+                aria-label={t.imageAlt}
+                className="aspect-[9/16] h-auto max-h-[78vh] w-full max-w-[400px] rounded-[20px] bg-black object-cover"
+              />
+            </figure>
+          ) : (
+            <figure className="mt-10 aspect-[16/9] overflow-hidden rounded-[28px] bg-neutral-100">
+              <Picture p={p} lang={lang} eager sizes="(min-width: 1152px) 1104px, 94vw" />
+            </figure>
+          )}
 
           <div className="mt-6 grid gap-16 lg:grid-cols-[minmax(0,1fr)_260px]">
             <div className="max-w-[690px]">

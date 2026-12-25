@@ -26,7 +26,7 @@ const robots: Metadata["robots"] = {
 };
 
 /** The post shown first on the blog home; its picture is also the blog's share image. */
-export const FEATURED_POST_ID = "atraer-clientes";
+export const FEATURED_POST_ID = "merida-antojo";
 const featured = () => POSTS.find((p) => p.id === FEATURED_POST_ID) ?? POSTS[0];
 
 const ogImage = (p: Post, lang: BlogLang) => ({ url: abs(image.og(p)), width: 1200, height: 630, alt: p[lang].imageAlt, type: "image/jpeg" });
@@ -199,6 +199,18 @@ export function postJsonLd(p: Post, lang: BlogLang) {
         publisher,
         isPartOf: { "@type": "Blog", name: T.blogTitle[lang], url: abs(blogPath(lang)) },
         translationOfWork: lang === "en" ? { "@id": abs(postPath(p, "es")) + "#article" } : undefined,
+        video: p.video
+          ? {
+              "@type": "VideoObject",
+              name: t.title,
+              description: t.description,
+              thumbnailUrl: [abs(p.video.poster)],
+              contentUrl: abs(p.video.src),
+              uploadDate: p.date,
+              duration: `PT${p.video.seconds}S`,
+              inLanguage: "es",
+            }
+          : undefined,
       },
       crumbs([
         { name: T.blog[lang], path: blogPath(lang) },

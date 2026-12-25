@@ -4,6 +4,97 @@ const date = "2026-12-13";
 
 export const AHORRO: Post[] = [
   {
+    id: "merida-antojo",
+    category: "ahorro",
+    image: "promofy-en-merida-ahorra-en-cada-antojo",
+    date: "2026-12-25",
+    video: { src: "/blog/video/promofy-antojo-merida.mp4", poster: "/blog/video/promofy-antojo-merida.jpg", seconds: 26 },
+    es: {
+      slug: "promofy-en-merida-ahorra-en-cada-antojo",
+      title: "Promofy ya está en Mérida: ahorra en cada antojo (video)",
+      description:
+        "Cafés, cochinita, marquesitas y tacos con descuento cerca de ti en Mérida. Mira el video y descubre cómo funciona Promofy para clientes y negocios.",
+      imageAlt: "Escenas del video de Promofy en Mérida: un chico en hamaca ve una promo, sale en bici por una calle colonial y platos de cochinita con descuento",
+      body: `
+¿Se te antojó algo? En Mérida ya no tienes que pagar precio completo. **Promofy** te avisa cuando un café, una cochinita, unas marquesitas o unos tacos tienen promoción **cerquita de ti**, y la canjeas con un cupón desde tu celular.
+
+Dale play al video de arriba: en 26 segundos ves todo el recorrido, de la hamaca a la caja.
+
+## Cómo funciona en tres pasos
+
+1. **Te llega la promo.** Activa tu ubicación y elige lo que te gusta (comida, café, postres, spa…). Cuando hay un 2x1 o un descuento a unas cuadras, Promofy te avisa.
+2. **Pides tu cupón.** Con un toque lo guardas en tu cartera. Funciona aunque no tengas datos en ese momento.
+3. **Lo enseñas en caja.** El negocio escanea tu código y listo: el descuento se aplica al momento.
+
+> Tip: guarda en favoritos los lugares que más visitas para enterarte primero de sus promociones.
+
+## Antojos yucatecos con descuento
+
+Lo que más vas a ver en Mérida:
+
+- **Cafés de especialidad** en el Centro, Santa Ana y Santiago, muchas veces en 2x1.
+- **Cochinita pibil, panuchos y salbutes** en loncherías y taquerías de barrio.
+- **Marquesitas y helados** para la noche en la plaza.
+- **Tacos, mariscos y antojitos** para el fin de semana.
+- **Spa, uñas y barbería** cuando toca consentirse.
+
+Si quieres sacarle más jugo, lee [cómo ahorrar al comer fuera](post:comer-fuera) y [cómo encontrar ofertas cerca de ti](post:cerca).
+
+## ¿Tienes un negocio en Mérida?
+
+Publicar una promoción en Promofy es **gratis**. La ve la gente que está cerca justo cuando tiene antojo, y tú solo escaneas el código en caja. En tu panel ves cuántas personas vieron tu promo, cuántas pidieron el cupón y cuántas lo canjearon.
+
+Empieza con [tu primera promoción](post:primera) o conoce primero [qué es Promofy y cómo funciona](post:que-es).
+
+## Descárgala gratis
+
+Promofy es gratis para clientes. Descárgala, elige tus antojos y deja de pagar completo en Mérida.
+`,
+    },
+    en: {
+      slug: "promofy-in-merida-save-on-every-craving",
+      title: "Promofy is now in Mérida: save on every craving (video)",
+      description:
+        "Coffee, cochinita, marquesitas and tacos on sale near you in Mérida. Watch the video and see how Promofy works for customers and businesses.",
+      imageAlt: "Scenes from the Promofy Mérida video: a young man in a hammock sees a deal, bikes down a colonial street, and plates of cochinita on sale",
+      body: `
+Craving something? In Mérida you no longer have to pay full price. **Promofy** tells you when a coffee shop, a cochinita stand, a marquesitas cart or a taquería has a deal **close to you**, and you redeem it with a coupon on your phone.
+
+Hit play on the video above: in 26 seconds you see the whole trip, from the hammock to the checkout.
+
+## How it works in three steps
+
+1. **The deal finds you.** Turn on your location and pick what you like (food, coffee, desserts, spa…). When there is a 2-for-1 or a discount a few blocks away, Promofy lets you know.
+2. **Get your coupon.** One tap saves it to your wallet. It works even when you have no data at that moment.
+3. **Show it at the counter.** The business scans your code and that's it: the discount applies right away.
+
+> Tip: save your favourite places so you hear about their deals first.
+
+## Yucatán cravings on sale
+
+What you will see most in Mérida:
+
+- **Specialty coffee** in Centro, Santa Ana and Santiago, often 2-for-1.
+- **Cochinita pibil, panuchos and salbutes** at neighbourhood lunch spots and taquerías.
+- **Marquesitas and ice cream** for a night out at the plaza.
+- **Tacos, seafood and snacks** for the weekend.
+- **Spa, nails and barbers** when it's time to treat yourself.
+
+To get even more out of it, read [how to save when eating out](post:comer-fuera) and [how to find deals near you](post:cerca).
+
+## Do you run a business in Mérida?
+
+Posting a promotion on Promofy is **free**. People nearby see it right when they are hungry, and you just scan the code at checkout. Your dashboard shows how many people saw your deal, how many took the coupon and how many redeemed it.
+
+Start with [your first promotion](post:primera) or first learn [what Promofy is and how it works](post:que-es).
+
+## Download it free
+
+Promofy is free for customers. Download it, pick your cravings and stop paying full price in Mérida.
+`,
+    },
+  },
+  {
     id: "comer-fuera",
     category: "ahorro",
     image: "como-ahorrar-al-comer-fuera",
