@@ -4,6 +4,8 @@ import { ArrowRight, ChevronRight } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import { BrandLogo } from "@/components/ui";
 import { Markdown, headings } from "./Markdown";
+import { AdSlot } from "./AdSlot";
+import { ADSENSE_CLIENT, ADSENSE_SLOTS, adsOn, usesActiveAffiliate } from "@/lib/blog/monetize";
 import { SyncLang } from "./SyncLang";
 import {
   APK_URL,
@@ -257,6 +259,35 @@ function Cta({ lang, audience }: { lang: BlogLang; audience: Category["audience"
   );
 }
 
+/** A short call to action in the middle of the article. */
+function InlineCta({ lang, audience }: { lang: BlogLang; audience: Category["audience"] }) {
+  const es = lang === "es";
+  const consumer = audience === "consumer";
+  return (
+    <aside className="mt-12 flex flex-col gap-4 rounded-[22px] bg-[#2F6BFF] px-6 py-6 text-white sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p className="text-[17px] font-semibold leading-snug">
+          {consumer
+            ? es ? "¿Quieres estas ofertas en tu celular?" : "Want these deals on your phone?"
+            : es ? "Pon esto en práctica hoy, gratis." : "Put this into practice today, for free."}
+        </p>
+        <p className="mt-1 text-[15px] text-white/75">
+          {consumer
+            ? es ? "Promofy te avisa de promos cerca de ti. Gratis." : "Promofy tells you about deals near you. Free."
+            : es ? "Publica tu promoción en Promofy y mide cuántos clientes llegan." : "Post your deal on Promofy and see how many customers come in."}
+        </p>
+      </div>
+      <a
+        href={consumer ? APK_URL : SIGNUP_URL}
+        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-semibold text-black transition-colors hover:bg-neutral-100"
+      >
+        {consumer ? (es ? "Descargar gratis" : "Download free") : es ? "Empezar gratis" : "Start free"}
+        <ArrowRight className="h-4 w-4" aria-hidden />
+      </a>
+    </aside>
+  );
+}
+
 /* ---------- Pages ---------- */
 
 export function BlogHome({ lang }: { lang: BlogLang }) {
@@ -359,9 +390,16 @@ export function PostView({ p, lang }: { p: Post; lang: BlogLang }) {
   const t = p[lang];
   const c = categoryById(p.category);
   const toc = headings(t.body);
+  const ads = adsOn();
+  const adLabel = lang === "es" ? "Publicidad" : "Advertisement";
+  const before: Record<number, React.ReactNode> = {};
+  if (toc.length >= 4) before[Math.floor(toc.length / 2)] = <InlineCta lang={lang} audience={c.audience} />;
+  if (ads && ADSENSE_SLOTS.inArticle && toc.length >= 3) before[2] = <AdSlot client={ADSENSE_CLIENT} slot={ADSENSE_SLOTS.inArticle} label={adLabel} />;
+  const disclose = usesActiveAffiliate(t.body);
   return (
     <Shell lang={lang} paths={{ es: postPath(p, "es"), en: postPath(p, "en") }}>
       <JsonLd data={postJsonLd(p, lang)} />
+      {ads && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossOrigin="anonymous" />}
       <main>
         <article className="mx-auto max-w-6xl px-5 pt-10 md:px-6 md:pt-14">
           <Breadcrumbs items={[{ name: T.blog[lang], href: blogPath(lang) }, { name: c[lang].name, href: categoryPath(c, lang) }]} />
@@ -411,7 +449,15 @@ export function PostView({ p, lang }: { p: Post; lang: BlogLang }) {
 
           <div className="mt-6 grid gap-16 lg:grid-cols-[minmax(0,1fr)_260px]">
             <div className="max-w-[690px]">
-              <Markdown source={t.body} lang={lang} />
+              {disclose && (
+                <p className="mt-8 text-sm text-neutral-500">
+                  {lang === "es"
+                    ? "Este artículo tiene enlaces de afiliado: si compras a través de ellos, Promofy puede recibir una comisión sin costo extra para ti."
+                    : "This article contains affiliate links: if you buy through them, Promofy may earn a commission at no extra cost to you."}
+                </p>
+              )}
+              <Markdown source={t.body} lang={lang} before={before} />
+              {ads && ADSENSE_SLOTS.end && <AdSlot client={ADSENSE_CLIENT} slot={ADSENSE_SLOTS.end} label={adLabel} />}
               <Cta lang={lang} audience={c.audience} />
             </div>
             {toc.length > 2 && (

@@ -1,4 +1,9 @@
 {
   "landing": "https://promofy.com.mx",
-  "app": "https://app.promofy.com.mx"
+  "app": "https://app.promofy.com.mx",
+  "adsense": {
+    "client": "",
+    "slotInArticle": "",
+    "slotEnd": ""
+  }
 }

@@ -1,11 +1,13 @@
 import Link from "next/link";
+import { Fragment, type ReactNode } from "react";
+import { affiliate } from "@/lib/blog/monetize";
 import { categoryById, CATEGORIES, postById, postPath, categoryPath, SIGNUP_URL, type BlogLang, type CategoryId } from "@/lib/blog";
 
 /*
  * A small Markdown renderer for the blog posts (no dependency, no HTML
  * strings): "## "/"### " headings, paragraphs, "- " and "1. " lists,
  * "> " tips, "|" tables, **bold** and [links](…).
- * Link targets: post:<id>, cat:<id>, signup, /path, https://…
+ * Link targets: post:<id>, cat:<id>, aff:<id>, signup, /path, https://…
  */
 
 export const headingId = (text: string) =>
@@ -29,7 +31,12 @@ export function headings(md: string) {
 /** Text without the inline marks. */
 const plain = (s: string) => s.replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
 
-function resolveHref(href: string, lang: BlogLang): { href: string; external: boolean } {
+function resolveHref(href: string, lang: BlogLang): { href: string; external: boolean; sponsored?: boolean } {
+  if (href.startsWith("aff:")) {
+    const a = affiliate(href.slice(4));
+    if (!a) throw new Error(`Blog link to unknown affiliate: ${href}`);
+    return { href: a.url, external: true, sponsored: true };
+  }
   if (href.startsWith("post:")) {
     const p = postById(href.slice(5));
     if (!p) throw new Error(`Blog link to unknown post: ${href}`);
@@ -60,9 +67,10 @@ function Inline({ text, lang }: { text: string; lang: BlogLang }) {
         }
         const m = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
         if (m) {
-          const { href, external } = resolveHref(m[2], lang);
+          const { href, external, sponsored } = resolveHref(m[2], lang);
+          if (sponsored && !href) return <span key={i}>{m[1]}</span>;
           return external ? (
-            <a key={i} href={href} className={linkClass} target="_blank" rel="noopener">
+            <a key={i} href={href} className={linkClass} target="_blank" rel={sponsored ? "sponsored nofollow noopener" : "noopener"}>
               {m[1]}
             </a>
           ) : (
@@ -77,23 +85,29 @@ function Inline({ text, lang }: { text: string; lang: BlogLang }) {
   );
 }
 
-export function Markdown({ source, lang }: { source: string; lang: BlogLang }) {
+/** before: extra blocks (ads, calls to action) shown before the n-th "## " heading, counting from 0. */
+export function Markdown({ source, lang, before = {} }: { source: string; lang: BlogLang; before?: Record<number, ReactNode> }) {
   const blocks = source
     .trim()
     .split(/\n\s*\n/)
     .map((b) => b.trim())
     .filter(Boolean);
 
+  let h2 = -1;
   return (
     <>
       {blocks.map((block, i) => {
         const lines = block.split("\n").map((l) => l.trim());
         if (block.startsWith("## ")) {
           const text = block.slice(3).trim();
+          h2 += 1;
           return (
-            <h2 key={i} id={headingId(plain(text))} className="mt-14 scroll-mt-28 text-[26px] md:text-[30px] leading-tight tracking-[-0.03em] text-black">
+            <Fragment key={i}>
+            {before[h2]}
+            <h2 id={headingId(plain(text))} className="mt-14 scroll-mt-28 text-[26px] md:text-[30px] leading-tight tracking-[-0.03em] text-black">
               <Inline text={text} lang={lang} />
             </h2>
+            </Fragment>
           );
         }
         if (block.startsWith("### ")) {
