@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { BrandLogo } from "@/components/ui";
 import { Markdown, headings } from "./Markdown";
 import { AdSlot } from "./AdSlot";
+import { AdSenseScript } from "@/components/AdSenseScript";
 import { ADSENSE_CLIENT, ADSENSE_SLOTS, adsOn, usesActiveAffiliate } from "@/lib/blog/monetize";
 import { SyncLang } from "./SyncLang";
 import {
@@ -286,12 +287,6 @@ function InlineCta({ lang, audience }: { lang: BlogLang; audience: Category["aud
       </a>
     </aside>
   );
-}
-
-/** Google AdSense loader (Auto ads + the units above). Only on blog pages, only once a publisher id is set. */
-function AdSenseScript() {
-  if (!adsOn()) return null;
-  return <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossOrigin="anonymous" />;
 }
 
 /* ---------- Pages ---------- */
