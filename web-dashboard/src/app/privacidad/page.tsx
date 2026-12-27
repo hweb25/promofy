@@ -117,11 +117,17 @@ const sections: LegalSection[] = [
   {
     es: {
       h: "7. Cookies y almacenamiento",
-      p: ["El sitio y el panel solo guardan lo necesario para funcionar (tu sesión y el idioma) en el almacenamiento de tu navegador. No usamos cookies de publicidad ni rastreadores de terceros."],
+      p: [
+        "El panel y la app solo guardan lo necesario para funcionar (tu sesión y el idioma) en el almacenamiento de tu navegador o de tu celular, y no muestran publicidad.",
+        "Las páginas del blog muestran anuncios de Google AdSense. Google y sus socios usan cookies para mostrar anuncios según tus visitas anteriores a este y otros sitios web. Puedes desactivar los anuncios personalizados en la Configuración de anuncios de Google (https://adssettings.google.com) y conocer más en https://policies.google.com/technologies/ads.",
+      ],
     },
     en: {
       h: "7. Cookies and storage",
-      p: ["The website and dashboard only store what they need to work (your session and language) in your browser's storage. We use no advertising cookies or third-party trackers."],
+      p: [
+        "The dashboard and app only store what they need to work (your session and language) in your browser or phone storage, and show no ads.",
+        "Blog pages show Google AdSense ads. Google and its partners use cookies to serve ads based on your previous visits to this and other websites. You can turn off personalised ads in Google's Ads Settings (https://adssettings.google.com) and learn more at https://policies.google.com/technologies/ads.",
+      ],
     },
   },
   {

@@ -1,3 +1,4 @@
+import { ADSENSE_CLIENT } from "@/lib/blog/monetize";
 import { LangProvider } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/site";
 import type { Metadata, Viewport } from "next";
@@ -36,6 +37,8 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Promofy", images: ["/og/promofy-es.jpg"] },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
+  // Lets Google AdSense verify the site (ads themselves only load on blog pages).
+  ...(ADSENSE_CLIENT ? { other: { "google-adsense-account": ADSENSE_CLIENT } } : {}),
 };
 
 export const viewport: Viewport = {

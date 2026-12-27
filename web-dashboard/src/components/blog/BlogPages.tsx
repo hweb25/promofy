@@ -288,12 +288,19 @@ function InlineCta({ lang, audience }: { lang: BlogLang; audience: Category["aud
   );
 }
 
+/** Google AdSense loader (Auto ads + the units above). Only on blog pages, only once a publisher id is set. */
+function AdSenseScript() {
+  if (!adsOn()) return null;
+  return <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossOrigin="anonymous" />;
+}
+
 /* ---------- Pages ---------- */
 
 export function BlogHome({ lang }: { lang: BlogLang }) {
   const featured = POSTS.find((p) => p.id === FEATURED_POST_ID) ?? POSTS[0];
   return (
     <Shell lang={lang} paths={{ es: blogPath("es"), en: blogPath("en") }}>
+      <AdSenseScript />
       <JsonLd data={blogHomeJsonLd(lang)} />
       <main>
         <section className="mx-auto max-w-6xl px-5 pb-12 pt-14 md:px-6 md:pt-20">
@@ -363,6 +370,7 @@ export function CategoryView({ c, lang }: { c: Category; lang: BlogLang }) {
   const posts = postsIn(c.id);
   return (
     <Shell lang={lang} paths={{ es: categoryPath(c, "es"), en: categoryPath(c, "en") }}>
+      <AdSenseScript />
       <JsonLd data={categoryJsonLd(c, lang)} />
       <main className="mx-auto max-w-6xl px-5 pb-24 pt-10 md:px-6 md:pt-14">
         <Breadcrumbs items={[{ name: T.blog[lang], href: blogPath(lang) }, { name: c[lang].name }]} />
@@ -398,8 +406,8 @@ export function PostView({ p, lang }: { p: Post; lang: BlogLang }) {
   const disclose = usesActiveAffiliate(t.body);
   return (
     <Shell lang={lang} paths={{ es: postPath(p, "es"), en: postPath(p, "en") }}>
+      <AdSenseScript />
       <JsonLd data={postJsonLd(p, lang)} />
-      {ads && <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossOrigin="anonymous" />}
       <main>
         <article className="mx-auto max-w-6xl px-5 pt-10 md:px-6 md:pt-14">
           <Breadcrumbs items={[{ name: T.blog[lang], href: blogPath(lang) }, { name: c[lang].name, href: categoryPath(c, lang) }]} />
