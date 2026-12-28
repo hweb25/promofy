@@ -9,6 +9,7 @@ import { MARKETING_LOCAL_2 } from "./posts/extra/marketing-local";
 import { PROMOCIONES_2 } from "./posts/extra/promociones";
 import { RESTAURANTES_2 } from "./posts/extra/restaurantes";
 import { FIDELIZACION_2 } from "./posts/extra/fidelizacion";
+import { AHORRO_2 } from "./posts/extra/ahorro";
 import type { BlogLang, Category, CategoryId, Post } from "./types";
 
 export type { BlogLang, Category, CategoryId, Post } from "./types";
@@ -17,7 +18,7 @@ export { CATEGORIES };
 import { abs } from "@/lib/site";
 export { SITE_URL, APP_URL, SIGNUP_URL, APK_URL, abs } from "@/lib/site";
 
-export const POSTS: Post[] = [...MARKETING_LOCAL_2, ...MARKETING_LOCAL, ...PROMOCIONES_2, ...PROMOCIONES, ...RESTAURANTES_2, ...RESTAURANTES, ...FIDELIZACION_2, ...FIDELIZACION, ...AHORRO, ...GUIAS];
+export const POSTS: Post[] = [...MARKETING_LOCAL_2, ...MARKETING_LOCAL, ...PROMOCIONES_2, ...PROMOCIONES, ...RESTAURANTES_2, ...RESTAURANTES, ...FIDELIZACION_2, ...FIDELIZACION, ...AHORRO_2, ...AHORRO, ...GUIAS];
 
 export const LANGS: BlogLang[] = ["es", "en"];
 const HREFLANG: Record<BlogLang, string> = { es: "es", en: "en" };
