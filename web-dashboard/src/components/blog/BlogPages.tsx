@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import { BrandLogo } from "@/components/ui";
 import { Markdown, headings } from "./Markdown";
@@ -25,6 +25,7 @@ import {
   T,
   type BlogLang,
   type Category,
+  type CategoryId,
   type Post,
 } from "@/lib/blog";
 import { blogHomeJsonLd, categoryJsonLd, FEATURED_POST_ID, postJsonLd } from "@/lib/blog/seo";
@@ -122,7 +123,7 @@ function Footer({ lang }: { lang: BlogLang }) {
 function FooterCol({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="text-xs font-semibold uppercase tracking-[0.12em] text-black">{title}</div>
+      <div className="text-sm font-semibold text-black">{title}</div>
       <div className="mt-4 flex flex-col gap-3 text-sm text-neutral-600">{children}</div>
     </div>
   );
@@ -182,40 +183,113 @@ function Picture({ p, lang, eager = false, sizes, className = "" }: { p: Post; l
   );
 }
 
+/* ---------- Coupon tickets ---------- */
+
+/** Each category keeps the colour of its covers; text is black or white, whichever reads better on it. */
+const TONE: Record<CategoryId, { bg: string; fg: string }> = {
+  "marketing-local": { bg: "#2F6BFF", fg: "#FFFFFF" },
+  promociones: { bg: "#FFD400", fg: "#000000" },
+  restaurantes: { bg: "#FF6A2B", fg: "#000000" },
+  fidelizacion: { bg: "#000000", fg: "#FFFFFF" },
+  ahorro: { bg: "#12B76A", fg: "#000000" },
+  guias: { bg: "#E4E7EC", fg: "#000000" },
+};
+
+/** One-line promise per category, shown on its coupon. */
+const PROMISE: Record<CategoryId, Record<BlogLang, string>> = {
+  "marketing-local": { es: "Que tu colonia sepa que existes", en: "Get your neighbourhood to know you" },
+  promociones: { es: "Ofertas que sí dejan ganancia", en: "Deals that still make money" },
+  restaurantes: { es: "Mesas llenas también entre semana", en: "Full tables on weekdays too" },
+  fidelizacion: { es: "Que el cliente vuelva", en: "Bring customers back" },
+  ahorro: { es: "Para ti: gasta menos cuando sales", en: "For you: spend less when you go out" },
+  guias: { es: "Cómo usar Promofy, paso a paso", en: "Using Promofy, step by step" },
+};
+
+const guidesWord = (n: number, lang: BlogLang) => (lang === "es" ? (n === 1 ? "guía" : "guías") : n === 1 ? "guide" : "guides");
+
+function Ticket({
+  tone,
+  stub,
+  children,
+  className = "",
+  stubWidth = 96,
+}: {
+  tone: { bg: string; fg: string };
+  stub: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+  stubWidth?: number;
+}) {
+  return (
+    <div
+      className={"ticket flex rounded-[18px] " + className}
+      style={{ background: tone.bg, color: tone.fg, ["--stub" as string]: `${stubWidth}px` }}
+    >
+      <div className="min-w-0 flex-1">{children}</div>
+      <div className="ticket-stub flex flex-col items-center justify-center text-center">{stub}</div>
+    </div>
+  );
+}
+
+function CategoryTicket({ c, lang }: { c: Category; lang: BlogLang }) {
+  const n = postsIn(c.id).length;
+  return (
+    <Link
+      href={categoryPath(c, lang)}
+      className="group block rounded-[18px] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-black"
+    >
+      <Ticket tone={TONE[c.id]} className="h-full min-h-[132px] transition-[filter] duration-200 group-hover:brightness-[0.94]" stub={
+        <>
+          <span className="font-serif font-normal text-[44px] leading-none">{n}</span>
+          <span className="mt-1 text-[13px] font-semibold opacity-75">{guidesWord(n, lang)}</span>
+        </>
+      }>
+        <div className="flex h-full flex-col justify-between gap-6 p-6">
+          <span className="text-[13px] font-semibold opacity-75">{PROMISE[c.id][lang]}</span>
+          <span className="text-[22px] font-semibold leading-[1.15] tracking-[-0.025em] underline-offset-4 group-hover:underline">{c[lang].name}</span>
+        </div>
+      </Ticket>
+    </Link>
+  );
+}
+
+function CategorySwatch({ id }: { id: CategoryId }) {
+  return <span aria-hidden className="inline-block h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: TONE[id].bg, boxShadow: id === "guias" ? "inset 0 0 0 1px rgba(0,0,0,.12)" : undefined }} />;
+}
+
 function PostCard({ p, lang, level = "h3", showCategory = true }: { p: Post; lang: BlogLang; level?: "h2" | "h3"; showCategory?: boolean }) {
   const H = level;
   const c = categoryById(p.category);
   return (
     <article className="group">
-      <Link href={postPath(p, lang)} className="block">
-        <div className="aspect-[16/9] overflow-hidden rounded-[20px] bg-neutral-100">
-          <Picture p={p} lang={lang} sizes="(min-width: 1024px) 360px, (min-width: 768px) 46vw, 92vw" className="transition-transform duration-500 group-hover:scale-[1.03]" />
+      <Link href={postPath(p, lang)} className="block rounded-[14px] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-black">
+        <div className="aspect-[16/9] overflow-hidden rounded-[14px] bg-neutral-100">
+          <Picture p={p} lang={lang} sizes="(min-width: 1024px) 360px, (min-width: 768px) 46vw, 92vw" />
         </div>
-        <p className="mt-4 text-[13px] font-semibold text-neutral-500">
-          {showCategory && <>{c[lang].name} · </>}
-          {readingMinutes(p, lang)} {T.minRead[lang]}
+        <p className="mt-4 flex items-center gap-2 text-[13px] font-medium text-neutral-500">
+          {showCategory && (
+            <>
+              <CategorySwatch id={c.id} />
+              <span className="text-neutral-700">{c[lang].name}</span>
+            </>
+          )}
+          <span className={showCategory ? "ml-auto" : ""}>
+            {readingMinutes(p, lang)} {T.minRead[lang]}
+          </span>
         </p>
-        <H className="mt-1.5 text-[19px] leading-snug tracking-[-0.02em] text-black decoration-neutral-300 underline-offset-4 group-hover:underline">{p[lang].title}</H>
+        <H className="mt-2 text-[19px] font-semibold leading-snug tracking-[-0.02em] text-black decoration-black/30 underline-offset-4 group-hover:underline">{p[lang].title}</H>
         <p className="mt-2 line-clamp-2 text-[15px] leading-relaxed text-neutral-600">{p[lang].description}</p>
       </Link>
     </article>
   );
 }
 
-function CategoryChips({ lang, current }: { lang: BlogLang; current?: Category }) {
+function CategoryTickets({ lang, except }: { lang: BlogLang; except?: CategoryId }) {
   return (
-    <div className="flex flex-wrap gap-2">
-      {CATEGORIES.map((c) =>
-        c.id === current?.id ? (
-          <span key={c.id} className="rounded-full bg-black px-4 py-2 text-sm font-semibold text-white">
-            {c[lang].name}
-          </span>
-        ) : (
-          <Link key={c.id} href={categoryPath(c, lang)} className="rounded-full bg-neutral-100 px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-neutral-200">
-            {c[lang].name}
-          </Link>
-        )
-      )}
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {CATEGORIES.filter((c) => c.id !== except).map((c) => (
+        <CategoryTicket key={c.id} c={c} lang={lang} />
+      ))}
     </div>
   );
 }
@@ -224,9 +298,8 @@ function Cta({ lang, audience }: { lang: BlogLang; audience: Category["audience"
   const es = lang === "es";
   const consumer = audience === "consumer";
   return (
-    <div className="mt-14 overflow-hidden rounded-[28px] bg-black p-8 text-white md:p-10">
-      <p className="text-sm font-semibold text-white/50">Promofy</p>
-      <p className="mt-2 text-2xl font-semibold leading-tight tracking-[-0.03em] md:text-[28px]">
+    <div className="mt-16 rounded-[28px] bg-black px-7 py-10 text-white md:px-12 md:py-14">
+      <p className="max-w-xl font-serif font-normal text-[36px] leading-[1.05] md:text-[48px]">
         {consumer
           ? es
             ? "Las ofertas de tu zona, en tu celular cuando estás cerca."
@@ -235,7 +308,7 @@ function Cta({ lang, audience }: { lang: BlogLang; audience: Category["audience"
             ? "Publica tu primera promoción gratis."
             : "Post your first promotion for free."}
       </p>
-      <p className="mt-3 max-w-lg text-white/60">
+      <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-white/65">
         {consumer
           ? es
             ? "Elige tu ciudad e intereses, guarda cupones en tu celular y canjéalos en caja con un QR."
@@ -244,15 +317,17 @@ function Cta({ lang, audience }: { lang: BlogLang; audience: Category["audience"
             ? "Promofy le avisa a la gente que está cerca de tu negocio y tú ves cuántos canjean. Sin tarjeta."
             : "Promofy tells people near your business about your offer and shows you how many redeem it. No card needed."}
       </p>
-      <div className="mt-7 flex flex-wrap gap-3">
+      <div className="mt-8 flex flex-wrap gap-3">
         <a
           href={consumer ? APK_URL : SIGNUP_URL}
-          className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 font-semibold text-black transition-colors hover:bg-neutral-200"
+          className="inline-flex items-center rounded-full bg-white px-6 py-3.5 font-semibold text-black transition-colors hover:bg-neutral-200 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           {consumer ? (es ? "Descargar para Android" : "Download for Android") : es ? "Crear cuenta gratis" : "Create a free account"}
-          <ArrowRight className="h-4 w-4" aria-hidden />
         </a>
-        <Link href={consumer ? "/#app" : "/#como-funciona"} className="inline-flex items-center rounded-full bg-white/10 px-6 py-3.5 font-semibold text-white transition-colors hover:bg-white/15">
+        <Link
+          href={consumer ? "/#app" : "/#como-funciona"}
+          className="inline-flex items-center rounded-full px-6 py-3.5 font-semibold text-white ring-1 ring-inset ring-white/25 transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
           {consumer ? (es ? "Ver la app" : "See the app") : es ? "Cómo funciona" : "How it works"}
         </Link>
       </div>
@@ -260,100 +335,131 @@ function Cta({ lang, audience }: { lang: BlogLang; audience: Category["audience"
   );
 }
 
-/** A short call to action in the middle of the article. */
+/** A short call to action in the middle of the article, shaped like a coupon. */
 function InlineCta({ lang, audience }: { lang: BlogLang; audience: Category["audience"] }) {
   const es = lang === "es";
   const consumer = audience === "consumer";
   return (
-    <aside className="mt-12 flex flex-col gap-4 rounded-[22px] bg-[#2F6BFF] px-6 py-6 text-white sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <p className="text-[17px] font-semibold leading-snug">
-          {consumer
-            ? es ? "¿Quieres estas ofertas en tu celular?" : "Want these deals on your phone?"
-            : es ? "Pon esto en práctica hoy, gratis." : "Put this into practice today, for free."}
-        </p>
-        <p className="mt-1 text-[15px] text-white/75">
-          {consumer
-            ? es ? "Promofy te avisa de promos cerca de ti. Gratis." : "Promofy tells you about deals near you. Free."
-            : es ? "Publica tu promoción en Promofy y mide cuántos clientes llegan." : "Post your deal on Promofy and see how many customers come in."}
-        </p>
-      </div>
-      <a
-        href={consumer ? APK_URL : SIGNUP_URL}
-        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-semibold text-black transition-colors hover:bg-neutral-100"
-      >
-        {consumer ? (es ? "Descargar gratis" : "Download free") : es ? "Empezar gratis" : "Start free"}
-        <ArrowRight className="h-4 w-4" aria-hidden />
-      </a>
+    <aside className="mt-12">
+      <Ticket tone={{ bg: "#2F6BFF", fg: "#FFFFFF" }} stubWidth={88} stub={<span className="font-serif font-normal text-[26px] leading-none">{es ? "Gratis" : "Free"}</span>}>
+        <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-[17px] font-semibold leading-snug">
+              {consumer
+                ? es ? "¿Quieres estas ofertas en tu celular?" : "Want these deals on your phone?"
+                : es ? "Pon esto en práctica hoy." : "Put this into practice today."}
+            </p>
+            <p className="mt-1 text-[15px] text-white/80">
+              {consumer
+                ? es ? "Promofy te avisa de promos cerca de ti." : "Promofy tells you about deals near you."
+                : es ? "Publica tu promoción en Promofy y mide cuántos clientes llegan." : "Post your deal on Promofy and see how many customers come in."}
+            </p>
+          </div>
+          <a
+            href={consumer ? APK_URL : SIGNUP_URL}
+            className="inline-flex shrink-0 items-center justify-center rounded-full bg-white px-5 py-3 font-semibold text-black transition-colors hover:bg-neutral-100 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            {consumer ? (es ? "Descargar la app" : "Get the app") : es ? "Crear cuenta" : "Create account"}
+          </a>
+        </div>
+      </Ticket>
     </aside>
   );
 }
 
 /* ---------- Pages ---------- */
 
+/** The newest post of each category, newest first, so the "latest" list spans the whole blog. */
+function latestAcross(exclude: Set<string>) {
+  const seen = new Set<CategoryId>();
+  const out: Post[] = [];
+  for (const p of [...POSTS].sort((a, b) => b.date.localeCompare(a.date))) {
+    if (exclude.has(p.id) || seen.has(p.category)) continue;
+    seen.add(p.category);
+    out.push(p);
+  }
+  return out;
+}
+
 export function BlogHome({ lang }: { lang: BlogLang }) {
+  const es = lang === "es";
   const featured = POSTS.find((p) => p.id === FEATURED_POST_ID) ?? POSTS[0];
+  const latest = latestAcross(new Set([featured.id])).slice(0, 5);
+  const shown = new Set([featured.id, ...latest.map((p) => p.id)]);
   return (
     <Shell lang={lang} paths={{ es: blogPath("es"), en: blogPath("en") }}>
       <AdSenseScript />
       <JsonLd data={blogHomeJsonLd(lang)} />
       <main>
-        <section className="mx-auto max-w-6xl px-5 pb-12 pt-14 md:px-6 md:pt-20">
-          <p className="text-sm font-semibold text-neutral-500">{T.blog[lang]}</p>
-          <h1 className="mt-3 text-[44px] font-semibold leading-[1.02] tracking-[-0.045em] md:text-[72px]">{T.blogTitle[lang]}</h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-neutral-600 md:text-xl">{T.blogLead[lang]}</p>
-          <div className="mt-8">
-            <CategoryChips lang={lang} />
+        <section className="mx-auto max-w-6xl px-5 pb-12 pt-14 md:px-6 md:pb-16 md:pt-24">
+          <h1 className="max-w-4xl font-serif font-normal text-[54px] leading-[0.98] tracking-[-0.02em] [text-wrap:balance] md:text-[96px]">
+            {es ? "Ideas que llenan negocios de barrio" : "Ideas that fill neighbourhood businesses"}
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-neutral-600 md:text-xl">{T.blogLead[lang]}</p>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-5 md:px-6" aria-label={T.categories[lang]}>
+          <CategoryTickets lang={lang} />
+        </section>
+
+        <section className="mx-auto grid max-w-6xl gap-12 px-5 pt-20 md:px-6 md:pt-28 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
+          <article className="group">
+            <Link href={postPath(featured, lang)} className="block rounded-[18px] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-black">
+              <div className="aspect-[16/9] overflow-hidden rounded-[18px] bg-neutral-100">
+                <Picture p={featured} lang={lang} eager sizes="(min-width: 1024px) 620px, 92vw" />
+              </div>
+              <p className="mt-5 flex items-center gap-2 text-[13px] font-medium text-neutral-500">
+                <CategorySwatch id={featured.category} />
+                <span className="text-neutral-700">{categoryById(featured.category)[lang].name}</span>
+                <span className="ml-auto">{readingMinutes(featured, lang)} {T.minRead[lang]}</span>
+              </p>
+              <h2 className="mt-3 font-serif font-normal text-[34px] leading-[1.05] decoration-black/30 underline-offset-[6px] [text-wrap:balance] group-hover:underline md:text-[46px]">{featured[lang].title}</h2>
+              <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-neutral-600">{featured[lang].description}</p>
+            </Link>
+          </article>
+
+          <div>
+            <h2 className="border-b border-black pb-3 text-[15px] font-semibold">{T.latest[lang]}</h2>
+            <ul>
+              {latest.map((p) => (
+                <li key={p.id} className="border-b border-black/10">
+                  <Link href={postPath(p, lang)} className="group block py-5 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black">
+                    <span className="flex items-center gap-2 text-[13px] font-medium text-neutral-500">
+                      <CategorySwatch id={p.category} />
+                      {categoryById(p.category)[lang].name}
+                    </span>
+                    <span className="mt-1.5 block text-[17px] font-semibold leading-snug tracking-[-0.015em] decoration-black/30 underline-offset-4 group-hover:underline">{p[lang].title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
-        {/* Featured */}
-        <section className="mx-auto max-w-6xl px-5 md:px-6">
-          <Link href={postPath(featured, lang)} className="group grid items-center gap-8 rounded-[32px] bg-neutral-100 p-3 md:grid-cols-[1.25fr_1fr] md:gap-10 md:p-4">
-            <div className="aspect-[16/9] overflow-hidden rounded-[24px]">
-              <Picture p={featured} lang={lang} eager sizes="(min-width: 1024px) 640px, 92vw" className="transition-transform duration-500 group-hover:scale-[1.02]" />
-            </div>
-            <div className="px-3 pb-5 md:px-0 md:pb-0 md:pr-8">
-              <p className="text-sm font-semibold text-neutral-500">
-                {categoryById(featured.category)[lang].name} · {readingMinutes(featured, lang)} {T.minRead[lang]}
-              </p>
-              <h2 className="mt-3 text-[28px] leading-[1.1] tracking-[-0.035em] text-black md:text-[38px]">{featured[lang].title}</h2>
-              <p className="mt-4 text-neutral-600">{featured[lang].description}</p>
-              <span className="mt-6 inline-flex items-center gap-2 font-semibold text-black">
-                {T.readArticle[lang]} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-              </span>
-            </div>
-          </Link>
-        </section>
-
-        {CATEGORIES.map((c) => (
-          <section key={c.id} className="mx-auto max-w-6xl px-5 pt-20 md:px-6" aria-labelledby={`cat-${c.id}`}>
-            <div className="flex items-end justify-between gap-6 border-b border-black/[0.07] pb-5">
-              <div>
-                <h2 id={`cat-${c.id}`} className="text-[28px] tracking-[-0.035em] text-black md:text-[34px]">
+        {CATEGORIES.map((c) => {
+          const posts = postsIn(c.id).filter((p) => !shown.has(p.id)).slice(0, 3);
+          const n = postsIn(c.id).length;
+          return (
+            <section key={c.id} className="mx-auto max-w-6xl px-5 pt-20 md:px-6 md:pt-24" aria-labelledby={`cat-${c.id}`}>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-black/10 pb-5">
+                <h2 id={`cat-${c.id}`} className="flex items-center gap-3 font-serif font-normal text-[34px] leading-none md:text-[44px]">
+                  <CategorySwatch id={c.id} />
                   {c[lang].name}
                 </h2>
-                <p className="mt-1.5 max-w-2xl text-neutral-600">{c[lang].description}</p>
+                <Link href={categoryPath(c, lang)} className="text-[15px] font-semibold underline decoration-black/25 underline-offset-4 hover:decoration-black">
+                  {es ? `Ver las ${n} guías` : `See all ${n} guides`}
+                </Link>
               </div>
-              <Link href={categoryPath(c, lang)} className="hidden shrink-0 items-center gap-1.5 rounded-full bg-neutral-100 px-4 py-2 text-sm font-semibold transition-colors hover:bg-neutral-200 sm:inline-flex">
-                {T.seeAll[lang]} <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
-            </div>
-            <div className="mt-8 grid gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
-              {postsIn(c.id)
-                .filter((p) => p.id !== featured.id)
-                .slice(0, 3)
-                .map((p) => (
+              <div className="mt-8 grid gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+                {posts.map((p) => (
                   <PostCard key={p.id} p={p} lang={lang} showCategory={false} />
                 ))}
-            </div>
-            <Link href={categoryPath(c, lang)} className="mt-8 inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-4 py-2 text-sm font-semibold sm:hidden">
-              {T.seeAll[lang]} <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-          </section>
-        ))}
+              </div>
+            </section>
+          );
+        })}
 
-        <section className="mx-auto max-w-6xl px-5 pb-24 pt-8 md:px-6">
+        <section className="mx-auto max-w-6xl px-5 pb-24 pt-10 md:px-6">
           <Cta lang={lang} audience="business" />
         </section>
       </main>
@@ -363,25 +469,55 @@ export function BlogHome({ lang }: { lang: BlogLang }) {
 
 export function CategoryView({ c, lang }: { c: Category; lang: BlogLang }) {
   const posts = postsIn(c.id);
+  const [lead, ...rest] = posts;
   return (
     <Shell lang={lang} paths={{ es: categoryPath(c, "es"), en: categoryPath(c, "en") }}>
       <AdSenseScript />
       <JsonLd data={categoryJsonLd(c, lang)} />
       <main className="mx-auto max-w-6xl px-5 pb-24 pt-10 md:px-6 md:pt-14">
         <Breadcrumbs items={[{ name: T.blog[lang], href: blogPath(lang) }, { name: c[lang].name }]} />
-        <p className="mt-10 text-sm font-semibold text-neutral-500">
-          {c[lang].name} · {posts.length} {T.articles[lang]}
-        </p>
-        <h1 className="mt-3 max-w-4xl text-[40px] font-semibold leading-[1.04] tracking-[-0.045em] [text-wrap:balance] md:text-[64px]">{c[lang].title}</h1>
-        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-neutral-600">{c[lang].description}</p>
-        <div className="mt-14 grid gap-x-6 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
-          {posts.map((p) => (
+        <Ticket
+          tone={TONE[c.id]}
+          className="mt-8 [--notch:14px]"
+          stubWidth={120}
+          stub={
+            <>
+              <span className="font-serif font-normal text-[64px] leading-none md:text-[80px]">{posts.length}</span>
+              <span className="mt-1 text-sm font-semibold opacity-75">{guidesWord(posts.length, lang)}</span>
+            </>
+          }
+        >
+          <div className="px-6 py-10 md:px-12 md:py-16">
+            <p className="text-[15px] font-semibold opacity-75">{PROMISE[c.id][lang]}</p>
+            <h1 className="mt-4 max-w-3xl font-serif font-normal text-[44px] leading-[1] [text-wrap:balance] md:text-[76px]">{c[lang].title}</h1>
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed opacity-80">{c[lang].description}</p>
+          </div>
+        </Ticket>
+
+        {lead && (
+          <article className="group mt-16">
+            <Link href={postPath(lead, lang)} className="grid items-center gap-8 rounded-[18px] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-black md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-12">
+              <div className="aspect-[16/9] overflow-hidden rounded-[18px] bg-neutral-100">
+                <Picture p={lead} lang={lang} eager sizes="(min-width: 1024px) 600px, 92vw" />
+              </div>
+              <div>
+                <p className="text-[13px] font-medium text-neutral-500">{readingMinutes(lead, lang)} {T.minRead[lang]}</p>
+                <h2 className="mt-2 font-serif font-normal text-[32px] leading-[1.05] decoration-black/30 underline-offset-[6px] [text-wrap:balance] group-hover:underline md:text-[42px]">{lead[lang].title}</h2>
+                <p className="mt-4 text-[17px] leading-relaxed text-neutral-600">{lead[lang].description}</p>
+              </div>
+            </Link>
+          </article>
+        )}
+
+        <div className="mt-16 grid gap-x-6 gap-y-12 border-t border-black/10 pt-12 md:grid-cols-2 lg:grid-cols-3">
+          {rest.map((p) => (
             <PostCard key={p.id} p={p} lang={lang} level="h2" showCategory={false} />
           ))}
         </div>
-        <div className="mt-20 border-t border-black/[0.07] pt-10">
-          <p className="mb-4 text-sm font-semibold text-neutral-500">{T.otherCategories[lang]}</p>
-          <CategoryChips lang={lang} current={c} />
+
+        <div className="mt-24">
+          <h2 className="mb-6 font-serif font-normal text-[34px] leading-none md:text-[44px]">{T.otherCategories[lang]}</h2>
+          <CategoryTickets lang={lang} except={c.id} />
         </div>
         <Cta lang={lang} audience={c.audience} />
       </main>
@@ -407,24 +543,23 @@ export function PostView({ p, lang }: { p: Post; lang: BlogLang }) {
         <article className="mx-auto max-w-6xl px-5 pt-10 md:px-6 md:pt-14">
           <Breadcrumbs items={[{ name: T.blog[lang], href: blogPath(lang) }, { name: c[lang].name, href: categoryPath(c, lang) }]} />
           <header className="mt-10 max-w-3xl">
-            <Link href={categoryPath(c, lang)} className="inline-flex rounded-full bg-neutral-100 px-3.5 py-1.5 text-sm font-semibold text-black transition-colors hover:bg-neutral-200">
+            <Link
+              href={categoryPath(c, lang)}
+              className="inline-flex items-center rounded-full px-3.5 py-1.5 text-sm font-semibold transition-[filter] hover:brightness-95 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-black"
+              style={{ background: TONE[c.id].bg, color: TONE[c.id].fg }}
+            >
               {c[lang].name}
             </Link>
-            <h1 className="mt-5 text-[36px] font-semibold leading-[1.06] tracking-[-0.04em] [text-wrap:balance] md:text-[54px]">{t.title}</h1>
+            <h1 className="mt-6 font-serif font-normal text-[44px] leading-[1.02] [text-wrap:balance] md:text-[68px]">{t.title}</h1>
             <p className="mt-5 text-lg leading-relaxed text-neutral-600 md:text-xl">{t.description}</p>
             <div className="mt-7 flex items-center gap-3 text-sm text-neutral-500">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black">
                 <img src="/brand/promofy-symbol-white-64.png" width={64} height={64} alt="" className="h-4 w-4 object-contain" />
               </span>
-              <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
+              <div className="flex flex-col gap-0.5">
                 <span className="font-semibold text-black">{T.by[lang]}</span>
-                <span aria-hidden className="hidden sm:inline">·</span>
-                <span className="flex items-center gap-2">
-                  <time dateTime={p.date}>{formatDate(p.date, lang)}</time>
-                  <span aria-hidden>·</span>
-                  <span>
-                    {readingMinutes(p, lang)} {T.minRead[lang]}
-                  </span>
+                <span>
+                  <time dateTime={p.date}>{formatDate(p.date, lang)}</time>, {readingMinutes(p, lang)} {T.minRead[lang]}
                 </span>
               </div>
             </div>
@@ -445,7 +580,7 @@ export function PostView({ p, lang }: { p: Post; lang: BlogLang }) {
               />
             </figure>
           ) : (
-            <figure className="mt-10 aspect-[16/9] overflow-hidden rounded-[28px] bg-neutral-100">
+            <figure className="mt-10 aspect-[16/9] overflow-hidden rounded-[18px] bg-neutral-100">
               <Picture p={p} lang={lang} eager sizes="(min-width: 1152px) 1104px, 94vw" />
             </figure>
           )}
@@ -466,7 +601,7 @@ export function PostView({ p, lang }: { p: Post; lang: BlogLang }) {
             {toc.length > 2 && (
               <aside className="hidden lg:block">
                 <nav className="sticky top-28 mt-14" aria-label={T.onThisPage[lang]}>
-                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-black">{T.onThisPage[lang]}</p>
+                  <p className="text-sm font-semibold text-black">{T.onThisPage[lang]}</p>
                   <ol className="mt-4 space-y-2.5 border-l border-black/[0.08] text-sm">
                     {toc.map((h) => (
                       <li key={h.id} className="-ml-px border-l border-transparent pl-4 hover:border-black">
@@ -483,12 +618,12 @@ export function PostView({ p, lang }: { p: Post; lang: BlogLang }) {
         </article>
 
         <section className="mx-auto max-w-6xl px-5 pb-24 pt-20 md:px-6" aria-labelledby="keep-reading">
-          <div className="flex items-end justify-between gap-6 border-b border-black/[0.07] pb-5">
-            <h2 id="keep-reading" className="text-[28px] tracking-[-0.035em] text-black md:text-[34px]">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-black/10 pb-5">
+            <h2 id="keep-reading" className="font-serif font-normal text-[34px] leading-none md:text-[44px]">
               {T.keepReading[lang]}
             </h2>
-            <Link href={categoryPath(c, lang)} className="hidden items-center gap-1.5 rounded-full bg-neutral-100 px-4 py-2 text-sm font-semibold transition-colors hover:bg-neutral-200 sm:inline-flex">
-              {c[lang].name} <ArrowRight className="h-4 w-4" aria-hidden />
+            <Link href={categoryPath(c, lang)} className="text-[15px] font-semibold underline decoration-black/25 underline-offset-4 hover:decoration-black">
+              {c[lang].name}
             </Link>
           </div>
           <div className="mt-8 grid gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">

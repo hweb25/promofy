@@ -131,3 +131,33 @@
   font-family: inherit;
   background: #eceef2;
 }
+
+/* Blog: coupon shape with a tear-off stub (notches where the perforation meets the edges). */
+.ticket {
+  --stub: 96px;
+  --notch: 10px;
+  --m: #0000 var(--notch), #000 calc(var(--notch) + 0.5px);
+  -webkit-mask:
+    radial-gradient(circle at 100% 0, var(--m)) top left / calc(100% - var(--stub)) 51% no-repeat,
+    radial-gradient(circle at 100% 100%, var(--m)) bottom left / calc(100% - var(--stub)) 51% no-repeat,
+    radial-gradient(circle at 0 0, var(--m)) top right / var(--stub) 51% no-repeat,
+    radial-gradient(circle at 0 100%, var(--m)) bottom right / var(--stub) 51% no-repeat;
+  mask:
+    radial-gradient(circle at 100% 0, var(--m)) top left / calc(100% - var(--stub)) 51% no-repeat,
+    radial-gradient(circle at 100% 100%, var(--m)) bottom left / calc(100% - var(--stub)) 51% no-repeat,
+    radial-gradient(circle at 0 0, var(--m)) top right / var(--stub) 51% no-repeat,
+    radial-gradient(circle at 0 100%, var(--m)) bottom right / var(--stub) 51% no-repeat;
+}
+.ticket-stub {
+  position: relative;
+  width: var(--stub);
+  flex: none;
+}
+.ticket-stub::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--notch) + 6px) auto calc(var(--notch) + 6px) -1px;
+  width: 2px;
+  background: repeating-linear-gradient(currentColor 0 6px, transparent 6px 12px);
+  opacity: 0.35;
+}
