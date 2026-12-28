@@ -36,10 +36,10 @@ class BusinessShell extends StatelessWidget {
                   onTap: () => context.go('/business'),
                 ),
                 _NavItem(
-                  icon: Icons.bar_chart_rounded,
-                  label: tr('Estadísticas'),
-                  isSelected: location == '/business/analytics',
-                  onTap: () => context.go('/business/analytics'),
+                  icon: Icons.receipt_long_rounded,
+                  label: tr('Pedidos'),
+                  isSelected: location == '/business/inbox',
+                  onTap: () => context.go('/business/inbox'),
                 ),
                 _NavItem(
                   icon: Icons.qr_code_scanner_rounded,
@@ -47,6 +47,12 @@ class BusinessShell extends StatelessWidget {
                   isSelected: location == '/business/scanner',
                   onTap: () => context.go('/business/scanner'),
                   isHighlighted: true,
+                ),
+                _NavItem(
+                  icon: Icons.bar_chart_rounded,
+                  label: tr('Estadísticas'),
+                  isSelected: location == '/business/analytics',
+                  onTap: () => context.go('/business/analytics'),
                 ),
                 _NavItem(
                   icon: Icons.store_rounded,
@@ -110,7 +116,7 @@ class _NavItem extends StatelessWidget {
         onTap();
       },
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -123,7 +129,7 @@ class _NavItem extends StatelessWidget {
               label,
               style: TextStyle(
                 fontFamily: 'Jakarta',
-                fontSize: 12,
+                fontSize: 11,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: color,
               ),

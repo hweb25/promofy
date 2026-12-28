@@ -24,6 +24,7 @@ import '../screens/business/business_shell.dart';
 import '../screens/business/business_home_screen.dart';
 import '../screens/business/create_promotion_screen.dart';
 import '../screens/business/analytics_screen.dart';
+import '../screens/business/inbox_screen.dart';
 import '../screens/business/qr_scanner_screen.dart';
 import '../screens/business/business_profile_screen.dart';
 import '../screens/business/business_form_screen.dart';
@@ -184,6 +185,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/business',
             builder: (_, __) => const BusinessHomeScreen(),
+          ),
+          GoRoute(
+            path: '/business/inbox',
+            builder: (_, __) => const InboxScreen(),
           ),
           GoRoute(
             path: '/business/analytics',

@@ -169,6 +169,8 @@ class CustomerOrder {
   final DateTime? acceptedAt;
   final DateTime? readyAt;
   final DateTime? completedAt;
+  final String? customerName;
+  final String? customerPhone;
 
   const CustomerOrder({
     required this.id,
@@ -199,6 +201,8 @@ class CustomerOrder {
     this.acceptedAt,
     this.readyAt,
     this.completedAt,
+    this.customerName,
+    this.customerPhone,
   });
 
   static final select = '*, businesses(name, logo_url, phone)';
@@ -235,6 +239,8 @@ class CustomerOrder {
       acceptedAt: _t(j['accepted_at']),
       readyAt: _t(j['ready_at']),
       completedAt: _t(j['completed_at']),
+      customerName: j['customer_name'] as String?,
+      customerPhone: j['customer_phone'] as String?,
     );
   }
 
@@ -279,6 +285,8 @@ class CustomerAppointment {
   final String? notes;
   final String? statusNote;
   final DateTime createdAt;
+  final String? customerName;
+  final String? customerPhone;
 
   const CustomerAppointment({
     required this.id,
@@ -301,6 +309,8 @@ class CustomerAppointment {
     this.notes,
     this.statusNote,
     required this.createdAt,
+    this.customerName,
+    this.customerPhone,
   });
 
   static final select = '*, businesses(name, logo_url, phone, address_line1, city)';
@@ -329,6 +339,8 @@ class CustomerAppointment {
       notes: j['notes'] as String?,
       statusNote: j['status_note'] as String?,
       createdAt: _t(j['created_at']) ?? DateTime.now(),
+      customerName: j['customer_name'] as String?,
+      customerPhone: j['customer_phone'] as String?,
     );
   }
 

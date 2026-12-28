@@ -13,6 +13,7 @@ import '../../models/promotion.dart';
 import '../../providers/business_provider.dart';
 import '../../providers/insights_provider.dart';
 import '../../providers/promotion_provider.dart';
+import '../../services/inbox_service.dart';
 import '../../services/insights_service.dart';
 import '../../widgets/business_ui.dart';
 import '../../widgets/effects.dart';
@@ -78,7 +79,7 @@ class _DashboardState extends ConsumerState<_Dashboard> {
         slivers: [
           SliverToBoxAdapter(child: _Hero(biz: biz, liveCount: liveCount)),
           if (!biz.isLive) SliverToBoxAdapter(child: _OnboardingBanner(status: biz.onboardingStatus)),
-          if (biz.isLive) const SliverToBoxAdapter(child: _OrdersCard()),
+          if (biz.isLive) SliverToBoxAdapter(child: _OrdersCard(businessId: biz.id)),
 
           // ── Stats ─────────────────────────────────────────────────────────
           SliverToBoxAdapter(
@@ -539,39 +540,51 @@ class _OnboardingBanner extends StatelessWidget {
   }
 }
 
-/// Pickup / delivery orders and appointments: handled in the web panel.
+/// Pickup / delivery orders and appointments: opens the inbox, with what waits for an answer.
 class _OrdersCard extends StatelessWidget {
-  const _OrdersCard();
+  final String businessId;
+  const _OrdersCard({required this.businessId});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
       child: PressableScale(
-        onTap: () async {
-          final ok = await launchUrl(Uri.parse(AppConfig.businessOrdersUrl), mode: LaunchMode.externalApplication);
-          if (!ok && context.mounted) {
-            showPromofySnack(context, tr('Abre {0} en tu navegador', [AppConfig.businessOrdersUrl]), error: true);
-          }
-        },
+        onTap: () => context.go('/business/inbox'),
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
           decoration: BoxDecoration(color: const Color(0xFFEEF4FF), borderRadius: BorderRadius.circular(20)),
-          child: Row(children: [
-            Icon(Icons.receipt_long_rounded, color: AppTheme.primaryColor, size: 22),
-            SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(tr('Pedidos y citas'),
-                    style: TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w700, color: kInk)),
-                SizedBox(height: 2),
-                Text(tr('Para recoger, a domicilio y citas, sin comisión. Actívalos y atiéndelos en tu panel.'),
-                    style: TextStyle(fontFamily: 'Jakarta', fontSize: 12.5, height: 1.35, color: AppTheme.textSecondary)),
-              ]),
-            ),
-            SizedBox(width: 8),
-            Icon(Icons.open_in_new_rounded, size: 18, color: kInk),
-          ]),
+          child: FutureBuilder<int>(
+            future: InboxService.waiting(businessId),
+            builder: (context, snap) {
+              final n = snap.data ?? 0;
+              return Row(children: [
+                const Icon(Icons.receipt_long_rounded, color: AppTheme.primaryColor, size: 22),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(tr('Pedidos y citas'),
+                        style: const TextStyle(fontFamily: 'Jakarta', fontSize: 15, fontWeight: FontWeight.w700, color: kInk)),
+                    const SizedBox(height: 2),
+                    Text(
+                      n > 0
+                          ? (n == 1 ? tr('1 espera tu respuesta') : tr('{0} esperan tu respuesta', [n]))
+                          : tr('Para recoger, a domicilio y citas, sin comisión. Atiéndelos desde aquí.'),
+                      style: TextStyle(
+                        fontFamily: 'Jakarta',
+                        fontSize: 12.5,
+                        height: 1.35,
+                        color: n > 0 ? Soft.accentDeep : AppTheme.textSecondary,
+                        fontWeight: n > 0 ? FontWeight.w700 : FontWeight.w400,
+                      ),
+                    ),
+                  ]),
+                ),
+                const SizedBox(width: 8),
+                const Icon(Icons.chevron_right_rounded, size: 22, color: kInk),
+              ]);
+            },
+          ),
         ),
       ),
     );
