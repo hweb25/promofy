@@ -194,6 +194,9 @@ export type NewLead = {
 
 export const LEAD_STATUSES = ["new", "contacted", "interested", "link_sent", "unpaid", "paid", "joined", "not_interested"] as const;
 
+export type LeadChannel = "email" | "whatsapp" | "web" | "visit";
+export const LEAD_CHANNELS: LeadChannel[] = ["email", "whatsapp", "web", "visit"];
+
 export const PAGE_SIZE = 25;
 
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -244,5 +247,15 @@ export const adminApi = {
   savedLeadIds: (source: string, ids: string[]) => call<string[]>("admin_saved_lead_ids", { p_source: source, p_ids: ids }),
   setLead: (id: string, change: { status?: string; notes?: string }) =>
     call<void>("admin_set_lead", { p_id: id, p_status: change.status ?? null, p_notes: change.notes ?? null }),
+  leadBoard: (search: string, status: string, channel: string, page: number, pageSize = 50) =>
+    call<(AdminLead & { channel: LeadChannel })[]>("admin_lead_board", {
+      p_search: search,
+      p_status: status,
+      p_channel: channel,
+      p_limit: pageSize,
+      p_offset: page * pageSize,
+    }),
+  leadCounts: (search: string, channel: string) =>
+    call<{ status: string; n: number; stale: number }[]>("admin_lead_counts", { p_search: search, p_channel: channel }),
   deleteLeads: (ids: string[]) => call<number>("admin_delete_leads", { p_ids: ids }),
 };

@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import {
   Check,
-  Download,
   ExternalLink,
   Globe,
   Loader2,
@@ -14,15 +13,13 @@ import {
   Phone,
   Search,
   Star,
-  Trash2,
 } from "lucide-react";
-import { adminApi, LEAD_STATUSES, type AdminLead, type NewLead } from "@/lib/admin";
+import { adminApi, type NewLead } from "@/lib/admin";
 import { CATEGORY_GROUPS, categoryFor, categoryLabel, groupLabel } from "@/lib/categories";
 import {
   FINDER_CATEGORIES,
   geocode,
   googleConfigured,
-  googleDetails,
   searchGoogle,
   searchOsm,
   type FinderResult,
@@ -30,44 +27,21 @@ import {
   type Place,
 } from "@/lib/finder";
 import { PageHeader } from "@/components/ui";
+import { LeadBoard } from "@/components/admin/LeadBoard";
 import {
   Badge,
   ErrorNote,
   FilterTabs,
   LoadingRows,
   NoRows,
-  Pager,
   SearchBox,
   TableCard,
   Td,
   Th,
-  useAdminList,
-  when,
 } from "@/components/admin/AdminKit";
 import { cn } from "@/lib/utils";
 
 const RADII = [500, 1000, 2000, 5000, 10000];
-const STATUS_LABEL: Record<string, string> = {
-  new: "New",
-  contacted: "Contacted",
-  interested: "Interested",
-  link_sent: "Link sent",
-  unpaid: "Signed up, not paid",
-  paid: "Paid",
-  joined: "Joined",
-  not_interested: "Not interested",
-};
-const STATUS_TONE: Record<string, "gray" | "blue" | "amber" | "green" | "red"> = {
-  new: "gray",
-  contacted: "blue",
-  interested: "amber",
-  link_sent: "blue",
-  unpaid: "amber",
-  paid: "green",
-  joined: "green",
-  not_interested: "red",
-};
-
 const km = (m: number | null) => (m == null ? "—" : m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`);
 const num = (n: number) => n.toLocaleString(locale());
 const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
@@ -95,7 +69,7 @@ export default function BusinessFinderPage() {
           { value: "saved", label: tr("Saved prospects") },
         ]}
       />
-      {tab === "search" ? <SearchTab googleOn={googleOn} /> : <SavedTab googleOn={googleOn} />}
+      {tab === "search" ? <SearchTab googleOn={googleOn} /> : <LeadBoard googleOn={googleOn} />}
     </div>
   );
 }
@@ -696,285 +670,3 @@ function ResultCard({ r, saved, selected, onToggle }: { r: FinderResult; saved: 
 }
 
 /* ───────────────────────────── Saved prospects ───────────────────────────── */
-
-function SavedTab({ googleOn }: { googleOn: boolean }) {
-  const list = useAdminList<AdminLead>((s, f, p) => adminApi.leads(s, f, p));
-  const [live, setLive] = useState<Record<string, FinderResult>>({});
-  const [busy, setBusy] = useState<string | null>(null);
-  const [exporting, setExporting] = useState(false);
-
-  // Google prospects only store the place id: fetch the rest live.
-  useEffect(() => {
-    if (!googleOn) return;
-    const ids = list.rows.filter((l) => l.source === "google" && !live[l.source_id]).map((l) => l.source_id);
-    if (!ids.length) return;
-    googleDetails(ids)
-      .then((d) => setLive((prev) => ({ ...prev, ...d })))
-      .catch(() => {});
-  }, [list.rows, googleOn, live]);
-
-  async function update(l: AdminLead, change: { status?: string; notes?: string }) {
-    setBusy(l.id);
-    try {
-      await adminApi.setLead(l.id, change);
-      if (change.status) toast.success(tr("Marked as {s}", { s: tr(STATUS_LABEL[change.status]).toLowerCase() }));
-      await list.reload();
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function remove(l: AdminLead) {
-    if (!window.confirm(tr("Remove this prospect?"))) return;
-    setBusy(l.id);
-    try {
-      await adminApi.deleteLeads([l.id]);
-      await list.reload();
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function exportCsv() {
-    setExporting(true);
-    try {
-      const rows: AdminLead[] = [];
-      for (let page = 0; page < 50; page++) {
-        const chunk = await adminApi.leads(list.search.trim(), list.filter, page, 200);
-        rows.push(...chunk);
-        if (chunk.length < 200) break;
-      }
-      const cols = ["name", "category", "address", "postal_code", "city", "phone", "website", "email", "opening_hours", "lat", "lng", "status", "notes", "search_area", "source", "source_id", "created_at"] as const;
-      const cell = (v: unknown) => {
-        const s = v == null ? "" : String(v);
-        return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-      };
-      const csv = [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
-      const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `promofy-prospectos-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : String(e));
-    } finally {
-      setExporting(false);
-    }
-  }
-
-  const view = (l: AdminLead) => {
-    const g = l.source === "google" ? live[l.source_id] : undefined;
-    return {
-      name: l.name ?? g?.name ?? tr("Google place"),
-      address: [l.address ?? g?.address, l.postal_code, l.city].filter(Boolean).join(", "),
-      phone: l.phone ?? g?.phone ?? null,
-      website: l.website ?? g?.website ?? null,
-      email: l.email,
-      rating: g?.rating ?? null,
-      reviews: g?.reviews ?? null,
-      mapsUrl:
-        l.source === "google"
-          ? g?.mapsUrl ?? `https://www.google.com/maps/place/?q=place_id:${l.source_id}`
-          : `https://www.openstreetmap.org/${l.source_id}`,
-    };
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-col lg:flex-row lg:items-center gap-3 justify-between">
-        <FilterTabs
-          value={list.filter}
-          onChange={list.setFilter}
-          options={[{ value: "", label: tr("All") }, ...LEAD_STATUSES.map((s) => ({ value: s, label: tr(STATUS_LABEL[s]) }))]}
-        />
-        <div className="flex gap-2">
-          <div className="flex-1 lg:w-72">
-            <SearchBox value={list.search} onChange={list.setSearch} placeholder={tr("Name, city, postal code, notes…")} />
-          </div>
-          <button className="btn-secondary !py-2 shrink-0" onClick={exportCsv} disabled={exporting || !list.total}>
-            {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-            <span className="hidden sm:inline">CSV</span>
-          </button>
-        </div>
-      </div>
-
-      {list.error ? (
-        <ErrorNote error={list.error} onRetry={list.reload} />
-      ) : (
-        <>
-          {/* Phones: cards */}
-          <div className="grid gap-2.5 md:hidden">
-            {list.loading && !list.rows.length ? (
-              <div className="card p-6 text-center text-sm text-ink-400">{tr("Loading…")}</div>
-            ) : !list.rows.length ? (
-              <div className="card p-10 text-center text-sm text-ink-400">{tr("No prospects yet. Search a city and save some.")}</div>
-            ) : (
-              list.rows.map((l) => {
-                const v = view(l);
-                return (
-                  <div key={l.id} className={cn("card p-3.5 space-y-2.5", busy === l.id && "opacity-50")}>
-                    <LeadHead l={l} name={v.name} address={v.address} mapsUrl={v.mapsUrl} />
-                    <div className="flex flex-wrap items-end justify-between gap-2">
-                      <ContactLinks phone={v.phone} website={v.website} email={v.email} />
-                      {l.source === "google" && <RatingCell rating={v.rating} reviews={v.reviews} />}
-                    </div>
-                    <LeadControls l={l} busy={busy === l.id} onUpdate={update} onRemove={remove} />
-                  </div>
-                );
-              })
-            )}
-          </div>
-
-          {/* Tablets and computers: table */}
-          <div className="hidden md:block">
-            <TableCard>
-              <thead>
-                <tr>
-                  <Th>{tr("Business")}</Th>
-                  <Th>{tr("Contact")}</Th>
-                  <Th>{tr("Status")}</Th>
-                  <Th>{tr("Notes")}</Th>
-                  <Th>{tr("Saved")}</Th>
-                  <Th />
-                </tr>
-              </thead>
-              <tbody>
-                {list.loading && !list.rows.length ? (
-                  <LoadingRows cols={6} />
-                ) : !list.rows.length ? (
-                  <NoRows cols={6} text={tr("No prospects yet. Search a city and save some.")} />
-                ) : (
-                  list.rows.map((l) => {
-                    const v = view(l);
-                    return (
-                      <tr key={l.id} className={busy === l.id ? "opacity-50" : ""}>
-                        <Td>
-                          <LeadHead l={l} name={v.name} address={v.address} mapsUrl={v.mapsUrl} />
-                        </Td>
-                        <Td>
-                          <ContactLinks phone={v.phone} website={v.website} email={v.email} />
-                          {l.source === "google" && <div className="mt-1"><RatingCell rating={v.rating} reviews={v.reviews} /></div>}
-                        </Td>
-                        <Td>
-                          <StatusSelect l={l} disabled={busy === l.id} onUpdate={update} />
-                        </Td>
-                        <Td>
-                          <NotesInput l={l} onUpdate={update} />
-                        </Td>
-                        <Td className="whitespace-nowrap text-xs text-ink-500">
-                          {when(l.created_at)}
-                          {l.search_area && <div className="text-ink-400">{l.search_area}</div>}
-                        </Td>
-                        <Td className="text-right">
-                          <button className="icon-btn !w-9 !h-9" onClick={() => remove(l)} aria-label={tr("Remove")}>
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </Td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </TableCard>
-          </div>
-          <Pager page={list.page} total={list.total} onPage={list.setPage} />
-        </>
-      )}
-    </div>
-  );
-}
-
-function LeadHead({ l, name, address, mapsUrl }: { l: AdminLead; name: string; address: string; mapsUrl: string }) {
-  const Icon = categoryFor(l.category).icon;
-  return (
-    <div className="flex items-start gap-3 min-w-[220px]">
-      <span className="w-9 h-9 rounded-xl bg-ink-100 text-ink-700 flex items-center justify-center shrink-0">
-        <Icon className="w-4 h-4" />
-      </span>
-      <div className="min-w-0">
-        <div className="font-semibold flex flex-wrap items-center gap-1.5">
-          {name}
-          <Badge tone={STATUS_TONE[l.status]}>{tr(STATUS_LABEL[l.status] ?? l.status)}</Badge>
-        </div>
-        <div className="text-xs text-ink-400">
-          {l.category ? categoryLabel(l.category) : ""}
-          {address && <> · {address}</>}
-        </div>
-        <a href={mapsUrl} target="_blank" rel="noreferrer" className="text-[11px] text-primary-600 inline-flex items-center gap-0.5 hover:underline">
-          <ExternalLink className="w-3 h-3" /> {l.source === "google" ? "Google Maps" : "OpenStreetMap"}
-        </a>
-      </div>
-    </div>
-  );
-}
-
-function StatusSelect({
-  l,
-  disabled,
-  onUpdate,
-}: {
-  l: AdminLead;
-  disabled: boolean;
-  onUpdate: (l: AdminLead, c: { status?: string; notes?: string }) => void;
-}) {
-  return (
-    <select
-      value={l.status}
-      disabled={disabled}
-      onChange={(e) => onUpdate(l, { status: e.target.value })}
-      className="input !py-1.5 !px-3 !rounded-full !w-auto text-xs font-semibold"
-    >
-      {LEAD_STATUSES.map((s) => (
-        <option key={s} value={s}>
-          {tr(STATUS_LABEL[s])}
-        </option>
-      ))}
-    </select>
-  );
-}
-
-function NotesInput({ l, onUpdate }: { l: AdminLead; onUpdate: (l: AdminLead, c: { notes?: string }) => void }) {
-  const [v, setV] = useState(l.notes ?? "");
-  useEffect(() => setV(l.notes ?? ""), [l.notes]);
-  return (
-    <input
-      className="input !py-1.5 !px-3 text-xs min-w-[180px]"
-      value={v}
-      maxLength={4000}
-      placeholder={tr("Add a note…")}
-      onChange={(e) => setV(e.target.value)}
-      onBlur={() => v !== (l.notes ?? "") && onUpdate(l, { notes: v })}
-      onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-    />
-  );
-}
-
-function LeadControls({
-  l,
-  busy,
-  onUpdate,
-  onRemove,
-}: {
-  l: AdminLead;
-  busy: boolean;
-  onUpdate: (l: AdminLead, c: { status?: string; notes?: string }) => void;
-  onRemove: (l: AdminLead) => void;
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      <StatusSelect l={l} disabled={busy} onUpdate={onUpdate} />
-      <div className="flex-1 min-w-0">
-        <NotesInput l={l} onUpdate={onUpdate} />
-      </div>
-      <button className="icon-btn !w-9 !h-9 shrink-0" onClick={() => onRemove(l)} aria-label={tr("Remove")}>
-        <Trash2 className="w-4 h-4" />
-      </button>
-    </div>
-  );
-}
-
