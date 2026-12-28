@@ -24,6 +24,9 @@ class NotificationService {
   static const _channelId = 'promofy_deals_v2';
   static String get _channelName => tr('Ofertas cerca de ti');
   static String get _channelDesc => tr('Alertas cuando tienes una oferta cerca');
+  static const _ordersChannelId = 'promofy_orders_v1';
+  static String get _ordersChannelName => tr('Pedidos y citas');
+  static String get _ordersChannelDesc => tr('Pedidos nuevos, citas y cambios de estado');
   static const _sound = RawResourceAndroidNotificationSound('promofy_chime');
   static final _vibration = Int64List.fromList([0, 90, 70, 140]);
 
@@ -72,9 +75,17 @@ class NotificationService {
 
     FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
     FirebaseMessaging.onMessageOpenedApp.listen((m) {
+      final route = m.data['route']?.toString();
+      if (route != null) return _openRoute(route);
       final id = m.data['promotion_id']?.toString();
       if (id != null) _openPromotion(id);
     });
+    // Opened from a push while the app was closed (iOS shows those itself).
+    try {
+      final first = await FirebaseMessaging.instance.getInitialMessage();
+      final route = first?.data['route']?.toString();
+      if (route != null) Future.delayed(const Duration(milliseconds: 600), () => _openRoute(route));
+    } catch (_) {}
   }
 
   Future<void> _ensureLocal() async {
@@ -96,7 +107,12 @@ class NotificationService {
       );
       await _local.initialize(init, onDidReceiveNotificationResponse: (r) {
         final id = r.payload;
-        if (id != null && id.isNotEmpty) _openPromotion(id, claim: r.actionId == claimAction);
+        if (id == null || id.isEmpty) return;
+        if (id.startsWith(_routePrefix)) {
+          _openRoute(id.substring(_routePrefix.length));
+        } else {
+          _openPromotion(id, claim: r.actionId == claimAction);
+        }
       });
       await _local
           .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
@@ -112,10 +128,32 @@ class NotificationService {
             enableLights: true,
             ledColor: const Color(0xFF111215),
           ));
+      await _local
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+          ?.createNotificationChannel(AndroidNotificationChannel(
+            _ordersChannelId,
+            _ordersChannelName,
+            description: _ordersChannelDesc,
+            importance: Importance.max,
+            playSound: true,
+            sound: _sound,
+            enableVibration: true,
+            vibrationPattern: _vibration,
+          ));
       _ready = true;
     } catch (e) {
       debugPrint('Local notifications init error: $e');
     }
+  }
+
+  static const _routePrefix = 'route:';
+
+  /// Only screens of the app itself: a push can't send the app anywhere else.
+  void _openRoute(String route) {
+    if (!route.startsWith('/consumer/') && !route.startsWith('/business/')) return;
+    try {
+      router?.go(route);
+    } catch (_) {}
   }
 
   void _openPromotion(String id, {bool claim = false}) {
@@ -127,6 +165,8 @@ class NotificationService {
   /// Shows a deal push (data-only message from the notify-deal function).
   /// Also used by the background handler while the app is closed.
   Future<void> showFromPush(Map<String, dynamic> d) async {
+    final route = d['route']?.toString();
+    if (route != null) return showOrderNotification(d);
     final id = d['promotion_id']?.toString();
     if (id != null) {
       // Each deal is announced once, whether by push or by the app.
@@ -161,6 +201,49 @@ class NotificationService {
       logoUrl: d['business_logo']?.toString(),
       businessName: d['business_name']?.toString(),
       discountLabel: d['discount_label']?.toString(),
+    );
+  }
+
+  /// An order or appointment push (notify-order): a new one for the business,
+  /// or a change for the customer. Tapping it opens [route].
+  Future<void> showOrderNotification(Map<String, dynamic> d) async {
+    await _ensureLocal();
+    final title = d['title']?.toString() ?? tr('Pedidos y citas');
+    final body = d['body']?.toString() ?? '';
+    final tag = d['tag']?.toString();
+    Uint8List? logo;
+    final raw = await _download(d['business_logo']?.toString());
+    if (raw != null) {
+      try {
+        logo = await _roundedLogo(raw);
+      } catch (_) {}
+    }
+    await _local.show(
+      // One notification per order: a newer status replaces the older one.
+      (tag ?? title).hashCode & 0x7fffffff,
+      title,
+      body,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _ordersChannelId,
+          _ordersChannelName,
+          channelDescription: _ordersChannelDesc,
+          importance: Importance.max,
+          priority: Priority.high,
+          icon: '@drawable/ic_notification',
+          color: const Color(0xFF111215),
+          largeIcon: logo != null ? ByteArrayAndroidBitmap(logo) : null,
+          styleInformation: BigTextStyleInformation(body, contentTitle: title),
+          playSound: true,
+          sound: _sound,
+          enableVibration: true,
+          vibrationPattern: _vibration,
+          ticker: title,
+          category: AndroidNotificationCategory.status,
+        ),
+        iOS: const DarwinNotificationDetails(presentAlert: true, presentBadge: true, presentSound: true),
+      ),
+      payload: '$_routePrefix${d['route']}',
     );
   }
 

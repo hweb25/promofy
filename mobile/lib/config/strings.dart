@@ -1328,4 +1328,5 @@ const Map<String, List<String>> kStrings = {
   '1 espera tu respuesta': ['1 is waiting for your answer', '1 attend votre réponse', 'واحد ينتظر ردك'],
   '{0} esperan tu respuesta': ['{0} are waiting for your answer', '{0} attendent votre réponse', '{0} بانتظار ردك'],
   'Para recoger, a domicilio y citas, sin comisión. Atiéndelos desde aquí.': ['Pickup, delivery and appointments, no commission. Handle them from here.', 'Retrait, livraison et rendez-vous, sans commission. Gérez-les d\'ici.', 'استلام وتوصيل ومواعيد، بلا عمولة. تابعها من هنا.'],
+  'Pedidos nuevos, citas y cambios de estado': ['New orders, appointments and status changes', 'Nouvelles commandes, rendez-vous et changements d\'état', 'طلبات جديدة ومواعيد وتغييرات الحالة'],
 };

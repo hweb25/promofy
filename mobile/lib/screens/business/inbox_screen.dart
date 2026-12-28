@@ -20,7 +20,9 @@ import 'package:promofy/config/i18n.dart';
 /// The owner's inbox: orders to answer and cook, appointments to confirm.
 /// New ones arrive live with a sound and a vibration.
 class InboxScreen extends ConsumerWidget {
-  const InboxScreen({super.key});
+  /// 0 orders, 1 appointments.
+  final int initialTab;
+  const InboxScreen({super.key, this.initialTab = 0});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,7 +35,7 @@ class InboxScreen extends ConsumerWidget {
                 title: tr('Primero crea tu negocio'),
                 text: tr('Cuando tengas tu negocio en Promofy, aquí verás sus pedidos y citas.'),
               )
-            : _Inbox(key: ValueKey(biz.id), biz: biz),
+            : _Inbox(key: ValueKey('${biz.id}-$initialTab'), biz: biz, initialTab: initialTab),
         loading: () => const Center(child: CircularProgressIndicator(color: AppTheme.primaryColor)),
         error: (_, __) => _Empty(title: tr('No se pudo cargar tu negocio'), text: tr('Revisa tu internet e inténtalo otra vez.')),
       ),
@@ -43,14 +45,15 @@ class InboxScreen extends ConsumerWidget {
 
 class _Inbox extends StatefulWidget {
   final Business biz;
-  const _Inbox({super.key, required this.biz});
+  final int initialTab;
+  const _Inbox({super.key, required this.biz, this.initialTab = 0});
 
   @override
   State<_Inbox> createState() => _InboxState();
 }
 
 class _InboxState extends State<_Inbox> {
-  int _tab = 0;
+  late int _tab = widget.initialTab;
   bool _loading = true;
   String? _error;
   List<CustomerOrder> _orders = const [];

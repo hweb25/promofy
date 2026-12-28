@@ -73,13 +73,19 @@ export interface DealPush {
 
 /**
  * Sends a data-only, high-priority message. The app draws the notification
- * itself (custom chime + photo/logo card), in the foreground and background.
- * Returns "ok", "invalid_token" (token should be cleared) or throws.
+ * itself (custom chime, photo/logo card), in the foreground and background.
+ * iOS gets a visible alert too, because it does not run Dart for data-only
+ * messages. Returns "ok", "invalid_token" (token should be cleared) or throws.
  */
-export async function sendDealPush(token: string, platform: string | null, deal: DealPush) {
+export async function sendPush(
+  token: string,
+  platform: string | null,
+  fields: Record<string, unknown>,
+  iosCategory?: string,
+) {
   const sa = account();
   const data: Record<string, string> = {};
-  for (const [k, v] of Object.entries(deal)) if (v != null && v !== "") data[k] = String(v);
+  for (const [k, v] of Object.entries(fields)) if (v != null && v !== "") data[k] = String(v);
 
   const message: Record<string, unknown> = {
     token,
@@ -87,10 +93,10 @@ export async function sendDealPush(token: string, platform: string | null, deal:
     android: { priority: "HIGH", ttl: "3600s" },
   };
   if (platform === "ios") {
-    // iOS does not run Dart for data-only messages, so give it a visible alert.
-    message.notification = { title: deal.title, body: deal.body, image: deal.image_url ?? undefined };
-    // PROMOFY_DEAL is registered by the app and adds the «Quiero mi cupón» button.
-    message.apns = { payload: { aps: { sound: "default", "mutable-content": 1, category: "PROMOFY_DEAL" } } };
+    message.notification = { title: data.title, body: data.body, image: data.image_url ?? undefined };
+    const aps: Record<string, unknown> = { sound: "default", "mutable-content": 1 };
+    if (iosCategory) aps.category = iosCategory;
+    message.apns = { payload: { aps } };
   }
 
   const res = await fetch(
@@ -110,6 +116,11 @@ export async function sendDealPush(token: string, platform: string | null, deal:
     return "invalid_token" as const;
   }
   throw new Error(`FCM ${res.status}: ${err}`);
+}
+
+/** A deal alert. PROMOFY_DEAL is registered by the app and adds the «Quiero mi cupón» button on iOS. */
+export function sendDealPush(token: string, platform: string | null, deal: DealPush) {
+  return sendPush(token, platform, { ...deal }, "PROMOFY_DEAL");
 }
 
 export function discountLabel(type?: string | null, value?: number | null, title?: string) {

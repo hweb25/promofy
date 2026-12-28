@@ -188,7 +188,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/business/inbox',
-            builder: (_, __) => const InboxScreen(),
+            builder: (_, state) => InboxScreen(initialTab: state.uri.queryParameters['tab'] == 'citas' ? 1 : 0),
           ),
           GoRoute(
             path: '/business/analytics',
