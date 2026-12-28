@@ -192,7 +192,7 @@ export type NewLead = {
   search_area?: string;
 };
 
-export const LEAD_STATUSES = ["new", "contacted", "interested", "joined", "not_interested"] as const;
+export const LEAD_STATUSES = ["new", "contacted", "interested", "link_sent", "unpaid", "paid", "joined", "not_interested"] as const;
 
 export const PAGE_SIZE = 25;
 

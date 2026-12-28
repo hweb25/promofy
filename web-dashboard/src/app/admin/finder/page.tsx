@@ -51,6 +51,9 @@ const STATUS_LABEL: Record<string, string> = {
   new: "New",
   contacted: "Contacted",
   interested: "Interested",
+  link_sent: "Link sent",
+  unpaid: "Signed up, not paid",
+  paid: "Paid",
   joined: "Joined",
   not_interested: "Not interested",
 };
@@ -58,6 +61,9 @@ const STATUS_TONE: Record<string, "gray" | "blue" | "amber" | "green" | "red"> =
   new: "gray",
   contacted: "blue",
   interested: "amber",
+  link_sent: "blue",
+  unpaid: "amber",
+  paid: "green",
   joined: "green",
   not_interested: "red",
 };
