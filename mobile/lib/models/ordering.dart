@@ -2,6 +2,12 @@ import 'package:promofy/config/i18n.dart';
 // Pickup, delivery and appointments (database migration 020).
 
 double? _d(Object? v) => v == null ? null : (v as num).toDouble();
+String? _addr(Map<String, dynamic>? b) {
+  if (b == null) return null;
+  final s = [b['address_line1'], b['city']].whereType<String>().where((x) => x.trim().isNotEmpty).join(', ');
+  return s.isEmpty ? null : s;
+}
+
 DateTime? _t(Object? v) => v == null ? null : DateTime.parse(v.toString()).toLocal();
 
 /// Currency of a country: Morocco → MAD, Spain/France → EUR, else MXN.
@@ -146,6 +152,7 @@ class CustomerOrder {
   final String? businessName;
   final String? businessLogo;
   final String? businessPhone;
+  final String? businessAddress;
   final int number;
   final String mode; // pickup | delivery
   final String status;
@@ -178,6 +185,7 @@ class CustomerOrder {
     this.businessName,
     this.businessLogo,
     this.businessPhone,
+    this.businessAddress,
     required this.number,
     required this.mode,
     required this.status,
@@ -205,7 +213,7 @@ class CustomerOrder {
     this.customerPhone,
   });
 
-  static final select = '*, businesses(name, logo_url, phone)';
+  static final select = '*, businesses(name, logo_url, phone, address_line1, city)';
 
   /// [old] keeps the business fields when a realtime update (orders row only) arrives.
   factory CustomerOrder.fromJson(Map<String, dynamic> j, {CustomerOrder? old}) {
@@ -216,6 +224,7 @@ class CustomerOrder {
       businessName: b?['name'] as String? ?? old?.businessName,
       businessLogo: b?['logo_url'] as String? ?? old?.businessLogo,
       businessPhone: b?['phone'] as String? ?? old?.businessPhone,
+      businessAddress: _addr(b) ?? old?.businessAddress,
       number: (j['number'] as num?)?.toInt() ?? 0,
       mode: (j['mode'] ?? 'pickup').toString(),
       status: (j['status'] ?? 'pending').toString(),
