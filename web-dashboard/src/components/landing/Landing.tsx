@@ -442,8 +442,16 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
             </FooterColumn>
           </div>
 
-          <div className="mt-12 pt-6 border-t border-neutral-200 text-xs text-neutral-500">
-            © {new Date().getFullYear()} Promofy. {t("Todos los derechos reservados.", "All rights reserved.")}
+          <div className="mt-12 pt-6 border-t border-neutral-200 flex flex-col gap-2 text-xs text-neutral-500 sm:flex-row sm:justify-between">
+            <p>
+              © {new Date().getFullYear()} Promofy. {t("Todos los derechos reservados.", "All rights reserved.")}
+            </p>
+            <p>
+              {t("Creado por", "Made by")}{" "}
+              <a href={AUTHOR_URL[lang]} className="underline underline-offset-2 hover:text-black">
+                Youssef El Karmi
+              </a>
+            </p>
           </div>
         </div>
       </footer>
@@ -452,6 +460,14 @@ export function Landing({ lang, posts }: { lang: LandingLang; posts: LandingPost
 }
 
 /* ---------- Pieces ---------- */
+
+/** The maker's own site, in the reader's language (it has no Arabic version). */
+const AUTHOR_URL: Record<LandingLang, string> = {
+  es: "https://youssefelkarmi.tech/es",
+  en: "https://youssefelkarmi.tech/en",
+  fr: "https://youssefelkarmi.tech/fr",
+  ar: "https://youssefelkarmi.tech/en",
+};
 
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
