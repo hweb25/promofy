@@ -16,6 +16,9 @@ import {
   CATEGORIES,
   formatDate,
   image,
+  photoAlt,
+  photoSrc,
+  photosOf,
   postPath,
   POSTS,
   postsIn,
@@ -23,7 +26,9 @@ import {
   related,
   SIGNUP_URL,
   T,
+  UNSPLASH_URL,
   type BlogLang,
+  type BlogPhoto,
   type Category,
   type CategoryId,
   type Post,
@@ -174,12 +179,48 @@ function Picture({ p, lang, eager = false, sizes, className = "" }: { p: Post; l
       sizes={sizes}
       width={1200}
       height={675}
-      alt={p[lang].imageAlt}
+      alt={image.alt(p, lang)}
       loading={eager ? "eager" : "lazy"}
       fetchPriority={eager ? "high" : undefined}
       decoding="async"
       className={"h-full w-full object-cover " + className}
     />
+  );
+}
+
+/** Credit line under an Unsplash photo, as Unsplash asks: photographer and Unsplash, both linked. */
+function PhotoCredit({ photo, lang }: { photo: BlogPhoto; lang: BlogLang }) {
+  const link = "underline decoration-neutral-300 underline-offset-2 hover:text-black hover:decoration-black";
+  return (
+    <figcaption className="mt-2.5 text-[13px] text-neutral-500">
+      {lang === "es" ? "Foto de " : "Photo by "}
+      <a href={photo.authorUrl} className={link} target="_blank" rel="noopener">
+        {photo.author}
+      </a>
+      {lang === "es" ? " en " : " on "}
+      <a href={UNSPLASH_URL} className={link} target="_blank" rel="noopener">
+        Unsplash
+      </a>
+    </figcaption>
+  );
+}
+
+function PhotoFigure({ photo, p, lang }: { photo: BlogPhoto; p: Post; lang: BlogLang }) {
+  return (
+    <figure className="mt-10">
+      <img
+        src={photoSrc.large(photo)}
+        srcSet={`${photoSrc.small(photo)} 640w, ${photoSrc.large(photo)} 1200w`}
+        sizes="(min-width: 768px) 690px, 92vw"
+        width={1200}
+        height={675}
+        alt={photoAlt(photo, p, lang)}
+        loading="lazy"
+        decoding="async"
+        className="aspect-[16/9] w-full rounded-[18px] bg-neutral-100 object-cover"
+      />
+      <PhotoCredit photo={photo} lang={lang} />
+    </figure>
   );
 }
 
@@ -534,6 +575,23 @@ export function PostView({ p, lang }: { p: Post; lang: BlogLang }) {
   const before: Record<number, React.ReactNode> = {};
   if (toc.length >= 4) before[Math.floor(toc.length / 2)] = <InlineCta lang={lang} audience={c.audience} />;
   if (ads && ADSENSE_SLOTS.inArticle && toc.length >= 3) before[2] = <AdSlot client={ADSENSE_CLIENT} slot={ADSENSE_SLOTS.inArticle} label={adLabel} />;
+  const [cover, ...insidePhotos] = photosOf(p);
+  const photoSlots = [1, toc.length - 1];
+  const photosAtEnd: React.ReactNode[] = [];
+  insidePhotos.forEach((photo, index) => {
+    const figure = <PhotoFigure key={photo.id} photo={photo} p={p} lang={lang} />;
+    const slot = photoSlots[index];
+    if (slot === undefined || slot < 1 || slot >= toc.length || (index > 0 && slot <= photoSlots[index - 1])) {
+      photosAtEnd.push(figure);
+      return;
+    }
+    before[slot] = (
+      <>
+        {figure}
+        {before[slot]}
+      </>
+    );
+  });
   const disclose = usesActiveAffiliate(t.body);
   return (
     <Shell lang={lang} paths={{ es: postPath(p, "es"), en: postPath(p, "en") }}>
@@ -580,8 +638,11 @@ export function PostView({ p, lang }: { p: Post; lang: BlogLang }) {
               />
             </figure>
           ) : (
-            <figure className="mt-10 aspect-[16/9] overflow-hidden rounded-[18px] bg-neutral-100">
-              <Picture p={p} lang={lang} eager sizes="(min-width: 1152px) 1104px, 94vw" />
+            <figure className="mt-10">
+              <div className="aspect-[16/9] overflow-hidden rounded-[18px] bg-neutral-100">
+                <Picture p={p} lang={lang} eager sizes="(min-width: 1152px) 1104px, 94vw" />
+              </div>
+              {cover && <PhotoCredit photo={cover} lang={lang} />}
             </figure>
           )}
 
@@ -595,6 +656,7 @@ export function PostView({ p, lang }: { p: Post; lang: BlogLang }) {
                 </p>
               )}
               <Markdown source={t.body} lang={lang} before={before} />
+              {photosAtEnd}
               {ads && ADSENSE_SLOTS.end && <AdSlot client={ADSENSE_CLIENT} slot={ADSENSE_SLOTS.end} label={adLabel} />}
               <Cta lang={lang} audience={c.audience} />
             </div>

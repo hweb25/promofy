@@ -187,7 +187,7 @@ export function postJsonLd(p: Post, lang: BlogLang) {
         headline: t.title,
         description: t.description,
         image: [
-          { "@type": "ImageObject", url: abs(image.large(p)), width: 1200, height: 675, caption: t.imageAlt },
+          { "@type": "ImageObject", url: abs(image.large(p)), width: 1200, height: 675, caption: image.alt(p, lang) },
           { "@type": "ImageObject", url: abs(image.og(p)), width: 1200, height: 630 },
         ],
         datePublished: p.date,

@@ -12,6 +12,8 @@ import { FIDELIZACION_2 } from "./posts/extra/fidelizacion";
 import { AHORRO_2 } from "./posts/extra/ahorro";
 import { GUIAS_2 } from "./posts/extra/guias";
 import type { BlogLang, Category, CategoryId, Post } from "./types";
+import { photoAlt, photoSrc, photosOf } from "./photos";
+export { photoAlt, photoSrc, photosOf, UNSPLASH_URL, type BlogPhoto } from "./photos";
 
 export type { BlogLang, Category, CategoryId, Post } from "./types";
 export { CATEGORIES };
@@ -52,10 +54,24 @@ export function alternates(paths: Record<BlogLang, string>, lang: BlogLang) {
   };
 }
 
-/** Featured image files, made by scripts/blog-images (see public/blog). */
+/**
+ * Featured image of a post: its first Unsplash photo when it has one
+ * (scripts/blog-photos), otherwise the designed cover in public/blog.
+ * The share image (og) stays the designed cover, which carries the title.
+ */
 export const image = {
-  large: (p: Post) => `/blog/${p.image}.webp`, // 1200×675
-  small: (p: Post) => `/blog/${p.image}-640.webp`, // 640×360
+  large: (p: Post) => {
+    const cover = photosOf(p)[0];
+    return cover ? photoSrc.large(cover) : `/blog/${p.image}.webp`; // 1200×675
+  },
+  small: (p: Post) => {
+    const cover = photosOf(p)[0];
+    return cover ? photoSrc.small(cover) : `/blog/${p.image}-640.webp`; // 640×360
+  },
+  alt: (p: Post, lang: BlogLang) => {
+    const cover = photosOf(p)[0];
+    return cover ? photoAlt(cover, p, lang) : p[lang].imageAlt;
+  },
   og: (p: Post) => `/blog/og/${p.image}.jpg`, // 1200×630
 };
 
