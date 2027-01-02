@@ -1,0 +1,83 @@
+# Downloads three Unsplash photos per blog post (cover + two inside the
+# article) with web-dashboard/scripts/blog-photos/fetch.mjs, commits them and
+# republishes the blog.
+#
+# Does nothing until this repository secret exists
+# (GitHub → Settings → Secrets and variables → Actions):
+#   UNSPLASH_ACCESS_KEY   "Access Key" of an app at unsplash.com/oauth/applications
+#
+# A new Unsplash app allows 50 requests an hour (about 8 posts), so the
+# hourly run finishes all posts in about 10 hours, then finds nothing to do.
+# Once Unsplash approves the app for production (5,000 an hour) one run is
+# enough.
+name: Blog photos
+
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+concurrency: blog-photos
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    env:
+      READY: ${{ secrets.UNSPLASH_ACCESS_KEY != '' }}
+    steps:
+      - name: Not set up yet
+        if: env.READY != 'true'
+        run: echo "Add the UNSPLASH_ACCESS_KEY secret to download the blog photos."
+
+      - uses: actions/checkout@v4
+        if: env.READY == 'true'
+
+      - name: Anything left to download?
+        if: env.READY == 'true'
+        id: left
+        working-directory: web-dashboard
+        run: |
+          left=$(node -e '
+            const q = require("./scripts/blog-photos/queries.json");
+            const m = require("./src/lib/blog/photos.json");
+            console.log(Object.keys(q).filter((id) => (m[id] || []).length !== q[id].length).length);
+          ')
+          echo "Posts without photos: $left"
+          echo "count=$left" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: env.READY == 'true' && steps.left.outputs.count != '0'
+        with:
+          node-version: 20
+
+      - name: Download photos
+        if: env.READY == 'true' && steps.left.outputs.count != '0'
+        working-directory: web-dashboard
+        env:
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+        run: |
+          npm ci --no-audit --no-fund
+          node scripts/blog-photos/fetch.mjs
+
+      - name: Commit and republish
+        if: env.READY == 'true' && steps.left.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add web-dashboard/public/blog/photos web-dashboard/src/lib/blog/photos.json
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Blog: fotos de Unsplash ($(node -e 'console.log(Object.keys(require("./web-dashboard/src/lib/blog/photos.json")).length)') artículos)"
+          git pull --no-rebase -q origin main
+          git push origin HEAD:main
+          # A push made with this token starts no other workflow, so start them here.
+          gh workflow run landing.yml --ref main
+          gh workflow run deploy-dashboard.yml --ref main
